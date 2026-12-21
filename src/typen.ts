@@ -1,0 +1,303 @@
+/**
+ * Gemeinsame Typen aller Module (Vertrag zwischen Engine, Daten, Ansicht und UI).
+ * Änderungen hier betreffen alle Teile → nur bewusst und abgestimmt ändern.
+ * Siehe docs/architektur.md für Zuständigkeiten und Modul-Schnittstellen.
+ */
+
+// ── Grundlagen ───────────────────────────────────────────────────────────
+
+export type Richtung = "N" | "O" | "S" | "W";
+/** x wächst nach Osten, y wächst nach Süden. (0,0) = Nordwest-Ecke. */
+export type Pos = { karte: string; x: number; y: number; blick: Richtung };
+export type Schwierigkeit = "leicht" | "normal" | "schwer";
+export type Kachelsatz = "stadt" | "stein" | "kristall";
+
+export type Wert = "kraft" | "klugheit" | "weisheit" | "ausdauer" | "tempo" | "geschick" | "glueck";
+export type Werte = Record<Wert, number>;
+export type Klasse = "barbar" | "dieb" | "kleriker" | "zauberer";
+export type HeldId = "torvik" | "lysa" | "hagen" | "mira";
+export type Platz = "nah" | "fern" | "koerper" | "schild" | "helm" | "ring" | "amulett";
+export type HeldZustand = "vergiftet" | "schlaeft" | "bewusstlos" | "tot";
+export type Seltenheit = 1 | 2 | 3 | 4;
+
+// ── Gegenstände ──────────────────────────────────────────────────────────
+
+export type GegenstandArt = "waffe" | "ruestung" | "schmuck" | "trank" | "rolle" | "schluessel" | "quest";
+/** Fernwaffen-Geschoss für Animation & Ton. */
+export type Geschoss = "pfeil" | "bolzen" | "stein" | "dolch" | "axt";
+
+export type GegenstandDef = {
+  id: string;
+  name: string;
+  /** id eines SVG-Symbols in src/ui/symbole.svg */
+  icon: string;
+  art: GegenstandArt;
+  platz?: Platz;
+  schaden?: [number, number];
+  zweihand?: boolean;
+  geschoss?: Geschoss;
+  ruestung?: number;
+  boni?: Partial<Werte>;
+  klassen: Klasse[];
+  braucht?: Partial<Record<Wert | "stufe", number>>;
+  preis: number;
+  seltenheit: Seltenheit;
+  /** Trank: Wirkung; Rolle: gelehrter Zauber */
+  trank?: { lp?: number; zp?: number; heilt?: HeldZustand[] };
+  rolle?: { zauber: string };
+  beschreibung?: string;
+};
+/** Material (Eisen, Stahl, Silber …) → Schaden/Rüstung + */
+export type Material = { id: string; name: string; fuer: Platz[]; schaden?: number; ruestung?: number; preisFaktor: number; seltenheit: Seltenheit };
+/** Zusatz („Flammen-“, „der Stärke“ …) → Bonus */
+export type Zusatz = {
+  id: string;
+  name: string;
+  /** "vor" → „Flammen-Schwert“, "nach" → „Ring der Stärke“ */
+  stellung: "vor" | "nach";
+  fuer: Platz[];
+  boni?: Partial<Werte>;
+  schaden?: number;
+  ruestung?: number;
+  preisFaktor: number;
+  seltenheit: Seltenheit;
+};
+/** Instanz im Spielstand */
+export type Gegenstand = { def: string; material?: string; zusatz?: string };
+
+export type Beute =
+  | { gegenstand: string }
+  | { tabelle: string; anzahl: number }
+  | { gold: [number, number] }
+  | { edelsteine: number };
+
+/** Ergebnis eines Beute-Wurfs, wird im Fund-Fenster verteilt. */
+export type Fund = { gold: number; edelsteine: number; gegenstaende: Gegenstand[] };
+
+// ── Zauber ───────────────────────────────────────────────────────────────
+
+export type ZauberEffekt =
+  | "funken" | "licht" | "schlaf" | "schild" | "oeffnen" | "eis" | "blitz" | "feuerball" | "heimweg"
+  | "heilung" | "segen" | "entgiften" | "aufwecken" | "sonnenstrahl" | "erwecken";
+export type ZauberDef = {
+  id: string;
+  name: string;
+  schule: "arkan" | "heilig";
+  stufe: number;
+  zp: number;
+  edelsteine?: number;
+  einsatz: "kampf" | "erkundung" | "beide";
+  ziel: "monster" | "alleMonster" | "held" | "gruppe" | "keins";
+  preis: number;
+  text: string;
+  effekt: ZauberEffekt;
+};
+
+// ── Monster ──────────────────────────────────────────────────────────────
+
+export type TodArt = "blut" | "knochen" | "stein" | "schleim" | "rauch" | "kristall";
+/** Grundbilder (FLUX). Varianten = gleiche Grundbilder mit `toenung`. */
+export type MonsterBild = "ratte" | "schleim" | "kobold" | "spinne" | "golem" | "skelett" | "morvan";
+export type MonsterDef = {
+  id: string;
+  name: string;
+  bild: MonsterBild;
+  /** CSS-Farbe; Laufzeit-Tönung (source-atop) für Varianten */
+  toenung?: string;
+  lp: number;
+  ruestung: number;
+  angriff: { schaden: [number, number]; fern?: boolean; zustand?: "gift" | "schlaf"; treffer: number };
+  tempo: number;
+  ep: number;
+  /** id einer Beutetabelle (src/daten/beute.ts) */
+  beute: string;
+  tod: TodArt;
+  untot?: boolean;
+  endgegner?: boolean;
+};
+
+// ── Helden & Spielstand ──────────────────────────────────────────────────
+
+export type Held = {
+  id: HeldId;
+  name: string;
+  klasse: Klasse;
+  stufe: number;
+  ep: number;
+  /** Grundwerte ohne Ausrüstung/Boni */
+  werte: Werte;
+  lp: number;
+  zp: number;
+  zustaende: HeldZustand[];
+  ausruestung: Partial<Record<Platz, Gegenstand>>;
+  inventar: Gegenstand[];
+  zauber: string[];
+  /** zeitweise Boni (Brunnen, Segen); `schritte` zählt in Erkundung herunter */
+  boni: { wert: Wert | "ruestung" | "treffer"; bonus: number; schritte: number }[];
+};
+
+export type Spielstand = {
+  v: 1;
+  platz: 1 | 2 | 3;
+  schwierigkeit: Schwierigkeit;
+  gruppe: Held[];
+  pos: Pos;
+  gold: number;
+  edelsteine: number;
+  proviant: number;
+  flags: string[];
+  /** je Karte: String Länge breite*hoehe, "1" = gesehen (Index y*breite+x) */
+  gesehen: Record<string, string>;
+  /** Seed-RNG-Zustand (mulberry32), nur über src/engine/rng.ts ändern */
+  rng: number;
+  /** verbleibende Schritte des Licht-Zaubers */
+  licht: number;
+  gildeMitglied: boolean;
+  /** gesetzt solange ein Kampf läuft → Reload startet ihn neu (V11) */
+  kampf?: KampfStart;
+  statistik: { spielzeitSek: number; kaempfe: number; siege: number; schritte: number; funde: number };
+  beendet?: boolean;
+};
+
+export type MonsterGruppe = { monster: string; anzahl: number }[];
+export type KampfStart = {
+  gruppe: MonsterGruppe;
+  /** Flag, das bei Sieg gesetzt wird (feste Begegnung) */
+  flag?: string;
+  /** 1–3 je nach Karte, für Beute-Seltenheit */
+  ebene: number;
+  endgegner?: boolean;
+  /** RNG-Zustand bei Kampfbeginn → Reload startet identisch */
+  rng: number;
+};
+export type KampfErgebnis = "sieg" | "flucht" | "niederlage";
+
+export type Einstellungen = {
+  schriftGroesse: "normal" | "gross" | "riesig";
+  vorlesen: boolean;
+  effekte: "voll" | "reduziert";
+  ton: boolean;
+  lautstaerke: number;
+  tastenhilfe: boolean;
+};
+
+// ── Karten (Autorenformat) ───────────────────────────────────────────────
+
+/**
+ * Raster: (2h+1) Zeilen × (2b+1) Zeichen.
+ * Zellen auf (ungerade Spalte, ungerade Zeile): "." Boden, "#" Fels (nicht begehbar),
+ *   "~" Boden dunkel (Dunkelzone), Buchstabe a–z/A–Z/0–9 = Boden mit Marke (Schlüssel für `ereignisse`).
+ * Kanten (genau eine Koordinate gerade): " " offen, "#" "|" "-" Wand, "D" Tür, "L" verschlossene Tür
+ *   (braucht `tuer`-Ereignis an einer Nachbarzelle mit passender `seite`), "S" Geheimtür (sieht aus wie Wand),
+ *   "T" Tor/Gitter (zu, bis Flag aus einem `hebel` es öffnet).
+ * Ecken (beide gerade): beliebig, z. B. "+" oder "#".
+ */
+export type KarteDef = {
+  id: string;
+  name: string;
+  satz: Kachelsatz;
+  /** 0 = Stadt, 1–3 = Dungeon-Ebene */
+  ebene: number;
+  raster: string[];
+  /** Schlüssel: Marke ("a") oder Koordinate ("x,y") */
+  ereignisse: Record<string, Ereignis[]>;
+  /** Zufallsbegegnungen; Rate aus Schwierigkeit */
+  begegnungen?: { monster: string; anzahl: [number, number] }[];
+  dunkel?: boolean;
+};
+
+export type Bedingung =
+  | { flag: string }
+  | { hat: string }
+  | { nicht: Bedingung }
+  | { alle: Bedingung[] };
+export type Effekt =
+  | { setze: string }
+  | { loesche: string }
+  | { gib: Beute[] }
+  | { nimm: string }
+  | { gold: number }
+  | { ep: number }
+  | { heileAlle: true };
+
+type EreignisArt =
+  | { art: "text"; text: string[]; einmal?: boolean }
+  | { art: "kampf"; gruppe: MonsterGruppe; flag: string; endgegner?: boolean }
+  | { art: "truhe"; inhalt: Beute[]; schloss?: number; falle?: { schaden: number; entdecken: number }; flag: string }
+  | { art: "treppe" | "teleport"; ziel: Pos; text?: string }
+  | { art: "tuer"; seite: Richtung; schluessel?: string; schloss?: number }
+  | { art: "geheim"; seite: Richtung; finden: number }
+  | { art: "hebel"; seite: Richtung; flag: string; schaltet: { x: number; y: number; seite: Richtung }[]; text?: string }
+  | { art: "raetsel"; raetsel: string; flag: string; belohnung?: Beute[] }
+  | { art: "laden"; gebaeude: Gebaeude }
+  | { art: "brunnen"; wert: Wert | "ruestung" | "treffer"; bonus: number; schritte: number; text: string[]; flag?: string }
+  | { art: "falle"; schaden: number; entdecken: number; text: string; flag?: string }
+  | { art: "inschrift"; seite: Richtung; text: string[] }
+  | { art: "gespraech"; npc: string; text: string[]; effekte?: Effekt[] }
+  | { art: "geschichte"; folien: Folie[]; flag?: string }
+  | { art: "ende" };
+export type Ereignis = EreignisArt & { wenn?: Bedingung };
+export type Gebaeude = "schmiede" | "gilde" | "tempel" | "training" | "gasthaus";
+export type Folie = { bild?: string; text: string[] };
+
+// ── Karten (geparst) & Sicht ─────────────────────────────────────────────
+
+export type WandArt = "offen" | "wand" | "tuer" | "verschlossen" | "geheim" | "tor";
+export type Karte = {
+  def: KarteDef;
+  breite: number;
+  hoehe: number;
+  /** Index y*breite+x → false = Fels */
+  begehbar: boolean[];
+  dunkel: boolean[];
+  /** Marke → Zelle */
+  marken: Record<string, { x: number; y: number }>;
+  /** Ereignisse je Zelle "x,y" (Marken aufgelöst) */
+  ereignisse: Record<string, Ereignis[]>;
+  /** Kante: Schlüssel "x,y,N|O|S|W" (je Kante beide Schreibweisen) → Art laut Raster */
+  kanten: Record<string, WandArt>;
+};
+
+/** Was die Ansicht zeichnet. Dynamische Zustände (Tür offen, Tor offen, Geheimtür gefunden) sind schon eingerechnet. */
+export type SichtWand = "offen" | "wand" | "tuer" | "tor";
+export type SichtZelle = { begehbar: boolean; vorne: SichtWand; links: SichtWand; rechts: SichtWand };
+export type Sichtfeld = {
+  satz: Kachelsatz;
+  /** [tiefe 0..3][spalte 0..4] ↔ seitlicher Versatz −2..+2; tiefe 0 = Zelle der Gruppe */
+  zellen: SichtZelle[][];
+  /** dunkel & kein Licht → nur tiefe 0–1 sichtbar */
+  dunkel: boolean;
+};
+
+// ── Engine → UI: Folgen eines Schritts ───────────────────────────────────
+
+export type Folge =
+  | { art: "text"; text: string[] }
+  | { art: "geschichte"; folien: Folie[] }
+  | { art: "kampf"; kampf: KampfStart }
+  | { art: "fund"; fund: Fund }
+  | { art: "truhe"; zelle: string; index: number }
+  | { art: "tuerZu"; zelle: string; index: number }
+  | { art: "laden"; gebaeude: Gebaeude }
+  | { art: "raetsel"; zelle: string; index: number }
+  | { art: "ende" };
+
+export type Geraeusch =
+  | "schritt" | "stoss" | "drehen" | "tuer" | "truhe" | "hieb" | "schuss" | "treffer" | "krit" | "daneben"
+  | `tod-${TodArt}` | `zauber-${ZauberEffekt}` | "heilen" | "muenzen" | "stufe" | "richtig" | "falsch" | "endgegner" | "klick";
+
+export type Meldung = { text: string; ton?: Geraeusch };
+
+// ── Rätsel ───────────────────────────────────────────────────────────────
+
+export type RaetselVariante = {
+  frage: string[];
+  typ: "auswahl" | "zahl" | "wort";
+  /** Zahl als Ziffern-String, Wort in Großbuchstaben */
+  loesung: string;
+  /** auswahl: Antwort-Knöpfe (enthält loesung); wort: optionale Zusatz-Buchstaben als Ablenkung */
+  optionen?: string[];
+  /** ≥ 2; letzte nennt die Lösung (V6) */
+  hilfen: string[];
+};
+export type Raetsel = { id: string; varianten: Record<Schwierigkeit, RaetselVariante> };

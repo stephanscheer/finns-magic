@@ -1,0 +1,36 @@
+/* Gemeinsam für Spiel und Eltern-Anleitung (eltern.html). */
+@font-face {
+  font-family: "Andika";
+  src: url("./assets/fonts/Andika-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "Andika";
+  src: url("./assets/fonts/Andika-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: block;
+}
+
+:root {
+  /* Farben: dunkle Abenteuer-Optik (Stein, Fackel, Gold) */
+  --nacht: #0e0c0a;
+  --stein: #1f1c19;
+  --stein-hell: #2e2924;
+  --rand: #7d6440;
+  --rand-hell: #b08d55;
+  --pergament: #f1e6cc;
+  --pergament-dunkel: #d9c79f;
+  --tinte: #241a10;
+  --gold: #e8b94f;
+  --gold-dunkel: #9c7420;
+  --lp: #c0392b;
+  --zp: #3b7dd8;
+  --gift: #5fae3c;
+  --gut: #6cbf5a;
+  --schlecht: #e06048;
+  --markierung: #ffe08a;
+  font-family: "Andika", system-ui, sans-serif;
+  color: var(--pergament);
+  background: var(--nacht);
+}

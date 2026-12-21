@@ -1,0 +1,141 @@
+@import "../basis.css";
+
+:root {
+  --schrift: 20px;
+  --zeile: 1.5;
+  --leiste: 52px;
+  --knopf: 52px;
+  --abstand: 12px;
+}
+:root[data-schrift="gross"] { --schrift: 23px; }
+:root[data-schrift="riesig"] { --schrift: 26px; }
+/* niedrige Querformat-Höhen (Fire 7, Handy quer) */
+@media (max-height: 560px) {
+  :root { --leiste: 42px; --knopf: 44px; --abstand: 8px; --schrift: 18px; }
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  /* V25: kein Pull-to-Refresh, kein Doppeltipp-Zoom, keine Textauswahl auf Knöpfen */
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+body { font-size: var(--schrift); line-height: var(--zeile); }
+button { font: inherit; color: inherit; }
+
+.app {
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  /* Safe Areas (Notch, Home-Indicator, Android-Leisten) */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/* ── Leiste ─────────────────────────────────────────────────────── */
+.leiste {
+  height: var(--leiste);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  background: linear-gradient(var(--stein-hell), var(--stein));
+  border-bottom: 2px solid var(--rand);
+}
+.leiste-titel {
+  text-align: center;
+  font-weight: 700;
+  color: var(--gold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.leiste-knopf {
+  position: relative;
+  min-width: calc(var(--leiste) - 8px);
+  height: calc(var(--leiste) - 8px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px;
+  border: 2px solid var(--rand);
+  border-radius: 10px;
+  background: var(--stein);
+  cursor: pointer;
+  overflow: hidden;
+  font-size: 1.1em;
+}
+.leiste-start[hidden] { visibility: hidden; display: inline-flex; }
+.zahnrad-fuellung {
+  position: absolute;
+  inset: 0;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: rgba(232, 185, 79, 0.45);
+}
+.leiste-zahnrad.haelt .zahnrad-fuellung { transform: scaleX(1); transition: transform 3s linear; }
+@media (max-width: 520px) { .leiste-wort { display: none; } }
+
+/* ── Inhalt & Dialoge ───────────────────────────────────────────── */
+.inhalt { position: relative; min-height: 0; overflow: hidden; }
+.bildschirm { height: 100%; overflow: hidden; }
+.dialog-huelle {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--abstand);
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 10;
+}
+.dialog {
+  max-width: min(760px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: calc(var(--abstand) * 1.5);
+  border: 2px solid var(--rand-hell);
+  border-radius: 14px;
+  background: linear-gradient(var(--stein-hell), var(--stein));
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7);
+}
+
+.toast {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + var(--leiste) + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 90vw;
+  padding: 8px 16px;
+  border-radius: 10px;
+  background: rgba(20, 16, 12, 0.92);
+  border: 1px solid var(--rand);
+  z-index: 50;
+  pointer-events: none;
+}
+
+/* ── Knöpfe (gemeinsam für alle Bildschirme) ────────────────────── */
+.knopf {
+  min-height: var(--knopf);
+  min-width: var(--knopf);
+  padding: 6px 18px;
+  border: 2px solid var(--rand);
+  border-radius: 10px;
+  background: linear-gradient(#4a3c2c, #2e251b);
+  color: var(--pergament);
+  cursor: pointer;
+}
+.knopf:active { transform: translateY(1px); filter: brightness(1.2); }
+.knopf:disabled { opacity: 0.45; cursor: default; transform: none; filter: none; }
+.knopf.gross { font-size: 1.25em; min-height: calc(var(--knopf) + 12px); padding: 8px 32px; }
+.knopf.haupt { border-color: var(--gold); background: linear-gradient(#7a5a22, #4d3812); }
+.knopf.gefahr { border-color: #b4553f; background: linear-gradient(#6b2c1f, #4a1d14); }
+.knopfreihe { display: flex; flex-wrap: wrap; gap: var(--abstand); justify-content: flex-end; margin-top: var(--abstand); }

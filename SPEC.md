@@ -23,8 +23,8 @@ Stufe 1 (dieses Spec): 1 Stadt, 1 Dungeon m. 3 Ebenen, Endgegner, Spielzeit ≈ 
 - Bilder: Agent erzeugt selbst lokal m. FLUX.1 [schnell] (`mflux-generate`, `mflux-community/flux-1-schnell-mflux-q8`, `--base-model schnell --steps 4`, ≈ 40–60 s/Bild). Prompt + Seed in `docs/bilder.json` → reproduzierbar. Export `webp` ≤ 300 KB. Vorlage `finns-quest/scripts/bilder.py`.
 - Bildaufwand klein halten (Lehre Finns Quest: zu viele Bilder & Auswahlrunden):
   - Spiel komplett spielbar m. prozeduralen Platzhaltern (Texturen, Monster-Silhouetten) → Bilder blockieren ⊥ Entwicklung.
-  - ≤ 30 FLUX-Motive Stufe 1: Texturen 3 Sätze (Stadt, Stein für E1 & E2, Kristall) × (Wand, Tür, Boden, Decke) = 12, Monster-Grundbilder 7 (inkl. Endgegner), Porträts 4, Gebäude 3 (Laden, Tempel, Gasthaus; Gilde/Training/Schmiede teilen Bild „Laden“), Titel 1, Intro 2, Ende 1.
-  - Monster-Varianten (z. B. Ratte → Pestratte) per Farbton-Verschiebung im Build aus Grundbild, ⊥ eigenes Motiv.
+  - ≤ 32 FLUX-Motive Stufe 1: Texturen 3 Sätze (Stadt, Stein für E1 & E2, Kristall) × (Wand, Tür, Boden, Decke) = 12, Monster-Grundbilder 7 (inkl. Endgegner), Porträts 4, Gebäude 3 (Laden, Tempel, Gasthaus; Gilde/Training/Schmiede teilen Bild „Laden“), Titel 1, Intro 4 (Stephan 2026-12-21), Ende 1 → 32.
+  - Monster-Varianten (z. B. Ratte → Pestratte) per Laufzeit-Tönung (`MonsterDef.toenung`, Canvas `source-atop`) aus Grundbild, ⊥ eigenes Motiv.
   - Gegenstand-Icons als eigene SVG-Symbole je Typ (Schwert, Bogen, Schild …), ⊥ FLUX.
   - 2 Seeds/Motiv Standard, 3. nur bei Fehlbild. Erzeugung als Stapel im Hintergrund während Code-Arbeit.
   - 1 Kontaktbogen je Kategorie, Agent wählt vor; Stephan antwortet nur m. Abweichungen → ≤ 1 Auswahlrunde je Kategorie.
@@ -76,9 +76,11 @@ Stufe 1 (dieses Spec): 1 Stadt, 1 Dungeon m. 3 Ebenen, Endgegner, Spielzeit ≈ 
 - Welt Stufe 1 (Vorschlag, änderbar): Land Dämmerau, Stadt Eschenfurt. Schattenmagier Morvan hat Sonnenkristall der Stadt geraubt → Stadt in Dämmerung. Dungeon „Die Tiefen unter Eschenfurt“: E1 Alte Keller (Ratten, Schleim, Fledermäuse), E2 Zwergenmine (Kobolde, Spinnen, Fallen, Hebel), E3 Kristallhalle (Golems, Skelettkrieger, Endgegner Morvan). Karten je 16×16.
 - Lesen lernen + Spaß (Stephan 2026-12-21): Finn liest kurze Texte selbst (Meldungen, Knöpfe, Inschriften, Gespräche, Kampf-Meldungen) → ⊥ Vorlesen. Lange Texte (Intro, Geschichte zw. Ebenen, lange Aufträge, Ende) → Knopf „Vorlesen“ liest am Stück alle Absätze/Folien; laufender Satz farbig markiert → Mitlesen. Grenze „lang“: zusammenhängender Text ≥ 40 Wörter. Intro bewusst lang (≈ 250–350 Wörter, 5–7 Folien).
 - Vorlesen: Web Speech `de-DE`, Stimme ! offline auf Gerät (Android: Google-Sprachausgabe Deutsch offline laden; iOS: deutsche Stimme vorhanden; Fire: ? Amazon-Stimme, ungetestet). Je Satz eigene Äußerung → Satz-Markierung zuverlässig auch ohne `boundary`-Events. ∄ deutsche Stimme → Knopf weg, Hinweis im Eltern-Menü.
-- Kampf-Effekte (Stephan 2026-12-21: „geile Effekte“, wenn Monster fällt): Canvas-Partikel über Sichtfenster. Treffer: Blut-Spritzer, Monster blinkt rot, Schadenszahl fliegt hoch, kurzes Wackeln. Kritischer Treffer: Mini-Zeitlupe + größerer Spritzer + Blitz. Monster besiegt → Tod-Effekt je Monster-Art (`blut` Spritzer-Fontäne & Zusammensacken, `knochen` Skelett zerfällt in Knochen-Splitter, `stein` Golem zerbricht in Brocken & Staub, `schleim` platzt in grüne Tropfen, `rauch` löst sich in Rauch & Funken auf, `kristall` zerspringt glitzernd). Endgegner: großer Lichtblitz, Bildschirm-Beben, Sonnenkristall leuchtet auf. Zauber-Effekte: Funken, Feuerball-Explosion, Eis, Heil-Licht. Beute: Münzen & Edelsteine funkeln. Blut ok, ⊥ Körperteile.
+- Kampf-Effekte (Stephan 2026-12-21: „geile Effekte“, wenn Monster fällt): Canvas-Partikel über Sichtfenster. Treffer: Blut-Spritzer, Monster blinkt rot, Schadenszahl fliegt hoch, kurzes Wackeln. Kritischer Treffer: Mini-Zeitlupe + größerer Spritzer + Blitz. Monster besiegt → Tod-Effekt je Monster-Art (`blut` kleiner Spritzer, Monster sackt zusammen & verblasst, `knochen` Skelett zerfällt in Knochen-Splitter, `stein` Golem zerbricht in Brocken & Staub, `schleim` platzt in grüne Tropfen, `rauch` löst sich in Rauch & Funken auf, `kristall` zerspringt glitzernd). Endgegner: großer Lichtblitz, Bildschirm-Beben, Sonnenkristall leuchtet auf. Zauber-Effekte: Funken, Feuerball-Explosion, Eis, Heil-Licht. Beute: Münzen & Edelsteine funkeln.
+- Blut kindgerecht (Stephan 2026-12-21): sparsam, klein, kurz (≤ 0,6 s sichtbar), dunkelrot, verschwindet ⊥ Pfützen/Flecken bleiben; ⊥ Fontäne, ⊥ Körperteile, ⊥ Schmerzensschreie. Effekt-Wucht über Licht, Funken, Wackeln, Ton statt über Blutmenge.
+- Ton (Stephan 2026-12-21): kurze Geräusche per Web Audio API zur Laufzeit synthetisiert (Oszillatoren, Rauschen, Hüllkurven) → ⊥ Audiodateien, ⊥ Rechte-Fragen, ⊥ Precache-Größe. Geräusche: Schritt, Wand-Stoß, Drehen, Tür, Truhe, Hieb, Pfeil/Schuss, Treffer, Krit, Daneben, Monster fällt (je `tod`-Art), Zauber (je Schule/Art), Heilen, Münzen, Stufenaufstieg, Rätsel richtig/falsch, Endgegner-Finale. ⊥ Musik. AudioContext erst nach 1. Antippen (Autoplay-Regel iOS/Chrome). Eltern-Menü: Ton an/aus + Lautstärke.
 - Effekte flüssig auf Fire 7: Partikel ≤ 300 gleichzeitig, `requestAnimationFrame`, Dauer ≤ 1,5 s (Endgegner ≤ 3 s), Antippen überspringt. Eltern-Menü „Effekte: voll | reduziert“; `prefers-reduced-motion` → reduziert.
-- Nicht-Ziele Stufe 1: Außenwelt, Musik/Sound, Tageszeit/Kalender, Bank, Söldner/Gruppe umbesetzen, Gruppe erstellen/Würfeln, Völker, Fertigkeiten-Kauf (Schwimmen, Bergsteigen…), Gegenstand-Identifizieren, verfluchte Gegenstände, Munition, Mehrspieler, Freitext-Eingabe.
+- Nicht-Ziele Stufe 1: Außenwelt, Musik, Audiodateien, Tageszeit/Kalender, Bank, Söldner/Gruppe umbesetzen, Gruppe erstellen/Würfeln, Völker, Fertigkeiten-Kauf (Schwimmen, Bergsteigen…), Gegenstand-Identifizieren, verfluchte Gegenstände, Munition, Mehrspieler, Freitext-Eingabe.
 
 ## §I Schnittstellen
 
@@ -90,7 +92,8 @@ cmd: `npm test` → Vitest inkl. Karten-Validator, Daten-Checks, Text-Lint, Bloc
 cmd: `npm run balance` → stdout je Begegnung × Schwierigkeit: Siegquote Referenzgruppe (Monte-Carlo, fester Seed), Ø Runden, Ø LP-Verlust; Exit ≠ 0 bei Verstoß V16
 cmd: `python3 scripts/bilder.py gen [id…]` → `bilder-roh/<id>-<seed>.png` (gitignored); `sheet [id…]` → Kontaktbogen; `export` → `public/img/<id>.webp`, Icons → `public/icons/`
 cmd: `python3 scripts/waende.py` → ∀ Kachelsatz: Texturen + `src/ansicht/slots.json` → `public/wand/<satz>/<slot>.webp` (Alpha, Abdunklung)
-cmd: `python3 scripts/freistellen.py [id…]` → Monster-Grundbild → `public/monster/<id>.webp` m. Alpha + Farbton-Varianten aus `src/daten/monster.ts`
+cmd: `python3 scripts/freistellen.py [id…]` → Monster-Grundbild → `public/monster/<bild>.webp` m. Alpha
+doc: `docs/architektur.md` → Slices, Datei-Besitz, feste IDs, Ablauf-Verträge
 
 data: `src/regeln/` → `helden.ts` (4 feste Helden: Startwerte, Startausrüstung), Klassen, Formeln (LP, ZP, Treffer nah/fern, Schaden, EP-Tabelle, Trainingskosten), `schwierigkeit.ts`
 data: `src/daten/gegenstaende.ts` (Grundtypen, Materialien, Zusätze) `beute.ts` (Tabellen je Ebene) `zauber.ts` `monster.ts` `raetsel.ts` → Record<id, Def>
@@ -147,7 +150,8 @@ type Raetsel = { id: string; varianten: Record<"leicht" | "normal" | "schwer",
 ```
 
 store: `localStorage["finns-magic.save.<platz>.v1"]` (platz 1–3) → `{ v: 1, schwierigkeit, gruppe: Held[] /* werte, lp, zp, stufe, ep, zustaende, ausruestung: Partial<Record<Platz, Gegenstand>>, inventar: Gegenstand[], zauber[] */, pos, gold, edelsteine, proviant, flags[], gesehen: Record<karte, bitset>, rng, kampf?: Kampfstart, statistik: { spielzeitSek, kaempfe, siege, schritte, funde }, beendet? }`
-store: `localStorage["finns-magic.settings.v1"]` → `{ schriftGroesse, vorlesen: boolean, effekte: "voll" | "reduziert", tastenhilfe }`
+store: `localStorage["finns-magic.settings.v1"]` → `{ schriftGroesse, vorlesen: boolean, effekte: "voll" | "reduziert", ton: boolean, lautstaerke: number /* 0–1 */, tastenhilfe }`
+api: Web Audio `AudioContext` → synthetisierte Geräusche `spiele(geraeusch)`; ⊥ Dateien
 
 ui: Startbildschirm → 3 Plätze (Gruppenbild, Stufe, Ort, Spielzeit) m. „Weiterspielen“ | „Neues Spiel“; Link „Für Eltern: Anleitung“ → `eltern.html`
 ui: Neues Spiel → Schwierigkeit → Vorstellung der 4 Helden (Porträt, Klasse, 1 Satz) → Intro
@@ -206,16 +210,17 @@ V30: 3 Spielstand-Plätze unabhängig; Löschen eines Platzes ⊥ berührt ander
 V31: Neues Spiel → ∀ Held Startwerte & Startausrüstung exakt laut `helden.ts`, unabhängig von Seed & Schwierigkeit
 V32: Zufallsbeute: ∀ Beutetabelle-Eintrag ∃ (Grundtyp, Material, Zusatz); Seltenheit ≤ Maximum der Ebene; ∀ Ebene ∀ Held ≥ 1 Ausrüstungs-Eintrag, den er benutzen kann; Wurf nur über Seed-RNG → gespeichert als `Gegenstand`-Instanz
 V33: Fernkampf: „Schießen“ trifft jede Entfernung 1–3; Held ohne Fernwaffe | bewusstlos | schlafend ⊥ schießt; ⊥ Munitionsverbrauch; Nahangriff bei Entfernung > 1 ⊥ möglich (Knopf deaktiviert)
-V34: Bildumfang Stufe 1: `docs/bilder.json` ≤ 30 Motive, je ≤ 3 Seeds; ⊥ FLUX-Gegenstand-Icons; Spiel ohne `public/img|wand|monster` voll spielbar (Platzhalter)
+V34: Bildumfang Stufe 1: `docs/bilder.json` ≤ 32 Motive, je ≤ 3 Seeds; ⊥ FLUX-Gegenstand-Icons; Spiel ohne `public/img|wand|monster` voll spielbar (Platzhalter)
 V35: Vorlesen-Knopf ⇔ zusammenhängender Text (alle Folien einer `geschichte` | 1 Textfenster) ≥ 40 Wörter & Einstellung `vorlesen` an & ∃ Stimme `de`; Text < 40 Wörter ⊥ vorlesbar (⊥ Knopf, ⊥ Antippen-Vorlesen). Intro ≥ 40 Wörter → immer vorlesbar
 V36: Vorlesen: liest Sätze in Text-Reihenfolge ohne Lücke & ohne Doppel; Markierung = laufender Satz; Bildschirm verlassen | Folie von Hand wechseln | „Stopp“ → `speechSynthesis.cancel()`, ⊥ Weiterreden im Hintergrund
-V37: Effekte nur Darstellung: Kampf-Ergebnis & Zustand identisch m. Effekten voll/reduziert/aus (Engine ⊥ kennt Effekte); Partikel ≤ 300; Dauer ≤ 1,5 s (Endgegner ≤ 3 s); Antippen überspringt; ⊥ Körperteile
-V38: ∀ `MonsterDef.tod` ∈ Effekt-Liste; ∀ Effekt-Art ∃ Umsetzung
+V37: Effekte & Ton nur Darstellung: Kampf-Ergebnis & Zustand identisch m. Effekten voll/reduziert/aus & Ton an/aus (Engine ⊥ kennt Effekte/Ton); Partikel ≤ 300; Dauer ≤ 1,5 s (Endgegner ≤ 3 s); Antippen überspringt; Blut-Partikel ≤ 40 je Effekt & ≤ 0,6 s; ⊥ Körperteile
+V38: ∀ `MonsterDef.tod` ∈ Effekt-Liste; ∀ Effekt-Art ∃ Umsetzung & Geräusch
+V39: Ton: ⊥ `fetch`/Audiodatei; AudioContext erst nach Nutzer-Geste; Ton aus | ∄ Web Audio → stumm, ⊥ Fehler; ⊥ Ton spielt weiter nach Verlassen/Pausieren der App (`visibilitychange` → suspend)
 
 ## §T Aufgaben
 
 id|status|task|cites
-T1|.|Gerüst: Vite+TS+Vitest, Skripte, PWA, Andika, Leiste m. Home & Zahnrad (3 s), Safe Areas, Gesten-Sperren, `.gitignore` wie finns-quest (`node_modules/` `dist/` `bilder-roh/` `*.log` `.DS_Store`), README|I.cmd,I.pwa,V25,V27
+T1|~|Gerüst: Vite+TS+Vitest, Skripte, PWA, Andika, Leiste m. Home & Zahnrad (3 s), Safe Areas, Gesten-Sperren, `.gitignore` wie finns-quest (`node_modules/` `dist/` `bilder-roh/` `*.log` `.DS_Store`), README|I.cmd,I.pwa,V25,V27
 T2|.|Typen & Regeln: 4 Klassen, `helden.ts`, Werte, Formeln, EP-Tabelle, `schwierigkeit.ts`, Seed-RNG|V1,V17,V31,I.data
 T3|.|Karten-Parser (ASCII-Raster) + Validator-Test|V2,V3,V4,V5,I.schema
 T4|.|Engine Bewegung: vor/zurück/seitlich/drehen, Türen, Ereignis-Auslösung, Flags|V1,V7
@@ -241,10 +246,11 @@ T20|.|Inhalt Stadt Eschenfurt: Karte, Gebäude, NPCs, Gerüchte|V3,V4,V22
 T21|.|Inhalt E1 Alte Keller: Karte, Begegnungen, Schätze, Rätsel|V3-V6,V16,V22
 T22|.|Inhalt E2 Zwergenmine|V3-V6,V16,V22
 T23|.|Inhalt E3 Kristallhalle + Endgegner Morvan + Ende|V3-V6,V16,V22
-T24|.|Bilder als Stapel (≤ 30 Motive × 2 Seeds ≈ 1 h, Hintergrund): Texturen 3 Sätze, Monster 7, Porträts 4, Gebäude 3, Titel, Intro 2, Ende; 1 Kontaktbogen je Kategorie, Agent wählt vor|V23,V24,V34
+T36|.|Ton: Web-Audio-Synthese ∀ Geräusche aus §C, Lautstärke, an/aus, Autoplay-Freigabe, suspend bei `visibilitychange`|V39,V38,I.api
+T24|.|Bilder als Stapel (≤ 32 Motive × 2 Seeds ≈ 1 h, Hintergrund): Texturen 3 Sätze, Monster 7, Porträts 4, Gebäude 3, Titel, Intro 4, Ende; 1 Kontaktbogen je Kategorie, Agent wählt vor|V23,V24,V34
 T25|.|Geschichte-Bildschirm (Folien) + langes Intro (≈ 250–350 Wörter) + Zwischentexte zw. Ebenen + Ende/Urkunde|V22,V26,I.ui
 T34|.|Vorlesen langer Texte: Satz-Zerlegung, Warteschlange je Satz, Satz-Markierung, Mitblättern, Stopp, Stimmen-Erkennung, ≥ 40-Wörter-Regel + Tests (Satz-Zerlegung, Regel)|V35,V36,I.api
-T26|.|Eltern-Menü: Schwierigkeit, Statistik, Notfall-Heimkehr, Löschen, Schriftgröße, Vorlesen, Effekte voll/reduziert|V17,V27,I.ui
+T26|.|Eltern-Menü: Schwierigkeit, Statistik, Notfall-Heimkehr, Löschen, Schriftgröße, Vorlesen, Effekte voll/reduziert, Ton an/aus + Lautstärke|V17,V27,I.ui
 T27|.|Text-Lint + Blockliste als Tests|V21,V22
 T28|.|`eltern.html`|I.page
 T29|.|Geräte-Audit (Viewports aus V26) + Gerätecheck Tablets zuerst, dann Handys|V26,V28

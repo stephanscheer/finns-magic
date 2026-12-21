@@ -1,0 +1,5 @@
+node_modules/
+dist/
+bilder-roh/
+*.log
+.DS_Store
