@@ -94,8 +94,9 @@
 }
 .hb-figur-svg, .hb-figur-bild { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hb-figur-bild { object-fit: contain; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.7)); }
-/* Bild geladen → Silhouette & Porträt weg */
+/* Bild geladen → Silhouette & Porträt weg, Plätze nach der Pose des Helden */
 .hb-figur.mit-bild .hb-figur-svg, .hb-figur.mit-bild .hb-figur-portraet { display: none; }
+.hb-figur.mit-bild .hb-slot { left: calc(50% + (var(--bx) - 50) * var(--k) * 1%); top: calc(var(--by) * 1%); }
 .hb-figur-portraet {
   position: absolute;
   left: 2%;
@@ -114,9 +115,12 @@
 .hb-figur-portraet img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .hb-slot {
   position: absolute;
+  /* Lage aus figur.ts: Silhouette im 3:4-Rahmen, Bild über --k (Bildbreite/Rahmenbreite) umgerechnet */
+  left: calc(var(--sx) * 1%);
+  top: calc(var(--sy) * 1%);
   transform: translate(-50%, -50%);
-  width: clamp(48px, 17cqw, 68px);
-  height: clamp(48px, 17cqw, 68px);
+  width: clamp(48px, 15cqw, 60px);
+  height: clamp(48px, 15cqw, 60px);
   padding: 0;
   overflow: hidden;
   border: none;
@@ -165,7 +169,10 @@
 }
 .hb-ding:active { filter: brightness(1.2); }
 .hb-ding.gewaehlt { border-color: var(--gold); background: #3d3122; }
-.hb-ding > .gg-zeile { flex: 1; }
+/* schmal: Marken rutschen unter den Text statt ihn zu quetschen */
+.hb-ding { flex-wrap: wrap; row-gap: 4px; }
+.hb-ding > .gg-zeile { flex: 1 1 11em; }
+.hb-ding > .gg-marken { margin-left: auto; }
 .hb-invkopf { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 6px; }
 .hb-invkopf h3 { margin: 0; }
 .hb-filter { padding: 2px 12px; font-size: 0.9em; }
@@ -182,6 +189,7 @@
 .hb-auswahl .knopfreihe { justify-content: flex-start; }
 .hb-fuer { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 10px; }
 .hb-fuer-text { color: var(--pergament-dunkel); }
+.hb-auftrag { margin: 8px 0 0; font-weight: 700; color: var(--gold); }
 
 .dialog.hb-detail { width: min(560px, 100%); }
 .hb-detailkopf { display: flex; align-items: center; gap: 12px; }

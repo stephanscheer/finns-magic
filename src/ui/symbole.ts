@@ -99,6 +99,17 @@ const ZEICHNUNG: Record<string, string> = {
   kristall: `<circle cx="24" cy="24" r="21" fill="#ffe08a" opacity="0.18"/>
 <path d="M24 3L35 16L24 45L13 16Z" fill="#ffe08a" stroke="#b9860f" stroke-width="1.5" stroke-linejoin="round"/>
 <path d="M13 16H35M24 3L20 16L24 45L28 16Z" ${LINIE} stroke="#fff6d0" stroke-width="1.2"/>`,
+  kraut: `<path d="M24 44V14" ${LINIE} stroke="#3d6b2a" stroke-width="3"/>
+<path d="M24 36C14 36 9 29 8 22C16 22 22 27 24 34Z" fill="#5fae3c" stroke="#2c5419" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M24 30C34 30 39 23 40 16C32 16 26 21 24 28Z" fill="#6cbf5a" stroke="#2c5419" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M24 22C18 20 15 15 16 9C21 11 24 15 24 20Z" fill="#5fae3c" stroke="#2c5419" stroke-width="1.5" stroke-linejoin="round"/>
+<circle cx="24" cy="11" r="4" fill="#e8d9ff" stroke="#7a5fb0" stroke-width="1.2"/>
+<circle cx="24" cy="11" r="1.6" fill="#e8b94f"/>`,
+  splitter: `<circle cx="24" cy="28" r="18" fill="#7fd3ff" opacity="0.15"/>
+<path d="M20 6L27 18L22 42L14 20Z" fill="#9fe0ff" stroke="#2a6f96" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M32 18L39 28L33 42L27 30Z" fill="#7fd3ff" stroke="#2a6f96" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M11 30L16 34L14 43L8 38Z" fill="#b9ecff" stroke="#2a6f96" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M20 6L21 24L22 42M32 18L33 42" ${LINIE} stroke="#e8f7ff" stroke-width="1"/>`,
   gold: `<circle cx="16" cy="29" r="9" ${GOLD}/><circle cx="16" cy="29" r="5.5" fill="none" stroke="#7a5714" stroke-width="1.2"/>
 <circle cx="32" cy="31" r="9" ${GOLD}/><circle cx="32" cy="31" r="5.5" fill="none" stroke="#7a5714" stroke-width="1.2"/>
 <circle cx="24" cy="16" r="9" ${GOLD}/><circle cx="24" cy="16" r="5.5" fill="none" stroke="#7a5714" stroke-width="1.2"/>`,

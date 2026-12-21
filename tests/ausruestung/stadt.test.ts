@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { ZAUBER } from "../../src/daten/zauber";
+import { GEGENSTAENDE } from "../../src/daten/gegenstaende";
 import { gegenstandWerte, passtZu, RUCKSACK_PLAETZE, seltenheitVon } from "../../src/engine/gegenstaende";
 import {
-  betreteSchmiede, gildeBeitreten, heilenPreis, kaufen, kaufeProviant, kaufeWare, kaufeZauber, schmiedeTraenke, spenden,
+  AUFTRAG_GEHOERT, betreteSchmiede, gildeBeitreten, heilenPreis, kaufen, kaufeProviant, kaufeWare, kaufeZauber, schmiedeTraenke, spenden,
   tempelEntgiften, tempelHeilen, tempelWiederbeleben, trainiere, verkaufen, wuerfleSchmiede,
 } from "../../src/engine/stadt";
 import { epFuerStufe, maxLp, trainingsKosten } from "../../src/regeln/formeln";
@@ -78,6 +79,19 @@ describe("Schmiede (V20)", () => {
     expect(kaufeWare(s, 0).ok).toBe(false);
     expect(s.gold).toBe(0);
     expect(s.schmiede!.waren).toHaveLength(anzahl);
+  });
+
+  it("V60: Auftrags-Gegenstände sind unverkäuflich („Gehört nicht dir.“)", () => {
+    const s = stand();
+    betreteSchmiede(s);
+    const auftraege = Object.values(GEGENSTAENDE).filter((d) => d.art === "quest");
+    expect(auftraege.length).toBeGreaterThan(0);
+    for (const d of auftraege) {
+      s.rucksack = [{ def: d.id }];
+      expect(verkaufen(s, 0), d.id).toEqual({ ok: false, grund: AUFTRAG_GEHOERT });
+      expect(s.rucksack).toHaveLength(1);
+      expect(s.gold).toBe(1000);
+    }
   });
 
   it("Schlüssel sind unverkäuflich", () => {

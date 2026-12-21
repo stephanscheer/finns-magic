@@ -255,6 +255,24 @@ type EreignisArt =
   | { art: "ende" };
 export type Ereignis = EreignisArt & { wenn?: Bedingung };
 export type Gebaeude = "schmiede" | "gilde" | "tempel" | "training" | "gasthaus";
+/** Nebenauftrag (V60): Zustand nur über Flags & Rucksack, Daten in `src/welt/auftraege.ts`. */
+export type Auftrag = {
+  id: string;
+  /** NPC-Name wie im `gespraech` */
+  geber: string;
+  /** ≤ 4 Wörter, Anzeige in der Auftragsliste */
+  titel: string;
+  /** 1–2 kurze Sätze: was & grob wo (Ebene) */
+  ziel: string;
+  /** Flag beim Annehmen (Gespräch-Effekt) */
+  angenommen: string;
+  /** Flag nach Abgabe (Gespräch-Effekt) */
+  erledigt: string;
+  /** Auftrags-Gegenstand (art "quest"); im Rucksack ⇒ „Bring es zurück“ */
+  gegenstand?: string;
+  /** Anzeige der Belohnung, z. B. „150 Gold, Zauberring“ */
+  belohnung: string;
+};
 export type Folie = { bild?: string; text: string[] };
 
 // ── Karten (geparst) & Sicht ─────────────────────────────────────────────

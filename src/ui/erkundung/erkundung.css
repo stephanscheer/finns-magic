@@ -136,6 +136,19 @@
   line-height: 1;
   opacity: 0.6;
 }
+/* 5. Aktion (Aufträge) über die ganze Breite der 2er-Reihe */
+.erk-aktionen .erk-auftraege { grid-column: 1 / -1; }
+.erk-punkt {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 6px var(--gold);
+}
+.erk-punkt[hidden] { display: none; }
 /* Tastenhilfe nur mit Maus/Tastatur (⊥ auf Touch-Geräten) */
 @media (hover: hover) and (pointer: fine) {
   .erkundung.tastenhilfe .knopf .taste { display: block; }
@@ -232,7 +245,8 @@
     grid-template-areas: "kopf" "aktionen" "kreuz";
     row-gap: 8px;
   }
-  .erk-aktionen { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .erk-aktionen { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .erk-aktionen .erk-auftraege { grid-column: auto; }
   .erk-portraets .portraet-bild { width: 100%; height: 64px; }
   .erkundung .knopf.aktion { font-size: 0.7em; line-height: 1.1; padding: 2px; }
 }

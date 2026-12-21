@@ -143,6 +143,23 @@ describe("Gemeinsamer Rucksack (V20)", () => {
   });
 });
 
+describe("Auftrags-Gegenstände (V60)", () => {
+  it("nicht anlegbar, nicht wegwerfbar, kein Preis", () => {
+    const s = stand();
+    const auftraege = Object.values(GEGENSTAENDE).filter((d) => d.art === "quest");
+    for (const d of auftraege) {
+      expect(d.platz, d.id).toBeUndefined();
+      expect(d.preis, d.id).toBe(0);
+      s.rucksack = [{ def: d.id }];
+      expect(lege(s, TORVIK, 0).ok, d.id).toBe(false);
+      expect(wegwerfen(s, 0).ok, d.id).toBe(false);
+      expect(benutzeGegenstand(s, 0, TORVIK).ok, d.id).toBe(false);
+      expect(s.rucksack).toEqual([{ def: d.id }]);
+      expect(verkaufsPreis({ def: d.id })).toBe(0);
+    }
+  });
+});
+
 describe("Verbesserung (V51)", () => {
   it("Waffe: Ø-Schaden, Rüstung: Rüstungswert, Schmuck: Summe der Boni – jeweils ggü. dem Stück am Platz", () => {
     const s = stand();

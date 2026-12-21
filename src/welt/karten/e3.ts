@@ -158,6 +158,17 @@ export const E3: KarteDef = {
       },
     ],
     c: [{ art: "truhe", inhalt: [{ tabelle: "e3", anzahl: 2 }], flag: "e3-truhe-grotte" }],
+    // Auftrag Kristallsplitter
+    "13,9": [{ art: "truhe", inhalt: [{ gegenstand: "kristallsplitter" }, { edelsteine: 2 }], flag: "e3-truhe-splitter" }],
+    // Funkelnder Kristall mit Rätsel
+    "13,5": [
+      {
+        art: "raetsel",
+        raetsel: "kristall-funkeln",
+        flag: "e3-raetsel-funkeln",
+        belohnung: [{ gegenstand: "grosser-heiltrank" }, { gegenstand: "grosser-heiltrank" }, { gold: [60, 90] }],
+      },
+    ],
     // Gang zum Thron
     p: [
       {

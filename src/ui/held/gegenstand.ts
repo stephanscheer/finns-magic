@@ -55,7 +55,10 @@ export function kurzWerte(g: Gegenstand): string {
 export function gegenstandZeile(g: Gegenstand, h?: Held): HTMLElement {
   const zeile = el("div", "gg-zeile");
   const text = el("div", "gg-text");
-  text.append(el("div", "gg-name", gegenstandWerte(g).name), el("div", "gg-werte", kurzWerte(g)));
+  const name = el("div", "gg-name", gegenstandWerte(g).name);
+  // V60: Auftrags-Gegenstände tragen die 📜-Marke
+  if (gegenstandWerte(g).def.art === "quest") name.append(el("span", "gg-auftrag", "📜 Auftrag"));
+  text.append(name, el("div", "gg-werte", kurzWerte(g)));
   if (h) {
     const p = gegenstandWerte(g).def.platz ? passtZu(h, g) : { ok: true as const };
     if (!p.ok) text.append(el("div", "gg-grund", p.grund));

@@ -91,10 +91,14 @@ export function kaufen(s: Spielstand, ware: Gegenstand): Ergebnis {
   return { ok: true, text: `Gekauft: ${gegenstandWerte(ware).name}.` };
 }
 
+/** Grund, warum Auftrags-Gegenstände nicht verkauft werden können (V60) */
+export const AUFTRAG_GEHOERT = "Gehört nicht dir.";
+
 /** V20: Verkaufspreis < Kaufpreis; Schlüssel & Quest-Dinge sind unverkäuflich. */
 export function verkaufen(s: Spielstand, rucksackIndex: number): Ergebnis {
   const g = s.rucksack[rucksackIndex];
   if (!g) return { ok: false, grund: "Nichts da." };
+  if (grundtyp(g).art === "quest") return { ok: false, grund: AUFTRAG_GEHOERT };
   const preis = verkaufsPreis(g);
   if (preis <= 0) return { ok: false, grund: "Das kauft hier niemand." };
   s.rucksack.splice(rucksackIndex, 1);

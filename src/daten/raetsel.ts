@@ -198,6 +198,67 @@ export const RAETSEL: Record<string, Raetsel> = {
       },
     },
   },
+  // Stadt: der alte Wegstein (Gegenstand + Gold)
+  "stadt-wegstein": {
+    id: "stadt-wegstein",
+    varianten: {
+      leicht: {
+        frage: ["Auf einem alten Wegstein steht eine Frage.", "Was backt der Bäcker?"],
+        typ: "auswahl",
+        loesung: "Brot",
+        optionen: ["Steine", "Brot", "Schuhe"],
+        hilfen: ["Man isst es zum Frühstück.", "Die Lösung ist Brot."],
+      },
+      normal: {
+        frage: [
+          "Auf einem alten Wegstein steht eine Frage.",
+          "Eschenfurt hat 34 Häuser. Es werden 12 neue gebaut. Wie viele sind es dann?",
+        ],
+        typ: "zahl",
+        loesung: "46",
+        hilfen: ["Rechne 34 plus 12.", "Erst 34 plus 10, dann noch 2 dazu.", "Die Lösung ist 46."],
+      },
+      schwer: {
+        frage: [
+          "Auf einem alten Wegstein steht eine Frage.",
+          "Ich stehe auf dem Marktplatz. Man holt Wasser aus mir. Was bin ich?",
+        ],
+        typ: "wort",
+        loesung: "BRUNNEN",
+        optionen: ["A", "M"],
+        hilfen: ["Ich plätschere leise.", "Das Wort fängt mit B an.", "Die Lösung ist BRUNNEN."],
+      },
+    },
+  },
+  // E3, Nebenweg: der funkelnde Kristall in der Grotte
+  "kristall-funkeln": {
+    id: "kristall-funkeln",
+    varianten: {
+      leicht: {
+        frage: ["Ein Kristall funkelt und fragt:", "Was ist kalt und glitzert?"],
+        typ: "auswahl",
+        loesung: "Eis",
+        optionen: ["Feuer", "Eis", "Brot"],
+        hilfen: ["Im Winter ist der See davon bedeckt.", "Die Lösung ist Eis."],
+      },
+      normal: {
+        frage: ["Ein Kristall funkelt und fragt:", "Ein Golem hat 60 Steine. Er verliert 15. Wie viele hat er noch?"],
+        typ: "zahl",
+        loesung: "45",
+        hilfen: ["Rechne 60 minus 15.", "Erst 60 minus 10, dann noch 5 weg.", "Die Lösung ist 45."],
+      },
+      schwer: {
+        frage: [
+          "Ein Kristall funkelt und fragt:",
+          "Ich bin bunt und stehe am Himmel, wenn Sonne und Regen zusammen kommen.",
+        ],
+        typ: "wort",
+        loesung: "REGENBOGEN",
+        optionen: ["L", "U"],
+        hilfen: ["Ich habe sieben Farben.", "Das Wort fängt mit REGEN an.", "Die Lösung ist REGENBOGEN."],
+      },
+    },
+  },
   // E3, Pflichtweg: das Tor zum Thron
   "kristall-tor": {
     id: "kristall-tor",

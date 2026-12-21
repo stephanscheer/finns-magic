@@ -303,9 +303,9 @@ T55|x|Personen nur auf Antippen, Personen-Darstellung (keine Tiefe 0, Füße auf
 T56|x|2 zusätzliche Rätsel m. Gold-Belohnung (Nebenwege), je 3 Varianten|V6,V22
 T57|x|Truhe 3 Zustände (zu/offen-voll/leer), neues Bild truhe-leer, Freistellung Objekte prüfen, Truhe in Tiefe 0/1 richtig auf Boden|V58,V34,V46
 T58|x|Monster auf Boden & innerhalb Gangbreite, Größe passend zur Tiefe, Tests + Screenshots Gang/Raum mit 1–3 Monstern je Reihe|V59,V52
-T59|.|Nebenaufträge: Typ, Daten (≥ 4), Stadt-NPCs, Gegenstände in E1–E3, Belohnungen, Validator|V60
-T60|.|Auftragsliste 📜 (offen/gefunden/erledigt), Knopf in Erkundung, „Auftrag erledigt!“-Meldung|V60
-T61|.|≥ 2 weitere Rätsel (E3, Stadt/E1), Belohnung Gold/Gegenstand|V60,V6
+T59|x|Nebenaufträge: Typ, Daten (≥ 4), Stadt-NPCs, Gegenstände in E1–E3, Belohnungen, Validator|V60
+T60|x|Auftragsliste 📜 (offen/gefunden/erledigt), Knopf in Erkundung, „Auftrag erledigt!“-Meldung|V60
+T61|x|≥ 2 weitere Rätsel (E3, Stadt/E1), Belohnung Gold/Gegenstand|V60,V6
 
 ## §B Bugs
 

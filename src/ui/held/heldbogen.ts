@@ -11,7 +11,8 @@ import { effektiveWerte, epFuerStufe, maxLp, maxZp, ruestungsklasse } from "../.
 import { ton } from "../../ton/ton";
 import { symbol } from "../symbole";
 import type { App } from "../app";
-import { figurEl, PLATZ_ORT, PLATZ_SYMBOL } from "./figur";
+import { figurEl, platziere, PLATZ_SYMBOL } from "./figur";
+import { AUFTRAEGE } from "../../welt/auftraege";
 import { badgeEl, el, gegenstandZeile, heldMarken, iconEl, knopf, kurzWerte, passtFuer, vergleichTabelle } from "./gegenstand";
 import "./heldbogen.css";
 
@@ -199,8 +200,7 @@ export function zeigeHeldBogen(app: App, index: number, fertig: () => void): voi
         const g = h.ausruestung[p];
         const b = el("button", `hb-slot${g ? "" : " leer"}`);
         b.type = "button";
-        b.style.left = `${PLATZ_ORT[p].x}%`;
-        b.style.top = `${PLATZ_ORT[p].y}%`;
+        platziere(b, h.id, p);
         if (g) {
           b.append(iconEl(g));
           b.setAttribute("aria-label", `${PLATZ_NAME[p]}: ${gegenstandWerte(g).name}`);
@@ -275,6 +275,9 @@ export function zeigeHeldBogen(app: App, index: number, fertig: () => void): voi
       box.append(kopfZeile);
       const werte = kurzWerte(g);
       if (w.def.beschreibung && werte !== w.def.beschreibung) box.append(el("p", "hb-detailwerte", w.def.beschreibung));
+      // V60: Auftrags-Gegenstand → wem er gehört
+      const auftrag = w.def.art === "quest" ? AUFTRAEGE.find((a) => a.gegenstand === g.def) : undefined;
+      if (auftrag) box.append(el("p", "hb-auftrag", `Bring es zu ${auftrag.geber}.`));
 
       const reihe = el("div", "knopfreihe");
       const wahl = el("div", "hb-wahl");

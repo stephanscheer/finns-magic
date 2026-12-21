@@ -124,15 +124,13 @@ export const E1: KarteDef = {
       },
     ],
     r: [{ art: "raetsel", raetsel: "keller-tuer", flag: "tor:e1:8,11,N" }],
-    // Westflügel mit Brunnen
+    // Westflügel mit Versteck (Auftrag Leuchtmoos)
     p: [{ art: "text", text: ["Hier riecht es nach altem Käse.", "Irgendwo piepst eine Maus."], einmal: true }],
     B: [
       {
-        art: "brunnen",
-        wert: "kraft",
-        bonus: 2,
-        schritte: 150,
-        text: ["Ein alter Brunnen mit klarem Wasser.", "Ihr trinkt. Ihr fühlt euch stärker!"],
+        art: "truhe",
+        inhalt: [{ gegenstand: "leuchtmoos" }, { gold: [10, 20] }],
+        flag: "e1-versteck-moos",
       },
     ],
     "2": [
@@ -172,7 +170,7 @@ export const E1: KarteDef = {
     c: [
       {
         art: "truhe",
-        inhalt: [{ tabelle: "e1", anzahl: 3 }],
+        inhalt: [{ gegenstand: "ring-paul" }, { tabelle: "e1", anzahl: 3 }],
         schloss: 4,
         falle: { schaden: 4, entdecken: 3 },
         flag: "e1-truhe-ost",

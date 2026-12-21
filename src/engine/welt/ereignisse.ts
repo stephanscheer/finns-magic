@@ -1,6 +1,7 @@
 import type { Effekt, Ereignis, Folge, Fund, Held, Karte, KampfStart, Meldung, MonsterGruppe, Richtung, SichtObjekt, Spielstand, Wert } from "../../typen";
 import { chance, waehle, wurf } from "../rng";
-import { effektiveWerte, entdeckChance, kannHandeln, maxLp, maxZp } from "../../regeln/formeln";
+import { effektiveWerte, entdeckChance, epFuerStufe, kannHandeln, maxLp, maxZp } from "../../regeln/formeln";
+import { auftragZuFlag } from "./auftraege";
 import { SCHWIERIGKEIT } from "../../regeln/schwierigkeit";
 import { entferneGegenstand, gegenstandName, wuerfleBeute } from "../gegenstaende";
 import { aktuelleKarte, hatFlag, istAusser, karte, setzeFlag } from "../spiel";
@@ -92,12 +93,22 @@ export function zufallsBegegnung(s: Spielstand, k: Karte, schonBetreten: boolean
 
 // ── Effekte (Gespräche) ──────────────────────────────────────────────────
 
+/**
+ * Gesprächs-Effekte. V60: Setzt ein Effekt das Annehmen-Flag eines Auftrags → „Neuer Auftrag: …“;
+ * das Erledigt-Flag → Fenster „Auftrag erledigt!“ mit Belohnung (vor dem Fund-Dialog für Gegenstände).
+ */
 function wendeEffekteAn(s: Spielstand, k: Karte, effekte: Effekt[]): Schrittergebnis {
   const meldungen: Meldung[] = [];
   const folgen: Folge[] = [];
+  const erledigt: Folge[] = [];
   for (const e of effekte) {
-    if ("setze" in e) setzeFlag(s, e.setze);
-    else if ("loesche" in e) s.flags = s.flags.filter((f) => f !== e.loesche);
+    if ("setze" in e) {
+      setzeFlag(s, e.setze);
+      const neu = auftragZuFlag(e.setze, "angenommen");
+      if (neu) meldungen.push({ text: `Neuer Auftrag: ${neu.titel}`, ton: "klick" });
+      const fertig = auftragZuFlag(e.setze, "erledigt");
+      if (fertig) erledigt.push({ art: "text", text: ["Auftrag erledigt!", `${fertig.titel}.`, `Belohnung: ${fertig.belohnung}.`] });
+    } else if ("loesche" in e) s.flags = s.flags.filter((f) => f !== e.loesche);
     else if ("gib" in e) folgen.push({ art: "fund", fund: wuerfleBeute(s, e.gib, ebeneVon(k)) });
     else if ("nimm" in e) {
       if (entferneGegenstand(s, e.nimm)) meldungen.push({ text: `Ihr gebt ${gegenstandName({ def: e.nimm })} ab.` });
@@ -105,8 +116,15 @@ function wendeEffekteAn(s: Spielstand, k: Karte, effekte: Effekt[]): Schritterge
       s.gold = Math.max(0, s.gold + e.gold);
       meldungen.push({ text: e.gold >= 0 ? `Ihr bekommt ${e.gold} Gold.` : `Ihr zahlt ${-e.gold} Gold.`, ton: "muenzen" });
     } else if ("ep" in e) {
-      for (const h of s.gruppe) if (!h.zustaende.includes("tot")) h.ep += e.ep;
       meldungen.push({ text: `Jeder bekommt ${e.ep} Erfahrung.` });
+      for (const h of s.gruppe) {
+        if (h.zustaende.includes("tot")) continue;
+        const vorher = h.ep;
+        h.ep += e.ep;
+        // Stufenaufstieg-Hinweis: Schwelle gerade erreicht → Training möglich (V19)
+        const schwelle = epFuerStufe(h.stufe);
+        if (vorher < schwelle && h.ep >= schwelle) meldungen.push({ text: `${h.name} kann jetzt trainieren!`, ton: "stufe" });
+      }
     } else {
       // V50: Tote heilt nur Erwecken/Tempel-Wiederbeleben
       for (const h of s.gruppe) {
@@ -118,7 +136,7 @@ function wendeEffekteAn(s: Spielstand, k: Karte, effekte: Effekt[]): Schritterge
       meldungen.push({ text: "Alle Lebenden sind wieder gesund.", ton: "heilen" });
     }
   }
-  return { meldungen, folgen };
+  return { meldungen, folgen: [...erledigt, ...folgen] };
 }
 
 // ── Betreten einer Zelle ─────────────────────────────────────────────────

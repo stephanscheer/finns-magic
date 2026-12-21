@@ -11,6 +11,7 @@ import { RAETSEL } from "../../src/daten/raetsel";
 import { ZAUBER } from "../../src/daten/zauber";
 import { ereignisseBei, gegenueber, istBegehbar, kante, kantenFlag, parseKarte, RICHTUNGEN, schritt } from "../../src/engine/welt/karte";
 import { KARTEN, START, TEMPEL } from "../../src/welt/index";
+import { AUFTRAEGE } from "../../src/welt/auftraege";
 
 const FESTE_KARTEN = { stadt: 0, e1: 1, e2: 2, e3: 3 } as const;
 const STADT = "stadt";
@@ -336,6 +337,26 @@ describe("Karten-Validator", () => {
 
   describe("V4/V5: Erreichbarkeit (ohne Dieb & Zauber)", () => {
     const r = erkunde();
+
+    it("V60: jeder Auftrag hat ein Geber-Gespräch, das ihn vergibt & abschließt; Gegenstand erreichbar, Abgabe möglich", () => {
+      const fehler: string[] = [];
+      const ids = new Set<string>();
+      for (const a of AUFTRAEGE) {
+        if (ids.has(a.id)) fehler.push(`${a.id}: doppelt`);
+        ids.add(a.id);
+        const gespraeche = alleEreignisse().flatMap(({ e }) => (e.art === "gespraech" && e.npc === a.geber ? [e] : []));
+        const setzt = (flag: string) => gespraeche.some((e) => e.effekte?.some((f) => "setze" in f && f.setze === flag));
+        if (!gespraeche.length) fehler.push(`${a.id}: kein Gespräch von „${a.geber}“`);
+        if (!setzt(a.angenommen)) fehler.push(`${a.id}: „${a.geber}“ setzt ${a.angenommen} nicht`);
+        if (!setzt(a.erledigt)) fehler.push(`${a.id}: „${a.geber}“ setzt ${a.erledigt} nicht`);
+        if (a.gegenstand) {
+          if (Object.keys(GEGENSTAENDE).length && GEGENSTAENDE[a.gegenstand]?.art !== "quest") fehler.push(`${a.id}: ${a.gegenstand} ist kein quest-Gegenstand`);
+          if (!r.lage.dinge.has(a.gegenstand)) fehler.push(`${a.id}: ${a.gegenstand} nicht erreichbar`);
+        }
+        if (!r.lage.flags.has(a.erledigt)) fehler.push(`${a.id}: Abgabe (${a.erledigt}) nie möglich`);
+      }
+      expect(fehler).toEqual([]);
+    });
 
     it("jede Karte und jede Ereignis-Zelle ist vom Start erreichbar", () => {
       const fehler: string[] = [];

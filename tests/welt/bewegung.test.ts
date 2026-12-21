@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Spielstand } from "../../src/typen";
 import { aktuelleKarte, neuesSpiel, setzeFlag } from "../../src/engine/spiel";
+import { epFuerStufe } from "../../src/regeln/formeln";
 import { bewege, schrittZurueck } from "../../src/engine/welt/bewegung";
 import { personDa, raste, tippeObjekt, untersuche } from "../../src/engine/welt/ereignisse";
 import { kantenFlag } from "../../src/engine/welt/karte";
@@ -8,6 +9,7 @@ import { schlossLage, versuche } from "../../src/engine/welt/schloss";
 import { sichtfeld } from "../../src/engine/welt/sicht";
 
 // vi.mock wird vor die Imports gehoben; Fixtures daher im Factory per import() (statisch ginge erst danach)
+vi.mock("../../src/welt/auftraege", async () => ({ AUFTRAEGE: [(await import("./fixtures")).TEST_AUFTRAG] }));
 vi.mock("../../src/welt/index", async () => {
   const f = await import("./fixtures");
   return { KARTEN: f.KARTEN_TEST, START: f.START_TEST, TEMPEL: f.START_TEST, INTRO: [], ENDE: [], GERUECHTE: [] };
@@ -360,6 +362,38 @@ describe("Truhe: öffnen, dann Inhalt nehmen (V58)", () => {
     s.flags.push("truhe-t");
     expect(sichtfeld(s, aktuelleKarte(s)).zellen[0]![2]!.objekt).toBe("truhe-leer");
     expect(untersuche(s).folgen).toEqual([]);
+  });
+});
+
+describe("Nebenaufträge über Gespräche (V60)", () => {
+  it("Annehmen → „Neuer Auftrag“; Abgabe: nimm, Gold, EP, Fund & „Auftrag erledigt!“", () => {
+    const s = spiel(0, 0, "O", "testmia");
+    const an = untersuche(s);
+    expect(an.meldungen.map((m) => m.text)).toContain("Neuer Auftrag: Mias Kristall");
+    expect(s.flags).toContain("mia-an");
+
+    s.rucksack.push({ def: "sonnenkristall" });
+    s.gruppe[3]!.zustaende = ["tot"];
+    const gold = s.gold;
+    const ep = s.gruppe.map((h) => h.ep);
+    const ab = untersuche(s);
+    expect(ab.folgen.map((f) => f.art)).toEqual(["text", "text", "fund"]);
+    expect(ab.folgen[1]).toEqual({ art: "text", text: ["Auftrag erledigt!", "Mias Kristall.", "Belohnung: 50 Gold, Heiltrank."] });
+    expect(s.rucksack.some((g) => g.def === "sonnenkristall")).toBe(false);
+    expect(s.gold).toBe(gold + 50);
+    expect(s.gruppe.map((h) => h.ep)).toEqual([ep[0]! + 30, ep[1]! + 30, ep[2]! + 30, ep[3]!]);
+    expect(s.flags).toContain("mia-fertig");
+    // danach: Mia hat nichts mehr zu sagen (beide Gespräche per wenn aus)
+    expect(untersuche(s).folgen.filter((f) => f.art === "text")).toEqual([]);
+  });
+
+  it("EP aus einem Gespräch: Hinweis, wenn ein Held jetzt trainieren kann", () => {
+    const s = spiel(0, 0, "O", "testmia");
+    s.flags.push("mia-an");
+    s.rucksack.push({ def: "sonnenkristall" });
+    const h = s.gruppe[0]!;
+    h.ep = epFuerStufe(h.stufe) - 10;
+    expect(untersuche(s).meldungen.map((m) => m.text)).toContain(`${h.name} kann jetzt trainieren!`);
   });
 });
 

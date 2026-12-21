@@ -63,15 +63,8 @@ export const E2: KarteDef = {
         flag: "e2-falle-stollen",
       },
     ],
-    w: [
-      {
-        art: "brunnen",
-        wert: "treffer",
-        bonus: 2,
-        schritte: 150,
-        text: ["Ein Brunnen der Zwerge. Das Wasser glitzert.", "Ihr trinkt. Eure Hände werden ruhig und sicher."],
-      },
-    ],
+    // Nische mit der Werkbank der Zwerge (Auftrag Bodos Hammer)
+    w: [{ art: "truhe", inhalt: [{ gegenstand: "hammer-bodo" }, { gold: [15, 30] }], flag: "e2-versteck-hammer" }],
     // Zwergenhalle mit Gitter nach Norden
     k: [{ art: "kampf", gruppe: [{ monster: "kobold", anzahl: 3 }], flag: "e2-kampf-halle" }],
     h: [{ art: "inschrift", seite: "N", text: ["Dieses Gitter öffnet ein Hebel.", "Sucht ihn im Osten."] }],
@@ -155,6 +148,15 @@ export const E2: KarteDef = {
           { monster: "kobold", anzahl: 2 },
         ],
         flag: "e2-kampf-lager",
+      },
+    ],
+    // Beute der Kobolde im Lager (Auftrag Gretas Amulett)
+    "12,2": [
+      {
+        art: "truhe",
+        inhalt: [{ gegenstand: "amulett-greta" }, { gold: [20, 40] }],
+        schloss: 4,
+        flag: "e2-truhe-amulett",
       },
     ],
     // Rechenstein der Zwerge im Lager: Rätsel mit Gold

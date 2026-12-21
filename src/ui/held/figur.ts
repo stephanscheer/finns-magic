@@ -21,11 +21,10 @@ const FIGUR_SVG = `<svg class="hb-figur-svg" viewBox="0 -5 200 250" preserveAspe
 <path d="M64 120H136" stroke="#7d6440" stroke-width="3" opacity="0.7"/>
 </svg>`;
 
-/**
- * Mitte jedes Platzes in Prozent der Figur (x von links, y von oben) für eine frontal stehende Ganzkörper-Figur
- * im Format 3:4 (Kopf oben, Füße unten). Rechte Hand der Figur = links im Bild.
- */
-export const PLATZ_ORT: Record<Platz, { x: number; y: number }> = {
+type Orte = Record<Platz, { x: number; y: number }>;
+
+/** Rückfall-Silhouette: Mitte jedes Platzes in Prozent des 3:4-Rahmens. Rechte Hand der Figur = links im Bild. */
+const SILHOUETTE_ORT: Orte = {
   helm: { x: 50, y: 10 },
   amulett: { x: 50, y: 23.5 },
   koerper: { x: 50, y: 37.5 },
@@ -34,6 +33,39 @@ export const PLATZ_ORT: Record<Platz, { x: number; y: number }> = {
   schild: { x: 84, y: 53 },
   ring: { x: 16, y: 70 },
 };
+
+/**
+ * Ganzkörperbilder: Mitte jedes Platzes in Prozent des Bildes (x von links, y von oben), je Held nach seiner Pose
+ * (Kopf, Hals, Brust, Hände, Schulter). Die Umrechnung in den 3:4-Rahmen macht CSS über `--k` (Bildbreite/Rahmenbreite).
+ */
+const BILD_ORT: Record<HeldId, Orte> = {
+  torvik: {
+    helm: { x: 50, y: 8 }, amulett: { x: 50, y: 21.5 }, koerper: { x: 50, y: 35 }, fern: { x: 84, y: 22 },
+    nah: { x: 9, y: 54 }, schild: { x: 91, y: 52 }, ring: { x: 9, y: 67 },
+  },
+  lysa: {
+    helm: { x: 50, y: 11 }, amulett: { x: 50, y: 24.5 }, koerper: { x: 50, y: 38 }, fern: { x: 80, y: 25 },
+    nah: { x: 11, y: 49 }, schild: { x: 89, y: 48 }, ring: { x: 11, y: 62 },
+  },
+  hagen: {
+    helm: { x: 45, y: 9 }, amulett: { x: 45, y: 22.5 }, koerper: { x: 45, y: 36 }, fern: { x: 82, y: 22 },
+    nah: { x: 8, y: 56 }, schild: { x: 78, y: 48 }, ring: { x: 8, y: 69 },
+  },
+  mira: {
+    helm: { x: 56, y: 8 }, amulett: { x: 56, y: 21.5 }, koerper: { x: 56, y: 35 }, fern: { x: 86, y: 22 },
+    nah: { x: 12, y: 37 }, schild: { x: 84, y: 55 }, ring: { x: 12, y: 50 },
+  },
+};
+
+/** Setzt die Lage eines Platzes für Bild & Silhouette (CSS-Variablen, siehe heldbogen.css). */
+export function platziere(el: HTMLElement, id: HeldId, p: Platz): void {
+  const b = BILD_ORT[id][p];
+  const s = SILHOUETTE_ORT[p];
+  el.style.setProperty("--bx", String(b.x));
+  el.style.setProperty("--by", String(b.y));
+  el.style.setProperty("--sx", String(s.x));
+  el.style.setProperty("--sy", String(s.y));
+}
 
 /** Symbol für leere Plätze (gedimmt im gestrichelten Umriss) */
 export const PLATZ_SYMBOL: Record<Platz, string> = {
@@ -62,10 +94,15 @@ export function figurEl(id: HeldId, name: string): HTMLElement {
   bild.className = "hb-figur-bild";
   bild.alt = "";
   bild.src = `img/figur-${id}.webp`;
-  bild.addEventListener("load", () => figur.classList.add("mit-bild"));
+  // Bild im 3:4-Rahmen (object-fit: contain, volle Höhe): --k = Bildbreite / Rahmenbreite
+  const mitBild = () => {
+    figur.style.setProperty("--k", String(bild.naturalWidth / bild.naturalHeight / (3 / 4)));
+    figur.classList.add("mit-bild");
+  };
+  bild.addEventListener("load", mitBild);
   bild.addEventListener("error", () => bild.remove());
   // aus dem Cache sofort da → kein Aufblitzen der Silhouette
-  if (bild.complete && bild.naturalWidth) figur.classList.add("mit-bild");
+  if (bild.complete && bild.naturalWidth) mitBild();
   figur.append(bild, portraet);
   return figur;
 }

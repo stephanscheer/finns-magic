@@ -1,0 +1,46 @@
+/* Auftragsliste: Dialog, große Schrift, scrollt in sich (.dialog), kein waagrechter Überlauf. */
+.dialog.auftraege {
+  width: min(720px, 100%);
+  font-size: calc(var(--schrift) * 1.1);
+  overflow-wrap: break-word;
+}
+.af-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--abstand);
+}
+.af-kopf h2 { margin: 0; color: var(--gold); }
+.af-abschnitt {
+  margin: var(--abstand) 0 8px;
+  padding-top: var(--abstand);
+  border-top: 1px solid var(--rand);
+  color: var(--gold);
+  font-size: 1em;
+}
+.af-leer { margin: var(--abstand) 0 0; }
+.af-auftrag {
+  margin: 0 0 var(--abstand);
+  padding: 10px 14px;
+  border: 2px solid var(--rand);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.25);
+}
+.af-auftrag p { margin: 0; }
+.af-titel { font-weight: 700; }
+.af-geber, .af-belohnung { font-size: 0.85em; color: var(--pergament-dunkel); }
+.af-status { margin: 4px 0 !important; }
+/* Gegenstand gefunden → zurückbringen: hervorgehoben */
+.af-gefunden {
+  padding: 4px 10px;
+  border: 2px solid var(--gold);
+  border-radius: 8px;
+  background: rgba(232, 185, 79, 0.15);
+  font-weight: 700;
+}
+.af-erledigt { opacity: 0.55; border-style: dashed; }
+@media (max-height: 560px) {
+  .dialog.auftraege { font-size: var(--schrift); }
+  .af-auftrag { padding: 6px 10px; margin-bottom: 8px; }
+}

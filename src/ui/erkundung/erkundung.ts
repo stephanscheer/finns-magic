@@ -13,6 +13,9 @@ import { zeigeFund } from "../fund/fund";
 import { zeigeGeschichte } from "../geschichte/geschichte";
 import { zeigeHeldBogen } from "../held/heldbogen";
 import { zeigeKampf } from "../kampf/kampf";
+import { zeigeAuftraege } from "../auftraege/auftraege";
+import { auftragsStatus } from "../auftraege/status";
+import { AUFTRAEGE } from "../../welt/auftraege";
 import { zeigeAutomap } from "../karte/automap";
 import { karteSvg } from "../karte/karte-svg";
 import { portraetLeiste } from "../portraets";
@@ -246,6 +249,13 @@ export function zeigeErkundung(app: App): void {
     };
     const aktionen = document.createElement("div");
     aktionen.className = "erk-aktionen";
+    // V60: Auftragsliste; Punkt am Knopf, wenn ein Auftrags-Gegenstand abgegeben werden kann
+    const auftraegeKnopf = aktionKnopf("📜", "Aufträge", "Q", () => auftraegeZeigen());
+    auftraegeKnopf.classList.add("erk-auftraege");
+    const auftragPunkt = document.createElement("span");
+    auftragPunkt.className = "erk-punkt";
+    auftragPunkt.hidden = true;
+    auftraegeKnopf.append(auftragPunkt);
     // V47: steht eine Person auf/vor der Zelle, heißt ✋ „Ansprechen“
     const untersuchenKnopf = aktionKnopf("✋", "Untersuchen", "␣", () => untersuchen());
     const untersuchenWort = untersuchenKnopf.querySelector<HTMLElement>(".wort")!;
@@ -254,6 +264,7 @@ export function zeigeErkundung(app: App): void {
       aktionKnopf("🗺️", "Karte", "M", () => karteZeigen()),
       aktionKnopf("✨", "Zaubern", "C", () => zaubern()),
       aktionKnopf("⛺", "Rast", "R", () => rastFragen()),
+      auftraegeKnopf,
     );
     steuer.append(miniSteuer, kopf, kreuz, aktionen);
 
@@ -290,6 +301,9 @@ export function zeigeErkundung(app: App): void {
       const wort = personDa(s) ? "Ansprechen" : "Untersuchen";
       untersuchenWort.textContent = wort;
       untersuchenKnopf.setAttribute("aria-label", wort);
+      const abgabe = AUFTRAEGE.some((a) => auftragsStatus(s, a) === "gefunden");
+      auftragPunkt.hidden = !abgabe;
+      auftraegeKnopf.setAttribute("aria-label", abgabe ? "Aufträge – etwas abzugeben" : "Aufträge");
       const mini = karteSvg(s, k, MINI_UMKREIS);
       miniSteuer.innerHTML = mini;
       miniSicht.innerHTML = mini;
@@ -417,6 +431,9 @@ export function zeigeErkundung(app: App): void {
         }
       }
     });
+    const auftraegeZeigen = () => {
+      if (!gesperrt()) zeigeAuftraege(app);
+    };
     const karteZeigen = () => {
       if (!gesperrt()) extern((fertig) => zeigeAutomap(app, fertig));
     };
@@ -551,6 +568,7 @@ export function zeigeErkundung(app: App): void {
       m: karteZeigen,
       c: zaubern,
       r: rastFragen,
+      q: () => auftraegeZeigen(),
       "1": () => heldBogen(0),
       "2": () => heldBogen(1),
       "3": () => heldBogen(2),

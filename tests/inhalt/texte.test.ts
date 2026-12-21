@@ -133,10 +133,8 @@ describe("Rätsel (V6)", () => {
     Object.entries(r.varianten).map(([stufe, v]) => ({ wo: `${r.id} ${stufe}`, stufe, v })),
   );
 
-  it("5–8 Rätsel mit passender id", () => {
-    const n = Object.keys(RAETSEL).length;
-    expect(n).toBeGreaterThanOrEqual(5);
-    expect(n).toBeLessThanOrEqual(8);
+  it("mindestens 5 Rätsel mit passender id", () => {
+    expect(Object.keys(RAETSEL).length).toBeGreaterThanOrEqual(5);
     for (const [id, r] of Object.entries(RAETSEL)) expect(r.id).toBe(id);
   });
 

@@ -2,7 +2,7 @@ import type { Gebaeude, Gegenstand, Geraeusch } from "../../typen";
 import { gegenstandWerte, RUCKSACK_PLAETZE, verkaufsPreis } from "../../engine/gegenstaende";
 import { zauberSchule } from "../../regeln/klassen";
 import {
-  betreteSchmiede, entgiftenPreis, gildeBeitreten, GILDE_BEITRAG, gildeZauber, heilenPreis, hoereGeruecht, istTot, kannZauberKaufen,
+  AUFTRAG_GEHOERT, betreteSchmiede, entgiftenPreis, gildeBeitreten, GILDE_BEITRAG, gildeZauber, heilenPreis, hoereGeruecht, istTot, kannZauberKaufen,
   kaufen, kaufeProviant, kaufeWare, kaufeZauber, PROVIANT_PAKET, PROVIANT_PREIS, schmiedeTraenke, SPENDE, spenden, tempelEntgiften,
   tempelHeilen, tempelWiederbeleben, trainiere, trainingsStand, verkaufen, wiederbelebenPreis, type Ergebnis,
 } from "../../engine/stadt";
@@ -165,7 +165,8 @@ export function zeigeGebaeude(app: App, g: Gebaeude, fertig: () => void): void {
         const preis = verkaufsPreis(ding);
         const k = knopf("Verkaufen", "", () => tu(verkaufen(s, i)));
         k.disabled = preis <= 0;
-        liste.append(zeile(ware(ding), [preis > 0 ? `${preis} Gold` : "behalten", k]));
+        const hinweis = preis > 0 ? `${preis} Gold` : gegenstandWerte(ding).def.art === "quest" ? AUFTRAG_GEHOERT : "behalten";
+        liste.append(zeile(ware(ding), [hinweis, k]));
       });
     }
 

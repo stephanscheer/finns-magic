@@ -22,6 +22,18 @@
 .gg-name { font-weight: 700; line-height: 1.2; }
 .gg-werte { font-size: 0.82em; color: var(--pergament-dunkel); line-height: 1.3; }
 .gg-grund { font-size: 0.82em; color: var(--schlecht); font-weight: 700; line-height: 1.3; }
+.gg-auftrag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 0 8px;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  font-size: 0.72em;
+  font-weight: 700;
+  color: var(--gold);
+  vertical-align: middle;
+  white-space: nowrap;
+}
 
 /* Porträt-Marken der passenden Helden */
 .gg-marken { flex: none; display: inline-flex; flex-wrap: wrap; gap: 4px 6px; }

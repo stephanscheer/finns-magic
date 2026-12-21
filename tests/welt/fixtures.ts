@@ -1,4 +1,4 @@
-import type { KarteDef, Pos } from "../../src/typen";
+import type { Auftrag, KarteDef, Pos } from "../../src/typen";
 
 /**
  * Testkarte 4×3:
@@ -140,7 +140,39 @@ export const TEST_TOR: KarteDef = {
   ereignisse: { a: [{ art: "raetsel", raetsel: "tor", flag: "tor:testtor:2,0,W" }] },
 };
 
+/** V60: Auftrag von Mia – annehmen, Gegenstand bringen, Belohnung */
+export const TEST_AUFTRAG: Auftrag = {
+  id: "mia-kristall",
+  geber: "Mia",
+  titel: "Mias Kristall",
+  ziel: "Mia hat ihren Kristall verloren.",
+  angenommen: "mia-an",
+  erledigt: "mia-fertig",
+  gegenstand: "sonnenkristall",
+  belohnung: "50 Gold, Heiltrank",
+};
+export const TEST_MIA: KarteDef = {
+  id: "testmia",
+  name: "Gasse",
+  satz: "stadt",
+  ebene: 0,
+  raster: ["+-+-+", "|. m|", "+-+-+"],
+  ereignisse: {
+    m: [
+      { art: "gespraech", npc: "Mia", text: ["Findest du meinen Kristall?"], wenn: { nicht: { flag: "mia-an" } }, effekte: [{ setze: "mia-an" }] },
+      {
+        art: "gespraech",
+        npc: "Mia",
+        text: ["Danke!"],
+        wenn: { alle: [{ flag: "mia-an" }, { hat: "sonnenkristall" }, { nicht: { flag: "mia-fertig" } }] },
+        effekte: [{ nimm: "sonnenkristall" }, { gold: 50 }, { ep: 30 }, { gib: [{ gegenstand: "heiltrank" }] }, { setze: "mia-fertig" }],
+      },
+    ],
+  },
+};
+
 export const KARTEN_TEST: Record<string, KarteDef> = {
+  testmia: TEST_MIA,
   testhella: TEST_HELLA,
   testtor: TEST_TOR,
   testplatz: TEST_PLATZ,
