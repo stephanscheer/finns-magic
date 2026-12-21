@@ -255,6 +255,7 @@ T21|x|Inhalt E1 Alte Keller: Karte, Begegnungen, Schätze, Rätsel|V3-V6,V16,V22
 T22|x|Inhalt E2 Zwergenmine|V3-V6,V16,V22
 T23|x|Inhalt E3 Kristallhalle + Endgegner Morvan + Ende|V3-V6,V16,V22
 T39|x|Fernkampf nur Entfernung 2–3 (Helden & Monster), Schießen-Knopf/Zielwahl, Schnellkampf, Balance neu|V33,V16,V40
+T41|x|Vorlesen stoppt nach jeder Folie; Silbenfarben (hyphen/de, `src/ui/silben.ts`, Eltern-Schalter) in allen Lesetexten; Vorlesen-aus wirkt überall|V36,V44,V45
 T40|x|Kampf-Bewegung Vorgehen/Zurückweichen: Engine, Knöpfe ↑/↓ im Kampf (+ Tasten W/S), Pos-Schnappschuss, Schnellkampf unverändert, Tests, Balance|V43,V11,V16
 T37|x|Gemeinsamer Rucksack: Typen, Engine (Aufnehmen, Anlegen/Ablegen, Benutzen, Verkaufen, Kaufen), Held-Bogen, Fund, Läden, Kampf „Benutzen“, Balance, Lade-Übernahme alter Stände|V18,V20,V41,I.store
 T38|x|Minikarte in Erkundung (quer rechts oben, hoch/niedrig Einblendung), antippen → Automap|V42,V26
