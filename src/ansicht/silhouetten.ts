@@ -1,0 +1,314 @@
+import type { MonsterBild } from "../typen";
+
+/**
+ * Prozedurale Monster-Platzhalter (V34), solange public/monster/<bild>.webp fehlt.
+ * Nur Vektor-Zeichnung (Pfade, Verläufe), einmal je Bild in ein Offscreen-Canvas, danach drawImage.
+ * Freundlich-gruselig, ⊥ Horror-Fratzen.
+ */
+export type Silhouette = { breite: number; hoehe: number; zeichne(ctx: CanvasRenderingContext2D): void };
+
+type Ctx = CanvasRenderingContext2D;
+
+function ellipse(ctx: Ctx, x: number, y: number, rx: number, ry: number, fuellung: string | CanvasGradient, drehung = 0): void {
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx, ry, drehung, 0, Math.PI * 2);
+  ctx.fillStyle = fuellung;
+  ctx.fill();
+}
+
+function radial(ctx: Ctx, x: number, y: number, r: number, innen: string, aussen: string): CanvasGradient {
+  const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.35, r * 0.1, x, y, r);
+  g.addColorStop(0, innen);
+  g.addColorStop(1, aussen);
+  return g;
+}
+
+function linie(ctx: Ctx, punkte: [number, number][], breite: number, farbe: string): void {
+  ctx.beginPath();
+  ctx.moveTo(...punkte[0]!);
+  for (const p of punkte.slice(1)) ctx.lineTo(...p);
+  ctx.lineWidth = breite;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = farbe;
+  ctx.stroke();
+}
+
+function auge(ctx: Ctx, x: number, y: number, r: number, iris: string): void {
+  ellipse(ctx, x, y, r, r, iris);
+  ellipse(ctx, x - r * 0.3, y - r * 0.35, r * 0.32, r * 0.32, "rgba(255,255,255,0.9)");
+}
+
+function vieleck(ctx: Ctx, punkte: [number, number][], fuellung: string | CanvasGradient): void {
+  ctx.beginPath();
+  ctx.moveTo(...punkte[0]!);
+  for (const p of punkte.slice(1)) ctx.lineTo(...p);
+  ctx.closePath();
+  ctx.fillStyle = fuellung;
+  ctx.fill();
+}
+
+const ratte: Silhouette = {
+  breite: 360,
+  hoehe: 260,
+  zeichne(ctx) {
+    // Schwanz
+    ctx.beginPath();
+    ctx.moveTo(270, 215);
+    ctx.bezierCurveTo(350, 210, 345, 120, 310, 70);
+    ctx.lineWidth = 11;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "#a07a78";
+    ctx.stroke();
+    ellipse(ctx, 180, 170, 135, 82, radial(ctx, 180, 170, 140, "#8a7a6c", "#3e342c"));
+    // Ohren
+    for (const x of [118, 242]) {
+      ellipse(ctx, x, 92, 36, 34, "#5a4a40");
+      ellipse(ctx, x, 95, 22, 21, "#c08a86");
+    }
+    ellipse(ctx, 180, 150, 76, 62, radial(ctx, 180, 150, 80, "#a39383", "#54473c"));
+    ellipse(ctx, 180, 192, 34, 26, "#b3a393");
+    ellipse(ctx, 180, 178, 10, 8, "#d48c8c");
+    auge(ctx, 152, 140, 10, "#5a0d0d");
+    auge(ctx, 208, 140, 10, "#5a0d0d");
+    for (const s of [-1, 1]) {
+      linie(ctx, [[180 + s * 26, 192], [180 + s * 82, 178]], 2, "rgba(230,220,210,0.7)");
+      linie(ctx, [[180 + s * 26, 198], [180 + s * 84, 200]], 2, "rgba(230,220,210,0.7)");
+    }
+    // Zähnchen & Pfoten
+    vieleck(ctx, [[172, 210], [188, 210], [184, 224], [176, 224]], "#efe6d0");
+    ellipse(ctx, 128, 244, 26, 13, "#6a5a4c");
+    ellipse(ctx, 232, 244, 26, 13, "#6a5a4c");
+  },
+};
+
+const schleim: Silhouette = {
+  breite: 320,
+  hoehe: 280,
+  zeichne(ctx) {
+    ctx.beginPath();
+    ctx.moveTo(18, 268);
+    ctx.bezierCurveTo(10, 200, 40, 160, 80, 130);
+    ctx.bezierCurveTo(90, 40, 230, 30, 245, 120);
+    ctx.bezierCurveTo(300, 150, 315, 220, 302, 268);
+    ctx.closePath();
+    const g = ctx.createLinearGradient(0, 40, 0, 270);
+    g.addColorStop(0, "rgba(150,230,110,0.95)");
+    g.addColorStop(1, "rgba(40,120,40,0.95)");
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = "rgba(20,70,20,0.9)";
+    ctx.stroke();
+    // Bläschen & Glanz
+    for (const [x, y, r] of [[90, 210, 12], [220, 230, 9], [250, 180, 7], [120, 160, 6]] as const) {
+      ellipse(ctx, x, y, r, r, "rgba(210,255,190,0.45)");
+    }
+    ellipse(ctx, 140, 85, 34, 16, "rgba(255,255,255,0.45)", -0.4);
+    for (const x of [130, 200]) {
+      ellipse(ctx, x, 150, 22, 26, "#f4ffe8");
+      ellipse(ctx, x + 4, 156, 10, 12, "#132a10");
+      ellipse(ctx, x, 150, 4, 4, "#fff");
+    }
+    ctx.beginPath();
+    ctx.arc(165, 200, 28, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = "#1e4d18";
+    ctx.stroke();
+  },
+};
+
+const kobold: Silhouette = {
+  breite: 300,
+  hoehe: 400,
+  zeichne(ctx) {
+    const haut = "#6f8f3a";
+    // Beine
+    linie(ctx, [[125, 290], [115, 385]], 26, "#4a3424");
+    linie(ctx, [[175, 290], [185, 385]], 26, "#4a3424");
+    ellipse(ctx, 110, 388, 24, 11, "#2c2018");
+    ellipse(ctx, 190, 388, 24, 11, "#2c2018");
+    // Kittel
+    vieleck(ctx, [[95, 170], [205, 170], [225, 310], [75, 310]], radial(ctx, 150, 230, 120, "#8a6440", "#3e2a18"));
+    linie(ctx, [[85, 300], [215, 300]], 8, "#5a3c20");
+    // Arme & Keule
+    linie(ctx, [[100, 185], [60, 260]], 20, haut);
+    linie(ctx, [[200, 185], [240, 240]], 20, haut);
+    linie(ctx, [[245, 245], [272, 120]], 14, "#6a4a2a");
+    ellipse(ctx, 274, 118, 20, 30, "#7a5634", -0.2);
+    // Kopf mit Spitzohren
+    vieleck(ctx, [[95, 110], [20, 70], [100, 135]], haut);
+    vieleck(ctx, [[205, 110], [280, 70], [200, 135]], haut);
+    ellipse(ctx, 150, 115, 62, 66, radial(ctx, 150, 115, 70, "#93b552", "#4a6424"));
+    auge(ctx, 128, 108, 11, "#e8c020");
+    auge(ctx, 172, 108, 11, "#e8c020");
+    linie(ctx, [[112, 92], [140, 98]], 5, "#2c3a14");
+    linie(ctx, [[188, 92], [160, 98]], 5, "#2c3a14");
+    ellipse(ctx, 150, 130, 9, 12, "#5e7c2c");
+    ctx.beginPath();
+    ctx.arc(150, 145, 22, 0.2 * Math.PI, 0.8 * Math.PI);
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = "#2c3a14";
+    ctx.stroke();
+  },
+};
+
+const spinne: Silhouette = {
+  breite: 440,
+  hoehe: 300,
+  zeichne(ctx) {
+    // 8 Beine, je Seite 4, geknickt
+    for (const s of [-1, 1]) {
+      for (let i = 0; i < 4; i++) {
+        const ax = 220 + s * 40;
+        const ay = 170 + i * 14;
+        const kx = 220 + s * (110 + i * 18);
+        const ky = 70 + i * 30;
+        const fx = 220 + s * (150 + i * 20);
+        const fy = 290 - (3 - i) * 6;
+        linie(ctx, [[ax, ay], [kx, ky], [fx, fy]], 12, "#2a2030");
+        linie(ctx, [[ax, ay], [kx, ky]], 5, "rgba(140,120,160,0.5)");
+      }
+    }
+    ellipse(ctx, 220, 130, 95, 80, radial(ctx, 220, 130, 100, "#5c4a6a", "#1c1424"));
+    // Muster auf dem Hinterleib
+    vieleck(ctx, [[220, 80], [240, 120], [220, 160], [200, 120]], "rgba(190,150,60,0.7)");
+    ellipse(ctx, 220, 205, 62, 48, radial(ctx, 220, 205, 65, "#4e3e5a", "#1a1220"));
+    for (const [x, y, r] of [[200, 195, 10], [240, 195, 10], [185, 180, 6], [255, 180, 6]] as const) auge(ctx, x, y, r, "#b02020");
+    linie(ctx, [[208, 240], [200, 262]], 7, "#1a1220");
+    linie(ctx, [[232, 240], [240, 262]], 7, "#1a1220");
+  },
+};
+
+const golem: Silhouette = {
+  breite: 360,
+  hoehe: 440,
+  zeichne(ctx) {
+    const stein = (x: number, y: number, r: number) => radial(ctx, x, y, r, "#a09a90", "#4a4640");
+    vieleck(ctx, [[110, 300], [165, 300], [160, 432], [100, 432]], stein(130, 360, 90));
+    vieleck(ctx, [[195, 300], [250, 300], [260, 432], [200, 432]], stein(230, 360, 90));
+    vieleck(ctx, [[70, 120], [290, 120], [265, 310], [95, 310]], stein(180, 200, 170));
+    vieleck(ctx, [[20, 130], [80, 115], [85, 290], [35, 300]], stein(50, 200, 110));
+    vieleck(ctx, [[280, 115], [340, 130], [325, 300], [275, 290]], stein(310, 200, 110));
+    vieleck(ctx, [[30, 290], [90, 285], [95, 340], [25, 345]], stein(60, 310, 60));
+    vieleck(ctx, [[270, 285], [330, 290], [335, 345], [265, 340]], stein(300, 310, 60));
+    vieleck(ctx, [[135, 40], [225, 40], [235, 125], [125, 125]], stein(180, 80, 90));
+    // Risse
+    for (const p of [
+      [[120, 150], [150, 190], [140, 230]],
+      [[240, 140], [215, 200], [235, 260]],
+      [[160, 55], [175, 90]],
+    ] as [number, number][][]) linie(ctx, p, 3, "rgba(30,28,24,0.8)");
+    // leuchtende Augen & Herzstein
+    ctx.shadowColor = "#ffb040";
+    ctx.shadowBlur = 18;
+    ellipse(ctx, 160, 82, 11, 7, "#ffcf60");
+    ellipse(ctx, 200, 82, 11, 7, "#ffcf60");
+    vieleck(ctx, [[180, 175], [198, 200], [180, 225], [162, 200]], "#ff9a30");
+    ctx.shadowBlur = 0;
+  },
+};
+
+const skelett: Silhouette = {
+  breite: 260,
+  hoehe: 460,
+  zeichne(ctx) {
+    const knochen = "#e6dcc2";
+    const rand = "#6e6450";
+    const glied = (p: [number, number][], b: number) => {
+      linie(ctx, p, b + 5, rand);
+      linie(ctx, p, b, knochen);
+    };
+    glied([[110, 300], [100, 375], [95, 448]], 12);
+    glied([[150, 300], [160, 375], [165, 448]], 12);
+    ellipse(ctx, 130, 300, 40, 18, rand);
+    ellipse(ctx, 130, 298, 35, 14, knochen);
+    glied([[130, 130], [130, 290]], 10);
+    // Rippen
+    for (let i = 0; i < 5; i++) {
+      const y = 150 + i * 24;
+      const w = 52 - i * 5;
+      ctx.beginPath();
+      ctx.ellipse(130, y, w, 12, 0, Math.PI * 0.05, Math.PI * 0.95);
+      ctx.lineWidth = 9;
+      ctx.strokeStyle = rand;
+      ctx.stroke();
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = knochen;
+      ctx.stroke();
+    }
+    glied([[80, 135], [180, 135]], 9);
+    glied([[80, 138], [55, 215], [45, 290]], 9);
+    glied([[180, 138], [205, 210], [215, 270]], 9);
+    // Schwert (rostig, Klinge nach oben)
+    linie(ctx, [[215, 275], [235, 70]], 12, "#8a8c90");
+    linie(ctx, [[195, 262], [240, 268]], 8, "#5a4a30");
+    // Schädel
+    ellipse(ctx, 130, 75, 46, 50, rand);
+    ellipse(ctx, 130, 73, 42, 46, radial(ctx, 130, 73, 46, "#f4ecd6", "#bfb49a"));
+    vieleck(ctx, [[105, 100], [155, 100], [150, 125], [110, 125]], knochen);
+    ellipse(ctx, 112, 72, 13, 15, "#1c1810");
+    ellipse(ctx, 148, 72, 13, 15, "#1c1810");
+    ctx.shadowColor = "#60c0ff";
+    ctx.shadowBlur = 12;
+    ellipse(ctx, 112, 74, 4, 4, "#9adcff");
+    ellipse(ctx, 148, 74, 4, 4, "#9adcff");
+    ctx.shadowBlur = 0;
+    vieleck(ctx, [[130, 86], [124, 98], [136, 98]], "#3a3020");
+    for (let i = 0; i < 5; i++) linie(ctx, [[114 + i * 8, 106], [114 + i * 8, 118]], 2, rand);
+  },
+};
+
+const morvan: Silhouette = {
+  breite: 340,
+  hoehe: 460,
+  zeichne(ctx) {
+    // Aura
+    const aura = ctx.createRadialGradient(170, 230, 20, 170, 230, 160);
+    aura.addColorStop(0, "rgba(150,60,220,0.45)");
+    aura.addColorStop(1, "rgba(150,60,220,0)");
+    ctx.fillStyle = aura;
+    ctx.fillRect(0, 0, 340, 460);
+    // Stab mit Kugel
+    linie(ctx, [[270, 455], [280, 90]], 10, "#3a2a1c");
+    ctx.shadowColor = "#c070ff";
+    ctx.shadowBlur = 30;
+    ellipse(ctx, 281, 78, 24, 24, radial(ctx, 281, 78, 24, "#f4d8ff", "#8a30d0"));
+    ctx.shadowBlur = 0;
+    // Umhang
+    ctx.beginPath();
+    ctx.moveTo(170, 60);
+    ctx.bezierCurveTo(110, 90, 70, 250, 40, 455);
+    ctx.lineTo(300, 455);
+    ctx.bezierCurveTo(270, 250, 230, 90, 170, 60);
+    ctx.closePath();
+    const g = ctx.createLinearGradient(0, 60, 0, 455);
+    g.addColorStop(0, "#3c2456");
+    g.addColorStop(1, "#140a20");
+    ctx.fillStyle = g;
+    ctx.fill();
+    // Goldene Säume
+    linie(ctx, [[170, 150], [170, 450]], 4, "rgba(220,180,90,0.7)");
+    linie(ctx, [[60, 440], [282, 440]], 5, "rgba(220,180,90,0.7)");
+    // Arm zum Stab
+    linie(ctx, [[200, 200], [268, 250]], 24, "#2a1840");
+    ellipse(ctx, 270, 250, 13, 11, "#b8a8c8");
+    // Kapuze mit Schatten-Gesicht
+    ctx.beginPath();
+    ctx.moveTo(170, 12);
+    ctx.bezierCurveTo(105, 30, 100, 130, 115, 160);
+    ctx.lineTo(225, 160);
+    ctx.bezierCurveTo(240, 130, 235, 30, 170, 12);
+    ctx.closePath();
+    ctx.fillStyle = "#4a2c68";
+    ctx.fill();
+    ellipse(ctx, 170, 105, 40, 48, "#0c0612");
+    ctx.shadowColor = "#d070ff";
+    ctx.shadowBlur = 16;
+    ellipse(ctx, 155, 100, 8, 4, "#f0c0ff");
+    ellipse(ctx, 185, 100, 8, 4, "#f0c0ff");
+    ctx.shadowBlur = 0;
+  },
+};
+
+export const SILHOUETTEN: Record<MonsterBild, Silhouette> = { ratte, schleim, kobold, spinne, golem, skelett, morvan };

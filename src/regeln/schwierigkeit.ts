@@ -4,7 +4,7 @@ import type { Schwierigkeit } from "../typen";
 export type Faktoren = {
   monsterLp: number;
   monsterSchaden: number;
-  /** wird zur Anzahl je Monster-Eintrag addiert, Ergebnis ≥ 1 */
+  /** wird zur größten Monster-Gruppe einer Begegnung addiert, jede Gruppe ≥ 1 (Endgegner unverändert) */
   anzahl: number;
   /** Zufallsbegegnung je Schritt im Dungeon */
   zufall: number;

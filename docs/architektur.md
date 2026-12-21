@@ -55,6 +55,10 @@ Startzauber: Mira `funke`, `licht`; Hagen `heilen`, `segen`. Startgeld/-proviant
 
 **Zauber**: arkan `funke`, `licht`, `schlaf`, `schutzschild`, `eispfeil`, `oeffnen`, `blitz`, `heimweg`, `feuerball`; heilig `heilen`, `segen`, `entgiften`, `aufwecken`, `sonnenstrahl`, `gruppenheilung`, `erwecken`. Schriftrollen = Gegenstände `rolle-<zauber>` (Slice Ausrüstung legt sie an).
 
+**Schlüssel & Quest-Gegenstände** (Slice Ausrüstung legt an, Slice Inhalt benutzt): `schluessel-keller`, `schluessel-mine`, `schluessel-kristall` (art `schluessel`), `sonnenkristall` (art `quest`, Endgegner-Beute → Ende). Tränke: `heiltrank`, `zaubertrank`, `gegengift`.
+
+**Gerüchte** im Gasthaus: `GERUECHTE: string[]` aus `src/welt/index.ts` (Slice Inhalt schreibt, Slice Ausrüstung zeigt).
+
 **Beutetabellen** (Slice Ausrüstung): `e1`, `e2`, `e3`, `endgegner` (+ beliebige weitere). Monster verweisen per `beute`, Truhen per `{ tabelle, anzahl }`.
 
 **Bilder** (Slice Bilder liefert, alle anderen haben Platzhalter, V34):

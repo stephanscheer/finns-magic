@@ -1,0 +1,54 @@
+.bildschirm.automap {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--abstand);
+  padding: var(--abstand);
+}
+.automap-flaeche {
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--rand);
+  border-radius: 12px;
+  background: #15110d;
+  overflow: hidden;
+}
+.map-svg { width: 100%; height: 100%; }
+.map-boden { fill: #4a3f30; }
+.map-boden.dunkel { fill: #2c2620; }
+.map-wand { stroke: var(--pergament-dunkel); stroke-width: 3; stroke-linecap: square; }
+.map-tor { stroke: #9aa3ad; stroke-width: 3; stroke-dasharray: 3 3; }
+.map-tuer { fill: #a0703a; stroke: #2a1d10; stroke-width: 1; }
+.map-tuer.zu { fill: #b4553f; }
+.map-symbol {
+  fill: var(--gold);
+  font-size: 18px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.map-symbol.truhe { fill: #d9a54a; }
+.map-symbol.teleport { fill: #8fc8ff; }
+.map-pfeil { fill: #ff6a3d; stroke: #fff; stroke-width: 1.5; }
+
+.automap-leiste {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--abstand);
+}
+.automap-legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 0.85em;
+  min-width: 0;
+}
+.automap-legende b { color: var(--gold); }
+.automap-legende b.pfeil { color: #ff6a3d; }
+.automap-legende b.tuer { color: #a0703a; }
+@media (max-height: 560px) {
+  .bildschirm.automap { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr) auto; }
+  .automap-leiste { flex-direction: column; justify-content: flex-end; align-items: stretch; }
+  .automap-legende { flex-direction: column; }
+}

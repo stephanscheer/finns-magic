@@ -1,0 +1,49 @@
+# Eigennamen aus Might and Magic (Orte, Figuren, Zauber, Monster, Rechteinhaber).
+# Eine Zeile = ein Eintrag; geprüft ohne Groß/Klein, als ganzes Wort (V21).
+Might and Magic
+Xeen
+Lord Xeen
+World of Xeen
+Clouds of Xeen
+Darkside
+Darkside of Xeen
+Corak
+Sheltem
+Alamar
+Kalindra
+Castleview
+Sandcaster
+Vertigo
+Rivercity
+Nightshadow
+Asp
+Winterkill
+Lakeside
+Ellinger
+Crodo
+Dragon Pharaoh
+Ubisoft
+New World Computing
+3DO
+Varn
+Cron
+Enroth
+Antagarich
+Jadame
+Ironfist
+Gryphonheart
+Kilburn
+Darzog
+Burlock
+Newcastle
+Escaton
+Lloyd
+Lloyds Beacon
+Lloyd's Beacon
+Town Portal
+Starburst
+Mega Dragon
+Count Du Money
+Mr. Wizard
+Swamp Town
+Isle of the Ancients

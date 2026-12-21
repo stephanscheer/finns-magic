@@ -216,44 +216,45 @@ V36: Vorlesen: liest Sätze in Text-Reihenfolge ohne Lücke & ohne Doppel; Marki
 V37: Effekte & Ton nur Darstellung: Kampf-Ergebnis & Zustand identisch m. Effekten voll/reduziert/aus & Ton an/aus (Engine ⊥ kennt Effekte/Ton); Partikel ≤ 300; Dauer ≤ 1,5 s (Endgegner ≤ 3 s); Antippen überspringt; Blut-Partikel ≤ 40 je Effekt & ≤ 0,6 s; ⊥ Körperteile
 V38: ∀ `MonsterDef.tod` ∈ Effekt-Liste; ∀ Effekt-Art ∃ Umsetzung & Geräusch
 V39: Ton: ⊥ `fetch`/Audiodatei; AudioContext erst nach Nutzer-Geste; Ton aus | ∄ Web Audio → stumm, ⊥ Fehler; ⊥ Ton spielt weiter nach Verlassen/Pausieren der App (`visibilitychange` → suspend)
+V40: Balance-Referenz folgt Fortschritt: Stufe & Ausrüstung je Begegnung = erwarteter Stand beim 1. Erreichen auf Pflichtweg (E1-Eingang: Stufe 1, nur Startausrüstung, ⊥ Ladenkäufe, ⊥ Rast-Annahme vor 1. Kampf); Referenz-KI = Schnellkampf-Logik (das drückt ein Kind). V16-Schwellen gelten damit
 
 ## §T Aufgaben
 
 id|status|task|cites
-T1|~|Gerüst: Vite+TS+Vitest, Skripte, PWA, Andika, Leiste m. Home & Zahnrad (3 s), Safe Areas, Gesten-Sperren, `.gitignore` wie finns-quest (`node_modules/` `dist/` `bilder-roh/` `*.log` `.DS_Store`), README|I.cmd,I.pwa,V25,V27
-T2|.|Typen & Regeln: 4 Klassen, `helden.ts`, Werte, Formeln, EP-Tabelle, `schwierigkeit.ts`, Seed-RNG|V1,V17,V31,I.data
-T3|.|Karten-Parser (ASCII-Raster) + Validator-Test|V2,V3,V4,V5,I.schema
-T4|.|Engine Bewegung: vor/zurück/seitlich/drehen, Türen, Ereignis-Auslösung, Flags|V1,V7
-T5|.|`slots.json` + Renderer Canvas m. Platzhalter-Texturen & -Monstern (prozedural) + Testgang → früher Gerätecheck Tab S5e & Fire 7 (Flüssigkeit, Layout)|V8,V9,V34,C
-T6|.|UI Erkundung: Layout quer/hoch/niedrig, Steuerkreuz, Tastatur, Kompass, Porträt-Leiste, Untersuchen|V25,V26,I.ui
-T7|.|Automap (gesehen-Bitset, Vollbild-Karte)|V10
-T8|.|Speichern: 3 Plätze, Autosave, Versionsprüfung, RAM-Fallback|V11,V12,V13,V30,I.store
-T9|.|Neues Spiel: Schwierigkeit, 4 feste Helden aus `helden.ts`, Helden-Vorstellung|I.ui,V31
-T10|.|Gegenstände: Grundtypen, Materialien, Zusätze, Voraussetzungen, Ausrüsten (7 Plätze), Inventar, Held-Bogen m. Vergleich, SVG-Icons|V18,V20
-T11|.|Kampf-Engine pur: Initiative, Treffer, Schaden, Annähern, Zustände, Monster-KI (inkl. Monster-Fernangriff), Flucht, Schnellkampf, EP + Tests|V1,V29,V15
-T32|.|Fernkampf: Fernwaffen, Gruppen-Aktion „Schießen“, Trefferwert fern, Geschoss-Animation + Tests|V33,V1
-T33|.|Zufallsbeute: Beutetabellen je Ebene, Wurf (Truhe, Monster), Fund-Fenster, Verteilen an Helden + Tests|V32,V20,V1
-T12|.|Kampf-UI: Monster-Slots je Entfernung, Ziel antippen, Meldungen|V26,I.ui
-T35|.|Kampf-Effekte: Partikel-System (Canvas), Treffer, Krit, Schadenszahlen, Wackeln, Tod-Effekt je `tod`-Art, Endgegner-Finale, Zauber- & Beute-Effekte, Modus reduziert; Gerätecheck Fire 7|V37,V38,C
-T13|.|Zauber: 2 Schulen × ≈ 8 Zauber, ZP/Edelsteine, Lernen (Gilde, Rolle), Einsatz Kampf/Erkundung (Licht, Öffnen, Ortung …)|V18
-T14|.|Stadt-Gebäude: Schmiede, Magiergilde, Tempel, Trainingshalle, Gasthaus|V19,V20,V15
-T15|.|Ereignisse: Truhen, Schlösser, Fallen, Hebel, Geheimtüren, Treppen, Teleporter, Brunnen, Inschriften, Dunkelzonen, Gespräche, Rast|V4,V5
-T16|.|Rätsel-System: Auswahl, Ziffernblock, Buchstaben-Kacheln, Varianten je Schwierigkeit, Hilfen|V6,V17
-T17|.|Balance: Referenzgruppen je Ebene, `npm run balance`, Werte justieren|V16,I.cmd
+T1|x|Gerüst: Vite+TS+Vitest, Skripte, PWA, Andika, Leiste m. Home & Zahnrad (3 s), Safe Areas, Gesten-Sperren, `.gitignore` wie finns-quest (`node_modules/` `dist/` `bilder-roh/` `*.log` `.DS_Store`), README|I.cmd,I.pwa,V25,V27
+T2|x|Typen & Regeln: 4 Klassen, `helden.ts`, Werte, Formeln, EP-Tabelle, `schwierigkeit.ts`, Seed-RNG|V1,V17,V31,I.data
+T3|x|Karten-Parser (ASCII-Raster) + Validator-Test|V2,V3,V4,V5,I.schema
+T4|x|Engine Bewegung: vor/zurück/seitlich/drehen, Türen, Ereignis-Auslösung, Flags|V1,V7
+T5|x|`slots.json` + Renderer Canvas m. Platzhalter-Texturen & -Monstern (prozedural) + Testgang → früher Gerätecheck Tab S5e & Fire 7 (Flüssigkeit, Layout)|V8,V9,V34,C
+T6|x|UI Erkundung: Layout quer/hoch/niedrig, Steuerkreuz, Tastatur, Kompass, Porträt-Leiste, Untersuchen|V25,V26,I.ui
+T7|x|Automap (gesehen-Bitset, Vollbild-Karte)|V10
+T8|x|Speichern: 3 Plätze, Autosave, Versionsprüfung, RAM-Fallback|V11,V12,V13,V30,I.store
+T9|x|Neues Spiel: Schwierigkeit, 4 feste Helden aus `helden.ts`, Helden-Vorstellung|I.ui,V31
+T10|x|Gegenstände: Grundtypen, Materialien, Zusätze, Voraussetzungen, Ausrüsten (7 Plätze), Inventar, Held-Bogen m. Vergleich, SVG-Icons|V18,V20
+T11|x|Kampf-Engine pur: Initiative, Treffer, Schaden, Annähern, Zustände, Monster-KI (inkl. Monster-Fernangriff), Flucht, Schnellkampf, EP + Tests|V1,V29,V15
+T32|x|Fernkampf: Fernwaffen, Gruppen-Aktion „Schießen“, Trefferwert fern, Geschoss-Animation + Tests|V33,V1
+T33|x|Zufallsbeute: Beutetabellen je Ebene, Wurf (Truhe, Monster), Fund-Fenster, Verteilen an Helden + Tests|V32,V20,V1
+T12|x|Kampf-UI: Monster-Slots je Entfernung, Ziel antippen, Meldungen|V26,I.ui
+T35|x|Kampf-Effekte: Partikel-System (Canvas), Treffer, Krit, Schadenszahlen, Wackeln, Tod-Effekt je `tod`-Art, Endgegner-Finale, Zauber- & Beute-Effekte, Modus reduziert; Gerätecheck Fire 7|V37,V38,C
+T13|x|Zauber: 2 Schulen × ≈ 8 Zauber, ZP/Edelsteine, Lernen (Gilde, Rolle), Einsatz Kampf/Erkundung (Licht, Öffnen, Ortung …)|V18
+T14|x|Stadt-Gebäude: Schmiede, Magiergilde, Tempel, Trainingshalle, Gasthaus|V19,V20,V15
+T15|x|Ereignisse: Truhen, Schlösser, Fallen, Hebel, Geheimtüren, Treppen, Teleporter, Brunnen, Inschriften, Dunkelzonen, Gespräche, Rast|V4,V5
+T16|x|Rätsel-System: Auswahl, Ziffernblock, Buchstaben-Kacheln, Varianten je Schwierigkeit, Hilfen|V6,V17
+T17|x|Balance: Referenzgruppen je Ebene, `npm run balance`, Werte justieren|V16,I.cmd
 T18|.|Bild-Pipeline: `scripts/bilder.py` aus Finns Quest übernehmen & um `art`, Größen, Stapel-Lauf im Hintergrund erweitern, `docs/bildstil.md`, `docs/bilder.json`; ⊥ separate Stilprobe (Stil steht fest)|V23,V24,V34
-T19|.|`scripts/waende.py` (Perspektive-Prerender, Abdunklung) + `scripts/freistellen.py` (Alpha)|V9,C
-T20|.|Inhalt Stadt Eschenfurt: Karte, Gebäude, NPCs, Gerüchte|V3,V4,V22
-T21|.|Inhalt E1 Alte Keller: Karte, Begegnungen, Schätze, Rätsel|V3-V6,V16,V22
-T22|.|Inhalt E2 Zwergenmine|V3-V6,V16,V22
-T23|.|Inhalt E3 Kristallhalle + Endgegner Morvan + Ende|V3-V6,V16,V22
-T36|.|Ton: Web-Audio-Synthese ∀ Geräusche aus §C, Lautstärke, an/aus, Autoplay-Freigabe, suspend bei `visibilitychange`|V39,V38,I.api
+T19|x|`scripts/waende.py` (Perspektive-Prerender, Abdunklung) + `scripts/freistellen.py` (Alpha)|V9,C
+T20|x|Inhalt Stadt Eschenfurt: Karte, Gebäude, NPCs, Gerüchte|V3,V4,V22
+T21|x|Inhalt E1 Alte Keller: Karte, Begegnungen, Schätze, Rätsel|V3-V6,V16,V22
+T22|x|Inhalt E2 Zwergenmine|V3-V6,V16,V22
+T23|x|Inhalt E3 Kristallhalle + Endgegner Morvan + Ende|V3-V6,V16,V22
+T36|x|Ton: Web-Audio-Synthese ∀ Geräusche aus §C, Lautstärke, an/aus, Autoplay-Freigabe, suspend bei `visibilitychange`|V39,V38,I.api
 T24|.|Bilder als Stapel (≤ 32 Motive × 2 Seeds ≈ 1 h, Hintergrund): Texturen 3 Sätze, Monster 7, Porträts 4, Gebäude 3, Titel, Intro 4, Ende; 1 Kontaktbogen je Kategorie, Agent wählt vor|V23,V24,V34
-T25|.|Geschichte-Bildschirm (Folien) + langes Intro (≈ 250–350 Wörter) + Zwischentexte zw. Ebenen + Ende/Urkunde|V22,V26,I.ui
-T34|.|Vorlesen langer Texte: Satz-Zerlegung, Warteschlange je Satz, Satz-Markierung, Mitblättern, Stopp, Stimmen-Erkennung, ≥ 40-Wörter-Regel + Tests (Satz-Zerlegung, Regel)|V35,V36,I.api
-T26|.|Eltern-Menü: Schwierigkeit, Statistik, Notfall-Heimkehr, Löschen, Schriftgröße, Vorlesen, Effekte voll/reduziert, Ton an/aus + Lautstärke|V17,V27,I.ui
-T27|.|Text-Lint + Blockliste als Tests|V21,V22
-T28|.|`eltern.html`|I.page
-T29|.|Geräte-Audit (Viewports aus V26) + Gerätecheck Tablets zuerst, dann Handys|V26,V28
+T25|x|Geschichte-Bildschirm (Folien) + langes Intro (≈ 250–350 Wörter) + Zwischentexte zw. Ebenen + Ende/Urkunde|V22,V26,I.ui
+T34|x|Vorlesen langer Texte: Satz-Zerlegung, Warteschlange je Satz, Satz-Markierung, Mitblättern, Stopp, Stimmen-Erkennung, ≥ 40-Wörter-Regel + Tests (Satz-Zerlegung, Regel)|V35,V36,I.api
+T26|x|Eltern-Menü: Schwierigkeit, Statistik, Notfall-Heimkehr, Löschen, Schriftgröße, Vorlesen, Effekte voll/reduziert, Ton an/aus + Lautstärke|V17,V27,I.ui
+T27|x|Text-Lint + Blockliste als Tests|V21,V22
+T28|x|`eltern.html`|I.page
+T29|~|Geräte-Audit (Viewports aus V26) + Gerätecheck Tablets zuerst, dann Handys|V26,V28
 T30|.|Pages-Workflow (Tests → Build → Deploy), Offline-Test installierte App|V14,V28
 T31|.|Spieltest m. Finn: Schwierigkeit, Texte, Bedienung → §B|V16,V22
 
@@ -262,3 +263,4 @@ T31|.|Spieltest m. Finn: Schwierigkeit, Texte, Bedienung → §B|V16,V22
 id|date|cause|fix
 B1|2026-12-21|Initial-Commit m. globaler Firmen-Adresse (`~/.gitconfig` clintworld.de) erstellt; `gh` aktiv = Firmenkonto|C
 B2|2026-12-21|Repo privat angelegt → Pages 422 „plan does not support“; finns-quest war öffentlich, Übergabe sagte „privat“|C
+B3|2026-12-21|Sichtprüfung: frische Gruppe (Stufe 1, Schnellkampf, normal) verliert 1. Kampf E1 (4 Riesenratten) → Tempel. Balance rechnete E1 m. Stufe 2 & kluger KI|V40

@@ -1,0 +1,44 @@
+/*
+ * Sichtfenster: füllt den verfügbaren Platz; Bildfläche 16:10 eingepasst (contain, V26).
+ * Die Bühne ist genau so groß wie das Bild → Canvas-Rechteck = Bildfläche (Ziel-Marken, Antippen).
+ * Ohne Container-Einheiten (alte Browser) füllt die Bühne alles und object-fit passt das Bild ein.
+ */
+.sichtfenster {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 16 / 10;
+  container-type: size;
+  overflow: hidden;
+  background: #000;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.sichtfenster-buehne {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 100%;
+  height: 100%;
+  width: min(100cqw, 160cqh);
+  height: min(100cqh, 62.5cqw);
+  /* Wackeln (Effekte) verschiebt die Bühne; feste Ebene → kein Neuaufbau beim Start/Ende */
+  will-change: transform;
+}
+
+.sichtfenster-buehne > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.sichtfenster-effekte {
+  pointer-events: none;
+}

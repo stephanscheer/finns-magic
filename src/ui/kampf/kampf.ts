@@ -1,9 +1,508 @@
-import type { KampfErgebnis, KampfStart } from "../../typen";
+import type { Beute, KampfErgebnis, KampfStart, MonsterBild } from "../../typen";
+import { erzeugeSichtfenster } from "../../ansicht/sichtfenster";
+import { BREITE, HOEHE, monsterRechteck, type MonsterImBild, type Rechteck } from "../../ansicht/renderer";
+import { MONSTER } from "../../daten/monster";
+import { ZAUBER } from "../../daten/zauber";
+import { gegenstandName, wuerfleBeute } from "../../engine/gegenstaende";
+import {
+  aktiverHeld, benutzbarImKampf, benutzenGrund, handle, kannAktion, schnellkampf, starteKampf, waehleZiel, weiter, zauberGrund,
+  type HeldAktion, type KampfEreignis,
+} from "../../engine/kampf";
+import { GEGENSTAENDE } from "../../daten/gegenstaende";
+import { aktuelleKarte } from "../../engine/spiel";
+import { kannZaubern, zielGrund } from "../../engine/zauber";
+import { sichtfeld } from "../../engine/welt/sicht";
+import { ton } from "../../ton/ton";
 import type { App } from "../app";
-import { nichtUmgesetzt } from "../nicht-umgesetzt";
+import { zeigeFund } from "../fund/fund";
+import { portraetLeiste } from "../portraets";
+import "./kampf.css";
+
+type Anzeige = { bild: MonsterBild; toenung?: string; entfernung: number; spalte: -1 | 0 | 1; blinkt: boolean; deckkraft: number };
+type KnopfArt = HeldAktion["art"] | "schnell";
+
+const TEXT_MS = 650;
+const SCHRITT_MS = 160;
+const ENDE_MS = 1400;
+const ENDGEGNER_BLENDE_MS = 600;
 
 /**
  * Kampfbildschirm. Setzt app.spiel.kampf beim Start (V11), räumt ihn am Ende weg,
  * verteilt EP, würfelt Beute & zeigt Fund (zeigeFund), setzt kampf.flag bei Sieg. Niederlage → fertig("niederlage"), Tempel macht Erkundung.
  */
-export function zeigeKampf(_app: App, _kampf: KampfStart, _fertig: (e: KampfErgebnis) => void): void { nichtUmgesetzt("zeigeKampf"); }
+export function zeigeKampf(app: App, kampf: KampfStart, fertig: (e: KampfErgebnis) => void): void {
+  const s = app.spiel!;
+  const k = starteKampf(s, kampf);
+  app.speichern();
+
+  app.zeige(kampf.endgegner ? "Endkampf" : "Kampf", (el) => {
+    el.classList.add("kampf");
+    let aktiv = true;
+
+    // ── Aufbau ──────────────────────────────────────────────────────
+    const sf = erzeugeSichtfenster();
+    sf.effekte.modus = app.einstellungen.effekte;
+    const sichtBox = document.createElement("div");
+    sichtBox.className = "kampf-sicht";
+    const zielMarke = document.createElement("div");
+    zielMarke.className = "kampf-ziel";
+    zielMarke.setAttribute("aria-hidden", "true");
+    sichtBox.append(sf.el, zielMarke);
+
+    const leiste = document.createElement("div");
+    leiste.className = "kampf-meldung";
+    leiste.setAttribute("aria-live", "polite");
+    const zielInfo = document.createElement("div");
+    zielInfo.className = "kampf-zielinfo";
+    const zeilen = document.createElement("div");
+    zeilen.className = "kampf-zeilen";
+    leiste.append(zielInfo, zeilen);
+
+    const aktionen = document.createElement("div");
+    aktionen.className = "kampf-aktionen";
+    const knoepfe = {} as Record<KnopfArt, HTMLButtonElement>;
+    const knopf = (art: KnopfArt, zeichen: string, wort: string, taste: string, tun: () => void) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = `knopf kampf-knopf k-${art}`;
+      b.innerHTML = `<span class="zeichen" aria-hidden="true">${zeichen}</span><span class="wort">${wort}</span><span class="taste" aria-hidden="true">${taste}</span>`;
+      b.addEventListener("click", () => {
+        b.blur();
+        if (!b.disabled && !laeuft) tun();
+      });
+      knoepfe[art] = b;
+      aktionen.append(b);
+    };
+    knopf("schiessen", "🏹", "Schießen", "F", () => aktion({ art: "schiessen", ziel }));
+    knopf("angreifen", "⚔️", "Angreifen", "A", () => aktion({ art: "angreifen", ziel }));
+    knopf("zaubern", "✨", "Zaubern", "Z", () => zauberWahl());
+    knopf("benutzen", "🧪", "Benutzen", "B", () => benutzenWahl());
+    knopf("abwehren", "🛡️", "Abwehren", "V", () => aktion({ art: "abwehren" }));
+    knopf("fliehen", "🏃", "Fliehen", "X", () => aktion({ art: "fliehen" }));
+    knopf("schnell", "⏩", "Schnell", "Q", () => spiele(schnellkampf(k, s, ziel)));
+    knoepfe.schiessen.classList.add("haupt");
+
+    const portraets = portraetLeiste(app, { beiAntippen: () => {} });
+    portraets.el.classList.add("kampf-portraets");
+    el.classList.toggle("tastenhilfe", app.einstellungen.tastenhilfe);
+    el.append(sichtBox, leiste, aktionen, portraets.el);
+
+    // ── Monster-Anzeige (folgt den Ereignissen, damit Effekte am richtigen Ort spielen) ──
+    const anzeige = new Map<number, Anzeige>();
+    for (const m of k.monster) {
+      const def = MONSTER[m.def]!;
+      anzeige.set(m.nr, { bild: def.bild, toenung: def.toenung, entfernung: m.entfernung, spalte: m.spalte, blinkt: false, deckkraft: 1 });
+    }
+    const sicht = sichtfeld(s, aktuelleKarte(s));
+    const zeichne = () => {
+      const bilder: MonsterImBild[] = [];
+      for (const a of anzeige.values()) {
+        if (a.entfernung > 3) continue;
+        bilder.push({ bild: a.bild, toenung: a.toenung, entfernung: a.entfernung as 1 | 2 | 3, spalte: a.spalte, blinkt: a.blinkt, deckkraft: a.deckkraft });
+      }
+      sf.renderer.zeichne(sicht, bilder);
+      zeigeZiel();
+    };
+    const rechteck = (nr: number): Rechteck | undefined => {
+      const a = anzeige.get(nr);
+      return a && a.entfernung <= 3 ? monsterRechteck(a.entfernung as 1 | 2 | 3, a.spalte) : undefined;
+    };
+
+    // ── Ziel ────────────────────────────────────────────────────────
+    let ziel: number | undefined = waehleZiel(k, undefined)?.nr;
+    const zeigeZiel = () => {
+      const m = ziel === undefined ? undefined : k.monster[ziel];
+      const r = ziel === undefined ? undefined : rechteck(ziel);
+      if (!m || m.tot || !r || k.ergebnis) {
+        zielMarke.hidden = true;
+        zielInfo.textContent = "";
+        return;
+      }
+      const c = sf.renderer.canvas.getBoundingClientRect();
+      const b = sichtBox.getBoundingClientRect();
+      const fx = c.width / BREITE, fy = c.height / HOEHE;
+      zielMarke.hidden = false;
+      zielMarke.style.left = `${c.left - b.left + (r.x + r.w / 2) * fx}px`;
+      zielMarke.style.top = `${c.top - b.top + r.y * fy}px`;
+      zielInfo.innerHTML = `<span>Ziel: <b>${MONSTER[m.def]!.name}</b></span><span class="kampf-ziel-lp">❤ ${Math.max(0, m.lp)}/${m.maxLp}</span>`;
+    };
+    const pruefeZiel = () => {
+      const m = ziel === undefined ? undefined : k.monster[ziel];
+      if (!m || m.tot || m.entfernung > 3) ziel = waehleZiel(k, undefined)?.nr;
+    };
+
+    // ── Meldungen ───────────────────────────────────────────────────
+    const verlauf: string[] = [];
+    const meldung = (text: string) => {
+      verlauf.push(text);
+      zeilen.replaceChildren(
+        ...verlauf.slice(-2).map((t, i, a) => {
+          const p = document.createElement("p");
+          p.textContent = t;
+          if (i === a.length - 1) p.className = "neu";
+          return p;
+        }),
+      );
+    };
+
+    // ── Abspielen (Antippen → Effekte überspringen) ─────────────────
+    let laeuft = false;
+    let eilig = false;
+    let wecken: (() => void) | null = null;
+    const warte = (ms: number) =>
+      eilig || !aktiv
+        ? Promise.resolve()
+        : new Promise<void>((fertigWarten) => {
+            const los = () => {
+              window.clearTimeout(t);
+              wecken = null;
+              fertigWarten();
+            };
+            const t = window.setTimeout(los, ms);
+            wecken = los;
+          });
+    const effekt = (p: () => Promise<void>) => (eilig || !aktiv ? Promise.resolve() : p());
+    const ueberspringen = () => {
+      eilig = true;
+      sf.effekte.ueberspringen();
+      wecken?.();
+    };
+
+    const blinke = async (nr: number, p: () => Promise<void>) => {
+      const a = anzeige.get(nr);
+      if (a) a.blinkt = true;
+      zeichne();
+      await effekt(p);
+      if (a) a.blinkt = false;
+      zeichne();
+    };
+
+    const spieleEreignis = async (e: KampfEreignis) => {
+      if ("text" in e) meldung(e.text);
+      switch (e.art) {
+        case "runde":
+          return;
+        case "nahkampf":
+        case "schuss": {
+          const r = rechteck(e.ziel);
+          if (!r) return;
+          if (e.art === "schuss") await effekt(() => sf.effekte.schuss(e.geschoss, r));
+          else ton.spiele("hieb");
+          const tod = MONSTER[k.monster[e.ziel]!.def]!.tod;
+          if (e.treffer) await blinke(e.ziel, () => sf.effekte.treffer(r, tod, e.schaden, e.krit));
+          else await effekt(() => sf.effekte.daneben(r));
+          return;
+        }
+        case "zauber":
+          await effekt(() => sf.effekte.zauber(e.effekt, e.ziele.length === 1 ? rechteck(e.ziele[0]!) : undefined));
+          portraets.aktualisiere();
+          return;
+        case "zauberTreffer": {
+          const r = rechteck(e.ziel);
+          if (r) await blinke(e.ziel, () => sf.effekte.treffer(r, MONSTER[k.monster[e.ziel]!.def]!.tod, e.schaden, false));
+          return;
+        }
+        case "monsterAngriff":
+          if (e.treffer) await effekt(() => sf.effekte.heldGetroffen(e.schaden));
+          else ton.spiele("daneben");
+          portraets.aktualisiere();
+          await warte(TEXT_MS / 2);
+          return;
+        case "bewegung": {
+          const a = anzeige.get(e.monster);
+          if (a) Object.assign(a, { entfernung: e.entfernung, spalte: e.spalte });
+          zeichne();
+          await warte(SCHRITT_MS);
+          return;
+        }
+        case "monsterTod": {
+          // Monster bleibt bis zum Ende des Effekts im Bild: sackt zusammen & verblasst
+          const r = rechteck(e.monster);
+          const a = anzeige.get(e.monster);
+          const verblasse = (d: number) => {
+            if (!a) return;
+            a.deckkraft = d;
+            zeichne();
+          };
+          if (r && e.endgegner) {
+            await effekt(() => sf.effekte.endgegner(r));
+            for (let d = 0.9; d > 0 && !eilig && aktiv; d -= 0.1) {
+              verblasse(d);
+              await warte(ENDGEGNER_BLENDE_MS / 10);
+            }
+          } else if (r) await effekt(() => sf.effekte.tod(r, e.tod, verblasse));
+          anzeige.delete(e.monster);
+          zeichne();
+          return;
+        }
+        case "heldWirkung":
+          if (e.lp) ton.spiele("heilen");
+          portraets.aktualisiere();
+          await warte(TEXT_MS);
+          return;
+        case "ende":
+          return;
+        default:
+          portraets.aktualisiere();
+          await warte(TEXT_MS);
+      }
+    };
+
+    const spiele = async (ev: KampfEreignis[]) => {
+      if (laeuft) return;
+      laeuft = true;
+      eilig = false;
+      portraets.setzeAktiv(null);
+      sperreKnoepfe();
+      for (const e of ev) {
+        if (!aktiv) return;
+        await spieleEreignis(e);
+      }
+      laeuft = false;
+      if (!aktiv) return;
+      if (k.ergebnis) await abschluss();
+      else bereit();
+    };
+
+    // ── Held am Zug ─────────────────────────────────────────────────
+    const sperreKnoepfe = () => {
+      for (const b of Object.values(knoepfe)) b.disabled = true;
+    };
+    const bereit = () => {
+      pruefeZiel();
+      for (const m of k.monster) {
+        const a = anzeige.get(m.nr);
+        if (!a) continue;
+        if (m.tot) anzeige.delete(m.nr);
+        else Object.assign(a, { entfernung: m.entfernung, spalte: m.spalte });
+      }
+      zeichne();
+      portraets.aktualisiere();
+      const i = aktiverHeld(k, s);
+      portraets.setzeAktiv(i);
+      if (i === null) return;
+      for (const [art, b] of Object.entries(knoepfe) as [KnopfArt, HTMLButtonElement][]) {
+        const p = kannAktion(k, s, art);
+        b.disabled = !p.ok;
+        b.title = p.ok ? "" : p.grund;
+      }
+      meldung(`${s.gruppe[i]!.name} ist dran.`);
+    };
+
+    const aktion = (a: HeldAktion) => {
+      const ev = handle(k, s, a);
+      if (ev.length === 0) {
+        ton.spiele("falsch");
+        return;
+      }
+      void spiele(ev);
+    };
+
+    // ── Zaubern: Zauber → ggf. Ziel-Held ────────────────────────────
+    const heldWahl = (titel: string, grund: (i: number) => string | null, dann: (i: number) => void) => {
+      app.dialog((d, schliessen) => {
+        d.classList.add("kampf-dialog");
+        const h2 = document.createElement("h2");
+        h2.textContent = titel;
+        const liste = document.createElement("div");
+        liste.className = "kampf-liste";
+        s.gruppe.forEach((h, i) => {
+          const g = grund(i);
+          liste.append(
+            eintrag(`${h.name}`, `❤ ${Math.max(0, h.lp)}`, g, () => {
+              schliessen();
+              dann(i);
+            }),
+          );
+        });
+        d.append(h2, liste, zurueckReihe(schliessen));
+      });
+    };
+
+    const zauberWahl = () => {
+      const i = aktiverHeld(k, s);
+      if (i === null) return;
+      const h = s.gruppe[i]!;
+      app.dialog((d, schliessen) => {
+        d.classList.add("kampf-dialog");
+        const h2 = document.createElement("h2");
+        h2.textContent = `${h.name} zaubert – ${h.zp} ZP`;
+        const liste = document.createElement("div");
+        liste.className = "kampf-liste";
+        for (const id of h.zauber) {
+          const def = ZAUBER[id];
+          if (!def) continue;
+          // Ziel-Held wird erst danach gewählt → hier nur Zauber selbst prüfen
+          const grund = def.ziel === "held" ? pruefeOhneZiel(i, id) : zauberGrund(k, s, i, id);
+          const kosten = `${def.zp} ZP${def.edelsteine ? ` · ${def.edelsteine} 💎` : ""}`;
+          liste.append(
+            eintrag(def.name, kosten, grund, () => {
+              schliessen();
+              if (def.ziel !== "held") return aktion({ art: "zaubern", zauber: id, ziel });
+              heldWahl(`${def.name}: Wen?`, (j) => zielGrund(s, def, j), (j) => aktion({ art: "zaubern", zauber: id, ziel, zielHeld: j }));
+            }, def.text),
+          );
+        }
+        d.append(h2, liste, zurueckReihe(schliessen));
+      });
+    };
+    const pruefeOhneZiel = (i: number, id: string): string | null => {
+      const p = kannZaubern(s, i, id, "kampf");
+      return p.ok ? null : p.grund;
+    };
+
+    // ── Benutzen: Trank (für wen?) oder Schriftrolle ────────────────
+    const benutzenWahl = () => {
+      const i = aktiverHeld(k, s);
+      if (i === null) return;
+      const h = s.gruppe[i]!;
+      app.dialog((d, schliessen) => {
+        d.classList.add("kampf-dialog");
+        const h2 = document.createElement("h2");
+        h2.textContent = `${h.name} benutzt …`;
+        const liste = document.createElement("div");
+        liste.className = "kampf-liste";
+        h.inventar.forEach((g, nr) => {
+          const art = benutzbarImKampf(g.def);
+          if (!art) return;
+          const rolle = art === "rolle" ? ZAUBER[GEGENSTAENDE[g.def]!.rolle!.zauber]! : null;
+          const braucht = art === "trank" || rolle?.ziel === "held";
+          const grund = braucht ? null : benutzenGrund(k, s, i, nr);
+          const info = rolle ? "einmal wirken" : (GEGENSTAENDE[g.def]?.beschreibung ?? "");
+          liste.append(
+            eintrag(gegenstandName(g), info, grund, () => {
+              schliessen();
+              if (!braucht) return aktion({ art: "benutzen", inventar: nr, ziel });
+              heldWahl("Für wen?", (j) => benutzenGrund(k, s, i, nr, j), (j) => aktion({ art: "benutzen", inventar: nr, ziel, zielHeld: j }));
+            }),
+          );
+        });
+        d.append(h2, liste, zurueckReihe(schliessen));
+      });
+    };
+
+    // ── Ende: Beute → Fund → fertig ─────────────────────────────────
+    const abschluss = async () => {
+      sperreKnoepfe();
+      portraets.setzeAktiv(null);
+      portraets.aktualisiere();
+      zielMarke.hidden = true;
+      zielInfo.textContent = "";
+      const ergebnis = k.ergebnis!;
+      if (ergebnis !== "sieg") {
+        app.speichern();
+        eilig = false;
+        await warte(ENDE_MS);
+        if (aktiv) fertig(ergebnis);
+        return;
+      }
+      const beute: Beute[] = k.monster.map((m) => ({ tabelle: MONSTER[m.def]!.beute, anzahl: 1 }));
+      const fund = wuerfleBeute(s, beute, kampf.ebene);
+      app.speichern();
+      eilig = false;
+      await warte(TEXT_MS);
+      if (fund.gold || fund.edelsteine || fund.gegenstaende.length) await effekt(() => sf.effekte.beute());
+      if (aktiv) zeigeFund(app, fund, () => fertig("sieg"));
+    };
+
+    // ── Eingaben ────────────────────────────────────────────────────
+    sichtBox.addEventListener("pointerdown", (ev) => {
+      if (laeuft) {
+        ueberspringen();
+        return;
+      }
+      const p = sf.zuCanvas(ev.clientX, ev.clientY);
+      const treffer = [...anzeige.entries()]
+        .filter(([nr, a]) => a.entfernung <= 3 && !k.monster[nr]!.tot)
+        .sort(([, a], [, b]) => a.entfernung - b.entfernung)
+        .find(([nr]) => {
+          const r = rechteck(nr)!;
+          return p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
+        });
+      if (!treffer) return;
+      ziel = treffer[0];
+      ton.spiele("klick");
+      zeigeZiel();
+    });
+    const TASTEN: Record<string, KnopfArt> = { f: "schiessen", a: "angreifen", z: "zaubern", b: "benutzen", v: "abwehren", x: "fliehen", q: "schnell" };
+    const taste = (ev: KeyboardEvent) => {
+      if (ev.repeat || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (laeuft && (ev.key === " " || ev.key === "Enter")) {
+        ueberspringen();
+        return;
+      }
+      if (document.querySelector(".dialog-huelle")) return;
+      if (ev.key === "Tab") {
+        // Ziel wechseln
+        ev.preventDefault();
+        const sichtbar = k.monster.filter((m) => !m.tot && m.entfernung <= 3);
+        const pos = sichtbar.findIndex((m) => m.nr === ziel);
+        ziel = sichtbar[(pos + 1) % Math.max(1, sichtbar.length)]?.nr;
+        zeigeZiel();
+        return;
+      }
+      const art = TASTEN[ev.key.toLowerCase()];
+      if (art) knoepfe[art].click();
+    };
+    window.addEventListener("keydown", taste);
+    const beobachter = new ResizeObserver(() => zeigeZiel());
+    beobachter.observe(sichtBox);
+
+    // ── Start ───────────────────────────────────────────────────────
+    sperreKnoepfe();
+    void sf.renderer.lade(sicht.satz).then(() => {
+      if (aktiv) zeichne();
+    });
+    zeichne();
+    const anzahl = k.monster.length;
+    meldung(kampf.endgegner ? "Morvan stellt sich euch in den Weg!" : anzahl === 1 ? "Ein Monster greift an!" : `${anzahl} Monster greifen an!`);
+    void spiele(weiter(k, s));
+
+    return () => {
+      aktiv = false;
+      wecken?.();
+      window.removeEventListener("keydown", taste);
+      beobachter.disconnect();
+      sf.effekte.zerstoere();
+    };
+  });
+}
+
+/** Listeneintrag im Dialog: Name, kurze Info, ggf. Grund rot (V18: Gründe sichtbar). */
+export function eintrag(name: string, info: string, grund: string | null, tun: () => void, erklaerung?: string): HTMLElement {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "knopf kampf-eintrag";
+  b.disabled = !!grund;
+  const kopf = document.createElement("span");
+  kopf.className = "kampf-eintrag-kopf";
+  const n = document.createElement("b");
+  n.textContent = name;
+  const i = document.createElement("span");
+  i.className = "kampf-eintrag-info";
+  i.textContent = info;
+  kopf.append(n, i);
+  b.append(kopf);
+  if (grund || erklaerung) {
+    const g = document.createElement("span");
+    g.className = grund ? "kampf-eintrag-grund" : "kampf-eintrag-text";
+    g.textContent = grund ?? erklaerung!;
+    b.append(g);
+  }
+  b.addEventListener("click", () => {
+    if (!b.disabled) tun();
+  });
+  return b;
+}
+
+export function zurueckReihe(schliessen: () => void): HTMLElement {
+  const reihe = document.createElement("div");
+  reihe.className = "knopfreihe";
+  const z = document.createElement("button");
+  z.type = "button";
+  z.className = "knopf";
+  z.textContent = "Zurück";
+  z.addEventListener("click", schliessen);
+  reihe.append(z);
+  return reihe;
+}

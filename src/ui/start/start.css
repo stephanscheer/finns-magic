@@ -1,0 +1,147 @@
+/* Startbildschirm: Titelbild oben, 3 Plätze (quer nebeneinander, hochkant untereinander); scrollt bei Bedarf. */
+.start {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: var(--abstand);
+  padding: var(--abstand);
+  padding-bottom: max(var(--abstand), env(safe-area-inset-bottom));
+}
+.st-kopf { position: relative; flex: none; }
+.st-titelbild { width: 100%; height: clamp(110px, 32dvh, 340px); }
+.st-titelbild img { object-position: center 35%; }
+.st-name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  margin: 0;
+  text-align: center;
+  color: var(--gold);
+  font-size: clamp(28px, min(7dvh, 11vw), 64px);
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 0 #000, 0 0 18px rgba(0, 0, 0, 0.9), 0 0 4px #000;
+}
+.st-warnung {
+  margin: 0;
+  padding: 8px 14px;
+  border: 2px solid var(--schlecht);
+  border-radius: 10px;
+  background: rgba(224, 96, 72, 0.15);
+}
+
+.st-plaetze { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--abstand); }
+.st-platz {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: var(--abstand);
+  border: 2px solid var(--rand);
+  border-radius: 14px;
+  background: linear-gradient(var(--stein-hell), var(--stein));
+}
+.st-platz h2 { margin: 0; font-size: 1.1em; color: var(--gold); }
+.st-gruppe { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.st-gruppe.leer { display: none; }
+.st-mini { aspect-ratio: 1; border-width: 1px; border-radius: 8px; }
+.st-info { margin: 0; flex: 1; color: var(--pergament-dunkel); }
+.st-info.fehler { color: var(--schlecht); font-weight: 700; }
+.st-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; }
+.st-knoepfe .knopf { flex: 1 1 auto; }
+
+.st-fuss { display: flex; justify-content: center; padding: 4px 0; }
+.st-eltern {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 16px;
+  color: var(--pergament-dunkel);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.dialog.st-frage p { margin-top: 0; }
+
+/* Schwierigkeit */
+.st-auswahl {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--abstand);
+  padding: var(--abstand);
+  padding-bottom: max(var(--abstand), env(safe-area-inset-bottom));
+}
+.st-auswahl h2 { margin: 0; text-align: center; color: var(--gold); }
+.st-stufen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--abstand); }
+.st-stufe {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 160px;
+  padding: var(--abstand);
+  text-align: center;
+}
+.st-stufe strong { font-size: 1.4em; color: var(--gold); }
+.st-leicht { border-color: var(--gut); }
+.st-schwer { border-color: var(--schlecht); }
+
+/* Helden-Vorstellung */
+.st-helden {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--abstand);
+  padding: var(--abstand);
+  padding-bottom: max(var(--abstand), env(safe-area-inset-bottom));
+}
+.st-heldenliste {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--abstand);
+  align-content: start;
+}
+.st-held {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: var(--abstand);
+  border: 2px solid var(--rand);
+  border-radius: 14px;
+  background: linear-gradient(var(--stein-hell), var(--stein));
+  text-align: center;
+}
+.st-portraet { width: 100%; aspect-ratio: 4 / 3; }
+.st-held h3 { margin: 4px 0 0; color: var(--gold); }
+.st-klasse { color: var(--pergament-dunkel); font-size: 0.9em; }
+.st-held p { margin: 0; }
+.st-heldenknoepfe { margin-top: 0; justify-content: space-between; }
+
+/* Hochkant & schmal: untereinander */
+@media (orientation: portrait), (max-width: 760px) {
+  .st-plaetze { grid-template-columns: minmax(0, 1fr); }
+  .st-gruppe { grid-template-columns: repeat(4, minmax(0, 72px)); }
+  .st-stufen { grid-template-columns: minmax(0, 1fr); }
+  .st-stufe { min-height: 0; }
+  .st-heldenliste { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* niedrige Querformat-Höhen (Fire 7, Handy quer) */
+@media (max-height: 560px) and (orientation: landscape) {
+  .st-titelbild { height: clamp(80px, 24dvh, 160px); }
+  .st-name { font-size: clamp(26px, 8dvh, 44px); bottom: 4px; }
+  .st-platz { padding: 8px; gap: 6px; }
+  .st-gruppe { grid-template-columns: repeat(4, minmax(0, 44px)); }
+  .st-stufe { min-height: 0; }
+  .st-held { padding: 8px; }
+  .st-portraet { aspect-ratio: 16 / 10; }
+  .st-held p { font-size: 0.9em; line-height: 1.3; }
+}

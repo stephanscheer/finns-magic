@@ -1,5 +1,512 @@
+import type { Folge, KampfStart, Meldung, Pos, Richtung } from "../../typen";
 import type { App } from "../app";
-import { nichtUmgesetzt } from "../nicht-umgesetzt";
+import { erzeugeSichtfenster } from "../../ansicht/sichtfenster";
+import { aktuelleKarte, gruppeBesiegt, gruppeImTempel } from "../../engine/spiel";
+import { bewege, type Bewegung, type Schrittergebnis } from "../../engine/welt/bewegung";
+import { hinweisVorne, raetselGeloest, raste, RAST_PROVIANT, untersuche } from "../../engine/welt/ereignisse";
+import { pruefeFalle, schlossLage, versuche, type Verschluss } from "../../engine/welt/schloss";
+import { markiereGesehen, sichtfeld } from "../../engine/welt/sicht";
+import { ton } from "../../ton/ton";
+import { zeigeEnde } from "../ende/ende";
+import { zeigeFund } from "../fund/fund";
+import { zeigeGeschichte } from "../geschichte/geschichte";
+import { zeigeHeldBogen } from "../held/heldbogen";
+import { zeigeKampf } from "../kampf/kampf";
+import { zeigeAutomap } from "../karte/automap";
+import { portraetLeiste } from "../portraets";
+import { zeigeRaetsel } from "../raetsel/raetsel";
+import { zeigeGebaeude } from "../stadt/gebaeude";
+import { deutscheStimme, vorlesenAnbieten, Vorleser, zerlegeSaetze } from "../vorlesen";
+import { zeigeZauberErkundung } from "../zauber/zaubermenue";
+import "./erkundung.css";
+
+/** Noch abzuarbeitende Folgen (überlebt Bildschirmwechsel zu Kampf, Laden, Rätsel …). */
+let warteschlange: Folge[] = [];
+/** Zelle vor dem letzten Schritt: Laden verlassen, Rätsel ungelöst, Flucht → dorthin zurück. */
+let vorigePos: Pos | null = null;
+
+const RICHTUNG_NAME: Record<Richtung, string> = { N: "Norden", O: "Osten", S: "Süden", W: "Westen" };
+const MELDUNG_MS = 6000;
+
+function knopf(text: string, klasse = ""): HTMLButtonElement {
+  const k = document.createElement("button");
+  k.type = "button";
+  k.className = `knopf ${klasse}`.trim();
+  k.textContent = text;
+  return k;
+}
+
+/** Gruppe einen Schritt zurück auf die vorige Zelle (gleiche Karte). */
+function zurueckSchritt(app: App): void {
+  const s = app.spiel!;
+  if (vorigePos && vorigePos.karte === s.pos.karte) s.pos = { ...vorigePos };
+  vorigePos = null;
+}
+
+/** Ganze Gruppe besiegt → Tempel (V15), Meldungen als Textfenster. */
+function niederlage(app: App): void {
+  const meldungen = gruppeImTempel(app.spiel!);
+  warteschlange = [{ art: "text", text: meldungen.map((m) => m.text) }];
+  vorigePos = null;
+  app.speichern();
+  zeigeErkundung(app);
+}
+
+function starteKampf(app: App, kampf: KampfStart): void {
+  const s = app.spiel!;
+  // Reload im Kampf → identischer Ablauf ab Kampfstart (V11)
+  s.rng = kampf.rng;
+  zeigeKampf(app, kampf, (ergebnis) => {
+    if (ergebnis === "niederlage") {
+      niederlage(app);
+      return;
+    }
+    if (ergebnis === "flucht") {
+      warteschlange = [];
+      zurueckSchritt(app);
+    }
+    app.speichern();
+    zeigeErkundung(app);
+  });
+}
+
+/** Textfenster; ab 40 Wörtern mit Vorlesen (V35). */
+function textDialog(app: App, text: string[], dann: () => void): void {
+  app.dialog((d, schliessen) => {
+    d.classList.add("erk-dialog");
+    const inhalt = document.createElement("div");
+    inhalt.className = "erk-dialog-text";
+    const satzEls: HTMLElement[] = [];
+    for (const absatz of text) {
+      const p = document.createElement("p");
+      for (const satz of zerlegeSaetze(absatz)) {
+        const span = document.createElement("span");
+        span.className = "erk-satz";
+        span.textContent = satz;
+        satzEls.push(span);
+        p.append(span, " ");
+      }
+      inhalt.append(p);
+    }
+    const vorlesen = knopf("🔊 Vorlesen");
+    vorlesen.hidden = true;
+    const weiter = knopf("Weiter", "haupt");
+    const reihe = document.createElement("div");
+    reihe.className = "knopfreihe";
+    reihe.append(vorlesen, weiter);
+    d.append(inhalt, reihe);
+
+    let vorleser: Vorleser | null = null;
+    const markiere = (i: number | null) => satzEls.forEach((el, j) => el.classList.toggle("laeuft", j === i));
+    vorlesen.addEventListener("click", () => {
+      if (!vorleser) return;
+      if (vorleser.laeuft) {
+        vorleser.stopp();
+        return;
+      }
+      vorlesen.textContent = "■ Stopp";
+      vorleser.lies(
+        satzEls.map((el) => el.textContent ?? ""),
+        0,
+        (i) => markiere(i),
+        () => {
+          markiere(null);
+          vorlesen.textContent = "🔊 Vorlesen";
+        },
+      );
+    });
+    if (app.einstellungen.vorlesen) {
+      void deutscheStimme().then((stimme) => {
+        if (!stimme || !d.isConnected || !vorlesenAnbieten(text, app.einstellungen.vorlesen, true)) return;
+        vorleser = new Vorleser(stimme);
+        vorlesen.hidden = false;
+      });
+    }
+
+    let fertig = false;
+    const los = () => {
+      if (fertig) return;
+      fertig = true;
+      schliessen();
+      dann();
+    };
+    weiter.addEventListener("click", los);
+    const taste = (ev: KeyboardEvent) => {
+      if (ev.key === "Enter" || ev.key === " " || ev.key === "Escape") {
+        ev.preventDefault();
+        los();
+      }
+    };
+    window.addEventListener("keydown", taste);
+    weiter.focus({ preventScroll: true });
+    return () => {
+      vorleser?.stopp();
+      window.removeEventListener("keydown", taste);
+    };
+  });
+}
 
 /** Hauptbildschirm: Sichtfenster, Steuerkreuz, Tastatur, Porträts, Aktionen. Erwartet app.spiel ≠ null. */
-export function zeigeErkundung(_app: App): void { nichtUmgesetzt("zeigeErkundung"); }
+export function zeigeErkundung(app: App): void {
+  const s = app.spiel!;
+  if (s.kampf) {
+    starteKampf(app, s.kampf);
+    return;
+  }
+  app.zeige(aktuelleKarte(s).def.name, (el) => {
+    el.classList.add("erkundung");
+    el.classList.toggle("tastenhilfe", app.einstellungen.tastenhilfe);
+
+    // ── Aufbau ──────────────────────────────────────────────────────
+    const sf = erzeugeSichtfenster();
+    const sichtBox = document.createElement("div");
+    sichtBox.className = "erk-sicht";
+    const meldungEl = document.createElement("div");
+    meldungEl.className = "erk-meldung";
+    meldungEl.setAttribute("aria-live", "polite");
+    sichtBox.append(sf.el, meldungEl);
+
+    const steuer = document.createElement("div");
+    steuer.className = "erk-steuer";
+    const kopf = document.createElement("div");
+    kopf.className = "erk-kopf";
+    const kompass = document.createElement("div");
+    kompass.className = "erk-kompass";
+    const status = document.createElement("div");
+    status.className = "erk-status";
+    kopf.append(kompass, status);
+
+    const steuerKnopf = (zeichen: string, name: string, taste: string, klasse: string, tun: () => void) => {
+      const k = document.createElement("button");
+      k.type = "button";
+      k.className = `knopf ${klasse}`;
+      k.setAttribute("aria-label", name);
+      k.innerHTML = `<span class="zeichen" aria-hidden="true">${zeichen}</span><span class="taste" aria-hidden="true">${taste}</span>`;
+      k.addEventListener("click", () => {
+        k.blur();
+        tun();
+      });
+      return k;
+    };
+    const kreuz = document.createElement("div");
+    kreuz.className = "erk-kreuz";
+    kreuz.append(
+      steuerKnopf("↶", "Nach links drehen", "←", "kreuz", () => gehe("links")),
+      steuerKnopf("↑", "Vorwärts", "W", "kreuz", () => gehe("vor")),
+      steuerKnopf("↷", "Nach rechts drehen", "→", "kreuz", () => gehe("rechts")),
+      steuerKnopf("←", "Schritt nach links", "A", "kreuz", () => gehe("seitLinks")),
+      steuerKnopf("↓", "Zurück", "S", "kreuz", () => gehe("zurueck")),
+      steuerKnopf("→", "Schritt nach rechts", "D", "kreuz", () => gehe("seitRechts")),
+    );
+
+    const aktionKnopf = (zeichen: string, wort: string, taste: string, tun: () => void) => {
+      const k = steuerKnopf(zeichen, wort, taste, "aktion", tun);
+      const w = document.createElement("span");
+      w.className = "wort";
+      w.textContent = wort;
+      k.insertBefore(w, k.lastChild);
+      return k;
+    };
+    const aktionen = document.createElement("div");
+    aktionen.className = "erk-aktionen";
+    aktionen.append(
+      aktionKnopf("✋", "Untersuchen", "␣", () => untersuchen()),
+      aktionKnopf("🗺️", "Karte", "M", () => karteZeigen()),
+      aktionKnopf("✨", "Zaubern", "C", () => zaubern()),
+      aktionKnopf("⛺", "Rast", "R", () => rastFragen()),
+    );
+    steuer.append(kopf, kreuz, aktionen);
+
+    const portraets = portraetLeiste(app);
+    portraets.el.classList.add("erk-portraets");
+    el.append(sichtBox, steuer, portraets.el);
+
+    // ── Anzeige ─────────────────────────────────────────────────────
+    let meldungTimer = 0;
+    const zeigeMeldungen = (texte: string[]) => {
+      window.clearTimeout(meldungTimer);
+      meldungEl.replaceChildren(
+        ...texte.slice(-3).map((t) => {
+          const p = document.createElement("p");
+          p.textContent = t;
+          return p;
+        }),
+      );
+      meldungEl.classList.toggle("sichtbar", texte.length > 0);
+      if (texte.length) meldungTimer = window.setTimeout(() => meldungEl.classList.remove("sichtbar"), MELDUNG_MS);
+    };
+
+    const aktualisiere = () => {
+      const k = aktuelleKarte(s);
+      markiereGesehen(s, k);
+      sf.renderer.zeichne(sichtfeld(s, k));
+      app.setzeTitel(k.def.name);
+      kompass.innerHTML = `<span class="erk-kompass-pfeil" aria-hidden="true">▲</span><b>${s.pos.blick}</b>`;
+      kompass.setAttribute("aria-label", `Blick nach ${RICHTUNG_NAME[s.pos.blick]}`);
+      status.innerHTML =
+        `<span title="Gold">💰 ${s.gold}</span><span title="Edelsteine">💎 ${s.edelsteine}</span>` +
+        `<span title="Proviant">🍞 ${s.proviant}</span>${s.licht > 0 ? `<span title="Licht">☀ ${s.licht}</span>` : ""}`;
+      portraets.aktualisiere();
+    };
+
+    /** Ein Dialog liegt über der Erkundung oder der Bildschirm ist weg → keine Eingaben. */
+    const gesperrt = () => !el.isConnected || !!app.inhalt.querySelector(".dialog-huelle");
+
+    /** Externen Bildschirm/Dialog aufrufen; danach Erkundung fortsetzen bzw. neu aufbauen. */
+    const extern = (start: (fertig: () => void) => void) => {
+      start(() => {
+        if (el.isConnected) {
+          aktualisiere();
+          weiter();
+        } else {
+          zeigeErkundung(app);
+        }
+      });
+    };
+
+    // ── Folgen abarbeiten ───────────────────────────────────────────
+    const weiter = (): void => {
+      const f = warteschlange.shift();
+      if (!f) return;
+      switch (f.art) {
+        case "text":
+          textDialog(app, f.text, weiter);
+          return;
+        case "geschichte":
+          extern((fertig) => zeigeGeschichte(app, aktuelleKarte(s).def.name, f.folien, fertig));
+          return;
+        case "kampf":
+          starteKampf(app, f.kampf);
+          return;
+        case "fund":
+          extern((fertig) => zeigeFund(app, f.fund, fertig));
+          return;
+        case "truhe":
+          schlossDialog({ art: "truhe", zelle: f.zelle, index: f.index });
+          return;
+        case "tuerZu":
+          schlossDialog({ art: "tuer", zelle: f.zelle, index: f.index });
+          return;
+        case "laden":
+          extern((fertig) =>
+            zeigeGebaeude(app, f.gebaeude, () => {
+              zurueckSchritt(app);
+              app.speichern();
+              fertig();
+            }),
+          );
+          return;
+        case "raetsel": {
+          const e = aktuelleKarte(s).ereignisse[f.zelle]![f.index]!;
+          if (e.art !== "raetsel") throw new Error(`kein Rätsel bei ${f.zelle}#${f.index}`);
+          extern((fertig) =>
+            zeigeRaetsel(app, e.raetsel, (geloest) => {
+              if (geloest) {
+                const fund = raetselGeloest(s, f.zelle, f.index);
+                if (fund) warteschlange.unshift({ art: "fund", fund });
+              } else {
+                zurueckSchritt(app);
+              }
+              app.speichern();
+              fertig();
+            }),
+          );
+          return;
+        }
+        case "ende":
+          warteschlange = [];
+          s.beendet = true;
+          app.speichern();
+          zeigeEnde(app);
+          return;
+      }
+    };
+
+    /** Meldungen & Geräusche zeigen, Autosave (V11), Folgen einreihen. */
+    const verarbeite = (r: Schrittergebnis, hinweis = false, vorher: string[] = []) => {
+      const geraeusche = new Set(r.meldungen.flatMap((m: Meldung) => (m.ton ? [m.ton] : [])));
+      for (const g of geraeusche) ton.spiele(g);
+      const texte = [...vorher, ...r.meldungen.map((m) => m.text).filter((t) => t)];
+      if (hinweis && !texte.length && !r.folgen.length) {
+        const h = hinweisVorne(s);
+        if (h) texte.push(h);
+      }
+      zeigeMeldungen(texte);
+      if (gruppeBesiegt(s)) {
+        niederlage(app);
+        return;
+      }
+      warteschlange.push(...r.folgen);
+      app.speichern();
+      aktualisiere();
+      weiter();
+    };
+
+    // ── Handlungen ──────────────────────────────────────────────────
+    /** `vorher`: Meldungen der Handlung davor (z. B. Tür aufgeschlossen), bleiben sichtbar */
+    const gehe = (b: Bewegung, vorher: string[] = []) => {
+      if (gesperrt()) return;
+      const vor = { ...s.pos };
+      const r = bewege(s, b);
+      if (s.pos.x !== vor.x || s.pos.y !== vor.y || s.pos.karte !== vor.karte) vorigePos = vor;
+      verarbeite(r, true, vorher);
+    };
+    const untersuchen = () => {
+      if (!gesperrt()) verarbeite(untersuche(s));
+    };
+    const karteZeigen = () => {
+      if (!gesperrt()) extern((fertig) => zeigeAutomap(app, fertig));
+    };
+    const zaubern = () => {
+      if (!gesperrt()) extern((fertig) => zeigeZauberErkundung(app, fertig));
+    };
+    const heldBogen = (i: number) => {
+      if (!gesperrt()) extern((fertig) => zeigeHeldBogen(app, i, fertig));
+    };
+
+    const rastFragen = () => {
+      if (gesperrt()) return;
+      app.dialog((d, schliessen) => {
+        d.classList.add("erk-dialog");
+        const p = document.createElement("p");
+        p.textContent =
+          s.proviant >= RAST_PROVIANT
+            ? `Rasten kostet ${RAST_PROVIANT} Proviant. Ihr habt ${s.proviant}.`
+            : "Ihr habt keinen Proviant. Im Gasthaus gibt es welchen.";
+        const reihe = document.createElement("div");
+        reihe.className = "knopfreihe";
+        const nein = knopf(s.proviant >= RAST_PROVIANT ? "Lieber nicht" : "Schade");
+        nein.addEventListener("click", schliessen);
+        reihe.append(nein);
+        if (s.proviant >= RAST_PROVIANT) {
+          const ja = knopf("Rasten", "haupt");
+          ja.addEventListener("click", () => {
+            schliessen();
+            verarbeite(raste(s));
+          });
+          reihe.append(ja);
+        }
+        d.append(p, reihe);
+        const taste = (ev: KeyboardEvent) => {
+          if (ev.key === "Escape") schliessen();
+        };
+        window.addEventListener("keydown", taste);
+        return () => window.removeEventListener("keydown", taste);
+      });
+    };
+
+    /** Truhe / verschlossene Tür: Schlüssel, Knacken, Zauber „Öffnen“, Aufbrechen, Falle entschärfen. */
+    const schlossDialog = (v: Verschluss) => {
+      const erste = v.art === "truhe" ? pruefeFalle(s, v) : [];
+      app.dialog((d, schliessen) => {
+        d.classList.add("erk-dialog", "erk-schloss");
+        let meldungen: Meldung[] = erste;
+        const taste = (ev: KeyboardEvent) => {
+          if (ev.key === "Escape") weg();
+        };
+        const weg = () => {
+          schliessen();
+          app.speichern();
+          weiter();
+        };
+        const zeichne = () => {
+          const lage = schlossLage(s, v);
+          const titel = document.createElement("h2");
+          titel.textContent = v.art === "truhe" ? "Eine Truhe" : "Verschlossene Tür";
+          const text = document.createElement("div");
+          text.className = "erk-dialog-text";
+          for (const t of lage.text) {
+            const p = document.createElement("p");
+            p.textContent = t;
+            text.append(p);
+          }
+          for (const m of meldungen) {
+            const p = document.createElement("p");
+            p.className = "erk-ergebnis";
+            p.textContent = m.text;
+            text.append(p);
+          }
+          const reihe = document.createElement("div");
+          reihe.className = "knopfreihe";
+          for (const opt of lage.optionen) {
+            const k = knopf(opt.text, opt.id === "oeffnen" || opt.id === "schluessel" ? "haupt" : "");
+            k.addEventListener("click", () => {
+              const r = versuche(s, v, opt);
+              for (const m of r.meldungen) if (m.ton) ton.spiele(m.ton);
+              portraets.aktualisiere();
+              app.speichern();
+              if (gruppeBesiegt(s)) {
+                schliessen();
+                niederlage(app);
+                return;
+              }
+              if (!r.offen) {
+                meldungen = r.meldungen;
+                zeichne();
+                return;
+              }
+              schliessen();
+              const texte = r.meldungen.map((m) => m.text);
+              if (r.fund) {
+                zeigeMeldungen(texte);
+                warteschlange.unshift({ art: "fund", fund: r.fund });
+                weiter();
+              } else {
+                // Tür ist offen → gleich hindurchgehen
+                gehe("vor", texte);
+              }
+            });
+            reihe.append(k);
+          }
+          const zurueck = knopf("Weggehen");
+          zurueck.addEventListener("click", weg);
+          reihe.append(zurueck);
+          d.replaceChildren(titel, text, reihe);
+        };
+        zeichne();
+        window.addEventListener("keydown", taste);
+        return () => window.removeEventListener("keydown", taste);
+      });
+    };
+
+    // ── Tastatur (SPEC §I ui Tastatur) ──────────────────────────────
+    const TASTEN: Record<string, () => void> = {
+      ArrowUp: () => gehe("vor"),
+      w: () => gehe("vor"),
+      ArrowDown: () => gehe("zurueck"),
+      s: () => gehe("zurueck"),
+      ArrowLeft: () => gehe("links"),
+      ArrowRight: () => gehe("rechts"),
+      a: () => gehe("seitLinks"),
+      d: () => gehe("seitRechts"),
+      " ": untersuchen,
+      m: karteZeigen,
+      c: zaubern,
+      r: rastFragen,
+      "1": () => heldBogen(0),
+      "2": () => heldBogen(1),
+      "3": () => heldBogen(2),
+      "4": () => heldBogen(3),
+    };
+    const taste = (ev: KeyboardEvent) => {
+      if (ev.repeat || ev.altKey || ev.ctrlKey || ev.metaKey || gesperrt()) return;
+      const tun = TASTEN[ev.key.length === 1 ? ev.key.toLowerCase() : ev.key];
+      if (!tun) return;
+      ev.preventDefault();
+      tun();
+    };
+    window.addEventListener("keydown", taste);
+
+    aktualisiere();
+    // Offene Folgen (nach Kampf, Laden, Rätsel …) erst nach dem Aufbau fortsetzen
+    queueMicrotask(() => {
+      if (el.isConnected && !gesperrt()) weiter();
+    });
+
+    return () => {
+      window.removeEventListener("keydown", taste);
+      window.clearTimeout(meldungTimer);
+      sf.effekte.zerstoere();
+    };
+  });
+}

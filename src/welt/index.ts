@@ -1,10 +1,116 @@
 import type { Folie, KarteDef, Pos } from "../typen";
+import { E1 } from "./karten/e1";
+import { E2 } from "./karten/e2";
+import { E3 } from "./karten/e3";
+import { STADT } from "./karten/stadt";
 
-/** Alle Karten (Stadt + E1–E3). Inhalt setzt Slice Inhalt. */
-export const KARTEN: Record<string, KarteDef> = {};
-/** Start eines neuen Spiels (Stadt) */
-export const START: Pos = { karte: "stadt", x: 1, y: 1, blick: "N" };
-/** Hier erwacht die Gruppe nach K.O. (V15) */
-export const TEMPEL: Pos = { karte: "stadt", x: 1, y: 1, blick: "N" };
-export const INTRO: Folie[] = [];
-export const ENDE: Folie[] = [];
+/** Alle Karten (Stadt + E1–E3). */
+export const KARTEN: Record<string, KarteDef> = {
+  stadt: STADT,
+  e1: E1,
+  e2: E2,
+  e3: E3,
+};
+/** Start eines neuen Spiels: Marktplatz, Blick zur Bürgermeisterin */
+export const START: Pos = { karte: "stadt", x: 7, y: 7, blick: "N" };
+/** Hier erwacht die Gruppe nach K.O. (V15): vor der Tempeltür */
+export const TEMPEL: Pos = { karte: "stadt", x: 6, y: 6, blick: "N" };
+
+export const INTRO: Folie[] = [
+  {
+    bild: "intro-1",
+    text: [
+      "Es war einmal das Land Dämmerau.",
+      "Mitten darin liegt die kleine Stadt Eschenfurt. Dort gibt es einen Marktplatz, einen Brunnen und bunte Häuser.",
+      "Auf dem höchsten Turm leuchtete der Sonnenkristall. Er schenkte der Stadt Licht und Wärme, Tag für Tag.",
+      "Die Leute in Eschenfurt waren fröhlich. Die Kinder spielten bis zum Abend im Garten.",
+    ],
+  },
+  {
+    bild: "intro-2",
+    text: [
+      "Doch eines Nachts kam Morvan, der Schattenmagier.",
+      "Er trug einen langen, dunklen Mantel. Seine Augen glühten wie Kohlen.",
+      "Mit einem Zauber holte er den Kristall vom Turm. Dann verschwand er in einer Wolke aus Rauch.",
+    ],
+  },
+  {
+    text: [
+      "Seitdem ist es in Eschenfurt immer dämmrig. Die Sonne kommt nicht mehr richtig hervor.",
+      "Die Blumen lassen die Köpfe hängen. Die Kinder spielen nicht mehr draußen.",
+      "Und nachts kriechen seltsame Wesen aus den alten Kellern.",
+      "Ratten huschen durch die Gassen. Niemand traut sich mehr hinunter.",
+    ],
+  },
+  {
+    bild: "intro-3",
+    text: [
+      "Da kamen vier Helden in die Stadt.",
+      "Torvik ist ein starker Barbar mit einer großen Axt. Lysa ist eine flinke Diebin. Sie öffnet jedes Schloss.",
+      "Hagen ist ein Kleriker. Er kann Wunden heilen. Mira ist eine kluge Zauberin. Sie schleudert Funken und macht Licht.",
+    ],
+  },
+  {
+    bild: "intro-4",
+    text: [
+      "Die Leute erzählen: Morvan wohnt tief unter der Stadt.",
+      "Der Weg führt durch die alten Keller und eine verlassene Zwergenmine. Ganz unten liegt die Kristallhalle.",
+      "Dort versteckt er den Sonnenkristall. Fallen, Rätsel und Monster warten auf dem Weg.",
+      "Wer klug ist und gut zusammenhält, kann es schaffen.",
+    ],
+  },
+  {
+    text: [
+      "Die vier Helden schauen sich an. Torvik grinst. „Wir holen den Kristall zurück!“",
+      "Lysa nickt. Hagen und Mira nicken auch. Gemeinsam sind sie stark.",
+      "Geht zuerst zur Bürgermeisterin auf dem Marktplatz. Sie wartet schon auf euch. Euer Abenteuer beginnt jetzt!",
+    ],
+  },
+];
+
+export const ENDE: Folie[] = [
+  {
+    bild: "ende",
+    text: [
+      "Morvan ist besiegt! Mit einem lauten Knall verschwindet er in einer Wolke aus Rauch.",
+      "Zurück bleibt nur sein dunkler Mantel.",
+      "Ihr legt den Sonnenkristall auf den goldenen Sockel. Er beginnt hell zu leuchten.",
+    ],
+  },
+  {
+    text: [
+      "Ihr tragt den Kristall durch die Halle, die Mine und die Keller hinauf.",
+      "Überall wird es hell. Spinnen und Kobolde verkriechen sich in ihren Ecken.",
+    ],
+  },
+  {
+    text: [
+      "In Eschenfurt setzt ihr den Kristall zurück auf den Turm.",
+      "Sofort strahlt die Sonne über die Dächer. Die Blumen recken ihre Köpfe.",
+      "Die Kinder rennen jubelnd auf den Marktplatz.",
+    ],
+  },
+  {
+    text: [
+      "Bürgermeisterin Hella umarmt euch alle vier. „Ihr seid die Helden von Eschenfurt!“, ruft sie.",
+      "Am Abend gibt es ein großes Fest mit Kuchen und Musik.",
+      "Danke, ihr tapferen Helden!",
+    ],
+  },
+];
+
+/** Gasthaus-Gerüchte (Hinweise auf Dungeon-Geheimnisse), je 1–2 kurze Sätze */
+export const GERUECHTE: string[] = [
+  "Im Vorratsraum der Keller liegt ein Schlüssel in einer Truhe.",
+  "Klopft an die Wände! Neben dem Kellerschlüssel ist eine Wand gar keine Wand.",
+  "Die sprechende Tür im Keller liebt Rätsel. Sie lässt nur Kluge durch.",
+  "Pestratten sind giftig. Ein Gegengift oder Hagens Zauber hilft.",
+  "In der Mine öffnet ein Hebel im Osten ein großes Gitter.",
+  "Der Schlüssel der Mine liegt im dunklen Stollen. Nehmt Licht mit!",
+  "Kobold-Schützen schießen von weitem. Schießt zurück, bevor sie näher kommen!",
+  "Hinter einer Wand in der Mine soll eine Schatzkammer der Zwerge sein.",
+  "In der Kristallhalle ist ein Schlüssel hinter einem Gitter. Den Hebel findet ihr in der großen Halle.",
+  "Neben dem Hebel in der Kristallhalle gibt es einen geheimen Raum.",
+  "Brunnen im Dungeon machen stärker. Aber nur für eine Weile.",
+  "Morvan zaubert aus der Ferne. Bringt viele Heiltränke mit!",
+];

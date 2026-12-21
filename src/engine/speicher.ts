@@ -1,5 +1,5 @@
 import type { Einstellungen, Spielstand } from "../typen";
-import { nichtUmgesetzt } from "../ui/nicht-umgesetzt";
+import { KARTEN } from "../welt/index";
 
 /** Teilmenge von Storage; im RAM-Fallback eine Map (V13). */
 export type Ablage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
@@ -17,11 +17,99 @@ export const STANDARD_EINSTELLUNGEN: Einstellungen = {
   tastenhilfe: true,
 };
 
+export const PLAETZE: readonly Platz[] = [1, 2, 3];
+const EINSTELLUNGEN_SCHLUESSEL = "finns-magic.settings.v1";
+export function spielSchluessel(platz: Platz): string {
+  return `finns-magic.save.${platz}.v1`;
+}
+
+function istObjekt(x: unknown): x is Record<string, unknown> {
+  return typeof x === "object" && x !== null && !Array.isArray(x);
+}
+
+/** Grobe Formprüfung: genug, damit Erkundung & Startbildschirm nicht abstürzen (V12). */
+function istSpielstand(x: unknown): x is Spielstand {
+  if (!istObjekt(x) || x.v !== 1) return false;
+  const p = x.pos;
+  return (
+    Array.isArray(x.gruppe) &&
+    x.gruppe.length === 4 &&
+    x.gruppe.every((h) => istObjekt(h) && typeof h.lp === "number" && Array.isArray(h.zustaende) && Array.isArray(h.inventar)) &&
+    istObjekt(p) &&
+    typeof p.karte === "string" &&
+    typeof p.x === "number" &&
+    typeof p.y === "number" &&
+    typeof x.rng === "number" &&
+    Array.isArray(x.flags) &&
+    istObjekt(x.gesehen) &&
+    istObjekt(x.statistik)
+  );
+}
+
 /** `finns-magic.save.<platz>.v1`; Version ≠ 1 | kaputtes JSON → { fehler } (V12) */
-export function ladeSpiel(_a: Ablage, _platz: Platz): Ladeergebnis { return nichtUmgesetzt("ladeSpiel"); }
-export function speichereSpiel(_a: Ablage, _s: Spielstand): void { nichtUmgesetzt("speichereSpiel"); }
-export function loescheSpiel(_a: Ablage, _platz: Platz): void { nichtUmgesetzt("loescheSpiel"); }
-export function platzInfo(_a: Ablage, _platz: Platz): PlatzInfo { return nichtUmgesetzt("platzInfo"); }
+export function ladeSpiel(a: Ablage, platz: Platz): Ladeergebnis {
+  const roh = a.getItem(spielSchluessel(platz));
+  if (roh === null) return null;
+  let daten: unknown;
+  try {
+    daten = JSON.parse(roh);
+  } catch {
+    return { fehler: "unlesbar" };
+  }
+  if (!istSpielstand(daten)) return { fehler: "unlesbar" };
+  daten.platz = platz;
+  return { stand: daten };
+}
+
+/** Schreibt den Spielstand; voller/gesperrter Speicher → Spiel läuft weiter (V13). Rückgabe: gespeichert? */
+export function speichereSpiel(a: Ablage, s: Spielstand): boolean {
+  try {
+    a.setItem(spielSchluessel(s.platz), JSON.stringify(s));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function loescheSpiel(a: Ablage, platz: Platz): void {
+  a.removeItem(spielSchluessel(platz));
+}
+
+export function platzInfo(a: Ablage, platz: Platz): PlatzInfo {
+  const l = ladeSpiel(a, platz);
+  if (!l || "fehler" in l) return l;
+  const s = l.stand;
+  return {
+    stufe: Math.max(...s.gruppe.map((h) => h.stufe)),
+    ort: KARTEN[s.pos.karte]?.name ?? s.pos.karte,
+    spielzeitSek: s.statistik.spielzeitSek,
+    beendet: !!s.beendet,
+  };
+}
+
 /** `finns-magic.settings.v1`; fehlend/kaputt → STANDARD_EINSTELLUNGEN */
-export function ladeEinstellungen(_a: Ablage): Einstellungen { return { ...STANDARD_EINSTELLUNGEN }; }
-export function speichereEinstellungen(_a: Ablage, _e: Einstellungen): void { nichtUmgesetzt("speichereEinstellungen"); }
+export function ladeEinstellungen(a: Ablage): Einstellungen {
+  const e = { ...STANDARD_EINSTELLUNGEN };
+  let daten: unknown;
+  try {
+    daten = JSON.parse(a.getItem(EINSTELLUNGEN_SCHLUESSEL) ?? "null");
+  } catch {
+    return e;
+  }
+  if (!istObjekt(daten)) return e;
+  if (daten.schriftGroesse === "normal" || daten.schriftGroesse === "gross" || daten.schriftGroesse === "riesig") e.schriftGroesse = daten.schriftGroesse;
+  if (daten.effekte === "voll" || daten.effekte === "reduziert") e.effekte = daten.effekte;
+  if (typeof daten.vorlesen === "boolean") e.vorlesen = daten.vorlesen;
+  if (typeof daten.ton === "boolean") e.ton = daten.ton;
+  if (typeof daten.tastenhilfe === "boolean") e.tastenhilfe = daten.tastenhilfe;
+  if (typeof daten.lautstaerke === "number" && daten.lautstaerke >= 0 && daten.lautstaerke <= 1) e.lautstaerke = daten.lautstaerke;
+  return e;
+}
+
+export function speichereEinstellungen(a: Ablage, e: Einstellungen): void {
+  try {
+    a.setItem(EINSTELLUNGEN_SCHLUESSEL, JSON.stringify(e));
+  } catch {
+    // gesperrter/voller Speicher: Einstellungen gelten bis zum Neuladen (V13)
+  }
+}

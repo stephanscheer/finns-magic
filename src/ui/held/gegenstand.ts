@@ -1,0 +1,116 @@
+import type { Gegenstand, Held } from "../../typen";
+import { gegenstandWerte, passtZu, verkaufsPreis, WERT_NAME, WERTE_REIHE, type GegenstandWerte } from "../../engine/gegenstaende";
+import { symbol } from "../symbole";
+import "./gegenstand.css";
+
+/** Kleines DOM-Hilfsmittel für alle Bildschirme dieses Slices. */
+export function el<K extends keyof HTMLElementTagNameMap>(tag: K, klasse = "", text?: string): HTMLElementTagNameMap[K] {
+  const e = document.createElement(tag);
+  if (klasse) e.className = klasse;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+export function knopf(text: string, klasse: string, beiTipp: () => void): HTMLButtonElement {
+  const k = el("button", `knopf ${klasse}`.trim(), text);
+  k.type = "button";
+  k.addEventListener("click", beiTipp);
+  return k;
+}
+
+/** Icon-Kachel mit Rahmenfarbe nach Seltenheit */
+export function iconEl(g: Gegenstand, gross = false): HTMLElement {
+  const w = gegenstandWerte(g);
+  const e = el("span", `gg-icon selten-${w.def.seltenheit}${gross ? " gross" : ""}`);
+  e.innerHTML = symbol(w.def.icon);
+  return e;
+}
+
+export function iconVon(id: "gold" | "edelstein"): HTMLElement {
+  const e = el("span", "gg-icon");
+  e.innerHTML = symbol(id);
+  return e;
+}
+
+function plus(n: number): string {
+  return n > 0 ? `+${n}` : String(n);
+}
+
+/** Kurze Werte-Zeile, z. B. „Schaden 3–9 · Kraft +2“ */
+export function kurzWerte(g: Gegenstand): string {
+  const w = gegenstandWerte(g);
+  const teile: string[] = [];
+  if (w.schaden) teile.push(`Schaden ${w.schaden[0]}–${w.schaden[1]}`);
+  if (w.ruestung) teile.push(`Rüstung ${w.ruestung}`);
+  for (const wert of WERTE_REIHE) {
+    const n = w.boni[wert];
+    if (n) teile.push(`${WERT_NAME[wert]} ${plus(n)}`);
+  }
+  if (w.def.zweihand) teile.push("beide Hände");
+  if (!teile.length && w.def.beschreibung) teile.push(w.def.beschreibung);
+  return teile.join(" · ");
+}
+
+/** Zeile im Listen-Stil: Icon, Name, Werte; optional roter Grund. */
+export function gegenstandZeile(g: Gegenstand, h?: Held): HTMLElement {
+  const zeile = el("div", "gg-zeile");
+  const text = el("div", "gg-text");
+  text.append(el("div", "gg-name", gegenstandWerte(g).name), el("div", "gg-werte", kurzWerte(g)));
+  if (h) {
+    const p = gegenstandWerte(g).def.platz ? passtZu(h, g) : { ok: true as const };
+    if (!p.ok) text.append(el("div", "gg-grund", p.grund));
+  }
+  zeile.append(iconEl(g), text);
+  return zeile;
+}
+
+export type VergleichZeile = { name: string; jetzt: string; neu: string; urteil: "besser" | "schlechter" | "gleich" };
+
+function zahlen(w: GegenstandWerte | undefined): Map<string, { text: string; wert: number }> {
+  const m = new Map<string, { text: string; wert: number }>();
+  if (!w) return m;
+  if (w.schaden) m.set("Schaden", { text: `${w.schaden[0]}–${w.schaden[1]}`, wert: (w.schaden[0] + w.schaden[1]) / 2 });
+  if (w.ruestung) m.set("Rüstung", { text: String(w.ruestung), wert: w.ruestung });
+  for (const wert of WERTE_REIHE) {
+    const n = w.boni[wert];
+    if (n) m.set(WERT_NAME[wert], { text: plus(n), wert: n });
+  }
+  return m;
+}
+
+/** Werte-Vergleich zum Gegenstand, der gerade auf demselben Platz liegt (grün besser / rot schlechter). */
+export function vergleich(h: Held, g: Gegenstand): VergleichZeile[] {
+  const platz = gegenstandWerte(g).def.platz;
+  if (!platz) return [];
+  const jetzt = h.ausruestung[platz];
+  const a = zahlen(jetzt ? gegenstandWerte(jetzt) : undefined);
+  const b = zahlen(gegenstandWerte(g));
+  const namen = [...new Set([...b.keys(), ...a.keys()])];
+  return namen.map((name) => {
+    const x = a.get(name);
+    const y = b.get(name);
+    const d = (y?.wert ?? 0) - (x?.wert ?? 0);
+    return { name, jetzt: x?.text ?? "–", neu: y?.text ?? "–", urteil: d > 0 ? "besser" : d < 0 ? "schlechter" : "gleich" };
+  });
+}
+
+export function vergleichTabelle(h: Held, g: Gegenstand): HTMLElement | null {
+  const zeilen = vergleich(h, g);
+  if (!zeilen.length) return null;
+  const platz = gegenstandWerte(g).def.platz!;
+  const jetzt = h.ausruestung[platz];
+  const t = el("table", "gg-vergleich");
+  const kopf = el("tr");
+  kopf.append(el("th", "", ""), el("th", "", jetzt ? "Jetzt" : "Jetzt: nichts"), el("th", "", "Neu"));
+  t.append(kopf);
+  for (const z of zeilen) {
+    const tr = el("tr");
+    tr.append(el("td", "", z.name), el("td", "", z.jetzt), el("td", z.urteil, z.neu));
+    t.append(tr);
+  }
+  return t;
+}
+
+export function preisText(g: Gegenstand, verkauf = false): string {
+  return `${verkauf ? verkaufsPreis(g) : gegenstandWerte(g).preis} Gold`;
+}

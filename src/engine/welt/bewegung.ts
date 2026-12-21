@@ -1,7 +1,66 @@
-import type { Folge, Meldung, Spielstand } from "../../typen";
-import { nichtUmgesetzt } from "../../ui/nicht-umgesetzt";
+import type { Folge, Meldung, Richtung, Spielstand } from "../../typen";
+import { aktuelleKarte } from "../spiel";
+import { betrete, tuerEreignis, zufallsBegegnung } from "./ereignisse";
+import { gegenueber, istBegehbar, kanteAktuell, linksVon, rechtsVon, schritt } from "./karte";
+import { markiereGesehen } from "./sicht";
 
 export type Bewegung = "vor" | "zurueck" | "links" | "rechts" | "seitLinks" | "seitRechts";
+/** Ergebnis eines Schritts/einer Handlung: Meldungen (Text + Geräusch; leerer Text = nur Geräusch) und Folgen für die UI. */
 export type Schrittergebnis = { meldungen: Meldung[]; folgen: Folge[] };
+
+function richtung(b: Exclude<Bewegung, "links" | "rechts">, blick: Richtung): Richtung {
+  return b === "vor" ? blick : b === "zurueck" ? gegenueber(blick) : b === "seitLinks" ? linksVon(blick) : rechtsVon(blick);
+}
+
+const stoss = (text: string, folgen: Folge[] = []): Schrittergebnis => ({ meldungen: [{ text, ton: "stoss" }], folgen });
+
+/** Zeit vergeht: Licht & zeitweise Boni zählen herunter, Gift kostet 1 LP je Schritt (nie unter 1 LP). */
+function schrittZeit(s: Spielstand): void {
+  if (s.licht > 0) s.licht--;
+  for (const h of s.gruppe) {
+    for (const b of h.boni) b.schritte--;
+    h.boni = h.boni.filter((b) => b.schritte > 0);
+    if (h.zustaende.includes("vergiftet") && !h.zustaende.includes("tot") && h.lp > 1) h.lp--;
+  }
+}
+
 /** V7: ⊥ durch Wand/geschlossene Tür; links/rechts = drehen. Löst Ereignisse & Zufallsbegegnungen aus. */
-export function bewege(_s: Spielstand, _b: Bewegung): Schrittergebnis { return nichtUmgesetzt("bewege"); }
+export function bewege(s: Spielstand, b: Bewegung): Schrittergebnis {
+  const k = aktuelleKarte(s);
+  if (b === "links" || b === "rechts") {
+    s.pos.blick = b === "links" ? linksVon(s.pos.blick) : rechtsVon(s.pos.blick);
+    markiereGesehen(s, k);
+    return { meldungen: [{ text: "", ton: "drehen" }], folgen: [] };
+  }
+  const { x, y } = s.pos;
+  const r = richtung(b, s.pos.blick);
+  const art = kanteAktuell(s, k, x, y, r);
+  const ziel = schritt(x, y, r);
+
+  if (art === "verschlossen") {
+    const t = b === "vor" ? tuerEreignis(s, k, x, y, r) : undefined;
+    return stoss("Die Tür ist verschlossen.", t ? [{ art: "tuerZu", zelle: t.zelle, index: t.index }] : []);
+  }
+  // Türen öffnen sich nur, wenn die Gruppe auf sie zugeht
+  if (art === "tuer" && b !== "vor") return stoss("Dreht euch zur Tür, um sie zu öffnen.");
+  if (art === "tor") return stoss("Ein Gitter versperrt den Weg.");
+  if ((art !== "offen" && art !== "tuer") || !istBegehbar(k, ziel.x, ziel.y)) return stoss("Hier ist eine Wand.");
+
+  const meldungen: Meldung[] = [{ text: "", ton: art === "tuer" ? "tuer" : "schritt" }];
+  s.pos.x = ziel.x;
+  s.pos.y = ziel.y;
+  s.statistik.schritte++;
+  schrittZeit(s);
+  markiereGesehen(s, k);
+  const e = betrete(s, k);
+  meldungen.push(...e.meldungen);
+  const folgen = e.folgen;
+  if (!folgen.length && s.pos.karte === k.def.id) {
+    const zufall = zufallsBegegnung(s, k);
+    if (zufall) {
+      meldungen.push({ text: "Monster greifen an!" });
+      folgen.push(zufall);
+    }
+  }
+  return { meldungen, folgen };
+}

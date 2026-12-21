@@ -1,5 +1,82 @@
+import type { Spielstand } from "../../typen";
+import { ENDE } from "../../welt/index";
 import type { App } from "../app";
-import { nichtUmgesetzt } from "../nicht-umgesetzt";
+import { bildMitPlatzhalter } from "../geschichte/bild";
+import { zeigeGeschichte } from "../geschichte/geschichte";
+import { HELDEN_VORSTELLUNG, SCHWIERIGKEIT_TEXT, spielzeitText } from "../start/texte";
+import "./ende.css";
 
 /** Ende: Abschluss-Geschichte (zeigeGeschichte) → Urkunde. */
-export function zeigeEnde(_app: App): void { nichtUmgesetzt("zeigeEnde"); }
+export function zeigeEnde(app: App): void {
+  const s = app.spiel!;
+  s.beendet = true;
+  app.speichern();
+  zeigeGeschichte(app, "Das Ende", ENDE, () => zeigeUrkunde(app, s));
+}
+
+function zeigeUrkunde(app: App, s: Spielstand): void {
+  app.zeige("Urkunde", (el) => {
+    el.classList.add("ende");
+    const urkunde = document.createElement("div");
+    urkunde.className = "urkunde";
+
+    const links = document.createElement("div");
+    links.className = "uk-links";
+    const titel = document.createElement("h2");
+    titel.className = "uk-titel";
+    titel.textContent = "Urkunde";
+    const satz = document.createElement("p");
+    satz.className = "uk-satz";
+    satz.textContent = "Diese Helden haben den Sonnenkristall zurückgebracht. Eschenfurt ist gerettet!";
+    const gruppe = document.createElement("div");
+    gruppe.className = "uk-gruppe";
+    for (const h of s.gruppe) {
+      const held = document.createElement("div");
+      held.className = "uk-held";
+      const name = document.createElement("strong");
+      name.textContent = h.name;
+      const stufe = document.createElement("span");
+      const klasse = HELDEN_VORSTELLUNG.find((v) => v.id === h.id)?.klasse;
+      stufe.textContent = `${klasse ? `${klasse}, ` : ""}Stufe ${h.stufe}`;
+      held.append(bildMitPlatzhalter(`portraet-${h.id}`, "uk-portraet", h.name), name, stufe);
+      gruppe.append(held);
+    }
+    links.append(titel, satz, gruppe);
+
+    const rechts = document.createElement("div");
+    rechts.className = "uk-rechts";
+    const werte = document.createElement("dl");
+    werte.className = "uk-werte";
+    const zeilen: [string, string][] = [
+      ["Schwierigkeit", SCHWIERIGKEIT_TEXT[s.schwierigkeit].name],
+      ["Spielzeit", spielzeitText(s.statistik.spielzeitSek)],
+      ["Siege", String(s.statistik.siege)],
+      ["Funde", String(s.statistik.funde)],
+      ["Datum", new Date().toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" })],
+    ];
+    for (const [k, v] of zeilen) {
+      const dt = document.createElement("dt");
+      dt.textContent = k;
+      const dd = document.createElement("dd");
+      dd.textContent = v;
+      werte.append(dt, dd);
+    }
+    const knoepfe = document.createElement("div");
+    knoepfe.className = "uk-knoepfe";
+    const drucken = document.createElement("button");
+    drucken.type = "button";
+    drucken.className = "knopf";
+    drucken.textContent = "Drucken";
+    drucken.addEventListener("click", () => window.print());
+    const start = document.createElement("button");
+    start.type = "button";
+    start.className = "knopf haupt";
+    start.textContent = "Zum Start";
+    start.addEventListener("click", () => app.nachHause());
+    knoepfe.append(drucken, start);
+    rechts.append(werte, knoepfe);
+
+    urkunde.append(links, rechts);
+    el.append(urkunde);
+  });
+}

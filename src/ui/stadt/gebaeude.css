@@ -1,0 +1,84 @@
+/* Gebäude: quer → Bild links, Menü rechts; hoch → Bild oben; niedrig → Bild schmal */
+.geb {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--abstand);
+  padding: var(--abstand);
+}
+.geb-bild {
+  min-height: 0;
+  border: 2px solid var(--rand);
+  border-radius: 14px;
+  overflow: hidden;
+  /* Platzhalter, solange kein Bild da ist (V34) */
+  background: radial-gradient(ellipse at 50% 30%, #4a3a26, #1a1410 70%);
+}
+.geb-tempel .geb-bild { background: radial-gradient(ellipse at 50% 20%, #5b5233, #15130d 70%); }
+.geb-gasthaus .geb-bild { background: radial-gradient(ellipse at 50% 60%, #6b3f1c, #1a110a 70%); }
+.geb-bild img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.geb-menue {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.geb-kopf { display: grid; gap: 8px; flex: none; }
+.geb-kasse { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; }
+.geb-geld { display: inline-flex; align-items: center; gap: 6px; color: var(--gold); }
+.geb-geld .gg-icon { width: 36px; height: 36px; padding: 2px; border-width: 1px; }
+.geb-proviant { color: var(--pergament-dunkel); }
+.geb-helden, .geb-reiter { display: flex; gap: 8px; }
+.geb-helden .knopf, .geb-reiter .knopf { flex: 1 1 0; min-width: 0; padding: 4px 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.geb-helden .knopf.aktiv, .geb-reiter .knopf.aktiv { border-color: var(--gold); background: linear-gradient(#7a5a22, #4d3812); font-weight: 700; }
+
+.geb-liste {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+}
+.geb-zeile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(125, 100, 64, 0.5);
+}
+.geb-zeile > .gg-zeile, .geb-zeile > .gg-text { flex: 1; }
+.geb-zeile .gg-zeile.passt .gg-name::after { content: " ✓"; color: var(--gut); }
+.geb-rechts { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; max-width: 55%; }
+.geb-preis { color: var(--gold); white-space: nowrap; }
+.geb-gelernt { color: var(--gut); white-space: nowrap; }
+.geb-leer { color: var(--pergament-dunkel); }
+.geb-spende, .geb-geruecht { margin-top: var(--abstand); }
+.geb-spende p { margin: 0 0 8px; }
+.geb-geruecht-text {
+  margin: var(--abstand) 0 0;
+  padding: 10px 14px;
+  border-left: 4px solid var(--gold);
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 6px;
+}
+
+.geb-fuss { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--abstand); }
+.geb-meldung { margin: 0; min-width: 0; color: var(--gut); line-height: 1.3; }
+.geb-meldung.fehler { color: var(--schlecht); font-weight: 700; }
+
+/* Hochformat: Bild als Streifen oben */
+@media (orientation: portrait) {
+  .geb { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(90px, 26vh) minmax(0, 1fr); }
+}
+/* Querformat niedrig (Fire 7, Handy quer): Bild schmal */
+@media (orientation: landscape) and (max-height: 560px) {
+  .geb { grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); }
+  .geb-geld .gg-icon { width: 30px; height: 30px; }
+}
+/* sehr schmal: Knöpfe unter den Text */
+@media (max-width: 520px) {
+  .geb-zeile { flex-wrap: wrap; }
+  .geb-rechts { max-width: none; width: 100%; }
+}

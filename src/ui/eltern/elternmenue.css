@@ -1,0 +1,59 @@
+/* Eltern-Menü: Dialog über allem, scrollt in sich. */
+.dialog.eltern-menue { width: min(760px, 100%); }
+.em-kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--abstand);
+}
+.em-kopf h2 { margin: 0; color: var(--gold); }
+.em-teil {
+  margin-top: var(--abstand);
+  padding-top: var(--abstand);
+  border-top: 1px solid var(--rand);
+}
+.em-teil h3 { margin: 0 0 8px; font-size: 1.05em; color: var(--gold); }
+.em-zeile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px var(--abstand);
+  margin: 8px 0;
+}
+.em-name { min-width: 8em; }
+.em-wahl { display: flex; flex-wrap: wrap; gap: 8px; }
+.em-wahl .knopf { padding: 6px 14px; }
+.em-wahl .knopf[aria-pressed="true"] {
+  border-color: var(--gold);
+  background: linear-gradient(#7a5a22, #4d3812);
+  font-weight: 700;
+}
+.em-regler {
+  flex: 1 1 200px;
+  max-width: 320px;
+  height: var(--knopf);
+  accent-color: var(--gold);
+}
+.em-notiz { margin: 4px 0 8px; font-size: 0.85em; color: var(--pergament-dunkel); }
+.em-notiz[hidden] { display: none; }
+.em-notiz.warnung { color: var(--schlecht); }
+.em-statistik {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px var(--abstand);
+  margin: 8px 0 var(--abstand);
+}
+.em-statistik dt { color: var(--pergament-dunkel); }
+.em-statistik dd { margin: 0; overflow-wrap: anywhere; }
+.em-notfall { border-color: var(--gold); }
+.em-plaetze { display: flex; flex-direction: column; gap: 8px; }
+.em-platz {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.em-platz span { min-width: 0; overflow-wrap: anywhere; }
+.dialog.em-frage p { margin-top: 0; }

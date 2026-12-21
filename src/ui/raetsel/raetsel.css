@@ -1,0 +1,131 @@
+/* Rätsel: Frage & Hilfe scrollen oben, Eingabe unten angeheftet. */
+.raetsel {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--abstand);
+  padding: var(--abstand);
+  padding-bottom: max(var(--abstand), env(safe-area-inset-bottom));
+  max-width: 1000px;
+  margin: 0 auto;
+}
+.rt-oben {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: var(--abstand);
+}
+.rt-frage {
+  padding: var(--abstand) calc(var(--abstand) * 1.5);
+  border: 2px solid var(--rand-hell);
+  border-radius: 12px;
+  background: linear-gradient(var(--pergament), var(--pergament-dunkel));
+  color: var(--tinte);
+  font-size: calc(var(--schrift) * 1.15);
+}
+.rt-frage p { margin: 0 0 0.4em; }
+.rt-frage p:last-child { margin: 0; }
+.rt-hilfe {
+  padding: 8px 14px;
+  border: 2px dashed var(--gold);
+  border-radius: 10px;
+  background: rgba(232, 185, 79, 0.12);
+  color: var(--markierung);
+}
+.rt-hilfe[hidden] { display: none; }
+.rt-hilfe.neu { animation: rt-aufleuchten 0.8s ease-out; }
+.rt-meldung { min-height: 1.5em; text-align: center; font-weight: 700; }
+.rt-meldung.gut { color: var(--gut); }
+.rt-meldung.schlecht { color: var(--schlecht); }
+
+.rt-unten { display: flex; flex-direction: column; gap: var(--abstand); }
+.rt-abbrechen { align-self: flex-end; }
+.rt-abbrechen[hidden] { display: none; }
+
+/* Auswahl: Knöpfe in 2 Spalten */
+.rt-auswahl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--abstand); }
+.rt-auswahl .knopf { width: 100%; overflow-wrap: anywhere; }
+.knopf.rt-falsch { border-color: var(--schlecht); text-decoration: line-through; }
+
+/* Zahl: Anzeige + Ziffernblock (quer 2×6, hochkant 4×3) */
+.rt-zahl { display: flex; gap: var(--abstand); align-items: stretch; justify-content: center; }
+.rt-anzeige {
+  min-width: 5ch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  border: 2px solid var(--gold);
+  border-radius: 10px;
+  background: var(--nacht);
+  color: var(--gold);
+  font-size: 2em;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+}
+.rt-anzeige.leer { color: var(--rand); }
+.rt-block {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(var(--knopf), 1fr)) auto;
+  gap: 8px;
+}
+.rt-block .knopf {
+  grid-row: var(--q-zeile);
+  grid-column: var(--q-spalte);
+  font-size: 1.25em;
+  padding: 4px 12px;
+}
+
+/* Wort: Felder + Kacheln */
+.rt-wort { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.rt-feld {
+  width: calc(var(--knopf) * 0.9);
+  height: calc(var(--knopf) * 1.05);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 3px solid var(--gold);
+  font-size: 1.5em;
+  font-weight: 700;
+  color: var(--markierung);
+}
+.rt-kacheln { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.rt-kachel, .rt-loeschen { min-width: calc(var(--knopf) + 4px); font-size: 1.35em; font-weight: 700; padding: 4px 10px; }
+.rt-kachel:disabled { opacity: 0.25; }
+
+.rt-fertig { display: flex; justify-content: center; }
+
+.raetsel.wackeln .rt-eingabe { animation: rt-wackeln 0.35s; }
+:root[data-effekte="reduziert"] .raetsel.wackeln .rt-eingabe,
+:root[data-effekte="reduziert"] .rt-hilfe.neu { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .raetsel.wackeln .rt-eingabe, .rt-hilfe.neu { animation: none; }
+}
+@keyframes rt-wackeln {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  50% { transform: translateX(8px); }
+  75% { transform: translateX(-4px); }
+}
+@keyframes rt-aufleuchten {
+  from { box-shadow: 0 0 0 6px rgba(255, 224, 138, 0.7); }
+  to { box-shadow: 0 0 0 0 rgba(255, 224, 138, 0); }
+}
+
+@media (orientation: portrait) {
+  .rt-zahl { flex-direction: column; align-items: center; }
+  .rt-anzeige { align-self: stretch; min-height: var(--knopf); }
+  .rt-block { grid-template-columns: repeat(3, minmax(calc(var(--knopf) * 1.5), 1fr)); width: min(100%, 420px); }
+  .rt-block .knopf { grid-row: var(--h-zeile); grid-column: var(--h-spalte); }
+}
+@media (max-width: 520px) {
+  .rt-auswahl { grid-template-columns: minmax(0, 1fr); }
+}
+/* schmal quer (Handy quer schmal / kleine Fenster): Ziffernblock wie hochkant */
+@media (orientation: landscape) and (max-width: 640px) {
+  .rt-zahl { flex-direction: column; align-items: center; }
+  .rt-block { grid-template-columns: repeat(3, minmax(var(--knopf), 1fr)); }
+  .rt-block .knopf { grid-row: var(--h-zeile); grid-column: var(--h-spalte); }
+}

@@ -1,0 +1,152 @@
+import { describe, expect, it, vi } from "vitest";
+import type { Spielstand } from "../../src/typen";
+import { neuesSpiel, setzeFlag } from "../../src/engine/spiel";
+import { bewege } from "../../src/engine/welt/bewegung";
+import { untersuche } from "../../src/engine/welt/ereignisse";
+import { kantenFlag } from "../../src/engine/welt/karte";
+
+// vi.mock wird vor die Imports gehoben; Fixtures daher im Factory per import() (statisch ginge erst danach)
+vi.mock("../../src/welt/index", async () => {
+  const f = await import("./fixtures");
+  return { KARTEN: f.KARTEN_TEST, START: f.START_TEST, TEMPEL: f.START_TEST, INTRO: [], ENDE: [], GERUECHTE: [] };
+});
+
+function spiel(x: number, y: number, blick: Spielstand["pos"]["blick"], karte = "test"): Spielstand {
+  const s = neuesSpiel(1, "normal", 1234);
+  s.pos = { karte, x, y, blick };
+  return s;
+}
+const wo = (s: Spielstand) => [s.pos.karte, s.pos.x, s.pos.y, s.pos.blick].join(" ");
+
+describe("Bewegung (V7)", () => {
+  it("Drehen ändert nur den Blick", () => {
+    const s = spiel(1, 0, "O");
+    bewege(s, "links");
+    expect(wo(s)).toBe("test 1 0 N");
+    bewege(s, "rechts");
+    bewege(s, "rechts");
+    expect(wo(s)).toBe("test 1 0 S");
+    expect(s.statistik.schritte).toBe(0);
+  });
+
+  it("vor, zurück und seitlich bewegen ohne Drehen", () => {
+    const s = spiel(1, 0, "S");
+    bewege(s, "seitRechts"); // nach Westen
+    expect(wo(s)).toBe("test 0 0 S");
+    bewege(s, "vor");
+    expect(wo(s)).toBe("test 0 1 S");
+    bewege(s, "zurueck");
+    expect(wo(s)).toBe("test 0 0 S");
+    bewege(s, "seitLinks"); // nach Osten
+    expect(wo(s)).toBe("test 1 0 S");
+    expect(s.statistik.schritte).toBe(4);
+  });
+
+  it("Wand blockiert mit Meldung und Stoß-Geräusch", () => {
+    const s = spiel(1, 0, "S");
+    const r = bewege(s, "vor");
+    expect(wo(s)).toBe("test 1 0 S");
+    expect(r.meldungen[0]).toMatchObject({ ton: "stoss" });
+    bewege(s, "zurueck"); // Nordrand
+    expect(wo(s)).toBe("test 1 0 S");
+  });
+
+  it("Tür öffnet beim Vorwärtsgehen, nicht rückwärts", () => {
+    const s = spiel(2, 0, "O");
+    const r = bewege(s, "vor");
+    expect(wo(s)).toBe("test 3 0 O");
+    expect(r.meldungen[0]?.ton).toBe("tuer");
+    const z = spiel(2, 0, "W");
+    bewege(z, "zurueck");
+    expect(wo(z)).toBe("test 2 0 W");
+  });
+
+  it("verschlossene Tür → Folge tuerZu, nach offen-Flag passierbar", () => {
+    const s = spiel(2, 0, "S");
+    const r = bewege(s, "vor");
+    expect(wo(s)).toBe("test 2 0 S");
+    expect(r.folgen).toEqual([{ art: "tuerZu", zelle: "2,0", index: 0 }]);
+    setzeFlag(s, kantenFlag("offen", "test", 2, 0, "S"));
+    bewege(s, "vor");
+    expect(wo(s)).toBe("test 2 1 S");
+  });
+
+  it("Hebel öffnet das Tor", () => {
+    const s = spiel(3, 1, "S");
+    bewege(s, "vor");
+    expect(wo(s)).toBe("test 3 1 S");
+    s.pos = { karte: "test", x: 0, y: 1, blick: "O" };
+    const r = untersuche(s);
+    expect(r.meldungen[0]?.ton).toBe("klick");
+    expect(s.flags).toContain("hebel-c");
+    s.pos = { karte: "test", x: 3, y: 1, blick: "S" };
+    bewege(s, "vor");
+    // hinter dem Tor liegt die Treppe → Zielkarte
+    expect(wo(s)).toBe("test2 0 0 S");
+  });
+
+  it("Geheimtür: erst Wand, nach Untersuchen-Fund passierbar", () => {
+    const s = spiel(1, 1, "S");
+    bewege(s, "vor");
+    expect(wo(s)).toBe("test 1 1 S");
+    for (let i = 0; i < 100 && !s.flags.includes(kantenFlag("geheim", "test", 1, 1, "S")); i++) untersuche(s);
+    bewege(s, "vor");
+    expect(wo(s)).toBe("test 1 2 S");
+  });
+
+  it("Treppe bringt die Gruppe auf die Zielkarte", () => {
+    const s = spiel(2, 2, "O");
+    bewege(s, "vor");
+    expect(wo(s)).toBe("test2 0 0 S");
+  });
+});
+
+describe("Ereignis-Auslösung", () => {
+  it("einmal-Text nur beim ersten Betreten", () => {
+    const s = spiel(1, 0, "W");
+    expect(bewege(s, "vor").folgen).toEqual([{ art: "text", text: ["Nur einmal."] }]);
+    bewege(s, "zurueck");
+    expect(bewege(s, "vor").folgen).toEqual([]);
+  });
+
+  it("wenn-Bedingung: Ereignis nur mit Flag", () => {
+    const s = spiel(3, 1, "N");
+    expect(bewege(s, "vor").folgen).toEqual([]);
+    bewege(s, "zurueck");
+    setzeFlag(s, "darf");
+    expect(bewege(s, "vor").folgen).toEqual([{ art: "text", text: ["Mit Flag."] }]);
+  });
+
+  it("Licht und zeitweise Boni zählen je Schritt herunter", () => {
+    const s = spiel(0, 1, "S");
+    s.licht = 2;
+    s.gruppe[0]!.boni = [{ wert: "kraft", bonus: 2, schritte: 1 }];
+    bewege(s, "vor");
+    expect(s.licht).toBe(1);
+    expect(s.gruppe[0]!.boni).toEqual([]);
+  });
+
+  it("Zufallsbegegnungen nur im Dungeon", () => {
+    const s = spiel(0, 0, "O", "teststadt");
+    for (let i = 0; i < 200; i++) {
+      const r = bewege(s, i % 2 ? "zurueck" : "vor");
+      expect(r.folgen).toEqual([]);
+    }
+    const d = spiel(0, 0, "S", "test2");
+    let kaempfe = 0;
+    for (let i = 0; i < 200; i++) if (bewege(d, i % 2 ? "zurueck" : "vor").folgen.some((f) => f.art === "kampf")) kaempfe++;
+    expect(kaempfe).toBeGreaterThan(0);
+  });
+});
+
+describe("Determinismus (V1)", () => {
+  it("gleicher Seed + gleiche Eingaben = gleicher Zustand", () => {
+    const lauf = () => {
+      const s = spiel(0, 0, "S", "test2");
+      const folgen = [];
+      for (let i = 0; i < 100; i++) folgen.push(bewege(s, i % 2 ? "zurueck" : "vor").folgen);
+      return { s: JSON.stringify(s), folgen: JSON.stringify(folgen) };
+    };
+    expect(lauf()).toEqual(lauf());
+  });
+});

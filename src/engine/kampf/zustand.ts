@@ -1,0 +1,140 @@
+import type { Geschoss, HeldZustand, KampfErgebnis, KampfStart, MonsterGruppe, Spielstand, TodArt, ZauberEffekt } from "../../typen";
+import { MONSTER, MONSTER_GENUS } from "../../daten/monster";
+import { SCHWIERIGKEIT, type Faktoren } from "../../regeln/schwierigkeit";
+import { effektiveWerte } from "../../regeln/formeln";
+
+/** Wer ist am Zug: Held (Index in s.gruppe) oder Monster (nr im Kampf). */
+export type Teilnehmer = { art: "held"; index: number } | { art: "monster"; nr: number };
+
+/** Entfernung „wartet dahinter“: unsichtbar, nicht angreifbar, rückt nach, sobald Reihe 3 frei wird. */
+export const WARTET = 4;
+
+export type KampfMonster = {
+  nr: number;
+  def: string;
+  lp: number;
+  maxLp: number;
+  /** 1–3 sichtbar, WARTET = dahinter */
+  entfernung: number;
+  spalte: -1 | 0 | 1;
+  /** verbleibende Schlaf-Runden */
+  schlaf: number;
+  tot: boolean;
+};
+
+export type Kampf = {
+  start: KampfStart;
+  /** eigener RNG-Zustand, startet mit start.rng (Reload → identischer Kampf, V11) */
+  rng: number;
+  faktoren: Faktoren;
+  monster: KampfMonster[];
+  runde: number;
+  reihenfolge: Teilnehmer[];
+  zug: number;
+  /** Held hat in dieser Runde schon gehandelt */
+  fertig: boolean[];
+  /** Held wehrt ab bis zu seinem nächsten Zug */
+  abwehr: boolean[];
+  ergebnis: KampfErgebnis | null;
+  /** EP je Held nach Sieg */
+  epJeHeld: number;
+};
+
+/** Ereignis-Liste je Aktion → UI spielt Meldungen & Effekte der Reihe nach ab (V37: nur Darstellung). */
+export type KampfEreignis =
+  | { art: "runde"; runde: number }
+  | { art: "nahkampf"; held: number; ziel: number; treffer: boolean; schaden: number; krit: boolean; text: string }
+  | { art: "schuss"; held: number; ziel: number; geschoss: Geschoss; treffer: boolean; schaden: number; krit: boolean; text: string }
+  | { art: "zauber"; held: number; zauber: string; effekt: ZauberEffekt; ziele: number[]; text: string }
+  | { art: "zauberTreffer"; ziel: number; schaden: number; text: string }
+  | { art: "heldWirkung"; held: number | null; lp?: number; text: string }
+  | { art: "monsterAngriff"; monster: number; held: number; fern: boolean; treffer: boolean; schaden: number; krit: boolean; text: string }
+  | { art: "bewegung"; monster: number; entfernung: number; spalte: -1 | 0 | 1 }
+  | { art: "monsterTod"; monster: number; tod: TodArt; endgegner: boolean; text: string }
+  | { art: "monsterSchlaf"; monster: number; schlaeft: boolean; text: string }
+  | { art: "heldZustand"; held: number; zustand: HeldZustand | "wach"; text: string }
+  | { art: "gift"; held: number; schaden: number; text: string }
+  | { art: "abwehr"; held: number; text: string }
+  | { art: "benutzt"; held: number; text: string }
+  | { art: "flucht"; gelungen: boolean; text: string }
+  | { art: "ende"; ergebnis: KampfErgebnis; text: string };
+
+/** Spalten je Anzahl Monster in einer Reihe */
+const SPALTEN: Record<number, (-1 | 0 | 1)[]> = { 1: [0], 2: [-1, 1], 3: [-1, 0, 1] };
+
+/**
+ * Anzahl ± Schwierigkeit je Begegnung: die größte Gruppe (ohne Endgegner) bekommt ein Monster mehr bzw. weniger,
+ * jede Gruppe behält ≥ 1. So wird jede Begegnung gleichmäßig schwerer/leichter, egal wie viele Monster-Arten sie hat.
+ */
+export function angepassteGruppe(gruppe: MonsterGruppe, faktoren: Faktoren): MonsterGruppe {
+  const neu = gruppe.map((e) => ({ ...e }));
+  let groesste: { monster: string; anzahl: number } | undefined;
+  for (const e of neu) if (!MONSTER[e.monster]?.endgegner && (!groesste || e.anzahl > groesste.anzahl)) groesste = e;
+  if (groesste) groesste.anzahl = Math.max(1, groesste.anzahl + faktoren.anzahl);
+  return neu;
+}
+
+/**
+ * Aufstellung: Anzahl laut `angepassteGruppe`, LP × Faktor.
+ * Nahkämpfer vorne, Fernangreifer hinten; je Reihe bis 3, Rest wartet dahinter.
+ * ≤ 3 Monster starten auf Entfernung 3, mehr ab Entfernung 2.
+ * Setzt `s.kampf = start` inkl. Helden-Schnappschuss (V11).
+ */
+export function starteKampf(s: Spielstand, start: KampfStart): Kampf {
+  // V11: Schnappschuss der Gruppe bei Kampfbeginn; Reload im Kampf → Gruppe wie bei Kampfbeginn
+  if (start.helden) s.gruppe = structuredClone(start.helden);
+  else start.helden = structuredClone(s.gruppe);
+  if (start.edelsteine !== undefined) s.edelsteine = start.edelsteine;
+  else start.edelsteine = s.edelsteine;
+  const faktoren = SCHWIERIGKEIT[s.schwierigkeit];
+  const liste: string[] = [];
+  for (const e of angepassteGruppe(start.gruppe, faktoren)) {
+    if (!MONSTER[e.monster]) throw new Error(`unbekanntes Monster: ${e.monster}`);
+    for (let i = 0; i < e.anzahl; i++) liste.push(e.monster);
+  }
+  const nah = liste.filter((id) => !MONSTER[id]!.angriff.fern);
+  const fern = liste.filter((id) => MONSTER[id]!.angriff.fern);
+  const sortiert = [...nah, ...fern];
+
+  const ersteReihe = sortiert.length <= 3 ? 3 : 2;
+  const monster: KampfMonster[] = [];
+  for (let reiheStart = 0, reihe = ersteReihe; reiheStart < sortiert.length; reiheStart += 3, reihe++) {
+    const ids = sortiert.slice(reiheStart, reiheStart + 3);
+    const spalten = SPALTEN[ids.length]!;
+    ids.forEach((id, j) => {
+      const maxLp = Math.max(1, Math.round(MONSTER[id]!.lp * faktoren.monsterLp));
+      monster.push({ nr: monster.length, def: id, lp: maxLp, maxLp, entfernung: Math.min(reihe, WARTET), spalte: spalten[j]!, schlaf: 0, tot: false });
+    });
+  }
+  s.kampf = start;
+  return {
+    start, rng: start.rng, faktoren, monster, runde: 0, reihenfolge: [], zug: 0,
+    fertig: s.gruppe.map(() => false), abwehr: s.gruppe.map(() => false), ergebnis: null, epJeHeld: 0,
+  };
+}
+
+/** lebende Monster auf Entfernung 1–3 (angreifbar, im Bild) */
+export function sichtbareMonster(k: Kampf): KampfMonster[] {
+  return k.monster.filter((m) => !m.tot && m.entfernung <= 3);
+}
+
+/** Ziel-Monster: Wunsch, falls lebend & sichtbar (und ggf. passende Entfernung), sonst das nächste. */
+export function waehleZiel(k: Kampf, wunsch: number | undefined, nurEntfernung?: number): KampfMonster | undefined {
+  const passend = sichtbareMonster(k).filter((m) => nurEntfernung === undefined || m.entfernung === nurEntfernung);
+  return passend.find((m) => m.nr === wunsch) ?? [...passend].sort((a, b) => a.entfernung - b.entfernung || Math.abs(a.spalte) - Math.abs(b.spalte))[0];
+}
+
+/** „der Kobold“ / „den Kobold“ / „Morvan“ (gross → Satzanfang) */
+export function monsterName(m: KampfMonster, fall: "nom" | "akk", gross = false): string {
+  const def = MONSTER[m.def]!;
+  const g = MONSTER_GENUS[m.def] ?? "m";
+  if (g === "name") return def.name;
+  const artikel = g === "w" ? "die" : g === "s" ? "das" : fall === "nom" ? "der" : "den";
+  // schwache Nomen: „den Koboldschützen“
+  const name = g === "m" && fall === "akk" && def.name.endsWith("e") ? `${def.name}n` : def.name;
+  return `${gross ? artikel[0]!.toUpperCase() + artikel.slice(1) : artikel} ${name}`;
+}
+
+export function heldTempo(s: Spielstand, i: number): number {
+  return effektiveWerte(s.gruppe[i]!).tempo;
+}

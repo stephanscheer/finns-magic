@@ -169,6 +169,10 @@ export type KampfStart = {
   endgegner?: boolean;
   /** RNG-Zustand bei Kampfbeginn → Reload startet identisch */
   rng: number;
+  /** Helden bei Kampfbeginn → Reload mitten im Kampf stellt sie wieder her (V11) */
+  helden?: Held[];
+  /** Edelsteine bei Kampfbeginn (Zauberkosten im Kampf) */
+  edelsteine?: number;
 };
 export type KampfErgebnis = "sieg" | "flucht" | "niederlage";
 

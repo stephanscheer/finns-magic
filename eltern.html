@@ -3,9 +3,184 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0e0c0a" />
+    <link rel="icon" href="icons/icon-192.png" />
     <title>Finns Magic – Anleitung für Eltern</title>
+    <script type="module" src="/src/eltern.ts"></script>
   </head>
   <body>
-    <main><h1>Finns Magic – Anleitung für Eltern</h1></main>
+    <main class="seite">
+      <header class="kopf">
+        <h1>Finns Magic – Anleitung für Eltern</h1>
+        <a class="zurueck" href="./">Zum Spiel</a>
+      </header>
+
+      <nav aria-label="Inhalt">
+        <ul class="inhalt-liste">
+          <li><a href="#was">Was ist das Spiel?</a></li>
+          <li><a href="#lesen">Lesen lernen</a></li>
+          <li><a href="#installieren">Als App installieren</a></li>
+          <li><a href="#offline">Offline spielen</a></li>
+          <li><a href="#bedienung">Bedienung</a></li>
+          <li><a href="#schwierigkeit">Schwierigkeit</a></li>
+          <li><a href="#eltern-menue">Eltern-Menü</a></li>
+          <li><a href="#spielstaende">Spielstände</a></li>
+          <li><a href="#vorlesen">Vorlesen</a></li>
+          <li><a href="#datenschutz">Datenschutz</a></li>
+        </ul>
+      </nav>
+
+      <section id="was">
+        <h2>Was ist das Spiel?</h2>
+        <p>
+          <strong>Finns Magic</strong> ist ein Abenteuer im Stil der klassischen Rollenspiele der 90er-Jahre:
+          Man sieht die Welt aus den Augen der Helden und läuft Feld für Feld durch Gänge, Keller und eine alte Mine.
+        </p>
+        <ul>
+          <li><strong>Vier feste Helden</strong> ziehen gemeinsam los: Torvik (Barbar), Lysa (Diebin), Hagen (Kleriker) und Mira (Zauberin).</li>
+          <li><strong>Rundenkampf:</strong> Jeder Held ist der Reihe nach dran. Es gibt keine Hektik und keine Reaktionstests – man kann in Ruhe überlegen.</li>
+          <li><strong>Fern- und Nahkampf, Zauber, Schätze:</strong> Gefundene Waffen und Rüstungen machen die Helden stärker. In der Stadt gibt es Läden, einen Tempel und eine Trainingshalle für den Stufenaufstieg.</li>
+          <li><strong>Kein Game Over:</strong> Verliert die Gruppe einen Kampf, wacht sie im Tempel der Stadt auf. Je nach Schwierigkeit kostet das etwas Gold, aber nie Gegenstände oder Erfahrung.</li>
+          <li><strong>Ziel:</strong> den gestohlenen Sonnenkristall zurückholen. Ein Durchgang dauert etwa 1–2 Stunden.</li>
+        </ul>
+        <p>
+          Die Kämpfe sind spannend, aber kindgerecht: Treffer werden mit Funken, Licht und kurzen, kleinen Spritzern gezeigt.
+          Es gibt keine Schreckbilder und keine grausamen Darstellungen.
+        </p>
+      </section>
+
+      <section id="lesen">
+        <h2>Lesen lernen</h2>
+        <p>Das Spiel ist für Kinder gemacht, die gerade lesen lernen.</p>
+        <ul>
+          <li><strong>Kurze Texte liest das Kind selbst:</strong> Knöpfe, Meldungen im Kampf, Inschriften und Gespräche. Die Sätze sind kurz und benutzen Alltagswörter.</li>
+          <li><strong>Lange Texte kann es sich vorlesen lassen:</strong> die Geschichte am Anfang, die Zwischentexte und das Ende. Beim Vorlesen wird der gerade gesprochene Satz farbig markiert – so kann man mitlesen.</li>
+          <li>Rätsel unterwegs werden mit Knöpfen, einem Ziffernblock oder Buchstaben-Kacheln gelöst. Eine Tastatur ist nie nötig. Nach jedem Fehlversuch gibt es einen Tipp, der letzte Tipp verrät die Lösung.</li>
+        </ul>
+      </section>
+
+      <section id="installieren">
+        <h2>Als App installieren</h2>
+        <p>Das Spiel läuft im Browser. Als App auf dem Startbildschirm startet es ohne Adressleiste im Vollbild.</p>
+        <h3>Android (Chrome, z. B. Samsung-Tablet)</h3>
+        <ol>
+          <li>Seite des Spiels in Chrome öffnen.</li>
+          <li>Oben rechts auf das Menü <kbd>⋮</kbd> tippen.</li>
+          <li><strong>„App installieren“</strong> oder <strong>„Zum Startbildschirm hinzufügen“</strong> wählen.</li>
+        </ol>
+        <h3>iPhone und iPad (Safari)</h3>
+        <ol>
+          <li>Seite des Spiels in Safari öffnen.</li>
+          <li>Auf den Teilen-Knopf tippen (Quadrat mit Pfeil nach oben).</li>
+          <li><strong>„Zum Home-Bildschirm“</strong> wählen und bestätigen.</li>
+        </ol>
+        <h3>Amazon Fire (Silk-Browser)</h3>
+        <ol>
+          <li>Seite des Spiels in Silk öffnen.</li>
+          <li>Das Menü öffnen und <strong>„Zum Startbildschirm hinzufügen“</strong> wählen.</li>
+        </ol>
+        <div class="kasten">
+          In Kinder-Profilen (z. B. Amazon Kids) ist das Speichern im Browser manchmal gesperrt.
+          Dann zeigt der Startbildschirm einen Hinweis. Das Spiel läuft trotzdem, merkt sich den Fortschritt aber nur, bis die Seite geschlossen wird.
+        </div>
+      </section>
+
+      <section id="offline">
+        <h2>Offline spielen</h2>
+        <p>
+          Nach dem ersten Öffnen mit Internet ist alles auf dem Gerät gespeichert. Danach läuft das Spiel auch ohne Internet,
+          zum Beispiel im Auto oder im Flugmodus.
+        </p>
+        <p>Neue Versionen werden automatisch geladen, wenn das Spiel das nächste Mal mit Internet geöffnet wird.</p>
+      </section>
+
+      <section id="bedienung">
+        <h2>Bedienung</h2>
+        <h3>Touch (Tablet und Handy)</h3>
+        <ul>
+          <li>Am besten im <strong>Querformat</strong>. Hochkant geht auch.</li>
+          <li>Mit den Pfeilen rechts läuft und dreht sich die Gruppe. Darunter liegen die Knöpfe für Untersuchen, Karte, Zaubern und Rast.</li>
+          <li>Unten sind die vier Helden. Ein Tipp auf ein Bild öffnet den Helden-Bogen mit Werten, Ausrüstung und Zaubern.</li>
+          <li>Im Kampf tippt man erst die Aktion und dann das Monster an.</li>
+          <li>Oben ist immer die Leiste: <strong>⌂ Start</strong> führt zurück zum Startbildschirm (der Spielstand wird vorher gespeichert).</li>
+        </ul>
+        <h3>Tastatur (Computer)</h3>
+        <dl class="tasten">
+          <dt><kbd>↑</kbd> / <kbd>W</kbd></dt><dd>vorwärts</dd>
+          <dt><kbd>↓</kbd> / <kbd>S</kbd></dt><dd>zurück</dd>
+          <dt><kbd>←</kbd> / <kbd>→</kbd></dt><dd>drehen</dd>
+          <dt><kbd>A</kbd> / <kbd>D</kbd></dt><dd>seitlich gehen</dd>
+          <dt><kbd>Leertaste</kbd></dt><dd>untersuchen</dd>
+          <dt><kbd>M</kbd></dt><dd>Karte</dd>
+          <dt><kbd>C</kbd></dt><dd>zaubern</dd>
+          <dt><kbd>R</kbd></dt><dd>rasten</dd>
+          <dt><kbd>1</kbd>–<kbd>4</kbd></dt><dd>Helden-Bogen</dd>
+          <dt><kbd>Esc</kbd></dt><dd>Fenster schließen</dd>
+        </dl>
+      </section>
+
+      <section id="schwierigkeit">
+        <h2>Schwierigkeit</h2>
+        <p>Die Schwierigkeit wird beim neuen Spiel gewählt und kann im Eltern-Menü jederzeit geändert werden. Sie gilt ab dem nächsten Kampf oder Rätsel.</p>
+        <ul>
+          <li><strong>Leicht:</strong> schwächere und weniger Monster, leichte Rätsel, kein Goldverlust, Wiederbeleben im Tempel gratis.</li>
+          <li><strong>Normal:</strong> faire Kämpfe, normale Rätsel. Eine Niederlage kostet ein Viertel des Golds.</li>
+          <li><strong>Schwer:</strong> stärkere und mehr Monster, knifflige Rätsel. Eine Niederlage kostet die Hälfte des Golds.</li>
+        </ul>
+      </section>
+
+      <section id="eltern-menue">
+        <h2>Eltern-Menü</h2>
+        <p>
+          Das <strong>Zahnrad ⚙</strong> oben rechts <strong>3 Sekunden gedrückt halten</strong> – dann öffnet sich das Eltern-Menü.
+          Ein kurzes Antippen öffnet es absichtlich nicht.
+        </p>
+        <ul>
+          <li><strong>Schwierigkeit</strong> ändern.</li>
+          <li><strong>Statistik:</strong> Spielzeit, Schritte, Kämpfe, Siege, Funde und Stufen der Helden.</li>
+          <li><strong>Notfall „Heilen &amp; Stadt“:</strong> heilt die ganze Gruppe und bringt sie zum Tempel der Stadt – falls Ihr Kind einmal feststeckt.</li>
+          <li><strong>Spielstand löschen</strong> (einzeln je Platz, mit Rückfrage).</li>
+          <li><strong>Schriftgröße</strong>, <strong>Vorlesen</strong> an/aus, <strong>Effekte</strong> voll oder reduziert, <strong>Ton</strong> an/aus mit Lautstärke, Tastenhilfe.</li>
+        </ul>
+        <p>Ist am Gerät „Bewegung reduzieren“ eingestellt, nutzt das Spiel automatisch ruhigere Effekte.</p>
+      </section>
+
+      <section id="spielstaende">
+        <h2>Spielstände</h2>
+        <ul>
+          <li>Es gibt <strong>3 Plätze</strong>, zum Beispiel einen für das Kind und einen für Sie. Die Plätze sind voneinander unabhängig.</li>
+          <li>Das Spiel <strong>speichert automatisch</strong> nach jedem Schritt, Kampf und Einkauf. Wird mitten im Kampf geschlossen, beginnt dieser Kampf beim nächsten Mal von vorn.</li>
+          <li>Die Spielstände <strong>bleiben auf diesem Gerät</strong> im Browser. Werden die Browserdaten gelöscht, sind sie weg. Auf ein anderes Gerät wandern sie nicht.</li>
+        </ul>
+      </section>
+
+      <section id="vorlesen">
+        <h2>Vorlesen</h2>
+        <p>
+          Das Vorlesen nutzt die Sprachausgabe des Geräts. Der Knopf „Vorlesen“ erscheint nur bei langen Texten
+          und nur, wenn eine <strong>deutsche Stimme</strong> auf dem Gerät vorhanden ist.
+        </p>
+        <ul>
+          <li><strong>Android:</strong> Einstellungen → Sprachausgabe (bei Samsung unter „Allgemeine Verwaltung“) → Google-Sprachausgabe → Sprachdaten installieren → <strong>Deutsch</strong> offline laden.</li>
+          <li><strong>iPhone/iPad:</strong> Eine deutsche Stimme ist meist schon da. Bessere Stimmen gibt es unter Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch.</li>
+          <li><strong>Amazon Fire:</strong> hängt von der installierten Stimme ab und ist noch nicht erprobt.</li>
+        </ul>
+        <p>Fehlt eine deutsche Stimme, zeigt das Eltern-Menü einen Hinweis. Nach dem Laden der Stimme das Spiel neu öffnen.</p>
+      </section>
+
+      <section id="datenschutz">
+        <h2>Datenschutz</h2>
+        <p>
+          <strong>Keine Daten verlassen das Gerät.</strong> Es gibt kein Konto, keine Anmeldung, keine Werbung und kein Tracking.
+          Das Spiel lädt nichts von fremden Servern nach. Spielstände und Einstellungen liegen nur im Speicher des Browsers auf diesem Gerät.
+        </p>
+        <p>Die Geräusche werden im Spiel selbst erzeugt, das Vorlesen übernimmt die Sprachausgabe des Geräts.</p>
+      </section>
+
+      <footer class="fuss">
+        <p>Finns Magic – ein Familienprojekt. Schrift: Andika (SIL Open Font License).</p>
+        <p><a href="./">Zurück zum Spiel</a></p>
+      </footer>
+    </main>
   </body>
 </html>

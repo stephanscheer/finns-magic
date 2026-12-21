@@ -1,0 +1,63 @@
+/* Urkunde: alles ohne Scrollen sichtbar → Größen relativ zur Höhe; flach quer → 2 Spalten. */
+.ende {
+  display: grid;
+  place-items: center;
+  padding: var(--abstand);
+  padding-bottom: max(var(--abstand), env(safe-area-inset-bottom));
+  overflow-y: auto;
+}
+.urkunde {
+  width: min(100%, 1100px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(6px, 2dvh, 24px);
+  padding: clamp(10px, 3dvh, 32px) clamp(12px, 3vw, 40px);
+  border: 4px double var(--gold-dunkel);
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, 0.35), transparent 60%),
+    linear-gradient(var(--pergament), var(--pergament-dunkel));
+  color: var(--tinte);
+  font-size: clamp(13px, 2.6dvh, 22px);
+  line-height: 1.3;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+}
+.uk-links, .uk-rechts { display: flex; flex-direction: column; gap: clamp(4px, 1.5dvh, 16px); min-width: 0; }
+.uk-titel {
+  margin: 0;
+  text-align: center;
+  font-size: clamp(24px, 6dvh, 56px);
+  line-height: 1.1;
+  color: var(--gold-dunkel);
+  letter-spacing: 0.06em;
+}
+.uk-satz { margin: 0; text-align: center; }
+.uk-gruppe { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(4px, 1.5dvh, 16px); }
+.uk-held { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; }
+.uk-held span { font-size: 0.85em; }
+.uk-portraet { width: min(100%, 17dvh); aspect-ratio: 1; margin-bottom: 4px; border-color: var(--gold-dunkel); }
+.uk-werte {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px clamp(8px, 2vw, 24px);
+  margin: 0;
+}
+.uk-werte dt { font-weight: 700; }
+.uk-werte dd { margin: 0; }
+.uk-knoepfe { display: flex; flex-wrap: wrap; gap: var(--abstand); justify-content: center; margin-top: auto; }
+.uk-knoepfe .knopf { flex: 1 1 auto; max-width: 260px; }
+
+/* flach quer: Gruppe links (2×2), Werte & Knöpfe rechts */
+@media (orientation: landscape) and (min-aspect-ratio: 4/3) {
+  .urkunde { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: stretch; }
+  .uk-gruppe { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .uk-portraet { width: min(100%, 15dvh); }
+  .uk-rechts { justify-content: center; }
+}
+
+/* Drucken: nur die Urkunde */
+@media print {
+  .leiste, .toast, .uk-knoepfe { display: none !important; }
+  .app, .inhalt, .bildschirm, .ende { height: auto; overflow: visible; background: #fff; padding: 0; }
+  .urkunde { box-shadow: none; font-size: 14pt; }
+}

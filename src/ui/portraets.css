@@ -1,0 +1,134 @@
+.portraets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+.portraet {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "bild name"
+    "bild lp"
+    "bild zp";
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 3px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 5px 8px;
+  border: 2px solid var(--rand);
+  border-radius: 10px;
+  background: linear-gradient(var(--stein-hell), var(--stein));
+  cursor: pointer;
+  text-align: left;
+}
+.portraet:active { filter: brightness(1.2); }
+.portraet.aktiv {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px var(--gold), 0 0 14px rgba(232, 185, 79, 0.6);
+}
+.portraet.ausser .portraet-bild img,
+.portraet.ausser .portraet-initiale { filter: grayscale(1) brightness(0.45); }
+.portraet.ausser .portraet-balken { filter: grayscale(1); opacity: 0.5; }
+.portraet.ausser .portraet-name { color: var(--pergament-dunkel); }
+.portraet-ko {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.7em;
+  line-height: 1;
+  text-shadow: 0 0 6px #000;
+}
+.portraet-ko:empty { display: none; }
+.portraet-bild {
+  grid-area: bild;
+  position: relative;
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--rand);
+  background: radial-gradient(circle at 50% 35%, #4a3c2c, #1a1612);
+}
+.portraet-bild img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+}
+.portraet-bild.geladen img { opacity: 1; }
+.portraet-initiale {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.6em;
+  font-weight: 700;
+  color: var(--gold);
+}
+.portraet-bild.geladen .portraet-initiale { display: none; }
+.portraet-zustaende {
+  position: absolute;
+  right: 1px;
+  bottom: 0;
+  font-size: 0.8em;
+  line-height: 1.1;
+  text-shadow: 0 0 3px #000;
+}
+.portraet-name {
+  grid-area: name;
+  font-weight: 700;
+  font-size: 0.9em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.portraet-balken {
+  position: relative;
+  height: 14px;
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+.portraet-balken.lp { grid-area: lp; }
+.portraet-balken.zp { grid-area: zp; }
+.portraet-balken[hidden] { display: block; visibility: hidden; }
+.portraet-fuellung { height: 100%; transition: width 0.25s; }
+.portraet-balken.lp .portraet-fuellung { background: var(--lp); }
+.portraet-balken.zp .portraet-fuellung { background: var(--zp); }
+.portraet-zahl {
+  position: absolute;
+  inset: 0;
+  font-size: 11px;
+  line-height: 14px;
+  text-align: center;
+  color: #fff;
+  text-shadow: 0 0 2px #000;
+}
+
+/* schmale Breite (Handy hoch): Bild über den Balken */
+@media (max-width: 620px) {
+  .portraets { gap: 4px; }
+  .portraet {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "bild" "name" "lp" "zp";
+    justify-items: stretch;
+    padding: 4px;
+  }
+  .portraet-bild { width: 100%; height: 44px; }
+  .portraet-name { text-align: center; font-size: 0.8em; }
+}
+
+/* niedrige Höhe (Fire 7 quer, Handy quer): kompakt, Bild klein */
+@media (max-height: 560px) {
+  .portraet { padding: 3px 6px; row-gap: 2px; min-height: 48px; }
+  .portraet-bild { width: 38px; height: 38px; }
+  .portraet-initiale { font-size: 1.2em; }
+  .portraet-name { font-size: 0.75em; line-height: 1.1; }
+  .portraet-balken { height: 10px; }
+  .portraet-zahl { font-size: 9px; line-height: 10px; }
+}

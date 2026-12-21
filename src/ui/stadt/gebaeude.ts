@@ -1,6 +1,246 @@
-import type { Gebaeude } from "../../typen";
+import type { Gebaeude, Geraeusch } from "../../typen";
+import { gegenstandWerte, passtZu, verkaufsPreis } from "../../engine/gegenstaende";
+import { zauberSchule } from "../../regeln/klassen";
+import {
+  entgiftenPreis, gildeBeitreten, GILDE_BEITRAG, gildeZauber, heilenPreis, hoereGeruecht, istTot, kannZauberKaufen, kaufen,
+  kaufeProviant, kaufeZauber, PROVIANT_PAKET, PROVIANT_PREIS, schmiedeSortiment, SPENDE, spenden, tempelEntgiften,
+  tempelHeilen, tempelWiederbeleben, trainiere, trainingsStand, verkaufen, wiederbelebenPreis, type Ergebnis,
+} from "../../engine/stadt";
+import { maxLp } from "../../regeln/formeln";
+import { ton } from "../../ton/ton";
 import type { App } from "../app";
-import { nichtUmgesetzt } from "../nicht-umgesetzt";
+import { el, gegenstandZeile, iconVon, knopf } from "../held/gegenstand";
+import { ZUSTAND_NAME, zeigeHeldBogen } from "../held/heldbogen";
+import "./gebaeude.css";
+
+const TITEL: Record<Gebaeude, string> = {
+  schmiede: "Schmiede", gilde: "Magiergilde", tempel: "Tempel", training: "Trainingshalle", gasthaus: "Gasthaus",
+};
+const BILD: Record<Gebaeude, string> = {
+  schmiede: "img/gebaeude-laden.webp", gilde: "img/gebaeude-laden.webp", training: "img/gebaeude-laden.webp",
+  tempel: "img/gebaeude-tempel.webp", gasthaus: "img/gebaeude-gasthaus.webp",
+};
+const GRUSS: Record<Gebaeude, string> = {
+  schmiede: "Waffen und Rüstungen! Was darf es sein?",
+  gilde: "Willkommen in der Magiergilde.",
+  tempel: "Hier heilen wir Wunden und Gift.",
+  training: "Mit Erfahrung und Gold werdet ihr stärker.",
+  gasthaus: "Setzt euch! Hier gibt es Essen und Neuigkeiten.",
+};
 
 /** Schmiede, Magiergilde, Tempel, Trainingshalle, Gasthaus. */
-export function zeigeGebaeude(_app: App, _g: Gebaeude, _fertig: () => void): void { nichtUmgesetzt("zeigeGebaeude"); }
+export function zeigeGebaeude(app: App, g: Gebaeude, fertig: () => void): void {
+  const s = app.spiel!;
+  let held = 0;
+  let schmiedeReiter: "kaufen" | "verkaufen" = "kaufen";
+  let meldung: { text: string; ok: boolean } | null = { text: GRUSS[g], ok: true };
+  let geruecht: string | null = null;
+
+  app.zeige(TITEL[g], (wurzel) => {
+    const seite = el("div", `geb geb-${g}`);
+    const bild = el("div", "geb-bild");
+    const img = el("img");
+    img.alt = "";
+    img.src = BILD[g];
+    img.addEventListener("error", () => img.remove());
+    bild.append(img);
+    const menue = el("div", "geb-menue");
+    seite.append(bild, menue);
+    wurzel.append(seite);
+
+    /** Aktion ausführen, Meldung zeigen, bei Erfolg speichern (Autosave nach Kauf, V11). */
+    const tu = (e: Ergebnis, erfolgTon: Geraeusch = "muenzen") => {
+      if (e.ok) {
+        ton.spiele(erfolgTon);
+        meldung = { text: e.text, ok: true };
+        app.speichern();
+      } else {
+        meldung = { text: e.grund, ok: false };
+      }
+      zeichne();
+    };
+
+    function zeichne(): void {
+      const liste = el("div", "geb-liste");
+      const kopf = el("div", "geb-kopf");
+      const kasse = el("div", "geb-kasse");
+      const gold = el("span", "geb-geld");
+      gold.append(iconVon("gold"), el("b", "", String(s.gold)));
+      const steine = el("span", "geb-geld");
+      steine.append(iconVon("edelstein"), el("b", "", String(s.edelsteine)));
+      kasse.append(gold, steine);
+      if (g === "gasthaus") kasse.append(el("span", "geb-proviant", `Proviant: ${s.proviant}`));
+      kopf.append(kasse);
+      if (g === "schmiede" || g === "gilde") kopf.append(heldenWahl());
+      if (g === "schmiede") kopf.append(reiter());
+
+      ({ schmiede, gilde, tempel, training, gasthaus })[g](liste);
+
+      const fuss = el("div", "geb-fuss");
+      const m = el("p", `geb-meldung${meldung && !meldung.ok ? " fehler" : ""}`, meldung?.text ?? "");
+      fuss.append(m, knopf("Hinaus", "haupt", fertig));
+      const alteListe = menue.querySelector(".geb-liste");
+      const scroll = alteListe?.scrollTop ?? 0;
+      menue.replaceChildren(kopf, liste, fuss);
+      liste.scrollTop = scroll;
+    }
+
+    function heldenWahl(): HTMLElement {
+      const r = el("div", "geb-helden");
+      s.gruppe.forEach((h, i) => {
+        r.append(knopf(h.name, i === held ? "aktiv" : "", () => {
+          held = i;
+          ton.spiele("klick");
+          zeichne();
+        }));
+      });
+      return r;
+    }
+
+    function reiter(): HTMLElement {
+      const r = el("div", "geb-reiter");
+      r.append(
+        knopf("Kaufen", schmiedeReiter === "kaufen" ? "aktiv" : "", () => {
+          schmiedeReiter = "kaufen";
+          zeichne();
+        }),
+        knopf("Verkaufen", schmiedeReiter === "verkaufen" ? "aktiv" : "", () => {
+          schmiedeReiter = "verkaufen";
+          zeichne();
+        }),
+        knopf("Rucksack", "", () => zeigeHeldBogen(app, held, zeichne)),
+      );
+      return r;
+    }
+
+    function zeile(inhalt: HTMLElement, rechts: (HTMLElement | string)[]): HTMLElement {
+      const z = el("div", "geb-zeile");
+      const r = el("div", "geb-rechts");
+      for (const x of rechts) r.append(typeof x === "string" ? el("span", "geb-preis", x) : x);
+      z.append(inhalt, r);
+      return z;
+    }
+
+    function schmiede(liste: HTMLElement): void {
+      const h = s.gruppe[held]!;
+      if (schmiedeReiter === "kaufen") {
+        for (const ware of schmiedeSortiment(s)) {
+          const preis = gegenstandWerte(ware).preis;
+          const k = knopf("Kaufen", "", () => tu(kaufen(s, held, ware)));
+          k.disabled = s.gold < preis;
+          const inhalt = gegenstandZeile(ware, h);
+          if (gegenstandWerte(ware).def.platz && passtZu(h, ware).ok) inhalt.classList.add("passt");
+          liste.append(zeile(inhalt, [`${preis} Gold`, k]));
+        }
+        return;
+      }
+      if (!h.inventar.length) liste.append(el("p", "geb-leer", `${h.name} hat nichts im Rucksack.`));
+      h.inventar.forEach((ding, i) => {
+        const preis = verkaufsPreis(ding);
+        const k = knopf("Verkaufen", "", () => tu(verkaufen(s, held, i)));
+        k.disabled = preis <= 0;
+        liste.append(zeile(gegenstandZeile(ding), [preis > 0 ? `${preis} Gold` : "behalten", k]));
+      });
+    }
+
+    function gilde(liste: HTMLElement): void {
+      if (!s.gildeMitglied) {
+        liste.append(el("p", "", `Nur Mitglieder dürfen Zauber lernen. Das kostet einmal ${GILDE_BEITRAG} Gold.`));
+        const k = knopf("Mitglied werden", "haupt", () => tu(gildeBeitreten(s)));
+        k.disabled = s.gold < GILDE_BEITRAG;
+        liste.append(k);
+        return;
+      }
+      const h = s.gruppe[held]!;
+      if (!zauberSchule(h.klasse)) {
+        liste.append(el("p", "geb-leer", `${h.name} kann nicht zaubern.`));
+        return;
+      }
+      for (const z of gildeZauber(h)) {
+        const text = el("div", "gg-text");
+        text.append(el("div", "gg-name", z.name), el("div", "gg-werte", `Stufe ${z.stufe} · ${z.zp} ZP${z.edelsteine ? ` + ${z.edelsteine} Edelstein` : ""}`), el("div", "gg-werte", z.text));
+        const p = kannZauberKaufen(s, held, z.id);
+        const rechts: (HTMLElement | string)[] = [];
+        if (h.zauber.includes(z.id)) rechts.push(el("span", "geb-gelernt", "gelernt ✓"));
+        else {
+          rechts.push(`${z.preis} Gold`);
+          const k = knopf("Lernen", "", () => tu(kaufeZauber(s, held, z.id), "richtig"));
+          k.disabled = !p.ok;
+          rechts.push(k);
+          if (!p.ok && h.stufe < z.stufe) text.append(el("div", "gg-grund", p.grund));
+        }
+        liste.append(zeile(text, rechts));
+      }
+    }
+
+    function tempel(liste: HTMLElement): void {
+      s.gruppe.forEach((h, i) => {
+        const text = el("div", "gg-text");
+        const zust = h.zustaende.length ? h.zustaende.map((z) => ZUSTAND_NAME[z]).join(", ") : "gesund";
+        text.append(el("div", "gg-name", h.name), el("div", "gg-werte", `Lebenspunkte ${h.lp} / ${maxLp(h)} · ${zust}`));
+        const rechts: HTMLElement[] = [];
+        if (istTot(h)) {
+          const preis = wiederbelebenPreis(s, h);
+          const k = knopf(preis ? `Beleben: ${preis} Gold` : "Beleben: gratis", "haupt", () => tu(tempelWiederbeleben(s, i), "heilen"));
+          k.disabled = s.gold < preis;
+          rechts.push(k);
+        } else {
+          const heilen = heilenPreis(h);
+          if (heilen) {
+            const k = knopf(`Heilen: ${heilen} Gold`, "", () => tu(tempelHeilen(s, i), "heilen"));
+            k.disabled = s.gold < heilen;
+            rechts.push(k);
+          }
+          const gift = entgiftenPreis(h);
+          if (gift) {
+            const k = knopf(`Entgiften: ${gift} Gold`, "", () => tu(tempelEntgiften(s, i), "heilen"));
+            k.disabled = s.gold < gift;
+            rechts.push(k);
+          }
+        }
+        liste.append(zeile(text, rechts));
+      });
+      const spende = el("div", "geb-spende");
+      spende.append(el("p", "", "Eine Spende bringt euch Segen."));
+      const k = knopf(`Spenden: ${SPENDE} Gold`, "haupt", () => tu(spenden(s), "zauber-segen"));
+      k.disabled = s.gold < SPENDE;
+      spende.append(k);
+      liste.append(spende);
+    }
+
+    function training(liste: HTMLElement): void {
+      s.gruppe.forEach((h, i) => {
+        const t = trainingsStand(h);
+        const text = el("div", "gg-text");
+        text.append(el("div", "gg-name", `${h.name} · Stufe ${h.stufe}`), el("div", "gg-werte", `Erfahrung ${h.ep} / ${t.schwelle} · Kosten ${t.kosten} Gold`));
+        if (t.epFehlen > 0) text.append(el("div", "gg-werte", `Noch ${t.epFehlen} Erfahrung nötig.`));
+        const k = knopf("Trainieren", "haupt", () => tu(trainiere(s, i), "stufe"));
+        k.disabled = t.epFehlen > 0 || s.gold < t.kosten || istTot(h);
+        liste.append(zeile(text, [k]));
+      });
+    }
+
+    function gasthaus(liste: HTMLElement): void {
+      const proviant = el("div", "geb-zeile");
+      const text = el("div", "gg-text");
+      text.append(el("div", "gg-name", `${PROVIANT_PAKET} Proviant`), el("div", "gg-werte", "Für eine Rast braucht ihr Proviant."));
+      const k = knopf("Proviant kaufen", "", () => tu(kaufeProviant(s)));
+      k.disabled = s.gold < PROVIANT_PREIS;
+      const rechts = el("div", "geb-rechts");
+      rechts.append(el("span", "geb-preis", `${PROVIANT_PREIS} Gold`), k);
+      proviant.append(text, rechts);
+      liste.append(proviant);
+
+      const gerueche = el("div", "geb-geruecht");
+      gerueche.append(knopf("Gerücht hören", "haupt", () => {
+        geruecht = hoereGeruecht(s);
+        app.speichern();
+        zeichne();
+      }));
+      if (geruecht) gerueche.append(el("p", "geb-geruecht-text", `„${geruecht}“`));
+      liste.append(gerueche);
+    }
+
+    zeichne();
+  });
+}

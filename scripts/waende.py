@@ -1,0 +1,512 @@
+#!/usr/bin/env python3
+"""Perspektive-Prerender der Gang-Ansicht (Slice Ansicht, SPEC T19, V9).
+
+Liest je Kachelsatz die Texturen `assets-quelle/texturen/<satz>/{wand,tuer,boden,decke}.png`
+und die Slot-Geometrie aus `src/ansicht/slots.json` (einzige Quelle, V9), verzerrt jede Textur
+perspektivisch in ihren Slot, dunkelt nach Entfernung ab und schreibt
+`public/wand/<satz>/<datei>.webp` mit Alpha.
+
+Fehlt eine Textur, erzeugt das Skript einen prozeduralen Ersatz (Stein-Mauer, Holztür,
+Steinboden, Gewölbe; Stadt: Fachwerk, Kopfsteinpflaster, Nachthimmel; Kristall: leuchtender
+Kristallfels). Das Tor (Gitter) ist immer prozedural.
+
+Aufruf:
+  python3 scripts/waende.py            → alle Sätze rendern
+  python3 scripts/waende.py stein      → nur bestimmte Sätze
+  python3 scripts/waende.py --slots    → Slot-Ecken/Rahmen aus `kamera` in slots.json neu berechnen
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+WURZEL = Path(__file__).resolve().parent.parent
+SLOTS = WURZEL / "src" / "ansicht" / "slots.json"
+QUELLE = WURZEL / "assets-quelle" / "texturen"
+ZIEL = WURZEL / "public" / "wand"
+SAETZE = ("stadt", "stein", "kristall")
+TEXTUR_GROESSE = 512
+UEBERABTASTUNG = 3
+WEBP = {"quality": 64, "method": 6, "alpha_quality": 70}
+
+# Licht-Farbe je Satz (nah warm wie Fackelschein, Kristall kühl)
+LICHT = {
+    "stadt": np.array([1.0, 0.95, 0.88]),
+    "stein": np.array([1.0, 0.9, 0.76]),
+    "kristall": np.array([0.86, 0.94, 1.08]),
+}
+
+
+# ── Slot-Geometrie ───────────────────────────────────────────────────────
+
+
+def spalten_name(s: int) -> str:
+    return "0" if s == 0 else ("p" if s > 0 else "m") + str(abs(s))
+
+
+def slot_id(art: str, tiefe: int, spalte: int) -> str:
+    return f"{art}-{tiefe}-{spalten_name(spalte)}"
+
+
+def datei_name(slot: str, textur: str) -> str:
+    """Gleiche Regel wie `dateiName` in src/ansicht/renderer.ts."""
+    return slot if slot == textur else f"{slot}-{textur}"
+
+
+def berechne_slots(daten: dict) -> dict:
+    """Ecken & Rahmen aller Slots aus den Kamera-Werten in slots.json."""
+    k = daten["kamera"]
+    B, H = daten["breite"], daten["hoehe"]
+    f, z0, cx, cy, hh, znah = k["brennweite"], k["z0"], k["mitteX"], k["mitteY"], k["halbeHoehe"], k["zNah"]
+
+    def px(x: float, z: float) -> float:
+        return cx + f * x / z
+
+    def py(y: float, z: float) -> float:
+        return cy - f * y / z
+
+    def rahmen_von(ecken: list[list[float]]) -> dict | None:
+        xs = [e[0] for e in ecken]
+        x0, x1 = max(0, math.floor(min(xs))), min(B, math.ceil(max(xs)))
+        if x1 - x0 < 1:
+            return None
+        # Trapez mit senkrechten Kanten: y-Ausdehnung an den geschnittenen x-Enden
+        (ax, ay0), (bx, by0) = ecken[0], ecken[1]
+        (_, by1), (_, ay1) = ecken[2], ecken[3]
+
+        def lerp(a: float, b: float, x: float) -> float:
+            return a if bx == ax else a + (b - a) * (x - ax) / (bx - ax)
+
+        oben = min(lerp(ay0, by0, x0), lerp(ay0, by0, x1))
+        unten = max(lerp(ay1, by1, x0), lerp(ay1, by1, x1))
+        y0, y1 = max(0, math.floor(oben)), min(H, math.ceil(unten))
+        return {"x": x0, "y": y0, "w": x1 - x0, "h": y1 - y0}
+
+    slots: dict[str, dict | None] = {}
+    for t in range(4):
+        zf = z0 + t
+        zb = max(zf - 1, znah)
+        for s in range(-2, 3):
+            # Frontwand am fernen Ende der Zelle
+            ecken = [[px(s - 0.5, zf), py(hh, zf)], [px(s + 0.5, zf), py(hh, zf)],
+                     [px(s + 0.5, zf), py(-hh, zf)], [px(s - 0.5, zf), py(-hh, zf)]]
+            r = rahmen_von(ecken)
+            slots[slot_id("front", t, s)] = r and {"art": "front", "tiefe": t, "spalte": s, "ecken": runde(ecken), "rahmen": r}
+            for art, xw in (("links", s - 0.5), ("rechts", s + 0.5)):
+                if (art == "links" and s > 0) or (art == "rechts" and s < 0):
+                    continue
+                nah = [[px(xw, zb), py(hh, zb)], [px(xw, zb), py(-hh, zb)]]
+                fern = [[px(xw, zf), py(hh, zf)], [px(xw, zf), py(-hh, zf)]]
+                # Reihenfolge: oben-links, oben-rechts, unten-rechts, unten-links (Bildschirm)
+                if art == "links":
+                    ecken = [nah[0], fern[0], fern[1], nah[1]]
+                else:
+                    ecken = [fern[0], nah[0], nah[1], fern[1]]
+                r = rahmen_von(ecken)
+                slots[slot_id(art, t, s)] = r and {"art": art, "tiefe": t, "spalte": s, "ecken": runde(ecken), "rahmen": r}
+    slots["decke"] = {"art": "decke", "tiefe": 0, "spalte": 0,
+                      "ecken": [[0, 0], [B, 0], [B, cy], [0, cy]], "rahmen": {"x": 0, "y": 0, "w": B, "h": cy}}
+    slots["boden"] = {"art": "boden", "tiefe": 0, "spalte": 0,
+                      "ecken": [[0, cy], [B, cy], [B, H], [0, H]], "rahmen": {"x": 0, "y": cy, "w": B, "h": H - cy}}
+
+    m = daten["monster"]
+    rechtecke: dict[str, dict[str, dict]] = {}
+    for e in (1, 2, 3):
+        z = z0 + e - 0.5
+        sk = f / z
+        rechtecke[str(e)] = {}
+        for sp in (-1, 0, 1):
+            w, h = sk * m["breite"], sk * m["hoehe"]
+            mx = cx + sk * m["versatz"] * sp
+            unten = cy + sk * hh
+            rechtecke[str(e)][str(sp)] = {"x": round(mx - w / 2), "y": round(unten - h), "w": round(w), "h": round(h)}
+
+    # Dunkelzone: alles hinter Tiefe 1 liegt im Band der Ebene z0+1
+    zd = z0 + 1
+    band = {"x": 0, "y": math.floor(py(hh, zd)), "w": B, "h": math.ceil(py(-hh, zd)) - math.floor(py(hh, zd))}
+
+    daten = dict(daten)
+    daten["slots"] = slots
+    daten["monsterRechtecke"] = rechtecke
+    daten["dunkelBand"] = band
+    return daten
+
+
+def runde(ecken: list[list[float]]) -> list[list[float]]:
+    return [[round(x, 1), round(y, 1)] for x, y in ecken]
+
+
+# ── Rauschen & Hilfen ────────────────────────────────────────────────────
+
+
+def rauschen(rng: np.random.Generator, n: int, zellen: int) -> np.ndarray:
+    """Glattes Wert-Rauschen 0..1 (n×n), `zellen` Stützpunkte je Achse."""
+    g = (rng.random((zellen, zellen)) * 255).astype(np.uint8)
+    return np.asarray(Image.fromarray(g).resize((n, n), Image.BICUBIC), dtype=np.float32) / 255.0
+
+
+def fbm(rng: np.random.Generator, n: int, start: int = 4, oktaven: int = 5) -> np.ndarray:
+    summe = np.zeros((n, n), np.float32)
+    gewicht = 0.0
+    a = 1.0
+    for o in range(oktaven):
+        summe += a * rauschen(rng, n, start * 2**o)
+        gewicht += a
+        a *= 0.5
+    return summe / gewicht
+
+
+def gitter(n: int) -> tuple[np.ndarray, np.ndarray]:
+    v, u = np.mgrid[0:n, 0:n].astype(np.float32) / n
+    return u, v
+
+
+def farbe(basis, wert: np.ndarray) -> np.ndarray:
+    return np.clip(np.asarray(basis, np.float32)[None, None, :] * wert[..., None], 0, 1)
+
+
+def bloecke(u, v, reihen: int, spalten: int, fuge: float, versatz: float = 0.5):
+    """Blockmuster: (Block-id, lokale Koordinaten 0..1, Fugenmaske)."""
+    r = np.floor(v * reihen)
+    uu = u * spalten + (r % 2) * versatz
+    s = np.floor(uu)
+    lu, lv = uu - s, v * reihen - r
+    fu = fuge * spalten
+    fv = fuge * reihen
+    fugen = (lu < fu) | (lu > 1 - fu) | (lv < fv) | (lv > 1 - fv)
+    return r * 97 + s, lu, lv, fugen
+
+
+def block_hell(ids: np.ndarray, rng: np.random.Generator, streu: float) -> np.ndarray:
+    tabelle = 1 - streu + 2 * streu * rng.random(4096)
+    return tabelle[(ids.astype(np.int64) % 4096)]
+
+
+# ── Prozedurale Ersatz-Texturen ──────────────────────────────────────────
+
+
+def steinmauer(rng, n, basis=(0.4, 0.36, 0.31), reihen=6, spalten=3) -> np.ndarray:
+    u, v = gitter(n)
+    ids, lu, lv, fugen = bloecke(u, v, reihen, spalten, 0.005)
+    hell = block_hell(ids, rng, 0.16) * (0.6 + 0.5 * fbm(rng, n, 6)) * (0.85 + 0.25 * rauschen(rng, n, 96))
+    # Kanten-Fase: oben/links heller, unten/rechts dunkler
+    kante = 1 + 0.18 * np.clip(0.12 - lv, 0, 0.12) / 0.12 - 0.25 * np.clip(lv - 0.85, 0, 0.15) / 0.15
+    kante -= 0.15 * np.clip(lu - 0.92, 0, 0.08) / 0.08
+    hell = hell * kante
+    hell = np.where(fugen, 0.28 + 0.1 * fbm(rng, n, 16, 2), hell)
+    return farbe(basis, hell)
+
+
+def gewoelbe(rng, n, basis=(0.36, 0.33, 0.3)) -> np.ndarray:
+    t = steinmauer(rng, n, basis, reihen=8, spalten=4)
+    u, _ = gitter(n)
+    bogen = 0.7 + 0.3 * np.sin(np.pi * u)  # Rippe in der Mitte heller
+    return np.clip(t * bogen[..., None], 0, 1)
+
+
+def steinboden(rng, n, basis=(0.38, 0.35, 0.31)) -> np.ndarray:
+    u, v = gitter(n)
+    ids, lu, lv, fugen = bloecke(u, v, 2, 2, 0.01, versatz=0.37)
+    hell = block_hell(ids, rng, 0.12) * (0.7 + 0.4 * fbm(rng, n, 8))
+    risse = fbm(rng, n, 10, 3)
+    hell = hell * np.where(np.abs(risse - 0.5) < 0.008, 0.6, 1.0)
+    hell = np.where(fugen, 0.22, hell)
+    return farbe(basis, hell)
+
+
+def holztuer(rng, n, holz=(0.45, 0.28, 0.15), eisen=(0.32, 0.32, 0.34)) -> np.ndarray:
+    u, v = gitter(n)
+    planken = 5
+    pl = np.floor(u * planken)
+    lu = u * planken - pl
+    maserung = rauschen(rng, n, 8)
+    streifen = np.asarray(Image.fromarray((rng.random((n // 4, 12)) * 255).astype(np.uint8)).resize((n, n), Image.BICUBIC), np.float32) / 255
+    hell = (0.72 + 0.3 * streifen) * (0.85 + 0.2 * maserung) * block_hell(pl, rng, 0.08)
+    hell = np.where((lu < 0.04) | (lu > 0.96), 0.35, hell)
+    bild = farbe(holz, hell)
+    # Eisenbänder mit Nieten
+    for mitte in (0.22, 0.78):
+        band = np.abs(v - mitte) < 0.045
+        glanz = 0.8 + 0.4 * (1 - np.abs(v - mitte) / 0.045)
+        bild = np.where(band[..., None], farbe(eisen, glanz * (0.85 + 0.2 * maserung)), bild)
+        for i in range(planken):
+            nx = (i + 0.5) / planken
+            niete = (u - nx) ** 2 + (v - mitte) ** 2 < 0.018**2
+            bild = np.where(niete[..., None], farbe((0.62, 0.62, 0.64), np.ones_like(u)), bild)
+    # Griff-Ring
+    r = np.sqrt((u - 0.8) ** 2 + (v - 0.55) ** 2)
+    ring = np.abs(r - 0.045) < 0.009
+    bild = np.where(ring[..., None], farbe((0.55, 0.52, 0.45), np.ones_like(u)), bild)
+    # Rand dunkel
+    rand = (u < 0.015) | (u > 0.985) | (v < 0.015)
+    return np.where(rand[..., None], 0.12, bild)
+
+
+def fachwerk(rng, n) -> np.ndarray:
+    u, v = gitter(n)
+    putz = farbe((0.64, 0.58, 0.48), 0.82 + 0.22 * fbm(rng, n, 6))
+    holz = farbe((0.3, 0.19, 0.11), 0.8 + 0.3 * fbm(rng, n, 12, 3))
+    b = 0.035
+    balken = (u < b) | (u > 1 - b) | (np.abs(u - 0.5) < b / 2) | (v < b) | (v > 1 - b) | (np.abs(v - 0.5) < b / 2)
+    # Andreaskreuze unten
+    for x0 in (0.0, 0.5):
+        lu = (u - x0) / 0.5
+        lv = (v - 0.5) / 0.5
+        im = (lu >= 0) & (lu <= 1) & (lv >= 0) & (lv <= 1)
+        balken |= im & ((np.abs(lu - lv) < b * 1.6) | (np.abs(lu + lv - 1) < b * 1.6))
+    bild = np.where(balken[..., None], holz, putz)
+    # Fenster oben mit warmem Licht
+    for x0 in (0.12, 0.62):
+        fenster = (u > x0) & (u < x0 + 0.26) & (v > 0.12) & (v < 0.4)
+        sprosse = (np.abs(u - (x0 + 0.13)) < 0.008) | (np.abs(v - 0.26) < 0.008)
+        licht = farbe((1.0, 0.78, 0.38), 0.85 + 0.3 * rauschen(rng, n, 4))
+        bild = np.where(fenster[..., None], np.where(sprosse[..., None], holz * 0.6, licht), bild)
+        rahmen = (u > x0 - 0.02) & (u < x0 + 0.28) & (v > 0.1) & (v < 0.42) & ~fenster
+        bild = np.where(rahmen[..., None], holz, bild)
+    return bild
+
+
+def kopfstein(rng, n, basis=(0.42, 0.4, 0.38)) -> np.ndarray:
+    u, v = gitter(n)
+    zellen = 7
+    punkte = rng.random((zellen, zellen, 2)) * 0.6 + 0.2
+    hell_tab = 0.75 + 0.35 * rng.random((zellen, zellen))
+    gu, gv = u * zellen, v * zellen
+    iu, iv = np.floor(gu).astype(int), np.floor(gv).astype(int)
+    d1 = np.full(u.shape, 9.0, np.float32)
+    d2 = np.full(u.shape, 9.0, np.float32)
+    hell = np.zeros_like(u)
+    for du in (-1, 0, 1):
+        for dv in (-1, 0, 1):
+            cu, cv = (iu + du) % zellen, (iv + dv) % zellen
+            pu = iu + du + punkte[cv, cu, 0]
+            pv = iv + dv + punkte[cv, cu, 1]
+            d = np.sqrt((gu - pu) ** 2 + (gv - pv) ** 2)
+            naeher = d < d1
+            d2 = np.where(naeher, d1, np.minimum(d2, d))
+            hell = np.where(naeher, hell_tab[cv, cu], hell)
+            d1 = np.where(naeher, d, d1)
+    rand = np.clip((d2 - d1) / 0.12, 0, 1)
+    wolbung = 0.75 + 0.35 * np.clip(1 - d1 / 0.7, 0, 1)
+    wert = hell * wolbung * rand * (0.85 + 0.2 * fbm(rng, n, 16, 2)) + 0.08 * (1 - rand)
+    return farbe(basis, wert)
+
+
+def nachthimmel(rng, n) -> np.ndarray:
+    u, v = gitter(n)
+    oben = np.array([0.04, 0.05, 0.14])
+    unten = np.array([0.22, 0.14, 0.26])  # Dämmerung am Horizont
+    bild = oben[None, None, :] * (1 - v[..., None]) + unten[None, None, :] * v[..., None]
+    wolken = np.clip(fbm(rng, n, 3, 5) - 0.5, 0, 1) * 0.35
+    bild = bild + wolken[..., None] * np.array([0.25, 0.22, 0.35])
+    sterne = rng.random((n, n)) > 0.9975
+    glanz = rng.random((n, n)) * 0.6 + 0.4
+    stern_bild = Image.fromarray((sterne * glanz * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.7))
+    s = np.asarray(stern_bild, np.float32) / 255 * 2.2 * (1 - v)
+    return np.clip(bild + s[..., None], 0, 1)
+
+
+def kristallfels(rng, n, kristalle=14, leuchten=1.0) -> np.ndarray:
+    fels = farbe((0.2, 0.2, 0.32), 0.6 + 0.6 * fbm(rng, n, 5))
+    schicht = Image.new("RGB", (n, n), (0, 0, 0))
+    zeichner = ImageDraw.Draw(schicht)
+    for _ in range(kristalle):
+        x, y = rng.random() * n, rng.random() * n
+        laenge = n * (0.08 + rng.random() * 0.2)
+        breite = laenge * (0.18 + rng.random() * 0.15)
+        winkel = rng.random() * math.pi
+        dx, dy = math.cos(winkel), math.sin(winkel)
+        nx, ny = -dy, dx
+        spitze = (x + dx * laenge, y + dy * laenge)
+        fuss = (x - dx * laenge * 0.3, y - dy * laenge * 0.3)
+        poly = [fuss, (x + nx * breite, y + ny * breite), spitze, (x - nx * breite, y - ny * breite)]
+        ton = rng.random()
+        hell = (int(90 + 60 * ton), int(190 + 50 * ton), 255)
+        dunkel = (int(30 + 30 * ton), int(80 + 40 * ton), 170)
+        zeichner.polygon(poly, fill=dunkel)
+        zeichner.polygon([fuss, (x + nx * breite, y + ny * breite), spitze], fill=hell)
+        zeichner.line([fuss, spitze], fill=(220, 250, 255), width=max(1, n // 256))
+    k = np.asarray(schicht, np.float32) / 255
+    glanz = np.asarray(schicht.filter(ImageFilter.GaussianBlur(n / 40)), np.float32) / 255
+    maske = (k.sum(axis=2) > 0)[..., None]
+    bild = np.where(maske, k, fels + glanz * 0.9 * leuchten)
+    return np.clip(bild, 0, 1)
+
+
+def gitter_tor(n) -> np.ndarray:
+    """Eisengitter mit Alpha (RGBA)."""
+    u, v = gitter(n)
+    staebe = 6
+    su = (u * staebe) % 1
+    senk = np.abs(su - 0.5) < 0.09
+    quer = (np.abs(v - 0.28) < 0.02) | (np.abs(v - 0.62) < 0.02)
+    rand = (u < 0.03) | (u > 0.97) | (v < 0.03)
+    an = senk | quer | rand
+    rund = np.where(senk, 0.55 + 0.6 * (1 - np.abs(su - 0.5) / 0.09), 0.6)
+    spitzen = (v > 0.93) & (np.abs(su - 0.5) < 0.09 * (1 - (v - 0.93) / 0.07))
+    an = an & ~((v > 0.93) & senk & ~spitzen)
+    rgb = farbe((0.34, 0.33, 0.33), rund)
+    alpha = an.astype(np.float32)
+    return np.concatenate([rgb, alpha[..., None]], axis=2)
+
+
+def ersatz(satz: str, name: str, rng: np.random.Generator, n: int) -> np.ndarray:
+    if satz == "stein":
+        return {"wand": lambda: steinmauer(rng, n), "tuer": lambda: holztuer(rng, n),
+                "boden": lambda: steinboden(rng, n), "decke": lambda: gewoelbe(rng, n)}[name]()
+    if satz == "stadt":
+        return {"wand": lambda: fachwerk(rng, n), "tuer": lambda: holztuer(rng, n, holz=(0.38, 0.22, 0.12)),
+                "boden": lambda: kopfstein(rng, n), "decke": lambda: nachthimmel(rng, n)}[name]()
+    return {"wand": lambda: kristallfels(rng, n),
+            "tuer": lambda: holztuer(rng, n, holz=(0.22, 0.2, 0.3), eisen=(0.4, 0.6, 0.75)),
+            "boden": lambda: np.clip(steinboden(rng, n, basis=(0.24, 0.24, 0.34)) * 0.8 + kristallfels(rng, n, 6, 0.4) * 0.3, 0, 1),
+            "decke": lambda: np.clip(kristallfels(rng, n, 10, 0.7) * 0.8, 0, 1)}[name]()
+
+
+def lade_texturen(satz: str) -> dict[str, np.ndarray]:
+    rng = np.random.default_rng({"stadt": 11, "stein": 22, "kristall": 33}[satz])
+    n = TEXTUR_GROESSE
+    tex: dict[str, np.ndarray] = {}
+    for name in ("wand", "tuer", "boden", "decke"):
+        pfad = QUELLE / satz / f"{name}.png"
+        if pfad.exists():
+            bild = Image.open(pfad).convert("RGB").resize((n, n), Image.LANCZOS)
+            tex[name] = np.asarray(bild, np.float32) / 255
+        else:
+            print(f"  {satz}/{name}.png fehlt → prozeduraler Ersatz")
+            tex[name] = ersatz(satz, name, rng, n).astype(np.float32)
+    # Tür in Wand einsetzen: Türblatt mittig unten, dunkler Rahmen
+    wand = tex["wand"].copy()
+    u, v = gitter(n)
+    x0, x1, y0 = 0.27, 0.73, 0.18
+    rahmen = (u > x0 - 0.04) & (u < x1 + 0.04) & (v > y0 - 0.04)
+    wand = np.where(rahmen[..., None], wand * 0.45, wand)
+    tw, th = int((x1 - x0) * n), int((1 - y0) * n)
+    blatt = np.asarray(Image.fromarray((tex["tuer"] * 255).astype(np.uint8)).resize((tw, th), Image.LANCZOS), np.float32) / 255
+    ox, oy = int(x0 * n), n - th
+    wand[oy:oy + th, ox:ox + tw] = blatt
+    tex["tuer"] = wand
+    tex["wand"] = np.concatenate([tex["wand"], np.ones((n, n, 1), np.float32)], axis=2)
+    tex["tuer"] = np.concatenate([tex["tuer"], np.ones((n, n, 1), np.float32)], axis=2)
+    tex["tor"] = gitter_tor(n)
+    for name in ("boden", "decke"):
+        tex[name] = np.concatenate([tex[name], np.ones((n, n, 1), np.float32)], axis=2)
+    return tex
+
+
+# ── Perspektive ──────────────────────────────────────────────────────────
+
+
+def helligkeit(z: np.ndarray, d: dict) -> np.ndarray:
+    hell = np.minimum(1.0, (d["a"] / (z + d["b"])) ** d["exponent"])
+    nebel = np.clip((d["nebelBis"] - z) / (d["nebelBis"] - d["nebelAb"]), 0, 1)
+    return hell * nebel
+
+
+def rendere_slot(slot: dict, tex: np.ndarray, daten: dict, satz: str, himmel: bool) -> Image.Image:
+    k = daten["kamera"]
+    f, z0, cx, cy, hh = k["brennweite"], k["z0"], k["mitteX"], k["mitteY"], k["halbeHoehe"]
+    r = slot["rahmen"]
+    s = UEBERABTASTUNG
+    ys, xs = np.mgrid[0:r["h"] * s, 0:r["w"] * s].astype(np.float64)
+    px = r["x"] + (xs + 0.5) / s - cx
+    py = r["y"] + (ys + 0.5) / s - cy
+    art, t, sp = slot["art"], slot["tiefe"], slot["spalte"]
+    zf = z0 + t
+    zb = zf - 1
+    with np.errstate(divide="ignore", invalid="ignore"):
+        if art == "front":
+            z = np.full_like(px, zf)
+            x = px * z / f
+            y = -py * z / f
+            u = x - (sp - 0.5)
+            v = (hh - y) / (2 * hh)
+            innen = (u >= 0) & (u <= 1) & (v >= 0) & (v <= 1)
+        elif art in ("links", "rechts"):
+            xw = sp - 0.5 if art == "links" else sp + 0.5
+            z = f * xw / px
+            y = -py * z / f
+            u = (z - zb) if art == "links" else (zf - z)
+            v = (hh - y) / (2 * hh)
+            innen = (z > 0) & (z >= zb) & (z <= zf) & (v >= 0) & (v <= 1)
+        else:
+            boden = art == "boden"
+            tiefe = py if boden else -py
+            z = f * hh / tiefe
+            x = px * z / f
+            u = np.mod(x + 0.5, 1.0)
+            v = 1 - np.mod(z, 1.0)
+            innen = tiefe > 0
+            if himmel and not boden:
+                # Himmel ohne Perspektive, zum Horizont hin dunkler
+                u = (r["x"] + (xs + 0.5) / s) / daten["breite"] * 1.6 % 1.0
+                v = (r["y"] + (ys + 0.5) / s) / cy * 0.98
+                z = np.full_like(px, 1.0)
+        u = np.nan_to_num(u)
+        v = np.nan_to_num(v)
+        z = np.nan_to_num(z, nan=1e6, posinf=1e6, neginf=1e6)
+    n = tex.shape[0]
+    iu = np.clip((u * n).astype(np.int64), 0, n - 1)
+    iv = np.clip((v * n).astype(np.int64), 0, n - 1)
+    farbe_ = tex[iv, iu]
+    rgb, alpha = farbe_[..., :3], farbe_[..., 3] * innen
+    if not (himmel and art == "decke"):
+        hell = helligkeit(z, daten["abdunklung"])
+        # Fackellicht: nah wärmer, fern neutral
+        warm = np.clip(1.6 - z * 0.4, 0, 1)[..., None]
+        licht = LICHT[satz][None, None, :] * warm + (1 - warm)
+        rgb = rgb * hell[..., None] * licht
+    # Box-Verkleinerung mit Alpha-Gewichtung
+    h, w = r["h"], r["w"]
+    gew = alpha.reshape(h, s, w, s)
+    a = gew.mean(axis=(1, 3))
+    rgb_s = (rgb * alpha[..., None]).reshape(h, s, w, s, 3).sum(axis=(1, 3))
+    summe = gew.sum(axis=(1, 3))[..., None]
+    rgb_o = np.where(summe > 0, rgb_s / np.maximum(summe, 1e-9), 0)
+    rgba = np.concatenate([np.clip(rgb_o, 0, 1), a[..., None]], axis=2)
+    return Image.fromarray((rgba * 255 + 0.5).astype(np.uint8))
+
+
+def rendere_satz(satz: str, daten: dict) -> None:
+    print(f"Satz {satz}")
+    tex = lade_texturen(satz)
+    ordner = ZIEL / satz
+    ordner.mkdir(parents=True, exist_ok=True)
+    for alt in ordner.glob("*.webp"):
+        alt.unlink()
+    summe = 0
+    anzahl = 0
+    for sid, slot in daten["slots"].items():
+        if slot is None:
+            continue
+        for name in daten["texturen"][slot["art"]]:
+            bild = rendere_slot(slot, tex[name], daten, satz, himmel=(satz == "stadt"))
+            pfad = ordner / f"{datei_name(sid, name)}.webp"
+            bild.save(pfad, "WEBP", **WEBP)
+            summe += pfad.stat().st_size
+            anzahl += 1
+    print(f"  {anzahl} Dateien, {summe / 1024:.0f} KB")
+
+
+def main(argumente: list[str]) -> None:
+    daten = json.loads(SLOTS.read_text(encoding="utf-8"))
+    if "--slots" in argumente:
+        daten = berechne_slots(daten)
+        SLOTS.write_text(json.dumps(daten, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print(f"{SLOTS.relative_to(WURZEL)} neu berechnet")
+        argumente = [a for a in argumente if a != "--slots"]
+        if not argumente:
+            return
+    saetze = [a for a in argumente if a in SAETZE] or list(SAETZE)
+    for satz in saetze:
+        rendere_satz(satz, daten)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

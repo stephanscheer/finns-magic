@@ -1,0 +1,62 @@
+import { describe, expect, it, vi } from "vitest";
+import type { Spielstand } from "../../src/typen";
+import { aktuelleKarte, neuesSpiel, setzeFlag } from "../../src/engine/spiel";
+import { bewege } from "../../src/engine/welt/bewegung";
+import { kantenFlag } from "../../src/engine/welt/karte";
+import { markiereGesehen } from "../../src/engine/welt/sicht";
+import { automapDaten } from "../../src/ui/karte/automap-daten";
+
+// vi.mock wird vor die Imports gehoben; Fixtures daher im Factory per import()
+vi.mock("../../src/welt/index", async () => {
+  const f = await import("./fixtures");
+  return { KARTEN: f.KARTEN_TEST, START: f.START_TEST, TEMPEL: f.START_TEST, INTRO: [], ENDE: [], GERUECHTE: [] };
+});
+
+/** Spiel an Position, Automap leer, dann einmal hinschauen */
+function schaue(karte: string, x: number, y: number, blick: Spielstand["pos"]["blick"], licht = 0): Spielstand {
+  const s = neuesSpiel(1, "normal", 1);
+  s.pos = { karte, x, y, blick };
+  s.licht = licht;
+  s.gesehen = {};
+  markiereGesehen(s, aktuelleKarte(s));
+  return s;
+}
+const gesehen = (s: Spielstand) => automapDaten(s, aktuelleKarte(s)).zellen.map((z) => `${z.x},${z.y}`);
+
+describe("Automap (V10)", () => {
+  it("markiert alles mit freier Sichtlinie bis Tiefe 3, auch Seitengänge", () => {
+    // Blick Ost die Südreihe entlang: ganze Reihe bis Tiefe 3 + offener Nachbar links (Norden)
+    expect(gesehen(schaue("test", 0, 2, "O"))).toEqual(["0,1", "0,2", "1,2", "2,2", "3,2"]);
+    // Blick Nord von (1,2): links in den Seitengang hinein bis (0,0)
+    expect(gesehen(schaue("test", 1, 2, "N"))).toEqual(["0,0", "0,1", "0,2", "1,2", "2,2"]);
+  });
+
+  it("Wände, geschlossene Türen, Tore und Geheimtüren verdecken", () => {
+    // Geheimtür nördlich von (1,2) verdeckt (1,1)
+    expect(gesehen(schaue("test", 1, 2, "N"))).not.toContain("1,1");
+    // Tür zwischen (2,0) und (3,0) verdeckt (3,0)
+    expect(gesehen(schaue("test", 1, 0, "O"))).toEqual(["1,0", "2,0"]);
+    // Tor zwischen (3,1) und (3,2) verdeckt (3,2)
+    expect(gesehen(schaue("test", 3, 0, "S"))).toEqual(["3,0", "1,1", "2,1", "3,1"]);
+  });
+
+  it("Dunkelheit: nur Tiefe 0–1, mit Licht bis Tiefe 3", () => {
+    expect(gesehen(schaue("testdunkel", 0, 0, "O"))).toEqual(["0,0", "1,0"]);
+    expect(gesehen(schaue("testdunkel", 0, 0, "O", 10))).toEqual(["0,0", "1,0", "2,0", "3,0"]);
+  });
+
+  it("Pfeil = Blick", () => {
+    const s = schaue("test", 0, 2, "N");
+    bewege(s, "links");
+    expect(automapDaten(s, aktuelleKarte(s)).pfeil).toEqual({ x: 0, y: 2, blick: "W" });
+  });
+
+  it("Geheimtür erscheint erst nach dem Entdecken als Tür", () => {
+    const s = schaue("test", 1, 2, "N");
+    const art = () =>
+      automapDaten(s, aktuelleKarte(s)).kanten.find((k) => k.x1 === 1 && k.y1 === 2 && k.x2 === 2 && k.y2 === 2)?.art;
+    expect(art()).toBe("wand");
+    setzeFlag(s, kantenFlag("geheim", "test", 1, 1, "S"));
+    expect(art()).toBe("tuer");
+  });
+});

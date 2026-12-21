@@ -1,0 +1,96 @@
+.dialog.hb-dialog {
+  width: 100%;
+  max-width: 1240px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: var(--abstand);
+  overflow: hidden;
+}
+.hb-kopf { display: flex; align-items: center; gap: 8px; flex: none; }
+.hb-reiter { flex: 1; display: flex; gap: 8px; min-width: 0; }
+.hb-reiter .knopf { flex: 1 1 0; min-width: 0; padding: 4px 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hb-reiter .knopf.aktiv { border-color: var(--gold); background: linear-gradient(#7a5a22, #4d3812); font-weight: 700; }
+.hb-reiter .knopf.tot { text-decoration: line-through; opacity: 0.75; }
+.hb-pfeil { padding: 4px 10px; }
+
+.hb-inhalt {
+  flex: 1;
+  min-height: 0;
+  margin-top: var(--abstand);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: var(--abstand);
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.hb-spalte { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
+.hb-spalte h2, .hb-spalte h3 { margin: 0 0 6px; color: var(--gold); font-size: 1.05em; }
+.hb-spalte h2 { font-size: 1.15em; }
+
+.hb-kern { display: grid; gap: 2px; }
+.hb-kernzeile { display: flex; justify-content: space-between; gap: 8px; }
+.hb-kernzeile.lp b { color: #ff8a7a; }
+.hb-kernzeile.zp b { color: #8ab8ff; }
+.hb-zustaende { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.hb-chip { padding: 0 10px; border-radius: 999px; font-size: 0.85em; border: 1px solid var(--rand); background: var(--stein-hell); }
+.hb-chip.gesund { border-color: var(--gut); color: var(--gut); }
+.hb-chip.vergiftet { border-color: var(--gift); color: var(--gift); }
+.hb-chip.schlaeft { border-color: var(--zp); color: #8ab8ff; }
+.hb-chip.bewusstlos, .hb-chip.tot { border-color: var(--schlecht); color: var(--schlecht); }
+
+.hb-tabelle { border-collapse: collapse; width: 100%; margin-bottom: var(--abstand); }
+.hb-tabelle td { padding: 1px 6px 1px 0; }
+.hb-tabelle td:nth-child(2) { font-weight: 700; text-align: right; width: 3ch; }
+.hb-tabelle td.besser { color: var(--gut); }
+.hb-tabelle td.schlechter { color: var(--schlecht); }
+.hb-grund { color: var(--pergament-dunkel); font-size: 0.85em; }
+
+.hb-zauberzeile { padding: 6px 0; border-top: 1px solid rgba(125, 100, 64, 0.5); }
+.hb-leer { margin: 4px 0; color: var(--pergament-dunkel); }
+
+.hb-platz, .hb-ding {
+  width: 100%;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  padding: 4px 8px;
+  border: 2px solid var(--rand);
+  border-radius: 10px;
+  background: var(--stein-hell);
+  text-align: left;
+  cursor: pointer;
+}
+.hb-platz:active, .hb-ding:active { filter: brightness(1.2); }
+.hb-platz.leer { opacity: 0.6; cursor: default; }
+.hb-platzname { font-size: 0.8em; color: var(--pergament-dunkel); }
+
+.dialog.hb-detail { width: min(560px, 100%); }
+.hb-detailkopf { display: flex; align-items: center; gap: 12px; }
+.hb-detailname { font-size: 1.2em; font-weight: 700; color: var(--gold); line-height: 1.2; }
+.hb-detailwerte { margin: 8px 0 0; }
+.hb-wahl p { margin: 8px 0 0; }
+.hb-heldenwahl { justify-content: flex-start; }
+
+/* Tablet hoch, kleine Tablets: Werte oben, darunter Ausrüstung & Rucksack nebeneinander; alles scrollt gemeinsam */
+@media (max-width: 900px) {
+  .hb-inhalt { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: max-content; overflow-y: auto; align-content: start; }
+  .hb-werte { grid-column: 1 / -1; }
+  .hb-spalte { overflow: visible; min-height: auto; }
+}
+/* Handy hoch */
+@media (max-width: 600px) {
+  .hb-inhalt { grid-template-columns: minmax(0, 1fr); }
+  .hb-pfeil { display: none; }
+  .hb-kopf, .hb-reiter { gap: 4px; }
+  .hb-reiter .knopf { padding: 2px; font-size: 0.85em; }
+  .hb-kopf .hb-fertig { padding: 2px 8px; font-size: 0.85em; }
+}
+/* niedrige Höhe (Fire 7, Handy quer): kompakter */
+@media (max-height: 560px) {
+  .hb-platz, .hb-ding { min-height: 52px; margin-bottom: 6px; }
+  .hb-spalte h2, .hb-spalte h3 { font-size: 1em; margin-bottom: 4px; }
+  .gg-icon { width: 42px; height: 42px; }
+}

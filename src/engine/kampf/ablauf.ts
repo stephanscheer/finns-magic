@@ -1,0 +1,256 @@
+import type { Spielstand } from "../../typen";
+import { MONSTER } from "../../daten/monster";
+import { istAufrecht, kannHandeln, maxLp } from "../../regeln/formeln";
+import { zauberSchule } from "../../regeln/klassen";
+import { chance, zufall } from "../rng";
+import { setzeFlag } from "../spiel";
+import { entferneZustand } from "../zauber";
+import {
+  benutzbarImKampf, benutzen, kannSchiessen, nahkampf, schuss, zauberGrund, zaubern, type HeldAktion,
+} from "./aktionen";
+import { monsterZug, nachruecken } from "./monsterzug";
+import { heldTempo, sichtbareMonster, waehleZiel, type Kampf, type KampfEreignis, type Teilnehmer } from "./zustand";
+
+/** Schadenszauber des Schnellkampfs, stärkster zuerst */
+const SCHNELL_ZAUBER = ["eispfeil", "funke"];
+const GIFT_SCHADEN = 1;
+const AUFWACH_CHANCE = 0.5;
+
+/**
+ * Neue Runde: Gift (nie unter 1 LP), Schlafende wachen evtl. auf, Wartende rücken nach,
+ * Reihenfolge nach Tempo (V29: Gleichstand → Held vor Monster, dann Seed). Endgegner handelt 2× je Runde.
+ */
+function neueRunde(k: Kampf, s: Spielstand, ev: KampfEreignis[]): void {
+  k.runde++;
+  ev.push({ art: "runde", runde: k.runde });
+  s.gruppe.forEach((h, i) => {
+    if (!istAufrecht(h)) return;
+    if (h.zustaende.includes("vergiftet") && h.lp > GIFT_SCHADEN) {
+      h.lp -= GIFT_SCHADEN;
+      ev.push({ art: "gift", held: i, schaden: GIFT_SCHADEN, text: `Das Gift tut ${h.name} weh.` });
+    }
+    if (h.zustaende.includes("schlaeft") && chance(k, AUFWACH_CHANCE)) {
+      entferneZustand(h, "schlaeft");
+      ev.push({ art: "heldZustand", held: i, zustand: "wach", text: `${h.name} wacht auf.` });
+    }
+  });
+  nachruecken(k, ev);
+
+  type Eintrag = { t: Teilnehmer; tempo: number; typ: number; los: number };
+  const liste: Eintrag[] = [];
+  s.gruppe.forEach((h, i) => {
+    if (kannHandeln(h)) liste.push({ t: { art: "held", index: i }, tempo: heldTempo(s, i), typ: 0, los: zufall(k) });
+  });
+  for (const m of sichtbareMonster(k)) {
+    const def = MONSTER[m.def]!;
+    liste.push({ t: { art: "monster", nr: m.nr }, tempo: def.tempo, typ: 1, los: zufall(k) });
+    if (def.endgegner) liste.push({ t: { art: "monster", nr: m.nr }, tempo: Math.floor(def.tempo / 2), typ: 1, los: zufall(k) });
+  }
+  liste.sort((a, b) => b.tempo - a.tempo || a.typ - b.typ || a.los - b.los);
+  k.reihenfolge = liste.map((e) => e.t);
+  k.zug = 0;
+  k.fertig = s.gruppe.map(() => false);
+}
+
+/** Held, der gerade entscheiden muss; null = Kampf vorbei oder (intern) kein Held dran. */
+export function aktiverHeld(k: Kampf, s: Spielstand): number | null {
+  if (k.ergebnis) return null;
+  const t = k.reihenfolge[k.zug];
+  if (!t || t.art !== "held") return null;
+  return !k.fertig[t.index] && kannHandeln(s.gruppe[t.index]!) ? t.index : null;
+}
+
+function pruefeEnde(k: Kampf, s: Spielstand, ev: KampfEreignis[]): void {
+  if (k.ergebnis) return;
+  if (k.monster.every((m) => m.tot)) beende(k, s, "sieg", ev);
+  else if (!s.gruppe.some(istAufrecht)) beende(k, s, "niederlage", ev);
+}
+
+/**
+ * Kampfende: Sieg → EP gleichmäßig an alle nicht toten Helden, Flag setzen, Statistik.
+ * Immer: Schlafende wachen auf, RNG zurück in den Spielstand, `s.kampf` weg (V11).
+ */
+function beende(k: Kampf, s: Spielstand, ergebnis: Kampf["ergebnis"] & string, ev: KampfEreignis[]): void {
+  k.ergebnis = ergebnis;
+  s.statistik.kaempfe++;
+  let text = ergebnis === "flucht" ? "Ihr seid entkommen." : "Die Gruppe ist besiegt.";
+  if (ergebnis === "sieg") {
+    const ep = k.monster.reduce((summe, m) => summe + MONSTER[m.def]!.ep, 0);
+    const empfaenger = s.gruppe.filter((h) => !h.zustaende.includes("tot"));
+    k.epJeHeld = Math.floor(ep / Math.max(1, empfaenger.length));
+    for (const h of empfaenger) h.ep += k.epJeHeld;
+    if (k.start.flag) setzeFlag(s, k.start.flag);
+    s.statistik.siege++;
+    text = `Sieg! Jeder bekommt ${k.epJeHeld} Erfahrung.`;
+  }
+  for (const h of s.gruppe) entferneZustand(h, "schlaeft");
+  k.abwehr = s.gruppe.map(() => false);
+  s.rng = k.rng;
+  s.kampf = undefined;
+  ev.push({ art: "ende", ergebnis, text });
+}
+
+/** Spielt Monster-Züge (und neue Runden) ab, bis ein Held entscheiden muss oder der Kampf endet. */
+export function weiter(k: Kampf, s: Spielstand): KampfEreignis[] {
+  const ev: KampfEreignis[] = [];
+  pruefeEnde(k, s, ev);
+  while (!k.ergebnis) {
+    const t = k.reihenfolge[k.zug];
+    if (!t) {
+      neueRunde(k, s, ev);
+      continue;
+    }
+    if (t.art === "held") {
+      if (aktiverHeld(k, s) !== null) {
+        k.abwehr[t.index] = false;
+        return ev;
+      }
+      k.zug++;
+      continue;
+    }
+    const m = k.monster[t.nr]!;
+    if (!m.tot && m.entfernung <= 3) monsterZug(k, s, m, ev);
+    k.zug++;
+    pruefeEnde(k, s, ev);
+  }
+  return ev;
+}
+
+export type AktionPruefung = { ok: true } | { ok: false; grund: string };
+
+/** Für die Knöpfe: geht diese Aktion für den aktiven Helden gerade? (V33: Angreifen nur bei Monster auf Entfernung 1) */
+export function kannAktion(k: Kampf, s: Spielstand, art: HeldAktion["art"] | "schnell"): AktionPruefung {
+  const i = aktiverHeld(k, s);
+  if (i === null) return { ok: false, grund: "Gerade ist niemand dran." };
+  const h = s.gruppe[i]!;
+  switch (art) {
+    case "angreifen":
+      return waehleZiel(k, undefined, 1) ? { ok: true } : { ok: false, grund: "Kein Monster nah genug." };
+    case "schiessen":
+      return schuetzen(k, s, i).length > 0 ? { ok: true } : { ok: false, grund: "Niemand hat eine Fernwaffe." };
+    case "zaubern":
+      return zauberSchule(h.klasse) && h.zauber.length > 0 ? { ok: true } : { ok: false, grund: `${h.name} kann nicht zaubern.` };
+    case "benutzen":
+      return h.inventar.some((g) => benutzbarImKampf(g.def)) ? { ok: true } : { ok: false, grund: "Nichts zum Benutzen." };
+    case "fliehen":
+      return k.start.endgegner || k.monster.some((m) => !m.tot && MONSTER[m.def]!.endgegner)
+        ? { ok: false, grund: "Vor Morvan gibt es keine Flucht!" }
+        : { ok: true };
+    case "abwehren":
+    case "schnell":
+      return { ok: true };
+  }
+}
+
+/** Helden, die bei „Schießen“ mitschießen: aktiver Held + alle, die in dieser Runde noch dran kommen. */
+export function schuetzen(k: Kampf, s: Spielstand, aktiv: number): number[] {
+  const spaeter = k.reihenfolge.slice(k.zug).flatMap((t) => (t.art === "held" ? [t.index] : []));
+  return [aktiv, ...spaeter.filter((i) => i !== aktiv)].filter((i) => !k.fertig[i] && kannSchiessen(s, i));
+}
+
+/** Flucht-Chance: Tempo der Gruppe gegen Tempo der Monster */
+export function fluchtChance(k: Kampf, s: Spielstand): number {
+  const helden = s.gruppe.map((_, i) => i).filter((i) => istAufrecht(s.gruppe[i]!));
+  const monster = sichtbareMonster(k);
+  const ht = helden.reduce((a, i) => a + heldTempo(s, i), 0) / Math.max(1, helden.length);
+  const mt = monster.reduce((a, m) => a + MONSTER[m.def]!.tempo, 0) / Math.max(1, monster.length);
+  return Math.min(0.9, Math.max(0.25, 0.55 + 0.04 * (ht - mt)));
+}
+
+/**
+ * Führt die Aktion des aktiven Helden aus und spielt danach weiter bis zum nächsten Helden.
+ * Nicht mögliche Aktion → keine Ereignisse, der Held bleibt am Zug.
+ */
+export function handle(k: Kampf, s: Spielstand, a: HeldAktion): KampfEreignis[] {
+  const i = aktiverHeld(k, s);
+  if (i === null) return [];
+  const h = s.gruppe[i]!;
+  const ev: KampfEreignis[] = [];
+  let gehandelt = true;
+  switch (a.art) {
+    case "angreifen": {
+      const ziel = waehleZiel(k, a.ziel, 1);
+      if (!ziel) return [];
+      nahkampf(k, s, i, ziel, ev);
+      break;
+    }
+    case "schiessen": {
+      const wer = a.allein ? (kannSchiessen(s, i) ? [i] : []) : schuetzen(k, s, i);
+      if (wer.length === 0) return [];
+      for (const j of wer) {
+        const ziel = waehleZiel(k, a.ziel);
+        if (!ziel) break;
+        schuss(k, s, j, ziel, ev);
+        k.fertig[j] = true;
+      }
+      gehandelt = k.fertig[i]!;
+      break;
+    }
+    case "zaubern":
+      if (!zaubern(k, s, i, a, ev)) return [];
+      break;
+    case "benutzen":
+      if (!benutzen(k, s, i, a, ev)) return [];
+      break;
+    case "abwehren":
+      k.abwehr[i] = true;
+      ev.push({ art: "abwehr", held: i, text: `${h.name} wehrt ab.` });
+      break;
+    case "fliehen": {
+      if (!kannAktion(k, s, "fliehen").ok) return [];
+      const gelungen = chance(k, fluchtChance(k, s));
+      ev.push({ art: "flucht", gelungen, text: gelungen ? "Die Flucht gelingt!" : "Die Flucht klappt nicht." });
+      if (gelungen) {
+        beende(k, s, "flucht", ev);
+        return ev;
+      }
+      break;
+    }
+  }
+  if (gehandelt) {
+    k.fertig[i] = true;
+    k.zug++;
+  }
+  pruefeEnde(k, s, ev);
+  ev.push(...weiter(k, s));
+  return ev;
+}
+
+/** Unter diesem LP-Anteil heilt der Schnellkampf einen Helden */
+const HEIL_SCHWELLE = 0.4;
+
+/**
+ * Standardaktion wie ein vernünftiger Spieler (Schnellkampf):
+ * Heiler heilt den schwächsten Helden unter 40 % LP, Zauberer wirft Eispfeil/Funke,
+ * sonst Monster auf Entfernung 1 → Angreifen, sonst Schießen (allein), sonst Abwehren.
+ */
+export function standardAktion(k: Kampf, s: Spielstand, i: number, ziel?: number): HeldAktion {
+  const h = s.gruppe[i]!;
+  if (h.zauber.includes("heilen")) {
+    const schwach = s.gruppe
+      .map((x, j) => ({ j, anteil: x.lp / maxLp(x), tot: x.zustaende.includes("tot") }))
+      .filter((x) => !x.tot && x.anteil < HEIL_SCHWELLE)
+      .sort((a, b) => a.anteil - b.anteil)[0];
+    if (schwach && !zauberGrund(k, s, i, "heilen", schwach.j)) return { art: "zaubern", zauber: "heilen", zielHeld: schwach.j };
+  }
+  const zielMonster = waehleZiel(k, ziel);
+  if (zielMonster) {
+    for (const id of SCHNELL_ZAUBER) {
+      if (h.zauber.includes(id) && !zauberGrund(k, s, i, id)) return { art: "zaubern", zauber: id, ziel: zielMonster.nr };
+    }
+  }
+  const nah = waehleZiel(k, ziel, 1);
+  if (nah) return { art: "angreifen", ziel: nah.nr };
+  if (kannSchiessen(s, i)) return { art: "schiessen", ziel, allein: true };
+  return { art: "abwehren" };
+}
+
+/** Schnellkampf: Standardaktion ∀ Helden für den Rest der Runde (Monster handeln dazwischen). */
+export function schnellkampf(k: Kampf, s: Spielstand, ziel?: number): KampfEreignis[] {
+  const ev: KampfEreignis[] = [];
+  const runde = k.runde;
+  for (let i = aktiverHeld(k, s); i !== null && k.runde === runde; i = aktiverHeld(k, s)) {
+    ev.push(...handle(k, s, standardAktion(k, s, i, ziel)));
+  }
+  return ev;
+}

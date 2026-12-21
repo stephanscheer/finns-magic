@@ -1,0 +1,32 @@
+.dialog.fund-dialog { width: min(760px, 100%); display: flex; flex-direction: column; overflow: hidden; }
+.fund-titel { margin: 0 0 8px; color: var(--gold); font-size: 1.3em; }
+.fund-schatz { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 8px; }
+.fund-muenzen { display: flex; align-items: center; gap: 10px; font-size: 1.1em; color: var(--gold); }
+/* nur die Liste scrollt, „Weiter“ bleibt sichtbar */
+.fund-liste { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; align-content: start; gap: 10px; padding-right: 4px; }
+.fund-dialog > .knopfreihe { flex: none; }
+.fund-posten {
+  padding: 8px 10px;
+  border: 2px solid var(--rand);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.25);
+}
+.fund-posten.genommen { border-color: var(--gut); opacity: 0.8; }
+.fund-posten.liegt { opacity: 0.6; }
+.fund-status { margin-top: 4px; color: var(--pergament-dunkel); }
+.fund-posten.genommen .fund-status { color: var(--gut); }
+.fund-helden { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.fund-helden .knopf { flex: 1 1 0; min-width: 7em; padding: 4px 8px; }
+/* passende Helden hervorgehoben */
+.fund-helden .knopf.passt { border-color: var(--gut); box-shadow: inset 0 0 0 2px rgba(108, 191, 90, 0.5); }
+.fund-helden .knopf.passt::after { content: " ✓"; color: var(--gut); }
+.fund-kopf { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.fund-liegen { flex: none; padding: 4px 12px; color: var(--pergament-dunkel); border-style: dashed; }
+.fund-posten > .fund-liegen { margin-top: 8px; }
+.fund-hinweis { margin: 0; align-self: center; color: var(--markierung); }
+
+@media (max-height: 560px) {
+  .fund-titel { font-size: 1.1em; margin-bottom: 4px; }
+  .fund-liste { gap: 6px; }
+  .fund-posten { padding: 4px 8px; }
+}
