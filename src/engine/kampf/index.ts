@@ -6,3 +6,4 @@ export type { AktionPruefung } from "./ablauf";
 export { benutzbarImKampf, benutzenGrund, zauberGrund, kannSchiessen, ABWEHR_BONUS } from "./aktionen";
 export type { HeldAktion } from "./aktionen";
 export { gehGrund, type Gehrichtung } from "./gehen";
+export { freieLaenge, type Drehung } from "./sichtlinie";

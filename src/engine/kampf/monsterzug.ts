@@ -40,15 +40,15 @@ export function freieSpalte(k: Kampf, entfernung: number, wunsch: -1 | 0 | 1): -
   return reihenfolge.find((sp) => !belegt.has(sp)) ?? null;
 }
 
-/** Wartende Monster füllen freie Plätze in Reihe 3 auf (Rundenbeginn). */
+/** Wartende Monster füllen freie Plätze in der hintersten sichtbaren Reihe (`tiefe`, ≤ 3) auf. */
 export function nachruecken(k: Kampf, ev: KampfEreignis[]): void {
   for (const m of k.monster) {
     if (m.tot || m.entfernung !== WARTET) continue;
-    const sp = freieSpalte(k, 3, m.spalte);
+    const sp = freieSpalte(k, k.tiefe, m.spalte);
     if (sp === null) return;
-    m.entfernung = 3;
+    m.entfernung = k.tiefe;
     m.spalte = sp;
-    ev.push({ art: "bewegung", monster: m.nr, entfernung: 3, spalte: sp });
+    ev.push({ art: "bewegung", monster: m.nr, entfernung: k.tiefe, spalte: sp });
   }
 }
 

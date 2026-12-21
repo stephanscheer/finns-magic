@@ -230,6 +230,7 @@ V48: Truhe & Brunnen ⊥ automatisch beim Betreten (Stephan 2026-12-21: „erst 
 V49: Schmiede-Sortiment zufällig (Stephan 2026-12-21): beim 1. Besuch per Seed-RNG gewürfelt (8–12 Ausrüstungsstücke, Material/Zusatz möglich, Seltenheit ≤ tiefste besuchte Ebene + 1, ≥ 1 Stück passend je Held, Doppelte erlaubt) & im Spielstand gespeichert; jedes Stück 1× → gekauft = weg; verkaufte Ware erscheint im Sortiment; Nachschub (neu würfeln) erst nach ≥ 3 Kämpfen seit letztem Nachschub; Tränke & Proviant unbegrenzt; Reload ändert Sortiment ⊥
 V50: Held tot → ⊥ LP/ZP-Heilung durch Heil-Zauber, Gruppenheilung, Trank, Rast, Tempel-„Heilen“, Notfall bleibt (Eltern); nur „Erwecken“/Tempel-„Wiederbeleben“ machen lebendig; tot ⊥ handelt/schießt/zaubert; Schnellkampf heilt ⊥ Tote; Zauber/Trank-Ziel tot → Grund „Torvik ist tot. Nur Erwecken hilft.“
 V51: Gegenstand-Marken je Held (Rucksack, Fund, Schmiede) zeigen kleines Badge mit Verbesserung ggü. aktueller Ausrüstung dieses Helden am selben Platz: Waffe Ø-Schaden-Differenz, Rüstung/Schild/Helm Rüstungs-Differenz, Schmuck Summe Boni-Differenz; „+n“ grün, „−n“ rot, „=“ grau; nur wenn Held den Gegenstand benutzen darf
+V52: Kampf ⇒ Monster immer sichtbar: Kampfbeginn (fest | zufällig | Reload) & Gruppe blickt auf Wand/geschlossene Tür/Tor → Gruppe dreht sich zur freien Seite (Reihenfolge: links, rechts, hinten); Monster-Entfernung ≤ Länge des freien Gangs voraus (Sichtlinie); nach Vor/Zurück gleiche Regel; ⊥ Monster hinter Wand
 
 ## §T Aufgaben
 
@@ -290,3 +291,4 @@ B1|2026-12-21|Initial-Commit m. globaler Firmen-Adresse (`~/.gitconfig` clintwor
 B2|2026-12-21|Repo privat angelegt → Pages 422 „plan does not support“; finns-quest war öffentlich, Übergabe sagte „privat“|C
 B3|2026-12-21|Sichtprüfung: frische Gruppe (Stufe 1, Schnellkampf, normal) verliert 1. Kampf E1 (4 Riesenratten) → Tempel. Balance rechnete E1 m. Stufe 2 & kluger KI|V40
 B4|2026-12-21|Vorlesen: je Satz eigene `SpeechSynthesisUtterance` → hörbarer Klick bei jedem Punkt (Start/Stopp des Audio-Streams der Sprachausgabe)|V36
+B5|2026-12-21|Kampf vor Wand (Zufallsbegegnung/Feldkampf m. Blick auf Wand) → Ziel-Pfeil sichtbar, Ratten unsichtbar: Renderer verdeckt Monster hinter Front-Wand (V46-Verdeckung), Kampf stellt Monster in nicht begehbare Felder|V52

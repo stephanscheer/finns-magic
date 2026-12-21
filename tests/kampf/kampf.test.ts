@@ -3,6 +3,10 @@ import { MONSTER } from "../../src/daten/monster";
 import { aktiverHeld, handle, kannAktion, schnellkampf, standardAktion, starteKampf, weiter, type KampfEreignis } from "../../src/engine/kampf";
 import { effektiveWerte } from "../../src/regeln/formeln";
 import { monsterZug } from "../../src/engine/kampf/monsterzug";
+import { WARTET } from "../../src/engine/kampf";
+import { karte } from "../../src/engine/spiel";
+import { istBegehbar, kanteAktuell, schritt } from "../../src/engine/welt/karte";
+import type { Spielstand } from "../../src/typen";
 import { kampfStart, testStand } from "./hilfe";
 
 describe("Initiative (V29)", () => {
@@ -206,6 +210,52 @@ describe("Gehen im Kampf (V43)", () => {
     const geladen = structuredClone(s);
     starteKampf(geladen, structuredClone(start));
     expect(geladen.pos).toEqual({ karte: "e1", x: 7, y: 1, blick: "O" });
+  });
+});
+
+describe("Monster immer sichtbar (V52)", () => {
+  /** Zelle in Entfernung e geradeaus ist begehbar und ohne Wand/Tür dazwischen erreichbar */
+  const imGang = (s: Spielstand, e: number) => {
+    let { x, y } = s.pos;
+    const k = karte(s.pos.karte);
+    for (let i = 0; i < e; i++) {
+      if (kanteAktuell(s, k, x, y, s.pos.blick) !== "offen") return false;
+      ({ x, y } = schritt(x, y, s.pos.blick));
+      if (!istBegehbar(k, x, y)) return false;
+    }
+    return true;
+  };
+
+  it("Blick auf Wand → Gruppe dreht sich, Gang nur 1 Feld → alle sichtbaren Monster auf Entfernung 1", () => {
+    const s = testStand();
+    s.pos = { karte: "e1", x: 1, y: 0, blick: "N" }; // Nordwand direkt vorne, links (Westen) 1 freies Feld
+    const start = kampfStart([{ monster: "riesenratte", anzahl: 5 }]);
+    const k = starteKampf(s, start);
+    expect(k.drehung).toBe("links");
+    expect(s.pos.blick).toBe("W");
+    const sichtbar = k.monster.filter((m) => m.entfernung <= 3);
+    expect(sichtbar.length).toBe(3);
+    for (const m of k.monster) expect(m.entfernung === 1 || m.entfernung === WARTET).toBe(true);
+    for (const m of sichtbar) expect(imGang(s, m.entfernung)).toBe(true);
+
+    // Reload: gleiche Drehung, gleiche Aufstellung
+    const geladen = structuredClone(s);
+    geladen.pos = { karte: "e1", x: 3, y: 3, blick: "S" };
+    const k2 = starteKampf(geladen, structuredClone(start));
+    expect(geladen.pos).toEqual(s.pos);
+    expect(k2.monster).toEqual(k.monster);
+  });
+
+  it("nach Vorgehen/Zurückweichen stehen Monster nur im freien Gang", () => {
+    const s = testStand();
+    s.pos = { karte: "e1", x: 8, y: 1, blick: "O" }; // voraus 2 Felder bis zur Tür
+    const k = starteKampf(s, kampfStart([{ monster: "steingolem", anzahl: 2 }]));
+    expect(k.tiefe).toBe(2);
+    expect(k.monster.every((m) => m.entfernung === 2)).toBe(true);
+    weiter(k, s);
+    handle(k, s, { art: "vorgehen" });
+    expect(k.tiefe).toBe(1);
+    for (const m of k.monster.filter((x) => x.entfernung <= 3)) expect(imGang(s, m.entfernung)).toBe(true);
   });
 });
 

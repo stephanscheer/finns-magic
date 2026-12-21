@@ -28,7 +28,7 @@ export const MONSTER: Record<string, MonsterDef> = {
   },
   koboldschuetze: {
     id: "koboldschuetze", name: "Koboldschütze", bild: "kobold", toenung: "#9a6a2e",
-    lp: 11, ruestung: 2, angriff: { schaden: [2, 4], treffer: 6, fern: true }, tempo: 12, ep: 28, beute: "e2", tod: "blut",
+    lp: 11, ruestung: 2, angriff: { schaden: [2, 5], treffer: 6, fern: true }, tempo: 12, ep: 28, beute: "e2", tod: "blut",
   },
   hoehlenspinne: {
     id: "hoehlenspinne", name: "Höhlenspinne", bild: "spinne",
@@ -40,11 +40,11 @@ export const MONSTER: Record<string, MonsterDef> = {
   },
   steingolem: {
     id: "steingolem", name: "Steingolem", bild: "golem", toenung: "#7c7366",
-    lp: 44, ruestung: 7, angriff: { schaden: [5, 12], treffer: 9 }, tempo: 6, ep: 90, beute: "e3", tod: "stein",
+    lp: 52, ruestung: 7, angriff: { schaden: [6, 13], treffer: 9 }, tempo: 6, ep: 90, beute: "e3", tod: "stein",
   },
   kristallgolem: {
     id: "kristallgolem", name: "Kristallgolem", bild: "golem",
-    lp: 54, ruestung: 9, angriff: { schaden: [6, 14], treffer: 10 }, tempo: 7, ep: 120, beute: "e3", tod: "kristall",
+    lp: 44, ruestung: 9, angriff: { schaden: [5, 12], treffer: 10 }, tempo: 7, ep: 120, beute: "e3", tod: "kristall",
   },
   skelettkrieger: {
     id: "skelettkrieger", name: "Skelettkrieger", bild: "skelett",

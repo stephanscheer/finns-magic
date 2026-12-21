@@ -1,6 +1,7 @@
 import type { Geschoss, HeldZustand, KampfErgebnis, KampfStart, MonsterGruppe, Spielstand, TodArt, ZauberEffekt } from "../../typen";
 import { MONSTER, MONSTER_GENUS } from "../../daten/monster";
 import { SCHWIERIGKEIT, type Faktoren } from "../../regeln/schwierigkeit";
+import { dreheZuFreierSeite, freieLaenge, type Drehung } from "./sichtlinie";
 import { effektiveWerte } from "../../regeln/formeln";
 
 /** Wer ist am Zug: Held (Index in s.gruppe) oder Monster (nr im Kampf). */
@@ -38,6 +39,10 @@ export type Kampf = {
   ergebnis: KampfErgebnis | null;
   /** EP je Held nach Sieg */
   epJeHeld: number;
+  /** V52: freier Gang geradeaus (1–3) = weiteste Entfernung, auf der Monster stehen dürfen */
+  tiefe: number;
+  /** Gruppe hat sich bei Kampfbeginn zur freien Seite gedreht (Blick war auf eine Wand) */
+  drehung: Drehung | null;
 };
 
 /** Ereignis-Liste je Aktion → UI spielt Meldungen & Effekte der Reihe nach ab (V37: nur Darstellung). */
@@ -78,8 +83,9 @@ export function angepassteGruppe(gruppe: MonsterGruppe, faktoren: Faktoren): Mon
 
 /**
  * Aufstellung: Anzahl laut `angepassteGruppe`, LP × Faktor.
+ * V52: Blick auf Wand → Gruppe dreht sich zur freien Seite; Monster nur im freien Gang voraus (`tiefe`).
  * Nahkämpfer vorne, Fernangreifer hinten; je Reihe bis 3, Rest wartet dahinter.
- * ≤ 3 Monster starten auf Entfernung 3, mehr ab Entfernung 2.
+ * ≤ 3 Monster starten auf Entfernung 3, mehr ab Entfernung 2 (jeweils höchstens `tiefe`).
  * Setzt `s.kampf = start` inkl. Schnappschuss von Helden, Edelsteinen, Rucksack & Position (V11).
  */
 export function starteKampf(s: Spielstand, start: KampfStart): Kampf {
@@ -92,6 +98,8 @@ export function starteKampf(s: Spielstand, start: KampfStart): Kampf {
   else start.rucksack = structuredClone(s.rucksack);
   if (start.pos) s.pos = { ...start.pos };
   else start.pos = { ...s.pos };
+  const drehung = dreheZuFreierSeite(s);
+  const tiefe = Math.max(1, freieLaenge(s));
   const faktoren = SCHWIERIGKEIT[s.schwierigkeit];
   const liste: string[] = [];
   for (const e of angepassteGruppe(start.gruppe, faktoren)) {
@@ -102,20 +110,20 @@ export function starteKampf(s: Spielstand, start: KampfStart): Kampf {
   const fern = liste.filter((id) => MONSTER[id]!.angriff.fern);
   const sortiert = [...nah, ...fern];
 
-  const ersteReihe = sortiert.length <= 3 ? 3 : 2;
+  const ersteReihe = Math.min(tiefe, sortiert.length <= 3 ? 3 : 2);
   const monster: KampfMonster[] = [];
   for (let reiheStart = 0, reihe = ersteReihe; reiheStart < sortiert.length; reiheStart += 3, reihe++) {
     const ids = sortiert.slice(reiheStart, reiheStart + 3);
     const spalten = SPALTEN[ids.length]!;
     ids.forEach((id, j) => {
       const maxLp = Math.max(1, Math.round(MONSTER[id]!.lp * faktoren.monsterLp));
-      monster.push({ nr: monster.length, def: id, lp: maxLp, maxLp, entfernung: Math.min(reihe, WARTET), spalte: spalten[j]!, schlaf: 0, tot: false });
+      monster.push({ nr: monster.length, def: id, lp: maxLp, maxLp, entfernung: reihe <= tiefe ? reihe : WARTET, spalte: spalten[j]!, schlaf: 0, tot: false });
     });
   }
   s.kampf = start;
   return {
     start, rng: start.rng, faktoren, monster, runde: 0, reihenfolge: [], zug: 0,
-    fertig: s.gruppe.map(() => false), abwehr: s.gruppe.map(() => false), ergebnis: null, epJeHeld: 0,
+    fertig: s.gruppe.map(() => false), abwehr: s.gruppe.map(() => false), ergebnis: null, epJeHeld: 0, tiefe, drehung,
   };
 }
 

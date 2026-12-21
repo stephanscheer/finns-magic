@@ -4,6 +4,7 @@ import { aktuelleKarte } from "../spiel";
 import { gegenueber, istBegehbar, kanteAktuell, schritt } from "../welt/karte";
 import { markiereGesehen } from "../welt/sicht";
 import { nachruecken } from "./monsterzug";
+import { freieLaenge } from "./sichtlinie";
 import { sichtbareMonster, WARTET, type Kampf, type KampfEreignis } from "./zustand";
 
 export type Gehrichtung = "vor" | "zurueck";
@@ -37,7 +38,8 @@ export function gehGrund(k: Kampf, s: Spielstand, r: Gehrichtung): string | null
 
 /**
  * Gruppe geht 1 Feld (Blick bleibt). Vor: alle Monster 1 näher, Wartende rücken in freie Plätze nach.
- * Zurück: alle Monster 1 weiter weg; wer über Entfernung 3 hinaus käme, wartet dahinter und rückt später nach.
+ * Zurück: alle Monster 1 weiter weg. V52: wer danach hinter dem freien Gang stünde (> `tiefe`),
+ * wartet dahinter und rückt nach, sobald vorne Platz ist.
  * Verbraucht den Zug aller Helden, die in dieser Runde noch dran wären (Gruppen-Aktion wie Schießen).
  */
 export function gehe(k: Kampf, s: Spielstand, r: Gehrichtung, ev: KampfEreignis[]): void {
@@ -49,12 +51,14 @@ export function gehe(k: Kampf, s: Spielstand, r: Gehrichtung, ev: KampfEreignis[
   markiereGesehen(s, karte);
   ev.push({ art: "gruppeGeht", richtung: r, text: r === "vor" ? "Die Gruppe geht vor." : "Die Gruppe weicht zurück." });
 
+  k.tiefe = Math.max(1, freieLaenge(s));
   const plus = r === "vor" ? -1 : 1;
   for (const m of sichtbareMonster(k)) {
-    m.entfernung = Math.min(WARTET, m.entfernung + plus);
+    const neu = m.entfernung + plus;
+    m.entfernung = neu <= k.tiefe ? neu : WARTET;
     ev.push({ art: "bewegung", monster: m.nr, entfernung: m.entfernung, spalte: m.spalte });
   }
-  if (r === "vor") nachruecken(k, ev);
+  nachruecken(k, ev);
 
   const spaeter = k.reihenfolge.slice(k.zug).flatMap((t) => (t.art === "held" ? [t.index] : []));
   for (const i of spaeter) if (kannHandeln(s.gruppe[i]!)) k.fertig[i] = true;

@@ -2,6 +2,7 @@
 """Monster vom schwarzen Hintergrund freistellen.
 
   python3 scripts/freistellen.py <quelle.png>=<name>[:schwelle] ...   → public/monster/<name>.webp (Alpha, ~600 px hoch, ≤ 300 KB)
+  python3 scripts/freistellen.py --objekte <quelle.png>=<id>[:schwelle] ...  → public/objekte/<id>.webp (längste Seite 512 px)
   python3 scripts/freistellen.py --pruefen <name> ...      → bilder-roh/_pruef-<name>.jpg (vor dunkelgrauem Grund)
 
 Verfahren: rembg, falls installiert; sonst Helligkeitsschlüssel mit weicher Kante.
@@ -17,7 +18,9 @@ from PIL import Image, ImageDraw, ImageFilter
 ROOT = Path(__file__).resolve().parent.parent
 ZIEL = ROOT / "public" / "monster"
 ROH = ROOT / "bilder-roh"
+OBJEKTE = ROOT / "public" / "objekte"
 HOEHE = 600
+OBJEKT_KANTE = 512
 MAX_BYTES = 300_000
 SCHWARZ = 12  # Standard-Schwelle: darunter Hintergrund (je Motiv änderbar, `schwelle` in bilder.json)
 VOLL_ABSTAND = 45  # ab Schwelle + Abstand ganz deckend
@@ -54,7 +57,7 @@ def maske(bild: Image.Image, schwelle: int) -> np.ndarray:
     return np.asarray(remove(bild).getchannel("A"), dtype=np.float32) / 255
 
 
-def freistellen(quelle: Path, name: str, schwelle: int = SCHWARZ) -> Path:
+def freistellen(quelle: Path, name: str, schwelle: int = SCHWARZ, ordner: Path = ZIEL, objekt: bool = False) -> Path:
     bild = Image.open(quelle).convert("RGB")
     alpha = maske(bild, schwelle)
     a = Image.fromarray((alpha * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))
@@ -65,9 +68,11 @@ def freistellen(quelle: Path, name: str, schwelle: int = SCHWARZ) -> Path:
     rgba = np.dstack([rgb, alpha * 255]).astype(np.uint8)
     frei = Image.fromarray(rgba)
     frei = frei.crop(frei.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox())
-    frei = frei.resize((round(frei.width * HOEHE / frei.height), HOEHE), Image.LANCZOS)
-    ZIEL.mkdir(parents=True, exist_ok=True)
-    ziel = ZIEL / f"{name}.webp"
+    # Monster: feste Höhe; Objekte: längste Seite OBJEKT_KANTE (breite Truhen bleiben im Rahmen)
+    faktor = OBJEKT_KANTE / max(frei.size) if objekt else HOEHE / frei.height
+    frei = frei.resize((round(frei.width * faktor), round(frei.height * faktor)), Image.LANCZOS)
+    ordner.mkdir(parents=True, exist_ok=True)
+    ziel = ordner / f"{name}.webp"
     for q in (85, 78, 70, 60, 50):
         frei.save(ziel, "WEBP", quality=q, method=6)
         if ziel.stat().st_size <= MAX_BYTES:
@@ -76,8 +81,8 @@ def freistellen(quelle: Path, name: str, schwelle: int = SCHWARZ) -> Path:
     sys.exit(f"{ziel.name} bleibt über {MAX_BYTES} Bytes")
 
 
-def pruefen(name: str) -> None:
-    frei = Image.open(ZIEL / f"{name}.webp").convert("RGBA")
+def pruefen(name: str, ordner: Path = ZIEL) -> None:
+    frei = Image.open(ordner / f"{name}.webp").convert("RGBA")
     grund = Image.new("RGBA", (frei.width + 40, frei.height + 40), (60, 60, 64, 255))
     grund.alpha_composite(frei, (20, 20))
     grund.convert("RGB").save(ROH / f"_pruef-{name}.jpg", quality=85)
@@ -91,8 +96,10 @@ if __name__ == "__main__":
         for n in args[1:]:
             pruefen(n)
     else:
-        for paar in args:
+        objekt = args[0] == "--objekte"
+        ordner = OBJEKTE if objekt else ZIEL
+        for paar in args[1:] if objekt else args:
             quelle, name = paar.split("=")
             name, _, schwelle = name.partition(":")
-            freistellen(Path(quelle), name, int(schwelle or SCHWARZ))
-            pruefen(name)
+            freistellen(Path(quelle), name, int(schwelle or SCHWARZ), ordner, objekt)
+            pruefen(name, ordner)

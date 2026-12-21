@@ -391,6 +391,67 @@
     7
    ],
    "gewaehlt": 42
+  },
+  {
+   "id": "truhe",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "a closed sturdy wooden treasure chest with dark iron bands, corner fittings and a heavy iron lock plate, standing on the ground, whole object visible, front view from slightly above, centered with space around it, isolated on plain pure black background, dramatic rim light",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 12
+  },
+  {
+   "id": "truhe-offen",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "an open sturdy wooden treasure chest with dark iron bands and corner fittings, lid raised, golden coins inside shimmering with warm golden light, whole object visible, front view from slightly above, centered with space around it, isolated on plain pure black background, dramatic rim light",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 12
+  },
+  {
+   "id": "brunnen",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "a round old stone well with a small wooden roof, a wooden crank and a rope with a bucket, faint shimmer of water inside, whole object visible, front view from slightly above, centered with space around it, isolated on plain pure black background, dramatic rim light",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 12
+  },
+  {
+   "id": "person",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "a friendly town guard in a long dark green hooded cloak with the hood down, kind smiling face, holding a glowing lantern, full body standing, realistic proportions, natural-sized eyes, whole object visible, front view from slightly above, centered with space around it, isolated on plain pure black background, dramatic rim light",
+   "seeds": [
+    11,
+    42,
+    7
+   ],
+   "gewaehlt": null,
+   "schwelle": 12
+  },
+  {
+   "id": "sockel",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "a carved stone pedestal with a large glowing golden sun crystal resting on top, warm golden light radiating, whole object visible, front view from slightly above, centered with space around it, isolated on plain pure black background, dramatic rim light",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 12
   }
  ]
 }

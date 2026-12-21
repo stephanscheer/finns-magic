@@ -89,8 +89,8 @@ export const E2: KarteDef = {
       {
         art: "kampf",
         gruppe: [
-          { monster: "koboldschuetze", anzahl: 2 },
           { monster: "kobold", anzahl: 2 },
+          { monster: "koboldschuetze", anzahl: 2 },
         ],
         flag: "e2-kampf-hebel",
       },
@@ -122,7 +122,7 @@ export const E2: KarteDef = {
       {
         art: "kampf",
         gruppe: [
-          { monster: "hoehlenspinne", anzahl: 2 },
+          { monster: "hoehlenspinne", anzahl: 1 },
           { monster: "schattenspinne", anzahl: 1 },
         ],
         flag: "e2-kampf-kreuzung",
@@ -215,9 +215,9 @@ export const E2: KarteDef = {
     ],
   },
   begegnungen: [
-    { monster: "kobold", anzahl: [2, 4] },
-    { monster: "koboldschuetze", anzahl: [1, 3] },
-    { monster: "hoehlenspinne", anzahl: [2, 3] },
-    { monster: "saeureschleim", anzahl: [2, 3] },
+    { monster: "kobold", anzahl: [2, 3] },
+    { monster: "koboldschuetze", anzahl: [3, 5] },
+    { monster: "hoehlenspinne", anzahl: [1, 2] },
+    { monster: "saeureschleim", anzahl: [1, 2] },
   ],
 };

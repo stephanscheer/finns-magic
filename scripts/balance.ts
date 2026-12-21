@@ -8,12 +8,17 @@
  *   E1 Stufe 1 (Spielstart) · E2 Stufe 2 (≈ 50 EP aus E1) · E3 Stufe 4 (≈ 195 EP aus E1+E2)
  *   · Morvan Stufe 5 (≈ 385 EP, ein Stadtbesuch während E3, z. B. zum Heilen),
  * - volle LP/ZP vor jedem Kampf (1. Kampf: frisches Spiel, danach Rast),
+ * - Ort: feste Kämpfe an ihrer echten Zelle, je Eintrittsrichtung (Blick = Laufrichtung; Wand voraus → Drehung, V52);
+ *   Zufallsbegegnungen (jede Art mit größter Anzahl) an 3 typischen Stellen je Karte (3/2/1 freie Felder voraus);
+ *   gewertet wird je Schwierigkeit die schlechteste Stelle,
  * - Referenz-KI = Schnellkampf (`schnellkampf` aus der Engine) — genau das, was ein Kind drückt.
  * Exit ≠ 0, wenn eine Siegquote außerhalb der Schwellen liegt.
  */
 import { pathToFileURL } from "node:url";
-import type { KampfStart, MonsterGruppe, Schwierigkeit, Spielstand } from "../src/typen";
-import { schnellkampf, starteKampf, weiter } from "../src/engine/kampf";
+import type { KampfStart, MonsterGruppe, Pos, Richtung, Schwierigkeit, Spielstand } from "../src/typen";
+import { freieLaenge, schnellkampf, starteKampf, weiter } from "../src/engine/kampf";
+import { karte } from "../src/engine/spiel";
+import { RICHTUNGEN, gegenueber, istBegehbar, kante, schritt } from "../src/engine/welt/karte";
 import { HELDEN_VORLAGEN, erzeugeHeld } from "../src/regeln/helden";
 import { KARTEN } from "../src/welt";
 
@@ -25,25 +30,75 @@ const SCHWELLE: Record<Schwierigkeit, [number, number]> = { leicht: [0.95, 1], n
 const STUFE: Record<number, number> = { 1: 1, 2: 2, 3: 4 };
 const STUFE_ENDGEGNER = 5;
 
-export type Begegnung = { name: string; ebene: number; gruppe: MonsterGruppe; endgegner: boolean };
+/** Begegnung an einer oder mehreren Stellen; gewertet wird die schlechteste Stelle. */
+export type Begegnung = { name: string; ebene: number; gruppe: MonsterGruppe; endgegner: boolean; orte: Pos[] };
+
+/** Langer Gang (3 freie Felder voraus) für Referenz-Begegnungen ohne eigene Karte */
+const GANG: Pos = { karte: "e1", x: 7, y: 1, blick: "O" };
 
 /** Referenz-Begegnungen je Ebene, falls eine Karte keine festen Kämpfe hat */
 const REFERENZ: Begegnung[] = [
-  { name: "ref-e1", ebene: 1, gruppe: [{ monster: "riesenratte", anzahl: 2 }, { monster: "pestratte", anzahl: 1 }], endgegner: false },
-  { name: "ref-e2", ebene: 2, gruppe: [{ monster: "kobold", anzahl: 2 }, { monster: "koboldschuetze", anzahl: 1 }], endgegner: false },
-  { name: "ref-e3", ebene: 3, gruppe: [{ monster: "skelettkrieger", anzahl: 2 }, { monster: "skelettschuetze", anzahl: 1 }], endgegner: false },
-  { name: "ref-endgegner", ebene: 3, gruppe: [{ monster: "morvan", anzahl: 1 }], endgegner: true },
+  { name: "ref-e1", ebene: 1, gruppe: [{ monster: "riesenratte", anzahl: 2 }, { monster: "pestratte", anzahl: 1 }], endgegner: false, orte: [GANG] },
+  { name: "ref-e2", ebene: 2, gruppe: [{ monster: "kobold", anzahl: 2 }, { monster: "koboldschuetze", anzahl: 1 }], endgegner: false, orte: [GANG] },
+  { name: "ref-e3", ebene: 3, gruppe: [{ monster: "skelettkrieger", anzahl: 2 }, { monster: "skelettschuetze", anzahl: 1 }], endgegner: false, orte: [GANG] },
+  { name: "ref-endgegner", ebene: 3, gruppe: [{ monster: "morvan", anzahl: 1 }], endgegner: true, orte: [GANG] },
 ];
 
-/** Alle festen Kämpfe aus allen Karten (+ Referenz für Ebenen ohne feste Kämpfe) */
+/**
+ * Stellen, an denen ein fester Kampf beginnt: die Kampf-Zelle, betreten aus jeder Richtung,
+ * aus der man hineinkommt (Nachbar begehbar, keine feste Wand dazwischen); Blick = Laufrichtung.
+ */
+function eintritte(kid: string, x: number, y: number): Pos[] {
+  const k = karte(kid);
+  return RICHTUNGEN.filter((r: Richtung) => {
+    const von = schritt(x, y, gegenueber(r));
+    return istBegehbar(k, von.x, von.y) && kante(k, von.x, von.y, r) !== "wand";
+  }).map((r) => ({ karte: kid, x, y, blick: r }));
+}
+
+/**
+ * Typische Stellen für Zufallsbegegnungen einer Karte: je eine Stelle mit 3, 2 und 1 freiem Feld voraus
+ * (langer Gang, kurzer Gang, Raum/Ecke), jeweils die erste in Lesereihenfolge.
+ */
+function typischeStellen(kid: string): Pos[] {
+  const k = karte(kid);
+  const s = { pos: { karte: kid, x: 0, y: 0, blick: "N" as Richtung }, flags: [] as string[] } as Spielstand;
+  const stellen: Pos[] = [];
+  for (const laenge of [3, 2, 1]) {
+    suche: for (let y = 0; y < k.hoehe; y++) {
+      for (let x = 0; x < k.breite; x++) {
+        if (!istBegehbar(k, x, y)) continue;
+        for (const r of RICHTUNGEN) {
+          s.pos = { karte: kid, x, y, blick: r };
+          if (freieLaenge(s) === laenge) {
+            stellen.push({ ...s.pos });
+            break suche;
+          }
+        }
+      }
+    }
+  }
+  return stellen;
+}
+
+/**
+ * Alle festen Kämpfe an ihrer echten Zelle (jede Eintrittsrichtung) + Zufallsbegegnungen jeder Karte
+ * (jede Monster-Art mit größter Anzahl) an typischen Stellen + Referenz für Ebenen ohne feste Kämpfe.
+ */
 export function begegnungen(): Begegnung[] {
   const liste: Begegnung[] = [];
-  for (const karte of Object.values(KARTEN)) {
-    for (const [zelle, ereignisse] of Object.entries(karte.ereignisse)) {
+  for (const def of Object.values(KARTEN)) {
+    const k = karte(def.id);
+    for (const [zelle, ereignisse] of Object.entries(k.ereignisse)) {
+      const [x, y] = zelle.split(",").map(Number) as [number, number];
       for (const e of ereignisse) {
         if (e.art !== "kampf") continue;
-        liste.push({ name: `${karte.id}:${e.flag || zelle}`, ebene: karte.ebene, gruppe: e.gruppe, endgegner: !!e.endgegner });
+        liste.push({ name: `${def.id}:${e.flag || zelle}`, ebene: def.ebene, gruppe: e.gruppe, endgegner: !!e.endgegner, orte: eintritte(def.id, x, y) });
       }
+    }
+    const stellen = def.begegnungen?.length ? typischeStellen(def.id) : [];
+    for (const z of def.begegnungen ?? []) {
+      liste.push({ name: `${def.id}:zufall-${z.monster}`, ebene: def.ebene, gruppe: [{ monster: z.monster, anzahl: z.anzahl[1] }], endgegner: false, orte: stellen });
     }
   }
   for (const r of REFERENZ) {
@@ -56,21 +111,26 @@ export function referenzStufe(b: Begegnung): number {
   return b.endgegner ? STUFE_ENDGEGNER : STUFE[b.ebene] ?? 1;
 }
 
-function stand(b: Begegnung, sw: Schwierigkeit, seed: number): Spielstand {
+function stand(b: Begegnung, pos: Pos, sw: Schwierigkeit, seed: number): Spielstand {
   const stufe = referenzStufe(b);
   return {
     v: 1, platz: 1, schwierigkeit: sw, gruppe: HELDEN_VORLAGEN.map((v) => erzeugeHeld(v, stufe)),
-    pos: { karte: "e1", x: 1, y: 1, blick: "N" }, gold: 0, edelsteine: 0, proviant: 0, rucksack: [], flags: [], gesehen: {}, rng: seed,
+    pos: { ...pos }, gold: 0, edelsteine: 0, proviant: 0, rucksack: [], flags: [], gesehen: {}, rng: seed,
     licht: 0, gildeMitglied: false, statistik: { spielzeitSek: 0, kaempfe: 0, siege: 0, schritte: 0, funde: 0 },
   };
 }
 
-export type Messung = { siege: number; runden: number; lpVerlust: number };
+export type Messung = { siege: number; runden: number; lpVerlust: number; ort: Pos };
 
+/** Schlechteste Stelle (niedrigste Siegquote) der Begegnung */
 export function simuliere(b: Begegnung, sw: Schwierigkeit, laeufe = LAEUFE): Messung {
-  const m: Messung = { siege: 0, runden: 0, lpVerlust: 0 };
+  return b.orte.map((pos) => simuliereAn(b, pos, sw, laeufe)).reduce((a, m) => (m.siege < a.siege ? m : a));
+}
+
+function simuliereAn(b: Begegnung, pos: Pos, sw: Schwierigkeit, laeufe: number): Messung {
+  const m: Messung = { siege: 0, runden: 0, lpVerlust: 0, ort: pos };
   for (let n = 0; n < laeufe; n++) {
-    const s = stand(b, sw, 1000 + n);
+    const s = stand(b, pos, sw, 1000 + n);
     const vorher = s.gruppe.reduce((a, h) => a + h.lp, 0);
     const start: KampfStart = { gruppe: b.gruppe, ebene: b.ebene, endgegner: b.endgegner, rng: 77_000 + n * 13 };
     const k = starteKampf(s, start);
@@ -80,7 +140,7 @@ export function simuliere(b: Begegnung, sw: Schwierigkeit, laeufe = LAEUFE): Mes
     m.runden += k.runde;
     m.lpVerlust += (vorher - s.gruppe.reduce((a, h) => a + Math.max(0, h.lp), 0)) / vorher;
   }
-  return { siege: m.siege / laeufe, runden: m.runden / laeufe, lpVerlust: m.lpVerlust / laeufe };
+  return { siege: m.siege / laeufe, runden: m.runden / laeufe, lpVerlust: m.lpVerlust / laeufe, ort: pos };
 }
 
 export function imFenster(sw: Schwierigkeit, siege: number): boolean {
@@ -94,16 +154,18 @@ function prozent(x: number): string {
 
 function haupt(): void {
   let verstoesse = 0;
-  console.log(`Balance (V16, V40): ${LAEUFE} Kämpfe je Begegnung × Schwierigkeit, fester Seed, Schnellkampf\n`);
-  console.log(`${"Begegnung".padEnd(28)}${"Stufe".padStart(6)}  ${SCHWIERIGKEITEN.map((sw) => `${sw.padEnd(8)} Sieg  Rnd  LP−`.padStart(26)).join("")}`);
+  console.log(`Balance (V16, V40): ${LAEUFE} Kämpfe je Begegnung × Stelle × Schwierigkeit, fester Seed, Schnellkampf`);
+  console.log("Gewertet: schlechteste Stelle (Eintrittsrichtung bzw. typische Stelle) je Schwierigkeit.\n");
+  console.log(`${"Begegnung".padEnd(32)}${"Stufe".padStart(6)}${"Orte".padStart(5)}  ${SCHWIERIGKEITEN.map((sw) => `${sw.padEnd(8)} Sieg  Rnd  LP−`.padStart(26)).join("")}`);
   for (const b of begegnungen()) {
-    let zeile = `${b.name.padEnd(28)}${String(referenzStufe(b)).padStart(6)}  `;
+    let zeile = `${b.name.padEnd(32)}${String(referenzStufe(b)).padStart(6)}${String(b.orte.length).padStart(5)}  `;
     const fehler: string[] = [];
     for (const sw of SCHWIERIGKEITEN) {
       const r = simuliere(b, sw);
       const ok = imFenster(sw, r.siege);
       const [min, max] = SCHWELLE[sw];
-      if (!ok) fehler.push(`${sw} ${prozent(r.siege).trim()} (Soll ${Math.round(min * 100)}–${Math.round(max * 100)} %)`);
+      const ort = `${r.ort.x},${r.ort.y} ${r.ort.blick}`;
+      if (!ok) fehler.push(`${sw} ${prozent(r.siege).trim()} bei ${ort} (Soll ${Math.round(min * 100)}–${Math.round(max * 100)} %)`);
       zeile += `${ok ? " " : "!"}${prozent(r.siege)} ${r.runden.toFixed(1).padStart(5)} ${prozent(r.lpVerlust)}`.padStart(26);
     }
     console.log(zeile);

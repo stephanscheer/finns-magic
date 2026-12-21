@@ -116,7 +116,7 @@ export const E1: KarteDef = {
         art: "kampf",
         gruppe: [
           { monster: "pestratte", anzahl: 1 },
-          { monster: "riesenratte", anzahl: 3 },
+          { monster: "riesenratte", anzahl: 2 },
         ],
         flag: "e1-kampf-halle",
       },
@@ -163,7 +163,6 @@ export const E1: KarteDef = {
         art: "kampf",
         gruppe: [
           { monster: "saeureschleim", anzahl: 1 },
-          { monster: "riesenratte", anzahl: 2 },
         ],
         flag: "e1-kampf-schleim",
       },
@@ -224,6 +223,6 @@ export const E1: KarteDef = {
   begegnungen: [
     { monster: "riesenratte", anzahl: [2, 4] },
     { monster: "pestratte", anzahl: [1, 3] },
-    { monster: "schleim", anzahl: [2, 3] },
+    { monster: "schleim", anzahl: [1, 2] },
   ],
 };

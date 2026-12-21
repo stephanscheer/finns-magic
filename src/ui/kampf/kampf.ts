@@ -6,7 +6,7 @@ import { ZAUBER } from "../../daten/zauber";
 import { gegenstandName, wuerfleBeute } from "../../engine/gegenstaende";
 import {
   aktiverHeld, benutzbarImKampf, benutzenGrund, handle, kannAktion, schnellkampf, starteKampf, waehleZiel, weiter, zauberGrund,
-  type HeldAktion, type KampfEreignis,
+  type Drehung, type HeldAktion, type KampfEreignis,
 } from "../../engine/kampf";
 import { GEGENSTAENDE } from "../../daten/gegenstaende";
 import { aktuelleKarte } from "../../engine/spiel";
@@ -25,6 +25,11 @@ const TEXT_MS = 650;
 const SCHRITT_MS = 160;
 const ENDE_MS = 1400;
 const ENDGEGNER_BLENDE_MS = 600;
+const DREHUNG_TEXT: Record<Drehung, string> = {
+  links: "Die Monster kommen von links!",
+  rechts: "Die Monster kommen von rechts!",
+  hinten: "Die Monster kommen von hinten!",
+};
 
 /**
  * Kampfbildschirm. Setzt app.spiel.kampf beim Start (V11), räumt ihn am Ende weg,
@@ -488,6 +493,8 @@ export function zeigeKampf(app: App, kampf: KampfStart, fertig: (e: KampfErgebni
     zeichne();
     const anzahl = k.monster.length;
     meldung(kampf.endgegner ? "Morvan stellt sich euch in den Weg!" : anzahl === 1 ? "Ein Monster greift an!" : `${anzahl} Monster greifen an!`);
+    // V52: Blick war auf eine Wand → Gruppe hat sich zu den Monstern gedreht
+    if (k.drehung) meldung(DREHUNG_TEXT[k.drehung]);
     void spiele(weiter(k, s));
 
     return () => {

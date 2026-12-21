@@ -8,6 +8,7 @@
                                                bild/portraet → public/img/<id>.webp (≤ 300 KB), titel → auch public/icons/
                                                textur        → assets-quelle/texturen/<satz>/<teil>.png
                                                monster       → scripts/freistellen.py → public/monster/<name>.webp
+                                               objekt        → scripts/freistellen.py → public/objekte/<id>.webp
 
   BILDER_PAUSE=60 python3 scripts/bilder.py alle   mit Abkühlpause (Sekunden) nach jedem Bild
 """
@@ -30,8 +31,8 @@ TEXTUREN = ROOT / "assets-quelle" / "texturen"
 MAX_BYTES = 300_000
 MODELL = "mflux-community/flux-1-schnell-mflux-q8"
 # FLUX braucht Vielfache von 64
-GROESSE = {"textur": (768, 768), "monster": (768, 1024), "portraet": (1216, 768), "bild": (1216, 768)}
-KATEGORIEN = ("textur", "monster", "portraet", "bild")
+GROESSE = {"textur": (768, 768), "monster": (768, 1024), "objekt": (768, 768), "portraet": (1216, 768), "bild": (1216, 768)}
+KATEGORIEN = ("textur", "monster", "objekt", "portraet", "bild")
 
 
 def prompt(bild: dict) -> str:
@@ -126,7 +127,7 @@ def icons(quelle: Path) -> None:
 
 def export() -> None:
     IMG.mkdir(parents=True, exist_ok=True)
-    offen, monster = [], []
+    offen, monster, objekte = [], [], []
     for bild in DATEN["bilder"]:
         seed = bild["gewaehlt"]
         if seed is None:
@@ -139,9 +140,12 @@ def export() -> None:
             ziel = TEXTUREN / satz / f"{teil}.png"
             ziel.parent.mkdir(parents=True, exist_ok=True)
             Image.open(quelle).convert("RGB").save(ziel, optimize=True)
-        elif art == "monster":
+        elif art in ("monster", "objekt"):
             schwelle = f":{bild['schwelle']}" if "schwelle" in bild else ""
-            monster.append(f"{quelle}={bild['id'].removeprefix('monster-')}{schwelle}")
+            if art == "monster":
+                monster.append(f"{quelle}={bild['id'].removeprefix('monster-')}{schwelle}")
+            else:
+                objekte.append(f"{quelle}={bild['id']}{schwelle}")
         else:
             als_webp(quelle, IMG / f"{bild['id']}.webp")
             if bild["id"] == "titel":
@@ -149,6 +153,8 @@ def export() -> None:
         print(f"export {bild['id']} (Seed {seed})", flush=True)
     if monster:
         subprocess.run([sys.executable, str(ROOT / "scripts" / "freistellen.py"), *monster], check=True)
+    if objekte:
+        subprocess.run([sys.executable, str(ROOT / "scripts" / "freistellen.py"), "--objekte", *objekte], check=True)
     if offen:
         print("noch nicht gewählt:", ", ".join(offen))
 
