@@ -396,64 +396,74 @@
    "id": "truhe",
    "art": "objekt",
    "figuren": [],
-   "szene": "a closed sturdy wooden treasure chest with dark iron bands, corner fittings and a heavy iron lock plate, standing on the ground, whole object visible, front view from slightly above, centered with space around it, isolated on plain pure black background, dramatic rim light",
-   "seeds": [
-    11,
-    42
-   ],
-   "gewaehlt": 11,
-   "schwelle": 4
-  },
-  {
-   "id": "truhe-offen",
-   "art": "objekt",
-   "figuren": [],
-   "szene": "an open sturdy wooden treasure chest with dark iron bands and corner fittings, lid raised, golden coins inside shimmering with warm golden light, whole object visible, front view from slightly above, centered with space around it, isolated on plain pure black background, dramatic rim light",
-   "seeds": [
-    11,
-    42
-   ],
-   "gewaehlt": 11,
-   "schwelle": 4
-  },
-  {
-   "id": "brunnen",
-   "art": "objekt",
-   "figuren": [],
-   "szene": "a round old stone well with a small wooden roof, a wooden crank and a rope with a bucket, faint shimmer of water inside, whole object visible, front view from slightly above, centered with space around it, isolated on plain pure black background, dramatic rim light",
-   "seeds": [
-    11,
-    42
-   ],
-   "gewaehlt": 11,
-   "schwelle": 4
-  },
-  {
-   "id": "person",
-   "art": "objekt",
-   "figuren": [],
-   "szene": "a friendly town guard in a long dark green hooded cloak with the hood down, kind smiling face, holding a glowing lantern, full body standing, realistic proportions, natural-sized eyes, whole object visible, front view from slightly above, centered with space around it, isolated on plain pure black background, dramatic rim light",
-   "seeds": [
-    11,
-    42,
-    7
-   ],
-   "gewaehlt": 7,
-   "schwelle": 4,
-   "kalt": 60
-  },
-  {
-   "id": "sockel",
-   "art": "objekt",
-   "figuren": [],
-   "szene": "a carved stone pedestal with a large glowing golden sun crystal resting on top, warm golden light radiating, whole object visible, front view from slightly above, centered with space around it, isolated on plain pure black background, dramatic rim light",
+   "szene": "a closed sturdy wooden treasure chest with dark iron bands, corner fittings and a heavy iron lock plate, whole object visible, front view from slightly above, centered with space around it, floating, isolated on plain pure black background, no shadow, no floor, evenly lit from the front with warm light",
    "seeds": [
     11,
     42
    ],
    "gewaehlt": 42,
-   "schwelle": 4,
-   "leuchten": 40
+   "schwelle": 8
+  },
+  {
+   "id": "truhe-offen",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "an open sturdy wooden treasure chest with dark iron bands and corner fittings, lid raised, golden coins inside shimmering with warm golden light, whole object visible, front view from slightly above, centered with space around it, floating, isolated on plain pure black background, no shadow, no floor, evenly lit from the front with warm light",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42,
+   "schwelle": 20
+  },
+  {
+   "id": "truhe-leer",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "an open sturdy wooden treasure chest with dark iron bands and corner fittings, lid raised, empty inside, no gold, bare wooden interior, whole object visible, front view from slightly above, centered with space around it, floating, isolated on plain pure black background, no shadow, no floor, evenly lit from the front with warm light",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42,
+   "schwelle": 20
+  },
+  {
+   "id": "brunnen",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "a round old stone well with a small wooden roof, a wooden crank and a rope with a bucket, faint shimmer of water inside, whole object visible, front view from slightly above, centered with space around it, floating, isolated on plain pure black background, no shadow, no floor, evenly lit from the front with warm light",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "person",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "an adult town guard man about forty years old with a short brown beard, leather helmet, padded brown doublet over a dark green tunic, leather boots, holding a wooden spear upright in one hand and a small lantern in the other, calm friendly expression, realistic proportions, natural-sized eyes, full body from head to feet including the shoes, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    101,
+    202
+   ],
+   "gewaehlt": 101,
+   "schwelle": 8
+  },
+  {
+   "id": "sockel",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "a carved stone pedestal with a large glowing golden sun crystal resting on top, the crystal glows softly, no glow halo, no light behind the pedestal, whole object visible, front view from slightly above, centered with space around it, floating, isolated on plain pure black background, no shadow, no floor, evenly lit from the front with warm light",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42,
+   "schwelle": 8,
+   "leuchten": 130
   },
   {
    "id": "figur-torvik",
@@ -466,7 +476,7 @@
     11,
     42
    ],
-   "gewaehlt": null,
+   "gewaehlt": 42,
    "schwelle": 4
   },
   {
@@ -475,10 +485,10 @@
    "figuren": [
     "lysa"
    ],
-   "szene": "full body standing, front view, neutral relaxed pose, arms held slightly away from the body so hands, neck and head are clearly visible, whole figure from head to feet visible with space around it, isolated on plain pure black background, soft warm front light",
+   "szene": "full body from head to boots, entire figure visible with empty space below the feet, figure occupies 80% of image height, standing, front view, neutral relaxed pose, arms held slightly away from the body so hands, neck and head are clearly visible, isolated on plain pure black background, soft warm front light",
    "seeds": [
-    11,
-    42
+    101,
+    202
    ],
    "gewaehlt": null,
    "schwelle": 4
@@ -494,7 +504,7 @@
     11,
     42
    ],
-   "gewaehlt": null,
+   "gewaehlt": 42,
    "schwelle": 4
   },
   {
@@ -508,7 +518,7 @@
     11,
     42
    ],
-   "gewaehlt": null,
+   "gewaehlt": 42,
    "schwelle": 4
   }
  ]
