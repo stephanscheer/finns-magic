@@ -296,7 +296,7 @@ T48|x|FLUX-Bilder für Objekte (truhe, truhe-offen, brunnen, person, sockel) →
 T49|x|Held-Bogen m. Figur & Slots an Körperstellen, Aufleuchten passender Plätze|V53,V51,V26
 T50|x|Schießen nur auf vorderste Monster-Reihe, Ziel-Auswahl entsprechend, Balance|V33,V16
 T51|x|Rast ohne Zufallsbegegnung|V54
-T52|.|4 Ganzkörper-Figuren (FLUX, Steckbrief, freigestellt) für Held-Bogen|V53,V34,V24
+T52|x|4 Ganzkörper-Figuren (FLUX, Steckbrief, freigestellt) für Held-Bogen|V53,V34,V24
 T53|x|Seltenere Zufallsbegegnungen: Raten 1/2/3 %, Schonzeit 25 Schritte, halbe Rate auf betretenen Feldern, Tests|V55
 T54|x|Eigene Heldennamen: Eingabe in Helden-Vorstellung & Held-Bogen, Platzhalter in Inhaltstexten, Ersetzung in Anzeige & Vorlesen, Tests|V56
 T55|x|Personen nur auf Antippen, Personen-Darstellung (keine Tiefe 0, Füße auf Boden, Maßstab), neues Personen-Bild (erwachsene Stadtwache, saubere Freistellung)|V57,V46,V23

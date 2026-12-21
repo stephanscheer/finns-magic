@@ -44,8 +44,8 @@ const BILD_ORT: Record<HeldId, Orte> = {
     nah: { x: 9, y: 54 }, schild: { x: 91, y: 52 }, ring: { x: 9, y: 67 },
   },
   lysa: {
-    helm: { x: 50, y: 11 }, amulett: { x: 50, y: 24.5 }, koerper: { x: 50, y: 38 }, fern: { x: 80, y: 25 },
-    nah: { x: 11, y: 49 }, schild: { x: 89, y: 48 }, ring: { x: 11, y: 62 },
+    helm: { x: 50, y: 9 }, amulett: { x: 50, y: 21.5 }, koerper: { x: 50, y: 34.5 }, fern: { x: 95, y: 24 },
+    nah: { x: 8, y: 52 }, schild: { x: 92, y: 52 }, ring: { x: 8, y: 65 },
   },
   hagen: {
     helm: { x: 45, y: 9 }, amulett: { x: 45, y: 22.5 }, koerper: { x: 45, y: 36 }, fern: { x: 82, y: 22 },
