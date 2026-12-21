@@ -618,7 +618,7 @@
    "seeds": [
     11
    ],
-   "gewaehlt": null,
+   "gewaehlt": 11,
    "schwelle": 8
   },
   {
@@ -1017,8 +1017,8 @@
     11,
     42
    ],
-   "gewaehlt": 11,
-   "schwelle": 8
+   "gewaehlt": 42,
+   "schwelle": 20
   },
   {
    "id": "gegenstand-gegengift",
@@ -1090,9 +1090,9 @@
     11,
     42
    ],
-   "gewaehlt": 11,
-   "schwelle": 8,
-   "leuchten": 130
+   "gewaehlt": 42,
+   "schwelle": 50,
+   "leuchten": 160
   },
   {
    "id": "gegenstand-ring-paul",
@@ -1460,8 +1460,8 @@
     101,
     202
    ],
-   "gewaehlt": null,
-   "schwelle": 8
+   "gewaehlt": 101,
+   "schwelle": 4
   },
   {
    "id": "person-pia",
@@ -1473,7 +1473,7 @@
     101,
     202
    ],
-   "gewaehlt": null,
+   "gewaehlt": 101,
    "schwelle": 8
   },
   {
@@ -1486,7 +1486,7 @@
     101,
     202
    ],
-   "gewaehlt": null,
+   "gewaehlt": 101,
    "schwelle": 8
   },
   {
@@ -1499,7 +1499,7 @@
     101,
     202
    ],
-   "gewaehlt": null,
+   "gewaehlt": 101,
    "schwelle": 8
   },
   {
@@ -1512,7 +1512,7 @@
     101,
     202
    ],
-   "gewaehlt": null,
+   "gewaehlt": 101,
    "schwelle": 8
   },
   {
@@ -1525,7 +1525,7 @@
     101,
     202
    ],
-   "gewaehlt": null,
+   "gewaehlt": 101,
    "schwelle": 8
   },
   {
@@ -1538,7 +1538,7 @@
     101,
     202
    ],
-   "gewaehlt": null,
+   "gewaehlt": 202,
    "schwelle": 8
   },
   {
@@ -1551,7 +1551,7 @@
     101,
     202
    ],
-   "gewaehlt": null,
+   "gewaehlt": 101,
    "schwelle": 8
   },
   {
@@ -1564,7 +1564,7 @@
     101,
     202
    ],
-   "gewaehlt": null,
+   "gewaehlt": 101,
    "schwelle": 8
   },
   {
@@ -1577,7 +1577,7 @@
     101,
     202
    ],
-   "gewaehlt": null,
+   "gewaehlt": 101,
    "schwelle": 8
   },
   {
@@ -1895,7 +1895,7 @@
     101,
     202
    ],
-   "gewaehlt": null,
+   "gewaehlt": 101,
    "schwelle": 8
   }
  ]
