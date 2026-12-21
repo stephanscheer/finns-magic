@@ -5,7 +5,11 @@
   "lysa": "Lysa, a slim young woman thief with a short black bob haircut, dark green hooded leather coat, belt with daggers and lockpicks, clever smile, realistic proportions, natural-sized eyes",
   "hagen": "Hagen, a calm middle-aged cleric man with short grey hair and a short grey beard, white and gold robe over chain mail, a round wooden shield with a sun symbol and a mace, realistic proportions, natural-sized eyes",
   "mira": "Mira, a young woman sorceress with long silver-white hair, deep blue robe with silver stars embroidered, a wooden staff with a glowing blue crystal on top, realistic proportions, natural-sized eyes",
-  "morvan": "Morvan, a tall gaunt shadow mage with a pale face, short black beard, hood of a tattered black and purple robe, wisps of dark shadow smoke curling around his hands, realistic proportions, natural-sized eyes"
+  "morvan": "Morvan, a tall gaunt shadow mage with a pale face, short black beard, hood of a tattered black and purple robe, wisps of dark shadow smoke curling around his hands, realistic proportions, natural-sized eyes",
+  "torvik_koerper": "Torvik, a tall broad-shouldered barbarian man with a braided red beard, long red hair and a big double-bladed axe, realistic proportions, natural-sized eyes",
+  "lysa_koerper": "Lysa, a slim young woman thief with a short black bob haircut, belt with daggers and lockpicks, clever smile, realistic proportions, natural-sized eyes",
+  "hagen_koerper": "Hagen, a calm middle-aged cleric man with short grey hair and a short grey beard, a round wooden shield with a sun symbol and a mace, realistic proportions, natural-sized eyes",
+  "mira_koerper": "Mira, a young woman sorceress with long silver-white hair, a wooden staff with a glowing blue crystal on top, realistic proportions, natural-sized eyes"
  },
  "bilder": [
   {
@@ -520,6 +524,1379 @@
    ],
    "gewaehlt": 42,
    "schwelle": 4
+  },
+  {
+   "id": "gegenstand-dolch",
+   "art": "gegenstand",
+   "gruppe": "waffen",
+   "figuren": [],
+   "szene": "a simple dagger with a plain steel blade and a leather-wrapped grip, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-kurzschwert",
+   "art": "gegenstand",
+   "gruppe": "waffen",
+   "figuren": [],
+   "szene": "a short sword with a straight steel blade, a simple crossguard and a leather grip, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-keule",
+   "art": "gegenstand",
+   "gruppe": "waffen",
+   "figuren": [],
+   "szene": "a wooden club of thick knotted hardwood with a leather strap at the handle, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-streitaxt",
+   "art": "gegenstand",
+   "gruppe": "waffen",
+   "figuren": [],
+   "szene": "a battle axe with a single broad steel blade on a sturdy wooden haft, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-stab",
+   "art": "gegenstand",
+   "gruppe": "waffen",
+   "figuren": [],
+   "szene": "a plain wooden quarterstaff with iron caps on both ends, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-saebel",
+   "art": "gegenstand",
+   "gruppe": "waffen",
+   "figuren": [],
+   "szene": "a curved sabre with a single-edged steel blade and a brass hand guard, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-langschwert",
+   "art": "gegenstand",
+   "gruppe": "waffen",
+   "figuren": [],
+   "szene": "a longsword with a long straight double-edged steel blade, a crossguard and a round pommel, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-streitkolben",
+   "art": "gegenstand",
+   "gruppe": "waffen",
+   "figuren": [],
+   "szene": "a medieval mace with a round steel head ringed with short flanges and blunt spikes, on a wooden handle, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": null,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-zauberstab",
+   "art": "gegenstand",
+   "gruppe": "waffen",
+   "figuren": [],
+   "szene": "a wizard staff of dark carved wood with a small glowing blue crystal set at the top, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-kriegshammer",
+   "art": "gegenstand",
+   "gruppe": "waffen",
+   "figuren": [],
+   "szene": "a war hammer with a heavy square steel head, a spike on the back and a long wooden handle, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-zweihaender",
+   "art": "gegenstand",
+   "gruppe": "waffen",
+   "figuren": [],
+   "szene": "a huge two-handed greatsword with a very long steel blade and a long leather grip, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-kampfdolch",
+   "art": "gegenstand",
+   "gruppe": "waffen",
+   "figuren": [],
+   "szene": "a fine fighting dagger with a sharp steel blade, an ornate guard and a wire-wrapped grip, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-schleuder",
+   "art": "gegenstand",
+   "gruppe": "waffen",
+   "figuren": [],
+   "szene": "a simple leather sling with two cords and a stone pouch, a few round pebbles beside it, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-kurzbogen",
+   "art": "gegenstand",
+   "gruppe": "waffen",
+   "figuren": [],
+   "szene": "a short wooden bow with a taut string, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-wurfdolch",
+   "art": "gegenstand",
+   "gruppe": "waffen",
+   "figuren": [],
+   "szene": "three slim steel throwing knives fanned out side by side, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-wurfaxt",
+   "art": "gegenstand",
+   "gruppe": "waffen",
+   "figuren": [],
+   "szene": "a small throwing hatchet with a short wooden handle and a steel head, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-jagdschleuder",
+   "art": "gegenstand",
+   "gruppe": "waffen",
+   "figuren": [],
+   "szene": "a sturdy hunting sling of braided leather cords with a small bag of round stones, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-langbogen",
+   "art": "gegenstand",
+   "gruppe": "waffen",
+   "figuren": [],
+   "szene": "a tall longbow of yew wood with a leather grip and a taut string, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-armbrust",
+   "art": "gegenstand",
+   "gruppe": "waffen",
+   "figuren": [],
+   "szene": "a crossbow with a wooden stock, a steel bow and a loaded bolt, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42,
+   "schwelle": 16
+  },
+  {
+   "id": "gegenstand-robe",
+   "art": "gegenstand",
+   "gruppe": "ruestung",
+   "figuren": [],
+   "szene": "a simple brown linen robe with a hood and a rope belt, displayed upright as if worn by an invisible person, front view, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-lederruestung",
+   "art": "gegenstand",
+   "gruppe": "ruestung",
+   "figuren": [],
+   "szene": "a brown leather armor vest with shoulder guards, straps and buckles, displayed upright as if worn by an invisible person, front view, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-magierrobe",
+   "art": "gegenstand",
+   "gruppe": "ruestung",
+   "figuren": [],
+   "szene": "a deep blue wizard robe with silver trim and wide sleeves, displayed upright as if worn by an invisible person, front view, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-schuppenpanzer",
+   "art": "gegenstand",
+   "gruppe": "ruestung",
+   "figuren": [],
+   "szene": "a scale armor shirt of overlapping steel scales with leather edges, displayed upright as if worn by an invisible person, front view, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-kettenhemd",
+   "art": "gegenstand",
+   "gruppe": "ruestung",
+   "figuren": [],
+   "szene": "a chain mail shirt with short sleeves made of interlocking steel rings, displayed upright as if worn by an invisible person, front view, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 3
+  },
+  {
+   "id": "gegenstand-plattenpanzer",
+   "art": "gegenstand",
+   "gruppe": "ruestung",
+   "figuren": [],
+   "szene": "a steel plate armor breastplate with shoulder pauldrons and arm plates, displayed upright as if worn by an invisible person, front view, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-sternenrobe",
+   "art": "gegenstand",
+   "gruppe": "ruestung",
+   "figuren": [],
+   "szene": "a midnight blue robe embroidered with small silver stars that sparkle faintly, displayed upright as if worn by an invisible person, front view, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-holzschild",
+   "art": "gegenstand",
+   "gruppe": "schilde",
+   "figuren": [],
+   "szene": "a round wooden shield with an iron rim and an iron boss, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 3
+  },
+  {
+   "id": "gegenstand-eisenschild",
+   "art": "gegenstand",
+   "gruppe": "schilde",
+   "figuren": [],
+   "szene": "a heater shield of plain polished steel with riveted edges, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-turmschild",
+   "art": "gegenstand",
+   "gruppe": "schilde",
+   "figuren": [],
+   "szene": "a tall rectangular tower shield of wood reinforced with steel bands, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-lederkappe",
+   "art": "gegenstand",
+   "gruppe": "helme",
+   "figuren": [],
+   "szene": "a medieval brown leather coif cap that covers the head and ears, laced at the chin, stitched seams, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-eisenhelm",
+   "art": "gegenstand",
+   "gruppe": "helme",
+   "figuren": [],
+   "szene": "a steel helmet with a nose guard, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-zauberhut",
+   "art": "gegenstand",
+   "gruppe": "helme",
+   "figuren": [],
+   "szene": "a tall pointed dark blue wizard hat with a wide brim, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-hoernerhelm",
+   "art": "gegenstand",
+   "gruppe": "helme",
+   "figuren": [],
+   "szene": "a steel helmet with two large curved horns, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-kupferring",
+   "art": "gegenstand",
+   "gruppe": "schmuck",
+   "figuren": [],
+   "szene": "a plain copper ring, macro close-up, the ring fills most of the frame, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-silberring",
+   "art": "gegenstand",
+   "gruppe": "schmuck",
+   "figuren": [],
+   "szene": "a silver ring with a small blue gemstone, macro close-up, the ring fills most of the frame, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-goldring",
+   "art": "gegenstand",
+   "gruppe": "schmuck",
+   "figuren": [],
+   "szene": "a gold ring with a red ruby, macro close-up, the ring fills most of the frame, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-holzamulett",
+   "art": "gegenstand",
+   "gruppe": "schmuck",
+   "figuren": [],
+   "szene": "a carved wooden amulet pendant on a leather cord, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-silberamulett",
+   "art": "gegenstand",
+   "gruppe": "schmuck",
+   "figuren": [],
+   "szene": "a silver amulet with a milky moonstone on a silver chain, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-sonnenamulett",
+   "art": "gegenstand",
+   "gruppe": "schmuck",
+   "figuren": [],
+   "szene": "a golden sun-shaped amulet with an amber gem on a gold chain, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-heiltrank",
+   "art": "gegenstand",
+   "gruppe": "traenke",
+   "figuren": [],
+   "szene": "a small round glass potion bottle filled with red liquid, closed with a cork, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-zaubertrank",
+   "art": "gegenstand",
+   "gruppe": "traenke",
+   "figuren": [],
+   "szene": "a small round glass potion bottle filled with bright blue liquid, closed with a cork, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-gegengift",
+   "art": "gegenstand",
+   "gruppe": "traenke",
+   "figuren": [],
+   "szene": "a small slim glass potion bottle filled with green liquid, closed with a cork, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-grosser-heiltrank",
+   "art": "gegenstand",
+   "gruppe": "traenke",
+   "figuren": [],
+   "szene": "a large ornate glass potion flask filled with glowing red liquid, silver fittings and a cork, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-schluessel-keller",
+   "art": "gegenstand",
+   "gruppe": "schluessel",
+   "figuren": [],
+   "szene": "an old simple iron key with a round bow, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-schluessel-mine",
+   "art": "gegenstand",
+   "gruppe": "schluessel",
+   "figuren": [],
+   "szene": "a heavy bronze key with a square bow and thick teeth, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-schluessel-kristall",
+   "art": "gegenstand",
+   "gruppe": "schluessel",
+   "figuren": [],
+   "szene": "a key made of translucent glowing blue crystal, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-sonnenkristall",
+   "art": "gegenstand",
+   "gruppe": "quest",
+   "figuren": [],
+   "szene": "a large glowing golden sun crystal orb radiating warm light, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8,
+   "leuchten": 130
+  },
+  {
+   "id": "gegenstand-ring-paul",
+   "art": "gegenstand",
+   "gruppe": "quest",
+   "figuren": [],
+   "szene": "a slim simple silver ring, macro close-up, the ring fills most of the frame, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-leuchtmoos",
+   "art": "gegenstand",
+   "gruppe": "quest",
+   "figuren": [],
+   "szene": "a clump of soft green moss glowing gently in the dark, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-amulett-greta",
+   "art": "gegenstand",
+   "gruppe": "quest",
+   "figuren": [],
+   "szene": "an old closed silver locket amulet on a fine chain, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-hammer-bodo",
+   "art": "gegenstand",
+   "gruppe": "quest",
+   "figuren": [],
+   "szene": "a heavy blacksmith hammer with a worn steel head and a wooden handle, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-kristallsplitter",
+   "art": "gegenstand",
+   "gruppe": "quest",
+   "figuren": [],
+   "szene": "a sharp shard of glowing blue crystal, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-rolle-arkan",
+   "art": "gegenstand",
+   "gruppe": "rollen",
+   "figuren": [],
+   "szene": "a rolled parchment scroll tied with a blue ribbon and a plain blank blue wax seal, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8,
+   "ziele": [
+    "rolle-funke",
+    "rolle-licht",
+    "rolle-schlaf",
+    "rolle-schutzschild",
+    "rolle-eispfeil",
+    "rolle-oeffnen",
+    "rolle-blitz",
+    "rolle-heimweg",
+    "rolle-feuerball"
+   ]
+  },
+  {
+   "id": "gegenstand-rolle-heilig",
+   "art": "gegenstand",
+   "gruppe": "rollen",
+   "figuren": [],
+   "szene": "a rolled parchment scroll tied with a golden ribbon and a plain blank golden wax seal, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8,
+   "ziele": [
+    "rolle-heilen",
+    "rolle-segen",
+    "rolle-entgiften",
+    "rolle-aufwecken",
+    "rolle-sonnenstrahl",
+    "rolle-gruppenheilung",
+    "rolle-erwecken"
+   ]
+  },
+  {
+   "id": "figur-torvik-robe",
+   "art": "figur",
+   "gruppe": "torvik",
+   "figuren": [
+    "torvik_koerper"
+   ],
+   "szene": "wearing a simple brown linen robe with the hood down and a rope belt, full body standing, front view, neutral relaxed pose, arms held slightly away from the body so hands, neck and head are clearly visible, whole figure from head to feet visible with space around it, isolated on plain pure black background, soft warm front light",
+   "seeds": [
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 4
+  },
+  {
+   "id": "figur-torvik-lederruestung",
+   "art": "figur",
+   "gruppe": "torvik",
+   "figuren": [
+    "torvik_koerper"
+   ],
+   "szene": "wearing a brown leather armor vest with shoulder guards, straps and buckles over a dark tunic, leather trousers and boots, full body standing, front view, neutral relaxed pose, arms held slightly away from the body so hands, neck and head are clearly visible, whole figure from head to feet visible with space around it, isolated on plain pure black background, soft warm front light",
+   "seeds": [
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 4
+  },
+  {
+   "id": "figur-torvik-schuppenpanzer",
+   "art": "figur",
+   "gruppe": "torvik",
+   "figuren": [
+    "torvik_koerper"
+   ],
+   "szene": "wearing a scale armor shirt of overlapping steel scales with leather edges over a dark tunic, leather trousers and boots, full body standing, front view, neutral relaxed pose, arms held slightly away from the body so hands, neck and head are clearly visible, whole figure from head to feet visible with space around it, isolated on plain pure black background, soft warm front light",
+   "seeds": [
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 4
+  },
+  {
+   "id": "figur-torvik-kettenhemd",
+   "art": "figur",
+   "gruppe": "torvik",
+   "figuren": [
+    "torvik_koerper"
+   ],
+   "szene": "wearing a chain mail shirt with short sleeves made of interlocking steel rings over a padded tunic, leather trousers and boots, full body standing, front view, neutral relaxed pose, arms held slightly away from the body so hands, neck and head are clearly visible, whole figure from head to feet visible with space around it, isolated on plain pure black background, soft warm front light",
+   "seeds": [
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 4
+  },
+  {
+   "id": "figur-torvik-plattenpanzer",
+   "art": "figur",
+   "gruppe": "torvik",
+   "figuren": [
+    "torvik_koerper"
+   ],
+   "szene": "wearing full steel plate armor with breastplate, shoulder pauldrons, arm plates and leg plates, full body standing, front view, neutral relaxed pose, arms held slightly away from the body so hands, neck and head are clearly visible, whole figure from head to feet visible with space around it, isolated on plain pure black background, soft warm front light",
+   "seeds": [
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 4
+  },
+  {
+   "id": "figur-lysa-robe",
+   "art": "figur",
+   "gruppe": "lysa",
+   "figuren": [
+    "lysa_koerper"
+   ],
+   "szene": "wearing a simple brown linen robe with the hood down and a rope belt, full body from head to boots, entire figure visible with empty space below the feet, figure occupies 80% of image height, standing, front view, neutral relaxed pose, arms held slightly away from the body so hands, neck and head are clearly visible, isolated on plain pure black background, soft warm front light",
+   "seeds": [
+    202
+   ],
+   "gewaehlt": null,
+   "schwelle": 4
+  },
+  {
+   "id": "figur-lysa-lederruestung",
+   "art": "figur",
+   "gruppe": "lysa",
+   "figuren": [
+    "lysa_koerper"
+   ],
+   "szene": "wearing a brown leather armor vest with shoulder guards, straps and buckles over a dark tunic, leather trousers and boots, full body from head to boots, entire figure visible with empty space below the feet, figure occupies 80% of image height, standing, front view, neutral relaxed pose, arms held slightly away from the body so hands, neck and head are clearly visible, isolated on plain pure black background, soft warm front light",
+   "seeds": [
+    202
+   ],
+   "gewaehlt": null,
+   "schwelle": 4
+  },
+  {
+   "id": "figur-lysa-schuppenpanzer",
+   "art": "figur",
+   "gruppe": "lysa",
+   "figuren": [
+    "lysa_koerper"
+   ],
+   "szene": "wearing a scale armor shirt of overlapping steel scales with leather edges over a dark tunic, leather trousers and boots, full body from head to boots, entire figure visible with empty space below the feet, figure occupies 80% of image height, standing, front view, neutral relaxed pose, arms held slightly away from the body so hands, neck and head are clearly visible, isolated on plain pure black background, soft warm front light",
+   "seeds": [
+    202
+   ],
+   "gewaehlt": null,
+   "schwelle": 4
+  },
+  {
+   "id": "figur-hagen-robe",
+   "art": "figur",
+   "gruppe": "hagen",
+   "figuren": [
+    "hagen_koerper"
+   ],
+   "szene": "wearing a simple brown linen robe with the hood down and a rope belt, full body standing, front view, neutral relaxed pose, arms held slightly away from the body so hands, neck and head are clearly visible, whole figure from head to feet visible with space around it, isolated on plain pure black background, soft warm front light",
+   "seeds": [
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 4
+  },
+  {
+   "id": "figur-hagen-lederruestung",
+   "art": "figur",
+   "gruppe": "hagen",
+   "figuren": [
+    "hagen_koerper"
+   ],
+   "szene": "wearing a brown leather armor vest with shoulder guards, straps and buckles over a dark tunic, leather trousers and boots, full body standing, front view, neutral relaxed pose, arms held slightly away from the body so hands, neck and head are clearly visible, whole figure from head to feet visible with space around it, isolated on plain pure black background, soft warm front light",
+   "seeds": [
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 4
+  },
+  {
+   "id": "figur-hagen-magierrobe",
+   "art": "figur",
+   "gruppe": "hagen",
+   "figuren": [
+    "hagen_koerper"
+   ],
+   "szene": "wearing a deep blue wizard robe with silver trim and wide sleeves, full body standing, front view, neutral relaxed pose, arms held slightly away from the body so hands, neck and head are clearly visible, whole figure from head to feet visible with space around it, isolated on plain pure black background, soft warm front light",
+   "seeds": [
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 4
+  },
+  {
+   "id": "figur-hagen-schuppenpanzer",
+   "art": "figur",
+   "gruppe": "hagen",
+   "figuren": [
+    "hagen_koerper"
+   ],
+   "szene": "wearing a scale armor shirt of overlapping steel scales with leather edges over a dark tunic, leather trousers and boots, full body standing, front view, neutral relaxed pose, arms held slightly away from the body so hands, neck and head are clearly visible, whole figure from head to feet visible with space around it, isolated on plain pure black background, soft warm front light",
+   "seeds": [
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 4
+  },
+  {
+   "id": "figur-hagen-kettenhemd",
+   "art": "figur",
+   "gruppe": "hagen",
+   "figuren": [
+    "hagen_koerper"
+   ],
+   "szene": "wearing a chain mail shirt with short sleeves made of interlocking steel rings over a padded tunic, leather trousers and boots, full body standing, front view, neutral relaxed pose, arms held slightly away from the body so hands, neck and head are clearly visible, whole figure from head to feet visible with space around it, isolated on plain pure black background, soft warm front light",
+   "seeds": [
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 4
+  },
+  {
+   "id": "figur-hagen-plattenpanzer",
+   "art": "figur",
+   "gruppe": "hagen",
+   "figuren": [
+    "hagen_koerper"
+   ],
+   "szene": "wearing full steel plate armor with breastplate, shoulder pauldrons, arm plates and leg plates, full body standing, front view, neutral relaxed pose, arms held slightly away from the body so hands, neck and head are clearly visible, whole figure from head to feet visible with space around it, isolated on plain pure black background, soft warm front light",
+   "seeds": [
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 4
+  },
+  {
+   "id": "figur-hagen-sternenrobe",
+   "art": "figur",
+   "gruppe": "hagen",
+   "figuren": [
+    "hagen_koerper"
+   ],
+   "szene": "wearing a midnight blue robe embroidered with small silver stars that sparkle faintly, full body standing, front view, neutral relaxed pose, arms held slightly away from the body so hands, neck and head are clearly visible, whole figure from head to feet visible with space around it, isolated on plain pure black background, soft warm front light",
+   "seeds": [
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 4
+  },
+  {
+   "id": "figur-mira-robe",
+   "art": "figur",
+   "gruppe": "mira",
+   "figuren": [
+    "mira_koerper"
+   ],
+   "szene": "wearing a simple brown linen robe with the hood down and a rope belt, full body standing, front view, neutral relaxed pose, arms held slightly away from the body so hands, neck and head are clearly visible, whole figure from head to feet visible with space around it, isolated on plain pure black background, soft warm front light",
+   "seeds": [
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 4
+  },
+  {
+   "id": "figur-mira-magierrobe",
+   "art": "figur",
+   "gruppe": "mira",
+   "figuren": [
+    "mira_koerper"
+   ],
+   "szene": "wearing a deep blue wizard robe with silver trim and wide sleeves, full body standing, front view, neutral relaxed pose, arms held slightly away from the body so hands, neck and head are clearly visible, whole figure from head to feet visible with space around it, isolated on plain pure black background, soft warm front light",
+   "seeds": [
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 4
+  },
+  {
+   "id": "figur-mira-sternenrobe",
+   "art": "figur",
+   "gruppe": "mira",
+   "figuren": [
+    "mira_koerper"
+   ],
+   "szene": "wearing a midnight blue robe embroidered with small silver stars that sparkle faintly, full body standing, front view, neutral relaxed pose, arms held slightly away from the body so hands, neck and head are clearly visible, whole figure from head to feet visible with space around it, isolated on plain pure black background, soft warm front light",
+   "seeds": [
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 4
+  },
+  {
+   "id": "person-hella",
+   "art": "objekt",
+   "gruppe": "personen",
+   "figuren": [],
+   "szene": "a woman in her fifties, mayor, grey hair in a neat bun, long dark-green velvet dress with a heavy golden chain of office over the shoulders, holding a plain blank rolled parchment scroll, warm determined smile, realistic proportions, natural-sized eyes, full body from head to feet including the shoes, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    101,
+    202
+   ],
+   "gewaehlt": null,
+   "schwelle": 8
+  },
+  {
+   "id": "person-pia",
+   "art": "objekt",
+   "gruppe": "personen",
+   "figuren": [],
+   "szene": "a girl about seven years old, two blond braids, patched blue dress with a brown apron, worn leather shoes, holding a small wooden toy horse, curious hopeful face, realistic child proportions, realistic proportions, natural-sized eyes, full body from head to feet including the shoes, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    101,
+    202
+   ],
+   "gewaehlt": null,
+   "schwelle": 8
+  },
+  {
+   "id": "person-jost",
+   "art": "objekt",
+   "gruppe": "personen",
+   "figuren": [],
+   "szene": "a old man around seventy, white bushy beard, long dark-blue hooded wool cloak, holding a tall wooden staff with a lit iron lantern hanging from it, calm tired eyes, realistic proportions, natural-sized eyes, full body from head to feet including the shoes, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    101,
+    202
+   ],
+   "gewaehlt": null,
+   "schwelle": 8
+  },
+  {
+   "id": "person-ole",
+   "art": "objekt",
+   "gruppe": "personen",
+   "figuren": [],
+   "szene": "a adult man in his thirties, town guard, steel kettle helmet, chainmail shirt under a red-and-white tabard, holding a long spear upright, friendly but alert, realistic proportions, natural-sized eyes, full body from head to feet including the shoes, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    101,
+    202
+   ],
+   "gewaehlt": null,
+   "schwelle": 8
+  },
+  {
+   "id": "person-brom",
+   "art": "objekt",
+   "gruppe": "personen",
+   "figuren": [],
+   "szene": "a stocky old dwarf, long braided red-grey beard, leather miner's apron over a brown tunic, sturdy boots, holding a miner's pickaxe over one shoulder, cheerful wrinkled face, realistic proportions, natural-sized eyes, full body from head to feet including the shoes, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    101,
+    202
+   ],
+   "gewaehlt": null,
+   "schwelle": 8
+  },
+  {
+   "id": "person-paul",
+   "art": "objekt",
+   "gruppe": "personen",
+   "figuren": [],
+   "szene": "a plump man in his forties, round red cheeks, white baker's cap and flour-dusted white apron over a beige shirt, holding a round loaf of bread in both hands, worried kind expression, realistic proportions, natural-sized eyes, full body from head to feet including the shoes, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    101,
+    202
+   ],
+   "gewaehlt": null,
+   "schwelle": 8
+  },
+  {
+   "id": "person-ilse",
+   "art": "objekt",
+   "gruppe": "personen",
+   "figuren": [],
+   "szene": "a elderly woman around sixty-five, long grey hair under a green headscarf, earth-brown layered dress with a shawl, holding a wicker basket full of green herbs and small potion bottles, gentle smile, realistic proportions, natural-sized eyes, full body from head to feet including the shoes, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    101,
+    202
+   ],
+   "gewaehlt": null,
+   "schwelle": 8
+  },
+  {
+   "id": "person-greta",
+   "art": "objekt",
+   "gruppe": "personen",
+   "figuren": [],
+   "szene": "a woman in her sixties, widow, plain black dress with a dark shawl, silver hair tied back, holding a white handkerchief close to her chest, sad but hopeful face, realistic proportions, natural-sized eyes, full body from head to feet including the shoes, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    101,
+    202
+   ],
+   "gewaehlt": null,
+   "schwelle": 8
+  },
+  {
+   "id": "person-bodo",
+   "art": "objekt",
+   "gruppe": "personen",
+   "figuren": [],
+   "szene": "a strong broad-shouldered man in his forties, short black beard, bare muscular forearms, heavy brown leather apron over a grey shirt, holding a big iron smithing hammer, sooty face, friendly grin, realistic proportions, natural-sized eyes, full body from head to feet including the shoes, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    101,
+    202
+   ],
+   "gewaehlt": null,
+   "schwelle": 8
+  },
+  {
+   "id": "person-albrecht",
+   "art": "objekt",
+   "gruppe": "personen",
+   "figuren": [],
+   "szene": "a tall thin old man around sixty, wizard of the mage guild, long grey beard, deep-purple robe with silver star embroidery and a pointed hat, holding a wooden staff topped with a glowing blue crystal, wise curious look, realistic proportions, natural-sized eyes, full body from head to feet including the shoes, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    101,
+    202
+   ],
+   "gewaehlt": null,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-runenaxt",
+   "art": "gegenstand",
+   "gruppe": "waffen",
+   "figuren": [],
+   "szene": "a heavy battle axe with a broad steel blade engraved with glowing blue swirling ornaments, dark wooden haft wrapped in leather, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-flammenschwert",
+   "art": "gegenstand",
+   "gruppe": "waffen",
+   "figuren": [],
+   "szene": "a longsword whose steel blade is wreathed in small bright orange flames, golden crossguard, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-schattendolch",
+   "art": "gegenstand",
+   "gruppe": "waffen",
+   "figuren": [],
+   "szene": "a slim dagger with a dark smoky black steel blade trailing faint wisps of shadow, black leather grip, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-lichtkolben",
+   "art": "gegenstand",
+   "gruppe": "waffen",
+   "figuren": [],
+   "szene": "a mace with a polished golden flanged head glowing with soft warm holy light, white wooden handle, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-kristallstab",
+   "art": "gegenstand",
+   "gruppe": "waffen",
+   "figuren": [],
+   "szene": "a tall staff of pale silver wood topped with a large cluster of glowing blue crystals, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-drachenklinge",
+   "art": "gegenstand",
+   "gruppe": "waffen",
+   "figuren": [],
+   "szene": "a huge two-handed greatsword with a dark red steel blade and a crossguard shaped like dragon wings, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-elfenbogen",
+   "art": "gegenstand",
+   "gruppe": "waffen",
+   "figuren": [],
+   "szene": "an elegant slender longbow of pale wood with graceful leaf-shaped carvings and a silver string, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-sturmschleuder",
+   "art": "gegenstand",
+   "gruppe": "waffen",
+   "figuren": [],
+   "szene": "a leather sling with braided silver cords crackling with tiny blue lightning sparks, round stones beside it, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 24
+  },
+  {
+   "id": "gegenstand-zwergenarmbrust",
+   "art": "gegenstand",
+   "gruppe": "waffen",
+   "figuren": [],
+   "szene": "a heavy sturdy crossbow of dark oak with thick steel limbs and bronze fittings, loaded bolt, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-mithrilhemd",
+   "art": "gegenstand",
+   "gruppe": "ruestung",
+   "figuren": [],
+   "szene": "a fine shirt of tiny shimmering silver-white mithril rings, light and gleaming, displayed upright as if worn by an invisible person, front view, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-drachenschuppen",
+   "art": "gegenstand",
+   "gruppe": "ruestung",
+   "figuren": [],
+   "szene": "an armor shirt made of large overlapping dark red dragon scales with bronze edges, displayed upright as if worn by an invisible person, front view, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-runenrobe",
+   "art": "gegenstand",
+   "gruppe": "ruestung",
+   "figuren": [],
+   "szene": "a dark violet robe embroidered with glowing blue swirling ornaments and a high collar, displayed upright as if worn by an invisible person, front view, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-spiegelschild",
+   "art": "gegenstand",
+   "gruppe": "schilde",
+   "figuren": [],
+   "szene": "a round shield with a mirror-polished silver face reflecting light and a gilded rim, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-zwergenhelm",
+   "art": "gegenstand",
+   "gruppe": "helme",
+   "figuren": [],
+   "szene": "a sturdy rounded dwarven helmet of dark steel with bronze bands and cheek guards, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-runenring",
+   "art": "gegenstand",
+   "gruppe": "schmuck",
+   "figuren": [],
+   "szene": "a broad polished silver ring engraved with glowing blue swirling ornaments, macro close-up, the ring fills most of the frame, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": null,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-kristallamulett",
+   "art": "gegenstand",
+   "gruppe": "schmuck",
+   "figuren": [],
+   "szene": "an amulet with a glowing blue crystal in a silver setting on a silver chain, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-fackel",
+   "art": "gegenstand",
+   "gruppe": "licht",
+   "figuren": [],
+   "szene": "a wooden torch with an oil-soaked cloth head, burning with a bright orange flame, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8,
+   "leuchten": 130
+  },
+  {
+   "id": "figur-torvik-mithrilhemd",
+   "art": "figur",
+   "gruppe": "torvik",
+   "figuren": [
+    "torvik_koerper"
+   ],
+   "szene": "wearing a fine shirt of tiny shimmering silver-white mithril rings over a dark tunic, leather trousers and boots, full body standing, front view, neutral relaxed pose, arms held slightly away from the body so hands, neck and head are clearly visible, whole figure from head to feet visible with space around it, isolated on plain pure black background, soft warm front light",
+   "seeds": [
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 4
+  },
+  {
+   "id": "figur-lysa-mithrilhemd",
+   "art": "figur",
+   "gruppe": "lysa",
+   "figuren": [
+    "lysa_koerper"
+   ],
+   "szene": "wearing a fine shirt of tiny shimmering silver-white mithril rings over a dark tunic, leather trousers and boots, full body from head to boots, entire figure visible with empty space below the feet, figure occupies 80% of image height, standing, front view, neutral relaxed pose, arms held slightly away from the body so hands, neck and head are clearly visible, isolated on plain pure black background, soft warm front light",
+   "seeds": [
+    202
+   ],
+   "gewaehlt": null,
+   "schwelle": 4
+  },
+  {
+   "id": "figur-hagen-mithrilhemd",
+   "art": "figur",
+   "gruppe": "hagen",
+   "figuren": [
+    "hagen_koerper"
+   ],
+   "szene": "wearing a fine shirt of tiny shimmering silver-white mithril rings over a dark tunic, leather trousers and boots, full body standing, front view, neutral relaxed pose, arms held slightly away from the body so hands, neck and head are clearly visible, whole figure from head to feet visible with space around it, isolated on plain pure black background, soft warm front light",
+   "seeds": [
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 4
+  },
+  {
+   "id": "figur-torvik-drachenschuppen",
+   "art": "figur",
+   "gruppe": "torvik",
+   "figuren": [
+    "torvik_koerper"
+   ],
+   "szene": "wearing an armor shirt of large overlapping dark red dragon scales with bronze edges, leather trousers and boots, full body standing, front view, neutral relaxed pose, arms held slightly away from the body so hands, neck and head are clearly visible, whole figure from head to feet visible with space around it, isolated on plain pure black background, soft warm front light",
+   "seeds": [
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 4
+  },
+  {
+   "id": "figur-hagen-drachenschuppen",
+   "art": "figur",
+   "gruppe": "hagen",
+   "figuren": [
+    "hagen_koerper"
+   ],
+   "szene": "wearing an armor shirt of large overlapping dark red dragon scales with bronze edges, leather trousers and boots, full body standing, front view, neutral relaxed pose, arms held slightly away from the body so hands, neck and head are clearly visible, whole figure from head to feet visible with space around it, isolated on plain pure black background, soft warm front light",
+   "seeds": [
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 4
+  },
+  {
+   "id": "figur-hagen-runenrobe",
+   "art": "figur",
+   "gruppe": "hagen",
+   "figuren": [
+    "hagen_koerper"
+   ],
+   "szene": "wearing a dark violet robe embroidered with glowing blue swirling ornaments and a high collar, full body standing, front view, neutral relaxed pose, arms held slightly away from the body so hands, neck and head are clearly visible, whole figure from head to feet visible with space around it, isolated on plain pure black background, soft warm front light",
+   "seeds": [
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 4
+  },
+  {
+   "id": "figur-mira-runenrobe",
+   "art": "figur",
+   "gruppe": "mira",
+   "figuren": [
+    "mira_koerper"
+   ],
+   "szene": "wearing a dark violet robe embroidered with glowing blue swirling ornaments and a high collar, full body standing, front view, neutral relaxed pose, arms held slightly away from the body so hands, neck and head are clearly visible, whole figure from head to feet visible with space around it, isolated on plain pure black background, soft warm front light",
+   "seeds": [
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 4
+  },
+  {
+   "id": "person-kai",
+   "art": "objekt",
+   "gruppe": "personen",
+   "figuren": [],
+   "szene": "a young man in his twenties, city gate guard, round steel helmet, padded blue gambeson with a small sun emblem on the chest, holding a tall halberd upright, serious but kind face, realistic proportions, natural-sized eyes, full body from head to feet including the shoes, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    101,
+    202
+   ],
+   "gewaehlt": null,
+   "schwelle": 8
   }
  ]
 }

@@ -4,6 +4,7 @@
   python3 scripts/freistellen.py <quelle.png>=<name>[:schwelle[:kalt[:leuchten]]] ...  → public/monster/<name>.webp (Alpha, ~600 px hoch, ≤ 300 KB)
   python3 scripts/freistellen.py --objekte <quelle.png>=<id>[:schwelle[:kalt[:leuchten]]] ...  → public/objekte/<id>.webp (längste Seite 512 px)
   python3 scripts/freistellen.py --figuren <quelle.png>=<id>[:schwelle[:kalt[:leuchten]]] ...  → public/img/<id>.webp (~900 px hoch)
+  python3 scripts/freistellen.py --gegenstaende <quelle.png>=<defId>[:schwelle…] ...  → public/img/gegenstand/<defId>.webp (256×256, ≤ 30 KB)
   python3 scripts/freistellen.py --pruefen <name> ...      → bilder-roh/_pruef-<name>.jpg (vor dunkelgrauem Grund)
 
 Verfahren: rembg, falls installiert; sonst Helligkeitsschlüssel mit weicher Kante.
@@ -30,13 +31,23 @@ FIGUREN = ROOT / "public" / "img"
 HOEHE = 600
 OBJEKT_KANTE = 512
 FIGUR_HOEHE = 900
-# Ziel je Modus: (Ordner, Größe in px, Größe gilt für längste Seite statt Höhe)
-MODI = {"": (ZIEL, HOEHE, False), "--objekte": (OBJEKTE, OBJEKT_KANTE, True), "--figuren": (FIGUREN, FIGUR_HOEHE, False)}
+GEGENSTAENDE = ROOT / "public" / "img" / "gegenstand"
+GEGENSTAND_KANTE = 256
+GEGENSTAND_RAND = 8  # px Luft im quadratischen Gegenstand-Bild
 MAX_BYTES = 300_000
+GEGENSTAND_MAX_BYTES = 30_000
+# Ziel je Modus: (Ordner, Größe in px, Größe gilt für längste Seite statt Höhe, quadratisch auffüllen, max. Bytes)
+MODI = {
+    "": (ZIEL, HOEHE, False, False, MAX_BYTES),
+    "--objekte": (OBJEKTE, OBJEKT_KANTE, True, False, MAX_BYTES),
+    "--figuren": (FIGUREN, FIGUR_HOEHE, False, False, MAX_BYTES),
+    "--gegenstaende": (GEGENSTAENDE, GEGENSTAND_KANTE, True, True, GEGENSTAND_MAX_BYTES),
+}
 SCHWARZ = 12  # Standard-Schwelle: darunter Hintergrund (je Motiv änderbar, `schwelle` in bilder.json)
 VOLL_ABSTAND = 45  # ab Schwelle + Abstand ganz deckend
 SAUM = 7  # Breite (px) der weichen Kante am Hintergrund
 SCHEIN_SAETTIGUNG = 0.55  # Lichtschein: (rot − blau) > Anteil × Helligkeit
+LOCH_MIN_ANTEIL = 0.004  # eingeschlossener schwarzer Grund ab 0,4 % der Bildfläche wird durchsichtig
 INSEL_ANTEIL = 0.004  # deckende Inseln unter 0,4 % der größten Fläche gelten als Rest
 
 
@@ -65,20 +76,37 @@ def maske_schluessel(rgb: np.ndarray, schwelle: int, kalt: int = 0) -> np.ndarra
     return np.where(hintergrund, 0.0, np.where(saum, weich, 1.0))
 
 
-def inseln_entfernen(alpha: np.ndarray) -> np.ndarray:
-    """Lose Reste (Schattenfetzen, Funken) entfernen: nur deckende Flächen ≥ INSEL_ANTEIL der größten behalten."""
-    flaeche = Image.fromarray(np.where(alpha > 0.5, 255, 0).astype(np.uint8)).copy()
-    inseln = []
+def flaechen(maske: np.ndarray) -> list[np.ndarray]:
+    """Zusammenhängende Flächen einer Maske (4er-Nachbarschaft) als flache Index-Listen."""
+    flaeche = Image.fromarray(np.where(maske, 255, 0).astype(np.uint8)).copy()
+    teile = []
     while True:
         offen = np.argwhere(np.asarray(flaeche) == 255)
         if not len(offen):
-            break
+            return teile
         y, x = offen[0]
-        marke = len(inseln) % 200 + 20  # Marke < 255, nie 0
-        ImageDraw.floodfill(flaeche, (int(x), int(y)), marke)
-        teil = np.asarray(flaeche) == marke
-        inseln.append(np.flatnonzero(teil))
+        ImageDraw.floodfill(flaeche, (int(x), int(y)), 128)
+        teil = np.asarray(flaeche) == 128
+        teile.append(np.flatnonzero(teil))
         flaeche = Image.fromarray(np.where(teil, 1, np.asarray(flaeche)).astype(np.uint8)).copy()
+
+
+def loecher_entfernen(rgb: np.ndarray, alpha: np.ndarray, schwelle: int) -> np.ndarray:
+    """Eingeschlossener schwarzer Grund (Schlüsselring, Lücke zwischen Arm und Körper) wird durchsichtig.
+
+    Kleine dunkle Stellen im Motiv (< LOCH_MIN_ANTEIL der Bildfläche) bleiben deckend.
+    """
+    hell = rgb.max(axis=2)
+    frei = alpha.ravel().copy()
+    for teil in flaechen((hell < schwelle) & (alpha > 0)):
+        if len(teil) >= alpha.size * LOCH_MIN_ANTEIL:
+            frei[teil] = 0.0
+    return frei.reshape(alpha.shape)
+
+
+def inseln_entfernen(alpha: np.ndarray) -> np.ndarray:
+    """Lose Reste (Schattenfetzen, Funken) entfernen: nur deckende Flächen ≥ INSEL_ANTEIL der größten behalten."""
+    inseln = flaechen(alpha > 0.5)
     if not inseln:
         return alpha
     groesste = max(len(t) for t in inseln)
@@ -114,11 +142,12 @@ def maske(bild: Image.Image, schwelle: int, kalt: int) -> np.ndarray:
 
 def freistellen(quelle: Path, name: str, schwelle: int = SCHWARZ, ordner: Path = ZIEL,
                 groesse: int = HOEHE, laengste: bool = False,
-                kalt: int = 0, leuchten: int = 0, inseln: bool = False) -> Path:
+                kalt: int = 0, leuchten: int = 0, inseln: bool = False,
+                quadrat: bool = False, max_bytes: int = MAX_BYTES) -> Path:
     bild = Image.open(quelle).convert("RGB")
     alpha = maske(bild, schwelle, kalt)
     if inseln:
-        alpha = inseln_entfernen(alpha)
+        alpha = inseln_entfernen(loecher_entfernen(np.asarray(bild), alpha, schwelle))
     if leuchten:
         alpha = gluehen(np.asarray(bild), alpha, schwelle, leuchten)
     a = Image.fromarray((alpha * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))
@@ -132,16 +161,22 @@ def freistellen(quelle: Path, name: str, schwelle: int = SCHWARZ, ordner: Path =
     frei = Image.fromarray(rgba)
     frei = frei.crop(frei.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox())
     # Monster & Figuren: feste Höhe; Objekte: längste Seite (breite Truhen bleiben im Rahmen)
-    faktor = groesse / (max(frei.size) if laengste else frei.height)
+    innen = groesse - 2 * GEGENSTAND_RAND if quadrat else groesse
+    faktor = innen / (max(frei.size) if laengste else frei.height)
     frei = frei.resize((round(frei.width * faktor), round(frei.height * faktor)), Image.LANCZOS)
+    if quadrat:
+        # Gegenstände: mittig auf durchsichtigem Quadrat, damit alle Plätze gleich groß sind
+        flaeche = Image.new("RGBA", (groesse, groesse), (0, 0, 0, 0))
+        flaeche.alpha_composite(frei, ((groesse - frei.width) // 2, (groesse - frei.height) // 2))
+        frei = flaeche
     ordner.mkdir(parents=True, exist_ok=True)
     ziel = ordner / f"{name}.webp"
-    for q in (85, 78, 70, 60, 50):
+    for q in (85, 78, 70, 60, 50, 40):
         frei.save(ziel, "WEBP", quality=q, method=6)
-        if ziel.stat().st_size <= MAX_BYTES:
+        if ziel.stat().st_size <= max_bytes:
             print(f"freigestellt {name} ({ziel.stat().st_size // 1000} KB)", flush=True)
             return ziel
-    sys.exit(f"{ziel.name} bleibt über {MAX_BYTES} Bytes")
+    sys.exit(f"{ziel.name} bleibt über {max_bytes} Bytes")
 
 
 def pruefen(name: str, ordner: Path = ZIEL) -> None:
@@ -160,11 +195,12 @@ if __name__ == "__main__":
             pruefen(n)
     else:
         modus = args[0] if args[0] in MODI else ""
-        ordner, groesse, laengste = MODI[modus]
+        ordner, groesse, laengste, quadrat, max_bytes = MODI[modus]
         for paar in args[1:] if modus else args:
             quelle, name = paar.split("=")
             name, *werte = name.split(":")
             schwelle, kalt, leuchten = (int(w) if w else 0 for w in (werte + ["", "", ""])[:3])
             # Objekte & Figuren: lose Reste entfernen (Monster unverändert, z. B. getrennte Spinnenbeine)
-            freistellen(Path(quelle), name, schwelle or SCHWARZ, ordner, groesse, laengste, kalt, leuchten, bool(modus))
+            freistellen(Path(quelle), name, schwelle or SCHWARZ, ordner, groesse, laengste, kalt, leuchten, bool(modus),
+                        quadrat, max_bytes)
             pruefen(name, ordner)

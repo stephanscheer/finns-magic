@@ -4,12 +4,14 @@
   python3 scripts/bilder.py gen [id ...]     Varianten nach bilder-roh/<id>-<seed>.png (vorhandene bleiben)
   python3 scripts/bilder.py alle             Stapel: alle Motive in Reihenfolge von docs/bilder.json, danach Kontaktbögen
   python3 scripts/bilder.py sheet [art ...]  Kontaktbogen je Kategorie bilder-roh/_sheet-<art>.jpg
-  python3 scripts/bilder.py export           gewählte Varianten exportieren:
+  python3 scripts/bilder.py export [id ...]  gewählte Varianten exportieren (ohne ids: alle):
                                                bild/portraet → public/img/<id>.webp (≤ 300 KB), titel → auch public/icons/
                                                textur        → assets-quelle/texturen/<satz>/<teil>.png
                                                monster       → scripts/freistellen.py → public/monster/<name>.webp
                                                objekt        → scripts/freistellen.py → public/objekte/<id>.webp
                                                figur         → scripts/freistellen.py → public/img/<id>.webp (Alpha)
+                                               gegenstand    → scripts/freistellen.py → public/img/gegenstand/<defId>.webp
+                                                               (256×256, Alpha; Feld `ziele` = mehrere defIds)
 
   BILDER_PAUSE=60 python3 scripts/bilder.py alle   mit Abkühlpause (Sekunden) nach jedem Bild
 """
@@ -33,8 +35,8 @@ MAX_BYTES = 300_000
 MODELL = "mflux-community/flux-1-schnell-mflux-q8"
 # FLUX braucht Vielfache von 64
 GROESSE = {"textur": (768, 768), "monster": (768, 1024), "objekt": (768, 768), "figur": (768, 1024),
-           "portraet": (1216, 768), "bild": (1216, 768)}
-KATEGORIEN = ("textur", "monster", "objekt", "figur", "portraet", "bild")
+           "gegenstand": (512, 512), "portraet": (1216, 768), "bild": (1216, 768)}
+KATEGORIEN = ("textur", "monster", "objekt", "figur", "gegenstand", "portraet", "bild")
 
 
 def prompt(bild: dict) -> str:
@@ -77,25 +79,39 @@ def gen(ids: list[str]) -> None:
 
 
 def sheet(arten: list[str]) -> None:
-    """Ein Kontaktbogen je Kategorie: eine Zeile je Motiv, eine Spalte je Seed, beschriftet mit id/Seed."""
+    """Kontaktbogen je Kategorie (und je `gruppe`, falls gesetzt): Kacheln id/Seed, gewählter Seed mit *.
+
+    Motive mit 2–3 Seeds: eine Zeile je Motiv. Nur 1 Seed je Motiv: 6 Motive je Zeile.
+    """
     for art in arten or KATEGORIEN:
         bilder = [b for b in DATEN["bilder"] if b["art"] == art]
+        gruppen: dict[str, list[dict]] = {}
+        for b in bilder:
+            gruppen.setdefault(b.get("gruppe", ""), []).append(b)
         breite, hoehe = GROESSE[art]
         w, h = breite * 300 // hoehe, 300
-        spalten = max(len(b["seeds"]) for b in bilder)
-        bogen = Image.new("RGB", (w * spalten, (h + 20) * len(bilder)), (40, 40, 40))
-        zeichnen = ImageDraw.Draw(bogen)
-        for zeile, bild in enumerate(bilder):
-            y = zeile * (h + 20)
-            for spalte, seed in enumerate(bild["seeds"]):
-                datei = ROH / f"{bild['id']}-{seed}.png"
+        for gruppe, liste in gruppen.items():
+            seeds = max(len(b["seeds"]) for b in liste)
+            spalten = 6 if seeds == 1 else seeds
+            kacheln = [(b, s) for b in liste for s in b["seeds"]]
+            if seeds > 1:  # jedes Motiv beginnt eine neue Zeile
+                kacheln = [k for b in liste for k in ([(b, s) for s in b["seeds"]] + [None] * (seeds - len(b["seeds"])))]
+            zeilen = -(-len(kacheln) // spalten)
+            bogen = Image.new("RGB", (w * spalten, (h + 20) * zeilen), (40, 40, 40))
+            zeichnen = ImageDraw.Draw(bogen)
+            for i, kachel in enumerate(kacheln):
+                if kachel is None:
+                    continue
+                bild, seed = kachel
+                x, y = (i % spalten) * w, (i // spalten) * (h + 20)
                 markiert = "*" if seed == bild["gewaehlt"] else ""
-                zeichnen.text((spalte * w + 4, y + 4), f"{bild['id']} {seed}{markiert}", fill="white")
+                zeichnen.text((x + 4, y + 4), f"{bild['id']} {seed}{markiert}", fill="white")
+                datei = ROH / f"{bild['id']}-{seed}.png"
                 if datei.exists():
-                    bogen.paste(Image.open(datei).convert("RGB").resize((w, h)), (spalte * w, y + 20))
-        ziel = ROH / f"_sheet-{art}.jpg"
-        bogen.save(ziel, quality=80)
-        print(ziel, flush=True)
+                    bogen.paste(Image.open(datei).convert("RGB").resize((w, h)), (x, y + 20))
+            ziel = ROH / (f"_sheet-{art}-{gruppe}.jpg" if gruppe else f"_sheet-{art}.jpg")
+            bogen.save(ziel, quality=80)
+            print(ziel, flush=True)
 
 
 def alle(_: list[str]) -> None:
@@ -127,10 +143,10 @@ def icons(quelle: Path) -> None:
     rand.save(ICONS / "maskable-512.png", optimize=True)
 
 
-def export() -> None:
+def export(ids: list[str]) -> None:
     IMG.mkdir(parents=True, exist_ok=True)
-    offen, monster, objekte, figuren = [], [], [], []
-    for bild in DATEN["bilder"]:
+    offen, monster, objekte, figuren, gegenstaende = [], [], [], [], []
+    for bild in auswahl(ids):
         seed = bild["gewaehlt"]
         if seed is None:
             offen.append(bild["id"])
@@ -142,12 +158,16 @@ def export() -> None:
             ziel = TEXTUREN / satz / f"{teil}.png"
             ziel.parent.mkdir(parents=True, exist_ok=True)
             Image.open(quelle).convert("RGB").save(ziel, optimize=True)
-        elif art in ("monster", "objekt", "figur"):
+        elif art in ("monster", "objekt", "figur", "gegenstand"):
             # Schlüssel-Einstellungen je Motiv: name:schwelle:kalt:leuchten (leer = Standard)
             werte = ":".join(str(bild.get(k, "")) for k in ("schwelle", "kalt", "leuchten")).rstrip(":")
             werte = f":{werte}" if werte else ""
             if art == "monster":
                 monster.append(f"{quelle}={bild['id'].removeprefix('monster-')}{werte}")
+            elif art == "gegenstand":
+                # ein Bild kann mehrere Grundtypen bedienen (z. B. alle arkanen Rollen): Feld `ziele`
+                for def_id in bild.get("ziele", [bild["id"].removeprefix("gegenstand-")]):
+                    gegenstaende.append(f"{quelle}={def_id}{werte}")
             else:
                 (objekte if art == "objekt" else figuren).append(f"{quelle}={bild['id']}{werte}")
         else:
@@ -161,10 +181,13 @@ def export() -> None:
         subprocess.run([sys.executable, str(ROOT / "scripts" / "freistellen.py"), "--objekte", *objekte], check=True)
     if figuren:
         subprocess.run([sys.executable, str(ROOT / "scripts" / "freistellen.py"), "--figuren", *figuren], check=True)
+    if gegenstaende:
+        subprocess.run([sys.executable, str(ROOT / "scripts" / "freistellen.py"), "--gegenstaende", *gegenstaende],
+                       check=True)
     if offen:
         print("noch nicht gewählt:", ", ".join(offen))
 
 
 if __name__ == "__main__":
     befehl, *args = sys.argv[1:] or ["help"]
-    {"gen": gen, "sheet": sheet, "alle": alle, "export": lambda _: export()}.get(befehl, lambda _: print(__doc__))(args)
+    {"gen": gen, "sheet": sheet, "alle": alle, "export": export}.get(befehl, lambda _: print(__doc__))(args)
