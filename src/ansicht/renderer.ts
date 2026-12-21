@@ -33,11 +33,15 @@ export type SlotsDatei = {
      */
     formen: Record<SichtObjekt, { hoehe: number; breite?: number; tiefe0: boolean }>;
   };
-  monster: { versatz: number; breite: number; hoehe: number };
+  /**
+   * Monster stehen auf dem Boden der Zellmitte ihrer Entfernung: `groesse` = Höhe des Bildinhalts (Weltmaß),
+   * `rand` Abstand zur Wand, `ueberlappung` erlaubte Überdeckung Nachbarn (Anteil), `raumExtra` mehr Platz
+   * zur Seite, wenn dort offener Raum ist, `luecke` Abstand nebeneinander.
+   */
+  monster: { groesse: Record<MonsterBild, number>; rand: number; ueberlappung: number; raumExtra: number; luecke: number };
   texturen: Record<SlotArt, string[]>;
   /** null = Slot liegt ganz außerhalb des Bildes */
   slots: Record<string, Slot | null>;
-  monsterRechtecke: Record<string, Record<string, Rechteck>>;
   dunkelBand: Rechteck;
 };
 export const SLOTS = slotsJson as unknown as SlotsDatei;
@@ -107,12 +111,19 @@ function objektZ(tiefe: number): number {
  * Bildinhalt (Alpha-Begrenzung) geladener Objekt-Bilder in Bild-Pixeln; einmal beim Laden ermittelt.
  * Modulweit, damit `objektRechteck` dieselbe Größe liefert wie das Zeichnen.
  */
-const BILD_INHALT = new Map<SichtObjekt, Rechteck>();
+const BILD_INHALT = new Map<SichtObjekt, Inhalt>();
 
-/** Seitenverhältnis (Breite/Höhe) eines stehenden Objekts: Bildinhalt, sonst gezeichnete Form */
+/**
+ * Bildinhalt in Bild-Pixeln + Standlinie `fuss` (y): unterste Zeile mit nennenswert deckender Breite.
+ * Dünne, kaum sichtbare Reste darunter (z. B. schlecht freigestellte Spinnenbeine, Schatten) hängen
+ * beim Zeichnen unter die Bodenlinie, statt das Bild schweben zu lassen.
+ */
+type Inhalt = Rechteck & { fuss: number };
+
+/** Seitenverhältnis (Breite / Höhe bis zur Standlinie) eines stehenden Objekts: Bildinhalt, sonst gezeichnete Form */
 function seitenverhaeltnis(objekt: SichtObjekt): number {
   const inhalt = BILD_INHALT.get(objekt);
-  if (inhalt) return inhalt.w / inhalt.h;
+  if (inhalt) return inhalt.w / (inhalt.fuss - inhalt.y);
   const form = OBJEKT_FORMEN[objekt];
   return form.flach ? 1 : form.breite / form.hoehe;
 }
@@ -165,8 +176,15 @@ function randWeich(ctx: CanvasRenderingContext2D, c: Leinwand): void {
   ctx.globalCompositeOperation = "source-over";
 }
 
-/** Alpha-Begrenzung eines Bildes (auf kleiner Kopie, einmal beim Laden) → Bildinhalt ohne leeren Rand */
-function bildInhalt(img: HTMLImageElement): Rechteck {
+/** Zeichen-Rechteck: Stand-Rechteck (bis zur Bodenlinie) + was im Bild unter der Standlinie hängt */
+function mitUnterhang(stand: Rechteck, inhalt: Inhalt | undefined): Rechteck {
+  if (!inhalt) return stand;
+  const unter = (stand.h * (inhalt.y + inhalt.h - inhalt.fuss)) / (inhalt.fuss - inhalt.y);
+  return { x: stand.x, y: stand.y, w: stand.w, h: stand.h + unter };
+}
+
+/** Alpha-Begrenzung & Standlinie eines Bildes (auf kleiner Kopie, einmal beim Laden) */
+function bildInhalt(img: HTMLImageElement): Inhalt {
   const s = Math.min(1, 128 / Math.max(img.width, img.height));
   const c = leinwand(img.width * s, img.height * s);
   const ctx = c.getContext("2d", { willReadFrequently: true });
@@ -177,19 +195,29 @@ function bildInhalt(img: HTMLImageElement): Rechteck {
   let y0 = c.height;
   let x1 = -1;
   let y1 = -1;
+  const deckend: number[] = [];
   for (let y = 0; y < c.height; y++) {
+    let zeile = 0;
     for (let x = 0; x < c.width; x++) {
-      if ((daten[(y * c.width + x) * 4 + 3] ?? 0) <= 40) continue;
+      const a = daten[(y * c.width + x) * 4 + 3] ?? 0;
+      if (a > 160) zeile++;
+      if (a <= 40) continue;
       if (x < x0) x0 = x;
       if (x > x1) x1 = x;
       if (y < y0) y0 = y;
       if (y > y1) y1 = y;
     }
+    deckend.push(zeile);
   }
-  if (x1 < 0) return { x: 0, y: 0, w: img.width, h: img.height };
+  if (x1 < 0) return { x: 0, y: 0, w: img.width, h: img.height, fuss: img.height };
+  // Standlinie: unterste Zeile, die ≥ 6 % so breit deckt wie die breiteste
+  const breiteste = Math.max(...deckend);
+  let fussZeile = y1;
+  while (fussZeile > y0 && (deckend[fussZeile] ?? 0) < breiteste * 0.06) fussZeile--;
   const bx = Math.max(0, Math.floor(x0 / s));
   const by = Math.max(0, Math.floor(y0 / s));
-  return { x: bx, y: by, w: Math.min(img.width, Math.ceil((x1 + 1) / s)) - bx, h: Math.min(img.height, Math.ceil((y1 + 1) / s)) - by };
+  const bh = Math.min(img.height, Math.ceil((y1 + 1) / s)) - by;
+  return { x: bx, y: by, w: Math.min(img.width, Math.ceil((x1 + 1) / s)) - bx, h: bh, fuss: Math.min(by + bh, Math.ceil((fussZeile + 1) / s)) };
 }
 
 /**
@@ -205,10 +233,71 @@ export function objektRechteck(tiefe: number, spalte: number, objekt?: SichtObje
   return { x: x0, y: y0, w: Math.max(0, x1 - x0), h: Math.max(0, y1 - y0) };
 }
 
-/** Bildschirm-Rechteck (Canvas-Koordinaten) eines Monsters → Ziel antippen, Effekte. */
+/** Bildinhalt (Alpha-Begrenzung) geladener Monster-Bilder, einmal beim Laden ermittelt */
+const MONSTER_INHALT = new Map<MonsterBild, Inhalt>();
+/** Lage der zuletzt gezeichneten Monster "<entfernung>|<spalte>" (Bildinhalt, Canvas-Koordinaten) */
+const MONSTER_LAGE = new Map<string, Rechteck>();
+
+function monsterSeitenverhaeltnis(bild: MonsterBild): number {
+  const inhalt = MONSTER_INHALT.get(bild);
+  const s = SILHOUETTEN[bild];
+  return inhalt ? inhalt.w / (inhalt.fuss - inhalt.y) : s.breite / s.hoehe;
+}
+
+/** Bodenbreite (Welt-x) in der Zellmitte der Entfernung: Gangbreite, zu offenen Nachbarzellen etwas mehr (V59) */
+function bodenBreite(entfernung: number, sicht: Sichtfeld | null): [number, number] {
+  const m = SLOTS.monster;
+  let links = -0.5 + m.rand;
+  let rechts = 0.5 - m.rand;
+  const reihe = sicht?.zellen[entfernung];
+  const mitte = reihe?.[2];
+  if (mitte?.links === "offen" && reihe?.[1]?.begehbar) links -= m.raumExtra;
+  if (mitte?.rechts === "offen" && reihe?.[3]?.begehbar) rechts += m.raumExtra;
+  return [links, rechts];
+}
+
+/**
+ * Eine Reihe nebeneinander stehender Monster: Füße auf dem Boden der Zellmitte, alle innerhalb der Bodenbreite;
+ * zu breit → alle gleich verkleinert, dann leicht überlappend. Ergebnis je Spalte: Bildinhalt-Rechteck.
+ */
+function reiheAnordnen(entfernung: number, reihe: { spalte: number; bild: MonsterBild }[], sicht: Sichtfeld | null): Map<number, Rechteck> {
+  const m = SLOTS.monster;
+  const k = SLOTS.kamera;
+  const sortiert = [...reihe].sort((a, b) => a.spalte - b.spalte);
+  const [links, rechts] = bodenBreite(entfernung, sicht);
+  const platz = rechts - links;
+  const breiten = sortiert.map((r) => m.groesse[r.bild] * monsterSeitenverhaeltnis(r.bild));
+  const summe = breiten.reduce((a, b) => a + b, 0);
+  const n = sortiert.length;
+  const bedarf = n > 1 ? summe * (1 - m.ueberlappung) : summe;
+  const skala = Math.min(1, platz / bedarf);
+  const b = breiten.map((w) => w * skala);
+  const gesamt = b.reduce((a, c) => a + c, 0);
+  // passt mit Lücke → mittig zusammen; sonst gleichmäßig überlappen
+  const abstand = gesamt + m.luecke * (n - 1) <= platz ? m.luecke : n > 1 ? (platz - gesamt) / (n - 1) : 0;
+  const breiteGruppe = gesamt + abstand * (n - 1);
+  let x = Math.min(Math.max(-breiteGruppe / 2, links), rechts - breiteGruppe);
+  const z = k.z0 + entfernung - 0.5;
+  const px = k.brennweite / z;
+  const unten = k.mitteY + px * k.halbeHoehe;
+  const lage = new Map<number, Rechteck>();
+  sortiert.forEach((r, i) => {
+    const w = b[i]! * px;
+    const h = m.groesse[r.bild] * skala * px;
+    lage.set(r.spalte, { x: k.mitteX + x * px, y: unten - h, w, h });
+    x += b[i]! + abstand;
+  });
+  return lage;
+}
+
+/**
+ * Bildschirm-Rechteck (Canvas-Koordinaten, Bildinhalt) eines Monsters → Ziel antippen, Effekte.
+ * Liefert die Lage aus dem letzten `zeichne`; vorher eine Standard-Reihe (drei Monster im Gang).
+ */
 export function monsterRechteck(entfernung: 1 | 2 | 3, spalte: -1 | 0 | 1): Rechteck {
-  const r = SLOTS.monsterRechtecke[String(entfernung)]?.[String(spalte)];
-  if (!r) throw new Error(`kein Monster-Slot ${entfernung}/${spalte}`);
+  const r =
+    MONSTER_LAGE.get(`${entfernung}|${spalte}`) ??
+    reiheAnordnen(entfernung, [-1, 0, 1].map((s) => ({ spalte: s, bild: "kobold" as const })), null).get(spalte)!;
   return { ...r };
 }
 
@@ -224,10 +313,6 @@ function rgb(c: Rgb): string {
   return `rgb(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])})`;
 }
 
-/** Größe des Monsters relativ zur Rechteck-Höhe; Breite aus dem Seitenverhältnis des Bildes */
-const GROESSE: Record<MonsterBild, number> = {
-  ratte: 0.5, schleim: 0.55, kobold: 0.78, spinne: 0.6, golem: 1.05, skelett: 0.95, morvan: 1.0,
-};
 /** Sprite-Höhe im Cache je Entfernung (spart Speicher & Zeit beim Zeichnen) */
 const SPRITE_HOEHE: Record<1 | 2 | 3, number> = { 1: 460, 2: 280, 3: 200 };
 
@@ -308,6 +393,13 @@ export class Renderer {
     this.flaeche(sicht.satz, "decke");
     this.flaeche(sicht.satz, "boden");
     if (sicht.dunkel) this.dunkelBand();
+
+    MONSTER_LAGE.clear();
+    for (const e of [1, 2, 3]) {
+      const reihe = monster.filter((m) => m.entfernung === e);
+      if (!reihe.length) continue;
+      for (const [spalte, r] of reiheAnordnen(e, reihe, sicht)) MONSTER_LAGE.set(`${e}|${spalte}`, r);
+    }
 
     for (let t = 3; t >= 0; t--) {
       for (const teil of teile) {
@@ -403,7 +495,7 @@ export class Renderer {
       ctx.globalCompositeOperation = "source-over";
       return;
     }
-    const b = objektBox(teil.tiefe, teil.spalte, teil.objekt);
+    const b = mitUnterhang(objektBox(teil.tiefe, teil.spalte, teil.objekt), bild ? BILD_INHALT.get(teil.objekt) : undefined);
     ctx.drawImage(this.objektSprite(teil.objekt, satz, teil.tiefe, bild), b.x, b.y, b.w, b.h);
   }
 
@@ -429,11 +521,11 @@ export class Renderer {
     const vorhanden = this.sprites.get(key);
     if (vorhanden) return vorhanden;
     const h = OBJEKT_HOEHE[tiefe] ?? 150;
-    const c = leinwand(h * seitenverhaeltnis(objekt), h);
-    const ctx = c.getContext("2d");
-    if (!ctx) throw new Error("Canvas 2D nicht verfügbar");
     const form = OBJEKT_FORMEN[objekt];
     const inhalt = BILD_INHALT.get(objekt);
+    const c = leinwand(h * (bild && inhalt ? inhalt.w / inhalt.h : seitenverhaeltnis(objekt)), h);
+    const ctx = c.getContext("2d");
+    if (!ctx) throw new Error("Canvas 2D nicht verfügbar");
     if (bild && inhalt) {
       ctx.drawImage(bild, inhalt.x, inhalt.y, inhalt.w, inhalt.h, 0, 0, c.width, c.height);
       randWeich(ctx, c);
@@ -582,13 +674,13 @@ export class Renderer {
     if (deck <= 0) return;
     const r = monsterRechteck(m.entfernung, m.spalte);
     const sprite = this.sprite(m, satz);
-    const h = r.h * GROESSE[m.bild];
-    const w = Math.min((h * sprite.width) / sprite.height, r.w * 2.4);
-    // Tod „blut“: sackt zusammen (wird flacher) & verblasst
-    const hSackt = h * (0.45 + 0.55 * deck);
+    const geladen = this.monsterBilder.get(m.bild);
+    const voll = mitUnterhang(r, geladen && geladen !== "laedt" ? MONSTER_INHALT.get(m.bild) : undefined);
+    // Tod „blut“: sackt zusammen (wird flacher, Standlinie bleibt am Boden) & verblasst
+    const f = 0.45 + 0.55 * deck;
     const ctx = this.ctx;
     ctx.globalAlpha = deck * (imDunkeln ? 0.45 : 1);
-    ctx.drawImage(sprite, r.x + r.w / 2 - w / 2, r.y + r.h - hSackt, w, hSackt);
+    ctx.drawImage(sprite, voll.x, r.y + r.h * (1 - f), voll.w, voll.h * f);
     ctx.globalAlpha = 1;
   }
 
@@ -599,11 +691,13 @@ export class Renderer {
     if (vorhanden) return vorhanden;
     const quelle = this.monsterQuelle(m.bild);
     const h = SPRITE_HOEHE[m.entfernung];
-    const w = (h * quelle.width) / quelle.height;
-    const c = leinwand(w, h);
+    // nur der Bildinhalt (ohne leeren Rand); die Standlinie setzt `monster()` auf den Boden
+    const inhalt = this.monsterBilder.get(m.bild) === quelle ? MONSTER_INHALT.get(m.bild) : undefined;
+    const c = leinwand(h * (inhalt ? inhalt.w / inhalt.h : monsterSeitenverhaeltnis(m.bild)), h);
     const ctx = c.getContext("2d");
     if (!ctx) throw new Error("Canvas 2D nicht verfügbar");
-    ctx.drawImage(quelle, 0, 0, c.width, c.height);
+    if (inhalt) ctx.drawImage(quelle, inhalt.x, inhalt.y, inhalt.w, inhalt.h, 0, 0, c.width, c.height);
+    else ctx.drawImage(quelle, 0, 0, c.width, c.height);
     ctx.globalCompositeOperation = "source-atop";
     if (m.toenung) {
       ctx.globalAlpha = 0.5;
@@ -633,6 +727,7 @@ export class Renderer {
       void ladeBild(`monster/${bild}.webp`).then((img) => {
         this.monsterBilder.set(bild, img);
         if (!img) return;
+        MONSTER_INHALT.set(bild, bildInhalt(img));
         for (const key of [...this.sprites.keys()]) if (key.startsWith(`${bild}|`)) this.sprites.delete(key);
         this.neuZeichnen();
       });

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEKO_FORMEN, OBJEKT_FORMEN } from "../../src/ansicht/objekte";
-import { BREITE, HOEHE, MAX_DRAWIMAGE, objektRechteck, Renderer, SLOTS, type MonsterImBild } from "../../src/ansicht/renderer";
+import { BREITE, HOEHE, MAX_DRAWIMAGE, monsterRechteck, objektRechteck, Renderer, SLOTS, type MonsterImBild } from "../../src/ansicht/renderer";
 import type { Kachelsatz, SichtObjekt, SichtWand, SichtZelle, Sichtfeld, WandDeko } from "../../src/typen";
 import { FakeBild, fakeCanvas, type Aufruf } from "./fakes";
 
@@ -159,6 +159,51 @@ describe("Renderer", () => {
       expect(p.h / wand).toBeCloseTo(0.75, 2);
       expect(p.y + p.h).toBeGreaterThan(vorne.y + vorne.h);
     }
+  });
+
+  it("Monster stehen auf dem Boden ihrer Entfernung und bleiben in der Bodenbreite (V59)", async () => {
+    const { canvas } = fakeCanvas();
+    const r = new Renderer(canvas);
+    const k = SLOTS.kamera;
+    const reihen: MonsterImBild["bild"][][] = [["spinne"], ["spinne", "spinne"], ["golem", "spinne", "ratte"], ["spinne", "spinne", "spinne"]];
+    for (const raum of [false, true]) {
+      const s = raum ? sicht({ links: "offen", rechts: "offen" }) : gang();
+      for (const bilder of reihen) {
+        for (const e of [1, 2, 3] as const) {
+          const spalten = (bilder.length === 1 ? [0] : bilder.length === 2 ? [-1, 1] : [-1, 0, 1]) as (-1 | 0 | 1)[];
+          r.zeichne(s, spalten.map((spalte, i) => ({ bild: bilder[i]!, entfernung: e, spalte })));
+          await Promise.resolve();
+          const z = k.z0 + e - 0.5;
+          const px = k.brennweite / z;
+          const boden = k.mitteY + px * k.halbeHoehe;
+          const halb = 0.5 + (raum ? SLOTS.monster.raumExtra : 0);
+          const rechtecke = spalten.map((sp) => monsterRechteck(e, sp));
+          for (const m of rechtecke) {
+            expect(m.y + m.h, `${bilder} e${e}`).toBeCloseTo(boden, 3);
+            expect(m.x).toBeGreaterThanOrEqual(k.mitteX - halb * px - 0.01);
+            expect(m.x + m.w).toBeLessThanOrEqual(k.mitteX + halb * px + 0.01);
+          }
+          // von links nach rechts in Spalten-Reihenfolge, höchstens leicht überlappend
+          for (let i = 1; i < rechtecke.length; i++) {
+            const a = rechtecke[i - 1]!;
+            const b = rechtecke[i]!;
+            expect(b.x).toBeGreaterThan(a.x);
+            expect(a.x + a.w - b.x).toBeLessThanOrEqual(Math.min(a.w, b.w) * 0.5);
+          }
+        }
+      }
+    }
+  });
+
+  it("Monster werden mit der Entfernung kleiner", () => {
+    const { canvas } = fakeCanvas();
+    const r = new Renderer(canvas);
+    const h = ([1, 2, 3] as const).map((e) => {
+      r.zeichne(gang(), [{ bild: "kobold", entfernung: e, spalte: 0 }]);
+      return monsterRechteck(e, 0).h;
+    });
+    expect(h[1]!).toBeLessThan(h[0]!);
+    expect(h[2]!).toBeLessThan(h[1]!);
   });
 
   it("zeichnet Wände fern → nah und nur sichtbare (Verdecktes fällt weg)", async () => {

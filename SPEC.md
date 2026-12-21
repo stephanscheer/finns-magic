@@ -240,6 +240,7 @@ V56: Heldennamen änderbar (Stephan 2026-12-21): beim neuen Spiel in der Helden-
 V57: Personen (Stephan 2026-12-21: „nur Interaktion, wenn ich sie anklicke“): Gespräch & Geschichte auf einer Personen-Zelle ⊥ automatisch beim Betreten, nur über Antippen der Person / ✋ „Ansprechen“ (Betreten → Hinweis „<Wer> ist hier. Tippe sie an.“); Inschriften ebenso nur über ✋/Antippen; Person ⊥ in Tiefe 0 gezeichnet (steht in ihrer Zelle, Gruppe auf derselben Zelle → Person nicht im Bild, Ansprechen über ✋), Füße auf Bodenlinie der Zelle, Größe ≈ 0,75 Wandhöhe der Tiefe
 V58: Truhe 3 Zustände (Stephan 2026-12-21): zu → (Öffnen/Knacken/Aufbrechen über Antippen) → offen & voll (Bild `truhe-offen` mit Gold, Dialog schließt, ⊥ Beute automatisch) → Antippen „Nehmen“ → Fund-Dialog → leer (Bild `truhe-leer`, ⊥ weitere Interaktion außer Hinweis „Die Truhe ist leer.“); Zustände über Flags `<flag>-offen` & `<flag>` (geleert), alte Stände: `<flag>` gesetzt ⇒ leer; Truhen-Bild Unterkante auf Boden, ⊥ abgeschnitten, ⊥ Freistell-Reste
 V59: Monster im Bild (Stephan 2026-12-21: „Spinnen fliegen in der Luft“): Unterkante Bildinhalt (Alpha-Begrenzung) auf Bodenlinie ihrer Entfernung (= Zellmitte-Boden wie Objekte V57); nebeneinander stehende Monster innerhalb der Bodenbreite des Gangs dieser Tiefe (⊥ in Seitenwand ragen), zu breit → gleichmäßig verkleinern/leicht überlappen; hintere Reihe zuerst gezeichnet
+V60: Nebenaufträge (Stephan 2026-12-21: „zu wenig Rätsel/Aufgaben, auf mittel nur am Kämpfen“): ≥ 4 Aufträge von Stadt-Personen (`AUFTRAEGE` in `src/welt/auftraege.ts`, Typ `Auftrag`), Ziele in E1–E3 (gestohlene/verlorene Gegenstände art "quest", in Truhen/Verstecken, teils bewacht); Annehmen & Abgeben über Gespräch (Antippen, V57) mit `wenn`/`effekte`; Abgabe: `nimm` Gegenstand, Belohnung Gold + EP (+ teils besonderer Gegenstand), Meldung „Auftrag erledigt!“; Auftragsliste (📜) zeigt offene („Finde …“, „Bring es zu <Geber>“) & erledigte; quest-Gegenstände ⊥ verkaufen/ablegen/anlegen; Validator: ∀ Auftrag Gegenstand erreichbar, Geber-Gespräch existiert, Flags konsistent; ≥ 2 weitere Rätsel (E3 & Stadt/E1), Dungeon-Pfad je Ebene ≥ 2 Nicht-Kampf-Aufgaben (Rätsel, Auftrag, Hebel)
 
 ## §T Aufgaben
 
@@ -301,7 +302,10 @@ T54|x|Eigene Heldennamen: Eingabe in Helden-Vorstellung & Held-Bogen, Platzhalte
 T55|x|Personen nur auf Antippen, Personen-Darstellung (keine Tiefe 0, Füße auf Boden, Maßstab), neues Personen-Bild (erwachsene Stadtwache, saubere Freistellung)|V57,V46,V23
 T56|x|2 zusätzliche Rätsel m. Gold-Belohnung (Nebenwege), je 3 Varianten|V6,V22
 T57|x|Truhe 3 Zustände (zu/offen-voll/leer), neues Bild truhe-leer, Freistellung Objekte prüfen, Truhe in Tiefe 0/1 richtig auf Boden|V58,V34,V46
-T58|.|Monster auf Boden & innerhalb Gangbreite, Größe passend zur Tiefe, Tests + Screenshots Gang/Raum mit 1–3 Monstern je Reihe|V59,V52
+T58|x|Monster auf Boden & innerhalb Gangbreite, Größe passend zur Tiefe, Tests + Screenshots Gang/Raum mit 1–3 Monstern je Reihe|V59,V52
+T59|.|Nebenaufträge: Typ, Daten (≥ 4), Stadt-NPCs, Gegenstände in E1–E3, Belohnungen, Validator|V60
+T60|.|Auftragsliste 📜 (offen/gefunden/erledigt), Knopf in Erkundung, „Auftrag erledigt!“-Meldung|V60
+T61|.|≥ 2 weitere Rätsel (E3, Stadt/E1), Belohnung Gold/Gegenstand|V60,V6
 
 ## §B Bugs
 

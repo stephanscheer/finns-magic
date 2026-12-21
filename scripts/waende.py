@@ -109,25 +109,12 @@ def berechne_slots(daten: dict) -> dict:
     slots["boden"] = {"art": "boden", "tiefe": 0, "spalte": 0,
                       "ecken": [[0, cy], [B, cy], [B, H], [0, H]], "rahmen": {"x": 0, "y": cy, "w": B, "h": H - cy}}
 
-    m = daten["monster"]
-    rechtecke: dict[str, dict[str, dict]] = {}
-    for e in (1, 2, 3):
-        z = z0 + e - 0.5
-        sk = f / z
-        rechtecke[str(e)] = {}
-        for sp in (-1, 0, 1):
-            w, h = sk * m["breite"], sk * m["hoehe"]
-            mx = cx + sk * m["versatz"] * sp
-            unten = cy + sk * hh
-            rechtecke[str(e)][str(sp)] = {"x": round(mx - w / 2), "y": round(unten - h), "w": round(w), "h": round(h)}
-
     # Dunkelzone: alles hinter Tiefe 1 liegt im Band der Ebene z0+1
     zd = z0 + 1
     band = {"x": 0, "y": math.floor(py(hh, zd)), "w": B, "h": math.ceil(py(-hh, zd)) - math.floor(py(hh, zd))}
 
     daten = dict(daten)
     daten["slots"] = slots
-    daten["monsterRechtecke"] = rechtecke
     daten["dunkelBand"] = band
     return daten
 

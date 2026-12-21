@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { BREITE, HOEHE, SLOTS, monsterRechteck, slotDateien, slotId, type SlotArt } from "../../src/ansicht/renderer";
+import { BREITE, HOEHE, SLOTS, slotDateien, slotId, type SlotArt } from "../../src/ansicht/renderer";
 
 const SAETZE = ["stadt", "stein", "kristall"] as const;
 
@@ -35,19 +35,6 @@ describe("slots.json (V9)", () => {
       expect(r.w).toBeGreaterThan(0);
       expect(r.h).toBeGreaterThan(0);
       expect(r.x >= 0 && r.y >= 0 && r.x + r.w <= BREITE && r.y + r.h <= HOEHE).toBe(true);
-    }
-  });
-
-  it("Monster werden mit der Entfernung kleiner und stehen nebeneinander ohne Überlappung", () => {
-    for (const e of [1, 2] as const) {
-      expect(monsterRechteck(e + 1 as 2 | 3, 0).h).toBeLessThan(monsterRechteck(e, 0).h);
-    }
-    for (const e of [1, 2, 3] as const) {
-      const l = monsterRechteck(e, -1);
-      const m = monsterRechteck(e, 0);
-      const r = monsterRechteck(e, 1);
-      expect(l.x + l.w).toBeLessThanOrEqual(m.x + 1);
-      expect(m.x + m.w).toBeLessThanOrEqual(r.x + 1);
     }
   });
 
