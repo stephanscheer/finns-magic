@@ -27,6 +27,18 @@ function istObjekt(x: unknown): x is Record<string, unknown> {
   return typeof x === "object" && x !== null && !Array.isArray(x);
 }
 
+/**
+ * V41: Stände vor dem gemeinsamen Rucksack hatten `Held.inventar` → alles in `rucksack` übernehmen
+ * (auch über RUCKSACK_PLAETZE hinaus, ⊥ Gegenstand verloren) und die alten Felder entfernen.
+ */
+function uebernimmInventare(x: Record<string, unknown>): void {
+  if (!Array.isArray(x.gruppe)) return;
+  const alt = x.gruppe.flatMap((h) => (istObjekt(h) && Array.isArray(h.inventar) ? (h.inventar as unknown[]) : []));
+  if (!Array.isArray(x.rucksack)) x.rucksack = [];
+  (x.rucksack as unknown[]).push(...alt);
+  for (const h of x.gruppe) if (istObjekt(h)) delete h.inventar;
+}
+
 /** Grobe Formprüfung: genug, damit Erkundung & Startbildschirm nicht abstürzen (V12). */
 function istSpielstand(x: unknown): x is Spielstand {
   if (!istObjekt(x) || x.v !== 1) return false;
@@ -34,7 +46,8 @@ function istSpielstand(x: unknown): x is Spielstand {
   return (
     Array.isArray(x.gruppe) &&
     x.gruppe.length === 4 &&
-    x.gruppe.every((h) => istObjekt(h) && typeof h.lp === "number" && Array.isArray(h.zustaende) && Array.isArray(h.inventar)) &&
+    x.gruppe.every((h) => istObjekt(h) && typeof h.lp === "number" && Array.isArray(h.zustaende) && istObjekt(h.ausruestung)) &&
+    Array.isArray(x.rucksack) &&
     istObjekt(p) &&
     typeof p.karte === "string" &&
     typeof p.x === "number" &&
@@ -56,6 +69,7 @@ export function ladeSpiel(a: Ablage, platz: Platz): Ladeergebnis {
   } catch {
     return { fehler: "unlesbar" };
   }
+  if (istObjekt(daten)) uebernimmInventare(daten);
   if (!istSpielstand(daten)) return { fehler: "unlesbar" };
   daten.platz = platz;
   return { stand: daten };

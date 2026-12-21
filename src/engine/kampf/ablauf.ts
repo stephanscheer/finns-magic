@@ -8,6 +8,7 @@ import { entferneZustand } from "../zauber";
 import {
   benutzbarImKampf, benutzen, kannSchiessen, nahkampf, schuss, zauberGrund, zaubern, type HeldAktion,
 } from "./aktionen";
+import { gehe, gehGrund } from "./gehen";
 import { monsterZug, nachruecken } from "./monsterzug";
 import { heldTempo, sichtbareMonster, waehleZiel, type Kampf, type KampfEreignis, type Teilnehmer } from "./zustand";
 
@@ -125,17 +126,23 @@ export function kannAktion(k: Kampf, s: Spielstand, art: HeldAktion["art"] | "sc
   const h = s.gruppe[i]!;
   switch (art) {
     case "angreifen":
-      return waehleZiel(k, undefined, 1) ? { ok: true } : { ok: false, grund: "Kein Monster nah genug." };
+      return waehleZiel(k, undefined, "nah") ? { ok: true } : { ok: false, grund: "Kein Monster nah genug." };
     case "schiessen":
-      return schuetzen(k, s, i).length > 0 ? { ok: true } : { ok: false, grund: "Niemand hat eine Fernwaffe." };
+      if (schuetzen(k, s, i).length === 0) return { ok: false, grund: "Niemand hat eine Fernwaffe." };
+      return waehleZiel(k, undefined, "fern") ? { ok: true } : { ok: false, grund: "Zu nah zum Schießen." };
     case "zaubern":
       return zauberSchule(h.klasse) && h.zauber.length > 0 ? { ok: true } : { ok: false, grund: `${h.name} kann nicht zaubern.` };
     case "benutzen":
-      return h.inventar.some((g) => benutzbarImKampf(g.def)) ? { ok: true } : { ok: false, grund: "Nichts zum Benutzen." };
+      return s.rucksack.some((g) => benutzbarImKampf(g.def)) ? { ok: true } : { ok: false, grund: "Nichts zum Benutzen." };
     case "fliehen":
       return k.start.endgegner || k.monster.some((m) => !m.tot && MONSTER[m.def]!.endgegner)
         ? { ok: false, grund: "Vor Morvan gibt es keine Flucht!" }
         : { ok: true };
+    case "vorgehen":
+    case "zurueckweichen": {
+      const grund = gehGrund(k, s, art === "vorgehen" ? "vor" : "zurueck");
+      return grund ? { ok: false, grund } : { ok: true };
+    }
     case "abwehren":
     case "schnell":
       return { ok: true };
@@ -169,16 +176,17 @@ export function handle(k: Kampf, s: Spielstand, a: HeldAktion): KampfEreignis[] 
   let gehandelt = true;
   switch (a.art) {
     case "angreifen": {
-      const ziel = waehleZiel(k, a.ziel, 1);
+      const ziel = waehleZiel(k, a.ziel, "nah");
       if (!ziel) return [];
       nahkampf(k, s, i, ziel, ev);
       break;
     }
     case "schiessen": {
+      // V33: nur auf Entfernung 2–3; gewähltes Ziel zu nah → nächstes Ziel in 2–3
       const wer = a.allein ? (kannSchiessen(s, i) ? [i] : []) : schuetzen(k, s, i);
-      if (wer.length === 0) return [];
+      if (wer.length === 0 || !waehleZiel(k, a.ziel, "fern")) return [];
       for (const j of wer) {
-        const ziel = waehleZiel(k, a.ziel);
+        const ziel = waehleZiel(k, a.ziel, "fern");
         if (!ziel) break;
         schuss(k, s, j, ziel, ev);
         k.fertig[j] = true;
@@ -192,6 +200,13 @@ export function handle(k: Kampf, s: Spielstand, a: HeldAktion): KampfEreignis[] 
     case "benutzen":
       if (!benutzen(k, s, i, a, ev)) return [];
       break;
+    case "vorgehen":
+    case "zurueckweichen": {
+      const r = a.art === "vorgehen" ? "vor" : "zurueck";
+      if (gehGrund(k, s, r)) return [];
+      gehe(k, s, r, ev);
+      break;
+    }
     case "abwehren":
       k.abwehr[i] = true;
       ev.push({ art: "abwehr", held: i, text: `${h.name} wehrt ab.` });
@@ -221,8 +236,8 @@ const HEIL_SCHWELLE = 0.4;
 
 /**
  * Standardaktion wie ein vernünftiger Spieler (Schnellkampf):
- * Heiler heilt den schwächsten Helden unter 40 % LP, Zauberer wirft Eispfeil/Funke,
- * sonst Monster auf Entfernung 1 → Angreifen, sonst Schießen (allein), sonst Abwehren.
+ * Heiler heilt den schwächsten Helden unter 40 % LP, Zauberer wirft Eispfeil/Funke (jede Entfernung),
+ * sonst Monster auf Entfernung 1 → Angreifen, sonst Schießen auf Entfernung 2–3 (allein), sonst Abwehren.
  */
 export function standardAktion(k: Kampf, s: Spielstand, i: number, ziel?: number): HeldAktion {
   const h = s.gruppe[i]!;
@@ -239,9 +254,9 @@ export function standardAktion(k: Kampf, s: Spielstand, i: number, ziel?: number
       if (h.zauber.includes(id) && !zauberGrund(k, s, i, id)) return { art: "zaubern", zauber: id, ziel: zielMonster.nr };
     }
   }
-  const nah = waehleZiel(k, ziel, 1);
+  const nah = waehleZiel(k, ziel, "nah");
   if (nah) return { art: "angreifen", ziel: nah.nr };
-  if (kannSchiessen(s, i)) return { art: "schiessen", ziel, allein: true };
+  if (kannSchiessen(s, i) && waehleZiel(k, ziel, "fern")) return { art: "schiessen", ziel, allein: true };
   return { art: "abwehren" };
 }
 

@@ -57,6 +57,8 @@ export type KampfEreignis =
   | { art: "abwehr"; held: number; text: string }
   | { art: "benutzt"; held: number; text: string }
   | { art: "flucht"; gelungen: boolean; text: string }
+  /** Gruppe geht 1 Feld (V43); Sicht neu zeichnen, Monster-Entfernungen folgen als `bewegung` */
+  | { art: "gruppeGeht"; richtung: "vor" | "zurueck"; text: string }
   | { art: "ende"; ergebnis: KampfErgebnis; text: string };
 
 /** Spalten je Anzahl Monster in einer Reihe */
@@ -78,7 +80,7 @@ export function angepassteGruppe(gruppe: MonsterGruppe, faktoren: Faktoren): Mon
  * Aufstellung: Anzahl laut `angepassteGruppe`, LP × Faktor.
  * Nahkämpfer vorne, Fernangreifer hinten; je Reihe bis 3, Rest wartet dahinter.
  * ≤ 3 Monster starten auf Entfernung 3, mehr ab Entfernung 2.
- * Setzt `s.kampf = start` inkl. Helden-Schnappschuss (V11).
+ * Setzt `s.kampf = start` inkl. Schnappschuss von Helden, Edelsteinen, Rucksack & Position (V11).
  */
 export function starteKampf(s: Spielstand, start: KampfStart): Kampf {
   // V11: Schnappschuss der Gruppe bei Kampfbeginn; Reload im Kampf → Gruppe wie bei Kampfbeginn
@@ -86,6 +88,10 @@ export function starteKampf(s: Spielstand, start: KampfStart): Kampf {
   else start.helden = structuredClone(s.gruppe);
   if (start.edelsteine !== undefined) s.edelsteine = start.edelsteine;
   else start.edelsteine = s.edelsteine;
+  if (start.rucksack) s.rucksack = structuredClone(start.rucksack);
+  else start.rucksack = structuredClone(s.rucksack);
+  if (start.pos) s.pos = { ...start.pos };
+  else start.pos = { ...s.pos };
   const faktoren = SCHWIERIGKEIT[s.schwierigkeit];
   const liste: string[] = [];
   for (const e of angepassteGruppe(start.gruppe, faktoren)) {
@@ -118,9 +124,12 @@ export function sichtbareMonster(k: Kampf): KampfMonster[] {
   return k.monster.filter((m) => !m.tot && m.entfernung <= 3);
 }
 
-/** Ziel-Monster: Wunsch, falls lebend & sichtbar (und ggf. passende Entfernung), sonst das nächste. */
-export function waehleZiel(k: Kampf, wunsch: number | undefined, nurEntfernung?: number): KampfMonster | undefined {
-  const passend = sichtbareMonster(k).filter((m) => nurEntfernung === undefined || m.entfernung === nurEntfernung);
+/**
+ * Ziel-Monster: Wunsch, falls lebend & sichtbar & im Bereich, sonst das nächste im Bereich.
+ * "nah" = Entfernung 1 (Nahkampf), "fern" = Entfernung 2–3 (Schießen, V33); ohne Bereich jede Entfernung (Zauber).
+ */
+export function waehleZiel(k: Kampf, wunsch: number | undefined, bereich?: "nah" | "fern"): KampfMonster | undefined {
+  const passend = sichtbareMonster(k).filter((m) => !bereich || (bereich === "nah") === (m.entfernung === 1));
   return passend.find((m) => m.nr === wunsch) ?? [...passend].sort((a, b) => a.entfernung - b.entfernung || Math.abs(a.spalte) - Math.abs(b.spalte))[0];
 }
 

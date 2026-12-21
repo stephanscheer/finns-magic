@@ -5,7 +5,7 @@ import { epFuerStufe, maxLp, maxZp, trainingsKosten } from "../regeln/formeln";
 import { SCHWIERIGKEIT } from "../regeln/schwierigkeit";
 import { GERUECHTE, KARTEN } from "../welt/index";
 import { zauberSchule } from "../regeln/klassen";
-import { gegenstandWerte, INVENTAR_MAX, nimmAuf, PLAETZE, verkaufsPreis } from "./gegenstaende";
+import { gegenstandWerte, nimmAuf, PLAETZE, verkaufsPreis } from "./gegenstaende";
 import { waehle } from "./rng";
 
 /** Ergebnis einer Stadt-Aktion: `text` für die Anzeige, bei Fehlschlag ein kindgerechter Grund. */
@@ -38,23 +38,22 @@ export function schmiedeSortiment(s: Spielstand): Gegenstand[] {
   return [...ruestzeug, ...traenke].map((d) => ({ def: d.id }));
 }
 
-export function kaufen(s: Spielstand, held: number, ware: Gegenstand): Ergebnis {
+/** Kauf landet im gemeinsamen Rucksack; voll → kein Kauf, Gold bleibt (V20). */
+export function kaufen(s: Spielstand, ware: Gegenstand): Ergebnis {
   const preis = gegenstandWerte(ware).preis;
   if (s.gold < preis) return ZU_WENIG_GOLD;
-  if (s.gruppe[held]!.inventar.length >= INVENTAR_MAX) return { ok: false, grund: "Rucksack ist voll." };
-  nimmAuf(s, held, { ...ware });
+  if (!nimmAuf(s, { ...ware })) return { ok: false, grund: "Der Rucksack ist voll." };
   s.gold -= preis;
   return { ok: true, text: `Gekauft: ${gegenstandWerte(ware).name}.` };
 }
 
 /** V20: Verkaufspreis < Kaufpreis; Schlüssel & Quest-Dinge sind unverkäuflich. */
-export function verkaufen(s: Spielstand, held: number, inventarIndex: number): Ergebnis {
-  const h = s.gruppe[held]!;
-  const g = h.inventar[inventarIndex];
+export function verkaufen(s: Spielstand, rucksackIndex: number): Ergebnis {
+  const g = s.rucksack[rucksackIndex];
   if (!g) return { ok: false, grund: "Nichts da." };
   const preis = verkaufsPreis(g);
   if (preis <= 0) return { ok: false, grund: "Das kauft hier niemand." };
-  h.inventar.splice(inventarIndex, 1);
+  s.rucksack.splice(rucksackIndex, 1);
   s.gold += preis;
   return { ok: true, text: `Verkauft für ${preis} Gold.` };
 }

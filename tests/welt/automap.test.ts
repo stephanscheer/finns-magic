@@ -5,6 +5,7 @@ import { bewege } from "../../src/engine/welt/bewegung";
 import { kantenFlag } from "../../src/engine/welt/karte";
 import { markiereGesehen } from "../../src/engine/welt/sicht";
 import { automapDaten } from "../../src/ui/karte/automap-daten";
+import { karteSvg } from "../../src/ui/karte/karte-svg";
 
 // vi.mock wird vor die Imports gehoben; Fixtures daher im Factory per import()
 vi.mock("../../src/welt/index", async () => {
@@ -43,6 +44,16 @@ describe("Automap (V10)", () => {
   it("Dunkelheit: nur Tiefe 0–1, mit Licht bis Tiefe 3", () => {
     expect(gesehen(schaue("testdunkel", 0, 0, "O"))).toEqual(["0,0", "1,0"]);
     expect(gesehen(schaue("testdunkel", 0, 0, "O", 10))).toEqual(["0,0", "1,0", "2,0", "3,0"]);
+  });
+
+  it("V42: Minikarte zeigt dieselben gesehenen Zellen wie die Automap, Ausschnitt 7×7 um die Gruppe", () => {
+    const s = schaue("test", 1, 2, "N");
+    const k = aktuelleKarte(s);
+    const zellen = (svg: string) => [...svg.matchAll(/class="map-boden[^"]*" x="(\d+)" y="(\d+)"/g)].map((m) => `${+m[1]! / 32},${+m[2]! / 32}`);
+    const mini = karteSvg(s, k, 3);
+    expect(zellen(mini)).toEqual(zellen(karteSvg(s, k)));
+    expect(zellen(mini)).toEqual(gesehen(s));
+    expect(mini).toContain(`viewBox="${(1 - 3) * 32} ${(2 - 3) * 32} ${7 * 32} ${7 * 32}"`);
   });
 
   it("Pfeil = Blick", () => {

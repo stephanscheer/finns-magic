@@ -1,8 +1,8 @@
-import type { Folge, KampfStart, Meldung, Pos, Richtung } from "../../typen";
+import type { Folge, KampfStart, Meldung, Richtung } from "../../typen";
 import type { App } from "../app";
 import { erzeugeSichtfenster } from "../../ansicht/sichtfenster";
 import { aktuelleKarte, gruppeBesiegt, gruppeImTempel } from "../../engine/spiel";
-import { bewege, type Bewegung, type Schrittergebnis } from "../../engine/welt/bewegung";
+import { bewege, schrittZurueck, type Bewegung, type LetzterSchritt, type Schrittergebnis } from "../../engine/welt/bewegung";
 import { hinweisVorne, raetselGeloest, raste, RAST_PROVIANT, untersuche } from "../../engine/welt/ereignisse";
 import { pruefeFalle, schlossLage, versuche, type Verschluss } from "../../engine/welt/schloss";
 import { markiereGesehen, sichtfeld } from "../../engine/welt/sicht";
@@ -13,6 +13,7 @@ import { zeigeGeschichte } from "../geschichte/geschichte";
 import { zeigeHeldBogen } from "../held/heldbogen";
 import { zeigeKampf } from "../kampf/kampf";
 import { zeigeAutomap } from "../karte/automap";
+import { karteSvg } from "../karte/karte-svg";
 import { portraetLeiste } from "../portraets";
 import { zeigeRaetsel } from "../raetsel/raetsel";
 import { zeigeGebaeude } from "../stadt/gebaeude";
@@ -22,11 +23,13 @@ import "./erkundung.css";
 
 /** Noch abzuarbeitende Folgen (überlebt Bildschirmwechsel zu Kampf, Laden, Rätsel …). */
 let warteschlange: Folge[] = [];
-/** Zelle vor dem letzten Schritt: Laden verlassen, Rätsel ungelöst, Flucht → dorthin zurück. */
-let vorigePos: Pos | null = null;
+/** Letzter Schritt (Ereignis-Zelle ← vorige Zelle): Laden verlassen, Rätsel ungelöst, Flucht → dorthin zurück. */
+let letzterSchritt: LetzterSchritt | null = null;
 
 const RICHTUNG_NAME: Record<Richtung, string> = { N: "Norden", O: "Osten", S: "Süden", W: "Westen" };
 const MELDUNG_MS = 6000;
+/** Minikarte: 7×7 Zellen um die Gruppe */
+const MINI_UMKREIS = 3;
 
 function knopf(text: string, klasse = ""): HTMLButtonElement {
   const k = document.createElement("button");
@@ -36,18 +39,17 @@ function knopf(text: string, klasse = ""): HTMLButtonElement {
   return k;
 }
 
-/** Gruppe einen Schritt zurück auf die vorige Zelle (gleiche Karte). */
+/** Gruppe einen Schritt zurück auf die vorige Zelle – nur wenn sie noch auf der Ereignis-Zelle steht (V43: im Kampf gegangen → bleiben). */
 function zurueckSchritt(app: App): void {
-  const s = app.spiel!;
-  if (vorigePos && vorigePos.karte === s.pos.karte) s.pos = { ...vorigePos };
-  vorigePos = null;
+  schrittZurueck(app.spiel!, letzterSchritt);
+  letzterSchritt = null;
 }
 
 /** Ganze Gruppe besiegt → Tempel (V15), Meldungen als Textfenster. */
 function niederlage(app: App): void {
   const meldungen = gruppeImTempel(app.spiel!);
   warteschlange = [{ art: "text", text: meldungen.map((m) => m.text) }];
-  vorigePos = null;
+  letzterSchritt = null;
   app.speichern();
   zeigeErkundung(app);
 }
@@ -166,6 +168,22 @@ export function zeigeErkundung(app: App): void {
     meldungEl.setAttribute("aria-live", "polite");
     sichtBox.append(sf.el, meldungEl);
 
+    // Minikarte (V42): quer oben in der Steuerspalte, hoch/niedrig als Einblendung in der Sicht; antippen → Automap
+    const miniKnopf = (klasse: string) => {
+      const k = document.createElement("button");
+      k.type = "button";
+      k.className = `erk-mini ${klasse}`;
+      k.setAttribute("aria-label", "Karte öffnen");
+      k.addEventListener("click", () => {
+        k.blur();
+        karteZeigen();
+      });
+      return k;
+    };
+    const miniSteuer = miniKnopf("erk-mini-steuer");
+    const miniSicht = miniKnopf("erk-mini-sicht");
+    sf.el.append(miniSicht);
+
     const steuer = document.createElement("div");
     steuer.className = "erk-steuer";
     const kopf = document.createElement("div");
@@ -215,7 +233,7 @@ export function zeigeErkundung(app: App): void {
       aktionKnopf("✨", "Zaubern", "C", () => zaubern()),
       aktionKnopf("⛺", "Rast", "R", () => rastFragen()),
     );
-    steuer.append(kopf, kreuz, aktionen);
+    steuer.append(miniSteuer, kopf, kreuz, aktionen);
 
     const portraets = portraetLeiste(app);
     portraets.el.classList.add("erk-portraets");
@@ -247,6 +265,9 @@ export function zeigeErkundung(app: App): void {
         `<span title="Gold">💰 ${s.gold}</span><span title="Edelsteine">💎 ${s.edelsteine}</span>` +
         `<span title="Proviant">🍞 ${s.proviant}</span>${s.licht > 0 ? `<span title="Licht">☀ ${s.licht}</span>` : ""}`;
       portraets.aktualisiere();
+      const mini = karteSvg(s, k, MINI_UMKREIS);
+      miniSteuer.innerHTML = mini;
+      miniSicht.innerHTML = mini;
     };
 
     /** Ein Dialog liegt über der Erkundung oder der Bildschirm ist weg → keine Eingaben. */
@@ -348,7 +369,7 @@ export function zeigeErkundung(app: App): void {
       if (gesperrt()) return;
       const vor = { ...s.pos };
       const r = bewege(s, b);
-      if (s.pos.x !== vor.x || s.pos.y !== vor.y || s.pos.karte !== vor.karte) vorigePos = vor;
+      if (s.pos.x !== vor.x || s.pos.y !== vor.y || s.pos.karte !== vor.karte) letzterSchritt = { nach: { ...s.pos }, von: vor };
       verarbeite(r, true, vorher);
     };
     const untersuchen = () => {

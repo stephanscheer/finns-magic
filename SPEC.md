@@ -53,13 +53,13 @@ Stufe 1 (dieses Spec): 1 Stadt, 1 Dungeon m. 3 Ebenen, Endgegner, Spielzeit ≈ 
   - Zustände: vergiftet, schläft, bewusstlos (LP ≤ 0), tot (LP ≤ −Ausdauer). Heilung: Zauber, Tränke, Tempel, Rast.
   - Erfahrung (EP) aus Kämpfen/Ereignissen; Stufenaufstieg nur in Trainingshalle gegen Gold, wenn EP reichen. Stufe 1 Spiel ≈ max. Stufe 7.
   - Zauber: 2 Schulen — arkan (Zauberer) & heilig (Kleriker). Lernen: in Magiergilde kaufen (einmalig Mitgliedschaft) | Schriftrolle im Dungeon lesen. Kosten ZP, starke Zauber zusätzlich Edelsteine. Je Zauber Mindeststufe, Einsatz Kampf | Erkundung | beides.
-  - Gegenstände: Waffen (Nah, Fern), Rüstung (Körper, Schild, Helm), Schmuck (Ring, Amulett), Tränke, Schriftrollen, Schlüssel, Quest-Dinge. Je Held Inventar ≤ 12. Gold & Edelsteine gemeinsam. Proviant für Rast.
+  - Gegenstände: Waffen (Nah, Fern), Rüstung (Körper, Schild, Helm), Schmuck (Ring, Amulett), Tränke, Schriftrollen, Schlüssel, Quest-Dinge. Gemeinsamer Rucksack der Gruppe (Stephan 2026-12-21) ≤ 40 Plätze; je Held nur angelegte Ausrüstung. Gold & Edelsteine gemeinsam. Proviant für Rast.
   - Ausrüstungsplätze je Held: Nahwaffe, Fernwaffe, Körper, Schild, Helm, Ring, Amulett. Zweihandwaffe ⊥ Schild.
-  - Voraussetzungen je Gegenstand: erlaubte Klassen + ? Mindestwerte (z. B. Zweihänder Kraft ≥ 16, Langbogen Geschick ≥ 14) + ? Mindeststufe. Nicht erfüllt → im Inventar markiert m. Grund („Kraft 16 nötig“), ⊥ anlegen.
+  - Voraussetzungen je Gegenstand: erlaubte Klassen + ? Mindestwerte (z. B. Zweihänder Kraft ≥ 16, Langbogen Geschick ≥ 14) + ? Mindeststufe. Nicht erfüllt → im Rucksack (für gewählten Helden) markiert m. Grund („Kraft 16 nötig“), ⊥ anlegen.
   - Zufallsbeute: Truhen & besiegte Monster → Wurf auf Beutetabelle der Ebene (Gold, Edelsteine, Tränke, Rollen, Ausrüstung). Gegenstand = Grundtyp + ? Material (Eisen, Stahl, Silber … → Schaden/Rüstung +) + ? Zusatz (z. B. „Flammen-“, „der Stärke“ → Bonus). Seltenheit 1–4 steigt m. Ebene. Gefunden = sofort bekannt (⊥ Identifizieren). Stärke Zufallsbeute begrenzt je Ebene → Balance bleibt.
-  - Fernkampf wie MM5: Fernwaffen (Kurzbogen, Langbogen, Armbrust, Schleuder, Wurfdolch, Wurfaxt) ⊥ Munition. „Schießen“ = ∀ Helden m. Fernwaffe schießen auf gewähltes Monster, jede Entfernung (1–3). Nahkampf nur Entfernung 1. Monster nähern sich pro Runde → Fernkampf lohnt vor Nahkampf. ∃ Monster m. eigenem Fernangriff (Schützen, Zauberer) → bleiben auf Abstand.
+  - Fernkampf wie MM5: Fernwaffen (Kurzbogen, Langbogen, Armbrust, Schleuder, Wurfdolch, Wurfaxt) ⊥ Munition. „Schießen“ = ∀ Helden m. Fernwaffe schießen auf gewähltes Monster in Entfernung 2–3; direkt davor (Entfernung 1) ⊥ Fernangriff (Stephan 2026-12-21). Nahkampf nur Entfernung 1. Monster nähern sich pro Runde → Fernkampf lohnt vor Nahkampf. ∃ Monster m. eigenem Fernangriff (Schützen, Zauberer) → bleiben auf Abstand.
   - Stadt-Gebäude: Schmiede (kaufen/verkaufen), Magiergilde (Zauber), Tempel (heilen, wiederbeleben, entgiften, Spende → Segen), Trainingshalle (Stufe), Gasthaus (Proviant, Gerüchte/Hinweise).
-  - Kampf rundenbasiert, Reihenfolge nach Tempo (Helden & Monster gemischt). Monster in Entfernung 1–3, bis 3 nebeneinander, kommen pro Runde näher. Aktionen je Held: Angreifen (Entf. 1), Zaubern, Benutzen, Abwehren, Fliehen; Gruppen-Aktion „Schießen“ (s. o.); „Schnellkampf“ = Standardaktion ∀ Helden (Entf. 1 → Angreifen, sonst Schießen). Ziel per Antippen.
+  - Kampf rundenbasiert, Reihenfolge nach Tempo (Helden & Monster gemischt). Monster in Entfernung 1–3, bis 3 nebeneinander, kommen pro Runde näher. Aktionen je Held: Angreifen (Entf. 1), Zaubern, Benutzen, Abwehren, Fliehen; Gruppen-Aktion „Schießen“ (s. o.); Gruppen-Aktionen „Vorgehen“ / „Zurückweichen“ (Stephan 2026-12-21: im Kampf gehen, um näher ranzukommen oder Abstand zu gewinnen; Gruppe bewegt sich 1 Feld auf der Karte, Monster-Entfernung −1 / +1); „Schnellkampf“ = Standardaktion ∀ Helden (Entf. 1 → Angreifen, sonst Schießen). Ziel per Antippen.
   - Erkundung: Türen, verschlossene Türen (Schlüssel | Dieb knackt | Zauber „Öffnen“ | aufbrechen m. Kraft), Geheimtüren, Fallen, Truhen, Hebel, Treppen, Teleporter, Brunnen (zeitweise Boni), Inschriften, Dunkelzonen (Zauber „Licht“), NPCs.
   - Rast überall außerhalb Kampf: kostet Proviant, heilt LP/ZP, Zufallsbegegnung möglich.
   - Zufallsbegegnungen im Dungeon + feste Begegnungen.
@@ -149,7 +149,7 @@ type Raetsel = { id: string; varianten: Record<"leicht" | "normal" | "schwer",
   { frage: string[]; typ: "auswahl" | "zahl" | "wort"; loesung: string; optionen?: string[]; hilfen: string[] }> };
 ```
 
-store: `localStorage["finns-magic.save.<platz>.v1"]` (platz 1–3) → `{ v: 1, schwierigkeit, gruppe: Held[] /* werte, lp, zp, stufe, ep, zustaende, ausruestung: Partial<Record<Platz, Gegenstand>>, inventar: Gegenstand[], zauber[] */, pos, gold, edelsteine, proviant, flags[], gesehen: Record<karte, bitset>, rng, kampf?: Kampfstart, statistik: { spielzeitSek, kaempfe, siege, schritte, funde }, beendet? }`
+store: `localStorage["finns-magic.save.<platz>.v1"]` (platz 1–3) → `{ v: 1, schwierigkeit, gruppe: Held[] /* werte, lp, zp, stufe, ep, zustaende, ausruestung: Partial<Record<Platz, Gegenstand>>, zauber[] */, rucksack: Gegenstand[], pos, gold, edelsteine, proviant, flags[], gesehen: Record<karte, bitset>, rng, kampf?: Kampfstart, statistik: { spielzeitSek, kaempfe, siege, schritte, funde }, beendet? }`
 store: `localStorage["finns-magic.settings.v1"]` → `{ schriftGroesse, vorlesen: boolean, effekte: "voll" | "reduziert", ton: boolean, lautstaerke: number /* 0–1 */, tastenhilfe }`
 api: Web Audio `AudioContext` → synthetisierte Geräusche `spiele(geraeusch)`; ⊥ Dateien
 
@@ -157,9 +157,11 @@ ui: Startbildschirm → 3 Plätze (Gruppenbild, Stufe, Ort, Spielzeit) m. „Wei
 ui: Neues Spiel → Schwierigkeit → Vorstellung der 4 Helden (Porträt, Klasse, 1 Satz) → Intro
 ui: Erkundung quer → Leiste oben; Sichtfenster links; rechts Kompass + Steuerkreuz (↶ ↑ ↷ / ← ↓ →) + Knöpfe Untersuchen ✋, Karte, Zaubern, Rast; unten 4 Porträts m. LP/ZP-Balken & Zustand. Hochkant → Sicht oben, Porträts, Steuerung unten
 ui: Tastatur → ↑/W vor, ↓/S zurück, ←/→ drehen, A/D seitlich, Leertaste untersuchen, M Karte, C zaubern, R Rast, 1–4 Held-Bogen, Esc schließen
-ui: Held-Bogen → Werte, Zustände, 7 Ausrüstungsplätze, Inventar (antippen → Werte-Vergleich zur aktuellen Ausrüstung, anlegen/benutzen/geben/wegwerfen; nicht erfüllte Voraussetzung rot m. Grund), Zauberbuch
-ui: Beute → Fund-Fenster nach Kampf/Truhe: Gegenstände m. Icon & Werten, je Gegenstand Held wählen (passende Helden hervorgehoben) | liegen lassen
-ui: Automap → Vollbild-Karte je Ebene, Pfeil = Gruppe, Symbole Tür/Treppe/Gebäude; Vorschau klein in Erkundung ? wenn Platz
+ui: Held-Bogen → Werte, Zustände, 7 Ausrüstungsplätze, gemeinsamer Rucksack (antippen → Werte-Vergleich zur Ausrüstung des gewählten Helden, anlegen/benutzen/wegwerfen; Ablegen → zurück in Rucksack; nicht erfüllte Voraussetzung rot m. Grund; Filter „passt“ für gewählten Helden), Zauberbuch
+ui: Fund → Gold/Edelsteine/Gegenstände direkt in Rucksack; Rucksack voll → wählen, was liegen bleibt
+ui: Beute → Fund-Fenster nach Kampf/Truhe: Gegenstände m. Icon & Werten, Symbol der Helden, denen es passt
+ui: Automap → Vollbild-Karte je Ebene, Pfeil = Gruppe, Symbole Tür/Treppe/Gebäude
+ui: Minikarte (Stephan 2026-12-21) → in Erkundung immer sichtbar: Ausschnitt um Gruppe (≈ 7×7 Zellen), nur gesehene Zellen/Wände, Pfeil = Blick; quer im freien Platz rechts oben, hoch/niedrig als kleine Einblendung in Ecke der Sicht; antippen → Automap
 ui: Kampf → Monster im Sichtfenster, Meldungsleiste, aktiver Held hervorgehoben, Aktionsknöpfe, „Schießen“ als großer Gruppen-Knopf, Ziel antippen; Pfeil-/Geschoss-Flug animiert; Treffer-, Krit-, Tod-, Zauber- & Beute-Effekte laut §C
 ui: Geschichte (Intro, Zwischentexte, lange Aufträge, Ende) → Folien m. Bild (opt.) + Text, „Weiter“/„Zurück“; Knopf „Vorlesen“ nur bei ≥ 40 Wörtern → liest ab aktueller Folie bis Ende, blättert mit, markiert laufenden Satz; „Stopp“; Folie wechseln von Hand → Vorlesen stoppt
 ui: Gebäude → Innenraum-Bild + Menü; Kaufen/Verkaufen m. Held-Auswahl
@@ -196,7 +198,7 @@ V16: Balance (`npm run balance`, Referenzgruppe = 4 feste Helden m. erwarteter S
 V17: Schwierigkeit wirkt nur über Faktoren aus `schwierigkeit.ts` & Rätsel-Variante; Wechsel mitten im Spiel → ab nächster Begegnung/Rätsel
 V18: Anlegen nur wenn Klasse ∈ `klassen` & ∀ `braucht` erfüllt (Werte inkl. Boni der übrigen Ausrüstung, Stufe); Zweihand ⊥ Schild; Zauber nur eigene Schule ab Mindeststufe; Zaubern prüft ZP & Edelsteine vor Abzug
 V19: Stufenaufstieg nur in Trainingshalle, nur wenn EP ≥ Schwelle & Gold ≥ Kosten
-V20: Gold/Edelsteine/Proviant ≥ 0; Verkaufspreis < Kaufpreis; Inventar ≤ 12/Held → voll → Hinweis, ⊥ Gegenstand verloren
+V20: Gold/Edelsteine/Proviant ≥ 0; Verkaufspreis < Kaufpreis; Rucksack ≤ 40 → voll → Hinweis, ⊥ Gegenstand verloren (auch beim Ablegen/Tauschen)
 V21: ⊥ Namen/Begriffe aus Blockliste `tests/blockliste.txt` (Might-and-Magic-Eigennamen: Orte, Figuren, Zauber, Monster) in `src/`, `public/`, `eltern.html`, `docs/bilder.json`
 V22: Text-Lint: Satz ≤ 16 Wörter, Textfenster/Folie ≤ 60 Wörter, Knopf-Text ≤ 4 Wörter; lange Story → mehrere Folien, ⊥ längere Folie
 V23: ∀ Bild ⊥ lesbare Schrift/Ziffern; ⊥ Gore & Horror-Fratzen (Sichtprüfung vor `gewaehlt`); ∀ Prompts enthalten `stil` aus `docs/bilder.json`
@@ -209,7 +211,7 @@ V29: Kampf: Reihenfolge nach Tempo (Gleichstand → Held vor Monster, dann Seed)
 V30: 3 Spielstand-Plätze unabhängig; Löschen eines Platzes ⊥ berührt andere
 V31: Neues Spiel → ∀ Held Startwerte & Startausrüstung exakt laut `helden.ts`, unabhängig von Seed & Schwierigkeit
 V32: Zufallsbeute: ∀ Beutetabelle-Eintrag ∃ (Grundtyp, Material, Zusatz); Seltenheit ≤ Maximum der Ebene; ∀ Ebene ∀ Held ≥ 1 Ausrüstungs-Eintrag, den er benutzen kann; Wurf nur über Seed-RNG → gespeichert als `Gegenstand`-Instanz
-V33: Fernkampf: „Schießen“ trifft jede Entfernung 1–3; Held ohne Fernwaffe | bewusstlos | schlafend ⊥ schießt; ⊥ Munitionsverbrauch; Nahangriff bei Entfernung > 1 ⊥ möglich (Knopf deaktiviert)
+V33: Fernkampf: „Schießen“ nur auf Ziel in Entfernung 2–3, Ziel in Entfernung 1 ⊥ (Knopf deaktiviert, wenn kein Monster in 2–3; Monster in 1 nicht anwählbar zum Schießen); gilt auch für Monster-Fernangriffe (Entf. 1 → Nahangriff); Held ohne Fernwaffe | bewusstlos | schlafend ⊥ schießt; ⊥ Munitionsverbrauch; Nahangriff bei Entfernung > 1 ⊥ möglich (Knopf deaktiviert)
 V34: Bildumfang Stufe 1: `docs/bilder.json` ≤ 32 Motive, je ≤ 3 Seeds; ⊥ FLUX-Gegenstand-Icons; Spiel ohne `public/img|wand|monster` voll spielbar (Platzhalter)
 V35: Vorlesen-Knopf ⇔ zusammenhängender Text (alle Folien einer `geschichte` | 1 Textfenster) ≥ 40 Wörter & Einstellung `vorlesen` an & ∃ Stimme `de`; Text < 40 Wörter ⊥ vorlesbar (⊥ Knopf, ⊥ Antippen-Vorlesen). Intro ≥ 40 Wörter → immer vorlesbar
 V36: Vorlesen: liest Sätze in Text-Reihenfolge ohne Lücke & ohne Doppel; Markierung = laufender Satz; Bildschirm verlassen | Folie von Hand wechseln | „Stopp“ → `speechSynthesis.cancel()`, ⊥ Weiterreden im Hintergrund
@@ -217,6 +219,9 @@ V37: Effekte & Ton nur Darstellung: Kampf-Ergebnis & Zustand identisch m. Effekt
 V38: ∀ `MonsterDef.tod` ∈ Effekt-Liste; ∀ Effekt-Art ∃ Umsetzung & Geräusch
 V39: Ton: ⊥ `fetch`/Audiodatei; AudioContext erst nach Nutzer-Geste; Ton aus | ∄ Web Audio → stumm, ⊥ Fehler; ⊥ Ton spielt weiter nach Verlassen/Pausieren der App (`visibilitychange` → suspend)
 V40: Balance-Referenz folgt Fortschritt: Stufe & Ausrüstung je Begegnung = erwarteter Stand beim 1. Erreichen auf Pflichtweg (E1-Eingang: Stufe 1, nur Startausrüstung, ⊥ Ladenkäufe, ⊥ Rast-Annahme vor 1. Kampf); Referenz-KI = Schnellkampf-Logik (das drückt ein Kind). V16-Schwellen gelten damit
+V41: Alter Spielstand m. `Held.inventar` → beim Laden in `rucksack` übernommen, ⊥ Gegenstand verloren, ⊥ „unlesbar“
+V42: Minikarte zeigt dieselben gesehenen Zellen wie Automap (V10), ⊥ mehr
+V43: Kampf-Bewegung: Vorgehen nur wenn vorderste Monster-Reihe Entfernung ≥ 2 & Feld voraus begehbar; Zurückweichen nur wenn Feld hinter Gruppe begehbar (⊥ durch Wand/geschlossene Tür); Bewegung = Gruppen-Aktion (verbraucht Zug wie Schießen); Monster folgen nach ihren Regeln; `pos` ändert sich mit; Reload im Kampf → Pos vom Kampfbeginn
 
 ## §T Aufgaben
 
@@ -247,6 +252,10 @@ T20|x|Inhalt Stadt Eschenfurt: Karte, Gebäude, NPCs, Gerüchte|V3,V4,V22
 T21|x|Inhalt E1 Alte Keller: Karte, Begegnungen, Schätze, Rätsel|V3-V6,V16,V22
 T22|x|Inhalt E2 Zwergenmine|V3-V6,V16,V22
 T23|x|Inhalt E3 Kristallhalle + Endgegner Morvan + Ende|V3-V6,V16,V22
+T39|x|Fernkampf nur Entfernung 2–3 (Helden & Monster), Schießen-Knopf/Zielwahl, Schnellkampf, Balance neu|V33,V16,V40
+T40|x|Kampf-Bewegung Vorgehen/Zurückweichen: Engine, Knöpfe ↑/↓ im Kampf (+ Tasten W/S), Pos-Schnappschuss, Schnellkampf unverändert, Tests, Balance|V43,V11,V16
+T37|x|Gemeinsamer Rucksack: Typen, Engine (Aufnehmen, Anlegen/Ablegen, Benutzen, Verkaufen, Kaufen), Held-Bogen, Fund, Läden, Kampf „Benutzen“, Balance, Lade-Übernahme alter Stände|V18,V20,V41,I.store
+T38|x|Minikarte in Erkundung (quer rechts oben, hoch/niedrig Einblendung), antippen → Automap|V42,V26
 T36|x|Ton: Web-Audio-Synthese ∀ Geräusche aus §C, Lautstärke, an/aus, Autoplay-Freigabe, suspend bei `visibilitychange`|V39,V38,I.api
 T24|.|Bilder als Stapel (≤ 32 Motive × 2 Seeds ≈ 1 h, Hintergrund): Texturen 3 Sätze, Monster 7, Porträts 4, Gebäude 3, Titel, Intro 4, Ende; 1 Kontaktbogen je Kategorie, Agent wählt vor|V23,V24,V34
 T25|x|Geschichte-Bildschirm (Folien) + langes Intro (≈ 250–350 Wörter) + Zwischentexte zw. Ebenen + Ende/Urkunde|V22,V26,I.ui

@@ -131,7 +131,9 @@
 @media (orientation: portrait) {
   .kampf-aktionen { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(var(--aktion), 84px); }
   .k-schiessen { grid-column: span 2; min-height: var(--aktion); font-size: 1.1em; }
+  .k-fliehen, .k-schnell { grid-column: span 2; }
 }
+.k-vorgehen .zeichen, .k-zurueckweichen .zeichen { font-weight: 700; font-size: 1.3em; }
 /* schmal hochkant: Symbol über dem Wort, damit „Angreifen“ ganz passt */
 @media (orientation: portrait) and (max-width: 620px) {
   .knopf.kampf-knopf { flex-direction: column; gap: 0; font-size: 0.85em; padding: 2px 3px; line-height: 1.2; }

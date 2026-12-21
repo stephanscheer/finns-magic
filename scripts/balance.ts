@@ -60,7 +60,7 @@ function stand(b: Begegnung, sw: Schwierigkeit, seed: number): Spielstand {
   const stufe = referenzStufe(b);
   return {
     v: 1, platz: 1, schwierigkeit: sw, gruppe: HELDEN_VORLAGEN.map((v) => erzeugeHeld(v, stufe)),
-    pos: { karte: "e1", x: 1, y: 1, blick: "N" }, gold: 0, edelsteine: 0, proviant: 0, flags: [], gesehen: {}, rng: seed,
+    pos: { karte: "e1", x: 1, y: 1, blick: "N" }, gold: 0, edelsteine: 0, proviant: 0, rucksack: [], flags: [], gesehen: {}, rng: seed,
     licht: 0, gildeMitglied: false, statistik: { spielzeitSek: 0, kaempfe: 0, siege: 0, schritte: 0, funde: 0 },
   };
 }

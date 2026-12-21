@@ -41,6 +41,22 @@ describe("Spielstände (V11, V12, V30)", () => {
     expect(l && "stand" in l && l.stand).toEqual(s);
   });
 
+  it("V41: alter Stand mit Held.inventar → alles im Rucksack, nichts verloren, nicht unlesbar", () => {
+    const a = ablage();
+    const s = neuesSpiel(1, "normal", 3);
+    const alt = JSON.parse(JSON.stringify(s)) as Record<string, unknown> & { gruppe: Record<string, unknown>[] };
+    delete alt.rucksack;
+    alt.gruppe[0]!.inventar = [{ def: "heiltrank" }, { def: "schluessel-keller" }];
+    alt.gruppe[1]!.inventar = [];
+    alt.gruppe[3]!.inventar = [{ def: "dolch", material: "stahl" }];
+    a.setItem(spielSchluessel(1), JSON.stringify(alt));
+    const l = ladeSpiel(a, 1);
+    if (!l || !("stand" in l)) throw new Error("nicht geladen");
+    expect(l.stand.rucksack).toEqual([{ def: "heiltrank" }, { def: "schluessel-keller" }, { def: "dolch", material: "stahl" }]);
+    expect(l.stand.gruppe.some((h) => "inventar" in h)).toBe(false);
+    expect(l.stand.gruppe).toEqual(s.gruppe);
+  });
+
   it("leerer Platz → null", () => {
     expect(ladeSpiel(ablage(), 1)).toBeNull();
     expect(platzInfo(ablage(), 1)).toBeNull();

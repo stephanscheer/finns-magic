@@ -1,14 +1,18 @@
 import type { Fund, Gegenstand } from "../../typen";
-import { grundtyp, INVENTAR_MAX, istWichtig, nimmAuf, passtZu } from "../../engine/gegenstaende";
+import { istWichtig, nimmAuf, RUCKSACK_PLAETZE } from "../../engine/gegenstaende";
 import { ton } from "../../ton/ton";
 import type { App } from "../app";
 import { zeigeHeldBogen } from "../held/heldbogen";
-import { el, gegenstandZeile, iconVon, knopf } from "../held/gegenstand";
+import { el, gegenstandZeile, heldMarken, iconVon, knopf } from "../held/gegenstand";
 import "./fund.css";
 
-type Posten = { g: Gegenstand; bei: string | null; liegt: boolean };
+/** Ein gefundener Gegenstand; `g` ist genau das Objekt, das (ggf.) im Rucksack liegt. `liegt` = bewusst liegen gelassen. */
+type Posten = { g: Gegenstand; drin: boolean; liegt: boolean };
 
-/** Fund-Fenster: Gold/Edelsteine gutschreiben, Gegenstände an Helden verteilen | liegen lassen. Speichert. */
+/**
+ * Fund-Fenster: Gold & Edelsteine gutschreiben, Gegenstände direkt in den gemeinsamen Rucksack.
+ * Passt nicht alles hinein → wählen, was liegen bleibt; Schlüssel/Quest-Dinge nie liegen lassen (V20). Speichert.
+ */
 export function zeigeFund(app: App, fund: Fund, fertig: () => void): void {
   const s = app.spiel!;
   if (!fund.gold && !fund.edelsteine && !fund.gegenstaende.length) {
@@ -18,9 +22,19 @@ export function zeigeFund(app: App, fund: Fund, fertig: () => void): void {
   s.gold += fund.gold;
   s.edelsteine += fund.edelsteine;
   if (fund.gold || fund.edelsteine) ton.spiele("muenzen");
-  app.speichern();
 
-  const posten: Posten[] = fund.gegenstaende.map((g) => ({ g, bei: null, liegt: false }));
+  // Wichtiges zuerst einpacken, dann in Fund-Reihenfolge, solange Platz ist
+  let posten: Posten[] = fund.gegenstaende.map((g) => ({ g: { ...g }, drin: false, liegt: false }));
+  /** schon angelegt/weggeworfen, während der Held-Bogen offen war */
+  let erledigt = 0;
+  const einpacken = () => {
+    for (const p of [...posten.filter((p) => istWichtig(p.g)), ...posten.filter((p) => !istWichtig(p.g))]) {
+      if (!p.drin && !p.liegt && nimmAuf(s, p.g)) p.drin = true;
+    }
+  };
+  einpacken();
+  const allesPasst = posten.every((p) => p.drin);
+  app.speichern();
 
   app.dialog((fenster, schliessen) => {
     fenster.classList.add("fund-dialog");
@@ -38,72 +52,75 @@ export function zeigeFund(app: App, fund: Fund, fertig: () => void): void {
         z.append(iconVon("edelstein"), el("b", "", `${fund.edelsteine} Edelstein${fund.edelsteine > 1 ? "e" : ""}`));
         schatz.append(z);
       }
+      if (posten.length) schatz.append(el("div", "fund-platz", `Rucksack ${s.rucksack.length} / ${RUCKSACK_PLAETZE}`));
       if (schatz.childElementCount) fenster.append(schatz);
+      if (!allesPasst) fenster.append(el("p", "fund-hinweis", "Der Rucksack ist zu voll. Was bleibt liegen?"));
 
       const liste = el("div", "fund-liste");
       for (const p of posten) liste.append(postenEl(p));
       if (posten.length) fenster.append(liste);
 
-      const offenWichtig = posten.some((p) => !p.bei && istWichtig(p.g));
-      const offen = posten.some((p) => !p.bei && !p.liegt);
+      const wichtigDraussen = posten.some((p) => !p.drin && istWichtig(p.g));
       const reihe = el("div", "knopfreihe");
-      if (offenWichtig) reihe.append(el("p", "fund-hinweis", "Das Wichtige muss jemand nehmen."));
-      const weiter = knopf(offen ? "Rest liegen lassen" : "Weiter", "haupt gross", () => {
+      if (wichtigDraussen) reihe.append(el("p", "fund-hinweis", "Das Wichtige muss mit. Mach Platz!"));
+      if (!allesPasst) {
+        reihe.append(knopf("Rucksack öffnen", "", () => zeigeHeldBogen(app, 0, () => {
+          // Fund-Stücke, die inzwischen angelegt oder weggeworfen wurden, sind erledigt
+          const vorher = posten.length;
+          posten = posten.filter((p) => !p.drin || s.rucksack.includes(p.g));
+          erledigt += vorher - posten.length;
+          einpacken();
+          app.speichern();
+          zeichne();
+        })));
+      }
+      const weiter = knopf("Weiter", "haupt gross", () => {
         schliessen();
         fertig();
       });
-      weiter.disabled = offenWichtig;
+      weiter.disabled = wichtigDraussen;
       reihe.append(weiter);
       fenster.append(reihe);
     }
 
     function postenEl(p: Posten): HTMLElement {
-      const box = el("div", `fund-posten${p.bei ? " genommen" : ""}${p.liegt ? " liegt" : ""}`);
+      const box = el("div", `fund-posten${p.drin ? " drin" : " liegt"}`);
       const kopf = el("div", "fund-kopf");
       kopf.append(gegenstandZeile(p.g));
+      const marken = heldMarken(s.gruppe, p.g);
+      if (marken) kopf.append(marken);
       box.append(kopf);
-      if (p.bei) {
-        box.append(el("div", "fund-status", `${p.bei} nimmt es.`));
-        return box;
-      }
-      if (p.liegt) {
-        box.append(el("div", "fund-status", "Bleibt liegen."), knopf("Doch nehmen", "fund-liegen", () => {
-          p.liegt = false;
-          zeichne();
-        }));
-        return box;
-      }
-      const helden = el("div", "fund-helden");
-      s.gruppe.forEach((h, i) => {
-        const def = grundtyp(p.g);
-        const passt = def.platz ? passtZu(h, p.g).ok : def.art === "rolle" && def.klassen.includes(h.klasse);
-        const voll = h.inventar.length >= INVENTAR_MAX;
-        const k = knopf(voll ? `${h.name} (voll)` : h.name, passt ? "passt" : "", () => {
-          if (nimmAuf(s, i, p.g)) {
-            p.bei = h.name;
-            s.statistik.funde += 1;
-            ton.spiele("klick");
-            app.speichern();
-            zeichne();
-          } else {
-            // V20: nichts geht verloren – Rucksack öffnen, damit Platz frei wird
-            app.hinweis(`Der Rucksack von ${h.name} ist voll.`);
-            zeigeHeldBogen(app, i, zeichne);
-          }
-        });
-        if (passt) k.setAttribute("aria-label", `${h.name} – passt`);
-        helden.append(k);
-      });
-      if (!istWichtig(p.g)) {
-        kopf.append(knopf("Liegen lassen", "fund-liegen", () => {
+      if (allesPasst) return box;
+      const fuss = el("div", "fund-fuss");
+      fuss.append(el("span", "fund-status", p.drin ? "Im Rucksack." : "Bleibt liegen."));
+      if (p.drin && !istWichtig(p.g)) {
+        fuss.append(knopf("Liegen lassen", "fund-wahl", () => {
+          s.rucksack.splice(s.rucksack.indexOf(p.g), 1);
+          p.drin = false;
           p.liegt = true;
+          app.speichern();
+          zeichne();
+        }));
+      } else if (!p.drin) {
+        fuss.append(knopf("Mitnehmen", "fund-wahl", () => {
+          if (!nimmAuf(s, p.g)) {
+            app.hinweis("Kein Platz. Lass erst etwas liegen.");
+            return;
+          }
+          p.drin = true;
+          p.liegt = false;
+          app.speichern();
           zeichne();
         }));
       }
-      box.append(helden);
+      box.append(fuss);
       return box;
     }
 
     zeichne();
+    return () => {
+      s.statistik.funde += erledigt + posten.filter((p) => p.drin).length;
+      app.speichern();
+    };
   });
 }

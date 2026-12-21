@@ -1,5 +1,5 @@
-import type { Gebaeude, Geraeusch } from "../../typen";
-import { gegenstandWerte, passtZu, verkaufsPreis } from "../../engine/gegenstaende";
+import type { Gebaeude, Gegenstand, Geraeusch } from "../../typen";
+import { gegenstandWerte, RUCKSACK_PLAETZE, verkaufsPreis } from "../../engine/gegenstaende";
 import { zauberSchule } from "../../regeln/klassen";
 import {
   entgiftenPreis, gildeBeitreten, GILDE_BEITRAG, gildeZauber, heilenPreis, hoereGeruecht, istTot, kannZauberKaufen, kaufen,
@@ -9,7 +9,7 @@ import {
 import { maxLp } from "../../regeln/formeln";
 import { ton } from "../../ton/ton";
 import type { App } from "../app";
-import { el, gegenstandZeile, iconVon, knopf } from "../held/gegenstand";
+import { el, gegenstandZeile, heldMarken, iconVon, knopf } from "../held/gegenstand";
 import { ZUSTAND_NAME, zeigeHeldBogen } from "../held/heldbogen";
 import "./gebaeude.css";
 
@@ -70,8 +70,9 @@ export function zeigeGebaeude(app: App, g: Gebaeude, fertig: () => void): void {
       steine.append(iconVon("edelstein"), el("b", "", String(s.edelsteine)));
       kasse.append(gold, steine);
       if (g === "gasthaus") kasse.append(el("span", "geb-proviant", `Proviant: ${s.proviant}`));
+      if (g === "schmiede") kasse.append(el("span", "geb-proviant", `Rucksack ${s.rucksack.length} / ${RUCKSACK_PLAETZE}`));
       kopf.append(kasse);
-      if (g === "schmiede" || g === "gilde") kopf.append(heldenWahl());
+      if (g === "gilde") kopf.append(heldenWahl());
       if (g === "schmiede") kopf.append(reiter());
 
       ({ schmiede, gilde, tempel, training, gasthaus })[g](liste);
@@ -108,7 +109,7 @@ export function zeigeGebaeude(app: App, g: Gebaeude, fertig: () => void): void {
           schmiedeReiter = "verkaufen";
           zeichne();
         }),
-        knopf("Rucksack", "", () => zeigeHeldBogen(app, held, zeichne)),
+        knopf("Rucksack", "", () => zeigeHeldBogen(app, 0, zeichne)),
       );
       return r;
     }
@@ -121,25 +122,30 @@ export function zeigeGebaeude(app: App, g: Gebaeude, fertig: () => void): void {
       return z;
     }
 
+    /** Gegenstand-Zeile mit Porträt-Marken der Helden, denen er passt */
+    function ware(ding: Gegenstand): HTMLElement {
+      const z = gegenstandZeile(ding);
+      const marken = heldMarken(s.gruppe, ding);
+      if (marken) z.querySelector(".gg-text")!.append(marken);
+      return z;
+    }
+
     function schmiede(liste: HTMLElement): void {
-      const h = s.gruppe[held]!;
       if (schmiedeReiter === "kaufen") {
-        for (const ware of schmiedeSortiment(s)) {
-          const preis = gegenstandWerte(ware).preis;
-          const k = knopf("Kaufen", "", () => tu(kaufen(s, held, ware)));
+        for (const angebot of schmiedeSortiment(s)) {
+          const preis = gegenstandWerte(angebot).preis;
+          const k = knopf("Kaufen", "", () => tu(kaufen(s, angebot)));
           k.disabled = s.gold < preis;
-          const inhalt = gegenstandZeile(ware, h);
-          if (gegenstandWerte(ware).def.platz && passtZu(h, ware).ok) inhalt.classList.add("passt");
-          liste.append(zeile(inhalt, [`${preis} Gold`, k]));
+          liste.append(zeile(ware(angebot), [`${preis} Gold`, k]));
         }
         return;
       }
-      if (!h.inventar.length) liste.append(el("p", "geb-leer", `${h.name} hat nichts im Rucksack.`));
-      h.inventar.forEach((ding, i) => {
+      if (!s.rucksack.length) liste.append(el("p", "geb-leer", "Der Rucksack ist leer."));
+      s.rucksack.forEach((ding, i) => {
         const preis = verkaufsPreis(ding);
-        const k = knopf("Verkaufen", "", () => tu(verkaufen(s, held, i)));
+        const k = knopf("Verkaufen", "", () => tu(verkaufen(s, i)));
         k.disabled = preis <= 0;
-        liste.append(zeile(gegenstandZeile(ding), [preis > 0 ? `${preis} Gold` : "behalten", k]));
+        liste.append(zeile(ware(ding), [preis > 0 ? `${preis} Gold` : "behalten", k]));
       });
     }
 

@@ -130,7 +130,6 @@ export type Held = {
   zp: number;
   zustaende: HeldZustand[];
   ausruestung: Partial<Record<Platz, Gegenstand>>;
-  inventar: Gegenstand[];
   zauber: string[];
   /** zeitweise Boni (Brunnen, Segen); `schritte` zählt in Erkundung herunter */
   boni: { wert: Wert | "ruestung" | "treffer"; bonus: number; schritte: number }[];
@@ -141,6 +140,8 @@ export type Spielstand = {
   platz: 1 | 2 | 3;
   schwierigkeit: Schwierigkeit;
   gruppe: Held[];
+  /** gemeinsamer Rucksack der Gruppe (≤ RUCKSACK_PLAETZE, V20) */
+  rucksack: Gegenstand[];
   pos: Pos;
   gold: number;
   edelsteine: number;
@@ -173,6 +174,10 @@ export type KampfStart = {
   helden?: Held[];
   /** Edelsteine bei Kampfbeginn (Zauberkosten im Kampf) */
   edelsteine?: number;
+  /** Rucksack bei Kampfbeginn (Tränke/Rollen im Kampf) */
+  rucksack?: Gegenstand[];
+  /** Position bei Kampfbeginn (Gruppe kann im Kampf gehen) */
+  pos?: Pos;
 };
 export type KampfErgebnis = "sieg" | "flucht" | "niederlage";
 

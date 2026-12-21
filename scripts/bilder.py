@@ -8,11 +8,15 @@
                                                bild/portraet → public/img/<id>.webp (≤ 300 KB), titel → auch public/icons/
                                                textur        → assets-quelle/texturen/<satz>/<teil>.png
                                                monster       → scripts/freistellen.py → public/monster/<name>.webp
+
+  BILDER_PAUSE=60 python3 scripts/bilder.py alle   mit Abkühlpause (Sekunden) nach jedem Bild
 """
 import fcntl
 import json
+import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -47,6 +51,8 @@ def auswahl(ids: list[str]) -> list[dict]:
 
 def gen(ids: list[str]) -> None:
     ROH.mkdir(exist_ok=True)
+    # BILDER_PAUSE=<Sekunden>: Abkühlpause nach jedem erzeugten Bild (Lüfter schonen)
+    pause = float(os.environ.get("BILDER_PAUSE", "0"))
     # nur ein mflux-Prozess zur Zeit (eine GPU): exklusive Sperre über alle Aufrufe
     with open(ROH / ".gpu.lock", "w") as sperre:
         fcntl.flock(sperre, fcntl.LOCK_EX)
@@ -63,6 +69,8 @@ def gen(ids: list[str]) -> None:
                     check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                 )
                 print(f"fertig {ziel.name}", flush=True)
+                if pause:
+                    time.sleep(pause)
 
 
 def sheet(arten: list[str]) -> None:

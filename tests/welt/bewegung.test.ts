@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Spielstand } from "../../src/typen";
 import { neuesSpiel, setzeFlag } from "../../src/engine/spiel";
-import { bewege } from "../../src/engine/welt/bewegung";
+import { bewege, schrittZurueck } from "../../src/engine/welt/bewegung";
 import { untersuche } from "../../src/engine/welt/ereignisse";
 import { kantenFlag } from "../../src/engine/welt/karte";
 
@@ -97,6 +97,36 @@ describe("Bewegung (V7)", () => {
   it("Treppe bringt die Gruppe auf die Zielkarte", () => {
     const s = spiel(2, 2, "O");
     bewege(s, "vor");
+    expect(wo(s)).toBe("test2 0 0 S");
+  });
+});
+
+describe("Schritt zurück (Laden, Rätsel, Flucht)", () => {
+  it("zurück auf die vorige Zelle, solange die Gruppe auf der Ereignis-Zelle steht", () => {
+    const s = spiel(0, 1, "S");
+    const von = { ...s.pos };
+    bewege(s, "vor");
+    const letzter = { von, nach: { ...s.pos } };
+    expect(schrittZurueck(s, letzter)).toBe(true);
+    expect(wo(s)).toBe("test 0 1 S");
+  });
+
+  it("im Kampf weitergegangen (V43) → stehen bleiben, kein Sprung", () => {
+    const s = spiel(0, 1, "S");
+    const von = { ...s.pos };
+    bewege(s, "vor");
+    const letzter = { von, nach: { ...s.pos } };
+    s.pos = { ...s.pos, x: 1 }; // Gruppe ist im Kampf ein Feld weitergegangen
+    expect(schrittZurueck(s, letzter)).toBe(false);
+    expect(wo(s)).toBe("test 1 2 S");
+  });
+
+  it("andere Karte (Treppe/Heimweg) oder kein Schritt → stehen bleiben", () => {
+    const s = spiel(2, 2, "O");
+    const von = { ...s.pos };
+    bewege(s, "vor"); // Treppe → test2
+    expect(schrittZurueck(s, { von, nach: { ...von, x: 3 } })).toBe(false);
+    expect(schrittZurueck(s, null)).toBe(false);
     expect(wo(s)).toBe("test2 0 0 S");
   });
 });

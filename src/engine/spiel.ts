@@ -14,6 +14,7 @@ export function neuesSpiel(platz: 1 | 2 | 3, schwierigkeit: Schwierigkeit, seed:
     platz,
     schwierigkeit,
     gruppe: startHelden(),
+    rucksack: [],
     pos: { ...START },
     gold: START_GOLD,
     edelsteine: 0,

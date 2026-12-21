@@ -15,9 +15,13 @@ export type HeldAktion =
   /** Gruppen-Aktion: ∀ Helden mit Fernwaffe, die noch nicht dran waren; `allein` → nur der aktive Held (Schnellkampf) */
   | { art: "schiessen"; ziel?: number; allein?: boolean }
   | { art: "zaubern"; zauber: string; ziel?: number; zielHeld?: number }
-  | { art: "benutzen"; inventar: number; ziel?: number; zielHeld?: number }
+  /** Gegenstand aus dem gemeinsamen Rucksack: Trank (Ziel-Held, Standard: der aktive) oder Schriftrolle (einmal wirken) */
+  | { art: "benutzen"; rucksack: number; ziel?: number; zielHeld?: number }
   | { art: "abwehren" }
-  | { art: "fliehen" };
+  | { art: "fliehen" }
+  /** Gruppen-Aktionen (V43): 1 Feld vor bzw. zurück, verbraucht den Zug aller Helden, die noch dran wären */
+  | { art: "vorgehen" }
+  | { art: "zurueckweichen" };
 
 /** Rüstungs-Plus beim Abwehren */
 export const ABWEHR_BONUS = 4;
@@ -152,8 +156,8 @@ export function benutzbarImKampf(defId: string): "trank" | "rolle" | null {
 }
 
 /** Grund, warum Benutzen gerade nicht geht (null = geht). */
-export function benutzenGrund(k: Kampf, s: Spielstand, i: number, inventar: number, zielHeld?: number): string | null {
-  const g = s.gruppe[i]!.inventar[inventar];
+export function benutzenGrund(k: Kampf, s: Spielstand, i: number, rucksack: number, zielHeld?: number): string | null {
+  const g = s.rucksack[rucksack];
   const art = g && benutzbarImKampf(g.def);
   if (!g || !art) return "Das geht im Kampf nicht.";
   const def = GEGENSTAENDE[g.def]!;
@@ -165,9 +169,9 @@ export function benutzenGrund(k: Kampf, s: Spielstand, i: number, inventar: numb
 }
 
 export function benutzen(k: Kampf, s: Spielstand, i: number, a: Extract<HeldAktion, { art: "benutzen" }>, ev: KampfEreignis[]): boolean {
-  if (benutzenGrund(k, s, i, a.inventar, a.zielHeld)) return false;
+  if (benutzenGrund(k, s, i, a.rucksack, a.zielHeld)) return false;
   const h = s.gruppe[i]!;
-  const g = h.inventar.splice(a.inventar, 1)[0]!;
+  const g = s.rucksack.splice(a.rucksack, 1)[0]!;
   const def = GEGENSTAENDE[g.def]!;
   if (def.rolle) {
     const z = ZAUBER[def.rolle.zauber]!;

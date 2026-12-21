@@ -24,7 +24,6 @@ describe("startHelden (V31)", () => {
       expect(h.stufe).toBe(1);
       expect(h.ep).toBe(0);
       expect(h.zustaende).toEqual([]);
-      expect(h.inventar).toEqual([]);
       expect(h.lp).toBe(maxLp(h));
       expect(h.zp).toBe(maxZp(h));
       expect(h.lp).toBeGreaterThan(0);

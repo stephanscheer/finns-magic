@@ -19,6 +19,10 @@
 @media (max-height: 720px) {
   .bildschirm.erkundung { --kreuz: 54px; --aktion: 50px; }
 }
+/* hohe Querformate (Desktop, große Tablets): Steuerspalte & Minikarte größer */
+@media (min-height: 880px) and (min-aspect-ratio: 1/1) {
+  .bildschirm.erkundung { --kreuz: 72px; --aktion: 60px; }
+}
 @media (max-height: 560px) {
   .bildschirm.erkundung { --kreuz: 48px; --aktion: 48px; gap: 8px; padding: 6px 8px; }
 }
@@ -135,6 +139,45 @@
 /* Tastenhilfe nur mit Maus/Tastatur (⊥ auf Touch-Geräten) */
 @media (hover: hover) and (pointer: fine) {
   .erkundung.tastenhilfe .knopf .taste { display: block; }
+}
+
+/* ── Minikarte (V42) ──────────────────────────────────────────── */
+.erk-mini {
+  position: relative;
+  display: block;
+  padding: 0;
+  border: 2px solid var(--rand);
+  border-radius: 10px;
+  background: rgba(21, 17, 13, 0.92);
+  overflow: hidden;
+  cursor: pointer;
+}
+.erk-mini:active { border-color: var(--gold); }
+/* Höhe nur aus aspect-ratio, nicht aus dem SVG-Inhalt */
+.erk-mini .map-svg { position: absolute; inset: 0; display: block; }
+.erk-mini-steuer {
+  flex: none;
+  align-self: center;
+  width: calc(3 * var(--kreuz) + 16px);
+  aspect-ratio: 1;
+}
+.erk-mini-sicht {
+  display: none;
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  width: clamp(72px, 24%, 170px);
+  aspect-ratio: 1;
+  min-width: 48px;
+  opacity: 0.85;
+  border-width: 1px;
+  background: rgba(14, 12, 10, 0.7);
+}
+/* hoch & niedrige Höhe: kein Platz in der Steuerspalte → Einblendung in der Sicht */
+@media (max-height: 560px), (max-aspect-ratio: 1/1) {
+  .erk-mini-steuer { display: none; }
+  .erk-mini-sicht { display: block; }
 }
 
 /* ── Porträts ─────────────────────────────────────────────────── */

@@ -73,11 +73,23 @@ export function zeigeKampf(app: App, kampf: KampfStart, fertig: (e: KampfErgebni
       knoepfe[art] = b;
       aktionen.append(b);
     };
-    knopf("schiessen", "🏹", "Schießen", "F", () => aktion({ art: "schiessen", ziel }));
+    knopf("schiessen", "🏹", "Schießen", "F", () => {
+      // V33: Ziel direkt vor der Gruppe → auf ein Ziel in Entfernung 2–3 wechseln
+      const fern = waehleZiel(k, ziel, "fern");
+      if (!fern) return app.hinweis("Zu nah zum Schießen.");
+      if (fern.nr !== ziel) {
+        if (ziel !== undefined && k.monster[ziel]?.entfernung === 1) app.hinweis("Zu nah zum Schießen. Neues Ziel.");
+        ziel = fern.nr;
+        zeigeZiel();
+      }
+      aktion({ art: "schiessen", ziel });
+    });
     knopf("angreifen", "⚔️", "Angreifen", "A", () => aktion({ art: "angreifen", ziel }));
     knopf("zaubern", "✨", "Zaubern", "Z", () => zauberWahl());
     knopf("benutzen", "🧪", "Benutzen", "B", () => benutzenWahl());
     knopf("abwehren", "🛡️", "Abwehren", "V", () => aktion({ art: "abwehren" }));
+    knopf("vorgehen", "↑", "Vor", "W", () => aktion({ art: "vorgehen" }));
+    knopf("zurueckweichen", "↓", "Zurück", "S", () => aktion({ art: "zurueckweichen" }));
     knopf("fliehen", "🏃", "Fliehen", "X", () => aktion({ art: "fliehen" }));
     knopf("schnell", "⏩", "Schnell", "Q", () => spiele(schnellkampf(k, s, ziel)));
     knoepfe.schiessen.classList.add("haupt");
@@ -93,7 +105,8 @@ export function zeigeKampf(app: App, kampf: KampfStart, fertig: (e: KampfErgebni
       const def = MONSTER[m.def]!;
       anzeige.set(m.nr, { bild: def.bild, toenung: def.toenung, entfernung: m.entfernung, spalte: m.spalte, blinkt: false, deckkraft: 1 });
     }
-    const sicht = sichtfeld(s, aktuelleKarte(s));
+    // Gang ab aktueller Position; ändert sich, wenn die Gruppe im Kampf geht (V43)
+    let sicht = sichtfeld(s, aktuelleKarte(s));
     const zeichne = () => {
       const bilder: MonsterImBild[] = [];
       for (const a of anzeige.values()) {
@@ -240,6 +253,12 @@ export function zeigeKampf(app: App, kampf: KampfStart, fertig: (e: KampfErgebni
           portraets.aktualisiere();
           await warte(TEXT_MS);
           return;
+        case "gruppeGeht":
+          ton.spiele("schritt");
+          sicht = sichtfeld(s, aktuelleKarte(s));
+          zeichne();
+          await warte(SCHRITT_MS);
+          return;
         case "ende":
           return;
         default:
@@ -351,7 +370,7 @@ export function zeigeKampf(app: App, kampf: KampfStart, fertig: (e: KampfErgebni
       return p.ok ? null : p.grund;
     };
 
-    // ── Benutzen: Trank (für wen?) oder Schriftrolle ────────────────
+    // ── Benutzen: Gegenstand aus dem Rucksack → Trank (für wen?) oder Schriftrolle ──
     const benutzenWahl = () => {
       const i = aktiverHeld(k, s);
       if (i === null) return;
@@ -359,24 +378,34 @@ export function zeigeKampf(app: App, kampf: KampfStart, fertig: (e: KampfErgebni
       app.dialog((d, schliessen) => {
         d.classList.add("kampf-dialog");
         const h2 = document.createElement("h2");
-        h2.textContent = `${h.name} benutzt …`;
+        h2.textContent = `${h.name} nimmt aus dem Rucksack …`;
         const liste = document.createElement("div");
         liste.className = "kampf-liste";
-        h.inventar.forEach((g, nr) => {
-          const art = benutzbarImKampf(g.def);
-          if (!art) return;
+        // gleiche Gegenstände einmal zeigen, mit Anzahl
+        const anzahl = new Map<string, number>();
+        const erster: number[] = [];
+        s.rucksack.forEach((g, nr) => {
+          if (!benutzbarImKampf(g.def)) return;
+          const schluessel = `${g.def}|${g.material ?? ""}|${g.zusatz ?? ""}`;
+          if (!anzahl.has(schluessel)) erster.push(nr);
+          anzahl.set(schluessel, (anzahl.get(schluessel) ?? 0) + 1);
+        });
+        for (const nr of erster) {
+          const g = s.rucksack[nr]!;
+          const art = benutzbarImKampf(g.def)!;
+          const n = anzahl.get(`${g.def}|${g.material ?? ""}|${g.zusatz ?? ""}`)!;
           const rolle = art === "rolle" ? ZAUBER[GEGENSTAENDE[g.def]!.rolle!.zauber]! : null;
           const braucht = art === "trank" || rolle?.ziel === "held";
           const grund = braucht ? null : benutzenGrund(k, s, i, nr);
           const info = rolle ? "einmal wirken" : (GEGENSTAENDE[g.def]?.beschreibung ?? "");
           liste.append(
-            eintrag(gegenstandName(g), info, grund, () => {
+            eintrag(n > 1 ? `${gegenstandName(g)} ×${n}` : gegenstandName(g), info, grund, () => {
               schliessen();
-              if (!braucht) return aktion({ art: "benutzen", inventar: nr, ziel });
-              heldWahl("Für wen?", (j) => benutzenGrund(k, s, i, nr, j), (j) => aktion({ art: "benutzen", inventar: nr, ziel, zielHeld: j }));
+              if (!braucht) return aktion({ art: "benutzen", rucksack: nr, ziel });
+              heldWahl("Für wen?", (j) => benutzenGrund(k, s, i, nr, j), (j) => aktion({ art: "benutzen", rucksack: nr, ziel, zielHeld: j }));
             }),
           );
-        });
+        }
         d.append(h2, liste, zurueckReihe(schliessen));
       });
     };
@@ -424,7 +453,10 @@ export function zeigeKampf(app: App, kampf: KampfStart, fertig: (e: KampfErgebni
       ton.spiele("klick");
       zeigeZiel();
     });
-    const TASTEN: Record<string, KnopfArt> = { f: "schiessen", a: "angreifen", z: "zaubern", b: "benutzen", v: "abwehren", x: "fliehen", q: "schnell" };
+    const TASTEN: Record<string, KnopfArt> = {
+      f: "schiessen", a: "angreifen", z: "zaubern", b: "benutzen", v: "abwehren", x: "fliehen", q: "schnell",
+      w: "vorgehen", arrowup: "vorgehen", s: "zurueckweichen", arrowdown: "zurueckweichen",
+    };
     const taste = (ev: KeyboardEvent) => {
       if (ev.repeat || ev.ctrlKey || ev.metaKey || ev.altKey) return;
       if (laeuft && (ev.key === " " || ev.key === "Enter")) {

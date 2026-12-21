@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { ZAUBER } from "../../src/daten/zauber";
-import { gegenstandWerte, INVENTAR_MAX } from "../../src/engine/gegenstaende";
+import { gegenstandWerte, RUCKSACK_PLAETZE } from "../../src/engine/gegenstaende";
 import {
   gildeBeitreten, kaufen, kaufeProviant, kaufeZauber, schmiedeSortiment, spenden, tempelWiederbeleben, trainiere, verkaufen,
 } from "../../src/engine/stadt";
 import { epFuerStufe, maxLp, trainingsKosten } from "../../src/regeln/formeln";
-import { HAGEN, LYSA, MIRA, stand, TORVIK } from "./hilfe";
+import { HAGEN, MIRA, stand, TORVIK } from "./hilfe";
 
 describe("Trainingshalle (V19)", () => {
   it("nur mit genug EP und Gold; Stufe erhöht LP", () => {
@@ -39,29 +39,31 @@ describe("Schmiede (V20)", () => {
     const s = stand();
     const ware = schmiedeSortiment(s).find((g) => g.def === "kurzschwert")!;
     const preis = gegenstandWerte(ware).preis;
-    expect(kaufen(s, LYSA, ware).ok).toBe(true);
+    expect(kaufen(s, ware).ok).toBe(true);
     expect(s.gold).toBe(1000 - preis);
-    expect(verkaufen(s, LYSA, 0).ok).toBe(true);
+    expect(s.rucksack).toEqual([{ def: "kurzschwert" }]);
+    expect(verkaufen(s, 0).ok).toBe(true);
     expect(s.gold).toBeLessThan(1000);
-    expect(s.gruppe[LYSA]!.inventar).toEqual([]);
+    expect(s.rucksack).toEqual([]);
   });
 
   it("voller Rucksack oder zu wenig Gold → kein Kauf, Gold bleibt", () => {
     const s = stand();
-    const h = s.gruppe[HAGEN]!;
-    for (let i = 0; i < INVENTAR_MAX; i++) h.inventar.push({ def: "heiltrank" });
-    expect(kaufen(s, HAGEN, { def: "keule" }).ok).toBe(false);
+    for (let i = 0; i < RUCKSACK_PLAETZE; i++) s.rucksack.push({ def: "heiltrank" });
+    expect(kaufen(s, { def: "keule" }).ok).toBe(false);
     expect(s.gold).toBe(1000);
+    expect(s.rucksack).toHaveLength(RUCKSACK_PLAETZE);
+    s.rucksack.pop();
     s.gold = 3;
-    expect(kaufen(s, MIRA, { def: "keule" }).ok).toBe(false);
+    expect(kaufen(s, { def: "keule" }).ok).toBe(false);
     expect(s.gold).toBe(3);
   });
 
   it("Schlüssel sind unverkäuflich", () => {
     const s = stand();
-    s.gruppe[LYSA]!.inventar.push({ def: "schluessel-keller" });
-    expect(verkaufen(s, LYSA, 0).ok).toBe(false);
-    expect(s.gruppe[LYSA]!.inventar).toHaveLength(1);
+    s.rucksack.push({ def: "schluessel-keller" });
+    expect(verkaufen(s, 0).ok).toBe(false);
+    expect(s.rucksack).toHaveLength(1);
   });
 
   it("Sortiment am Anfang nur Seltenheit 1", () => {

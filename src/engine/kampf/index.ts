@@ -5,3 +5,4 @@ export { aktiverHeld, weiter, handle, kannAktion, schuetzen, fluchtChance, stand
 export type { AktionPruefung } from "./ablauf";
 export { benutzbarImKampf, benutzenGrund, zauberGrund, kannSchiessen, ABWEHR_BONUS } from "./aktionen";
 export type { HeldAktion } from "./aktionen";
+export { gehGrund, type Gehrichtung } from "./gehen";

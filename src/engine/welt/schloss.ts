@@ -2,10 +2,10 @@ import type { Ereignis, Fund, Karte, Meldung, Spielstand } from "../../typen";
 import { chance } from "../rng";
 import { aufbrechChance, entdeckChance, knackChance } from "../../regeln/formeln";
 import { ZAUBER } from "../../daten/zauber";
-import { wuerfleBeute } from "../gegenstaende";
+import { hatGegenstand, wuerfleBeute } from "../gegenstaende";
 import { kannZaubern, zahleZauber } from "../zauber";
 import { aktuelleKarte, hatFlag, setzeFlag } from "../spiel";
-import { besterHeld, ebeneVon, ereignisId, hatGegenstand, schadeAlle } from "./ereignisse";
+import { besterHeld, ebeneVon, ereignisId, schadeAlle } from "./ereignisse";
 import { kantenFlag } from "./karte";
 
 /** Truhe oder verschlossene Tür (aus Folge `truhe` / `tuerZu`). */

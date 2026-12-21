@@ -23,6 +23,25 @@
 .gg-werte { font-size: 0.82em; color: var(--pergament-dunkel); line-height: 1.3; }
 .gg-grund { font-size: 0.82em; color: var(--schlecht); font-weight: 700; line-height: 1.3; }
 
+/* Porträt-Marken der passenden Helden */
+.gg-marken { flex: none; display: inline-flex; gap: 3px; }
+.gg-marke {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--gut);
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--stein-hell);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+}
+.gg-marke img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
 .gg-vergleich { border-collapse: collapse; margin: 6px 0; font-size: 0.9em; }
 .gg-vergleich th, .gg-vergleich td { padding: 2px 12px 2px 0; text-align: left; }
 .gg-vergleich th { color: var(--pergament-dunkel); font-weight: 400; }

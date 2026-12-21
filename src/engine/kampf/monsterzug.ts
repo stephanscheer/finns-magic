@@ -76,7 +76,8 @@ export function monsterZug(k: Kampf, s: Spielstand, m: KampfMonster, ev: KampfEr
   if (ziele.length === 0) return;
   const i = waehle(k, ziele);
   const h = s.gruppe[i]!;
-  const fern = !!def.angriff.fern;
+  // V33: auf Entfernung 1 greifen auch Fernangreifer im Nahkampf an
+  const fern = !!def.angriff.fern && m.entfernung > 1;
   const name = monsterName(m, "nom", true);
   const rk = ruestungsklasse(h) + (k.abwehr[i] ? ABWEHR_BONUS : 0);
   if (!chance(k, trefferChance(def.angriff.treffer, rk))) {
@@ -86,7 +87,7 @@ export function monsterZug(k: Kampf, s: Spielstand, m: KampfMonster, ev: KampfEr
   const krit = chance(k, MONSTER_KRIT);
   const grund = wurf(k, def.angriff.schaden[0], def.angriff.schaden[1]) * k.faktoren.monsterSchaden;
   const schaden = Math.max(1, Math.round(grund * (krit ? 1.5 : 1)));
-  const wer = def.endgegner ? `${def.name}s Schattenmagie trifft` : `${name} ${fern ? "schießt auf" : "trifft"}`;
+  const wer = def.endgegner && fern ? `${def.name}s Schattenmagie trifft` : `${name} ${fern ? "schießt auf" : "trifft"}`;
   ev.push({
     art: "monsterAngriff", monster: m.nr, held: i, fern, treffer: true, schaden, krit,
     text: `${krit ? "Autsch! " : ""}${wer} ${h.name}: ${schaden} Schaden.`,

@@ -40,7 +40,7 @@ export function erzeugeHeld(v: Vorlage, stufe = 1): Held {
   for (const [platz, def] of Object.entries(v.ausruestung) as [Platz, string][]) ausruestung[platz] = { def };
   const h: Held = {
     id: v.id, name: v.name, klasse: v.klasse, stufe, ep: 0,
-    werte: { ...v.werte }, lp: 0, zp: 0, zustaende: [], ausruestung, inventar: [], zauber: [...v.zauber], boni: [],
+    werte: { ...v.werte }, lp: 0, zp: 0, zustaende: [], ausruestung, zauber: [...v.zauber], boni: [],
   };
   h.lp = maxLp(h);
   h.zp = maxZp(h);

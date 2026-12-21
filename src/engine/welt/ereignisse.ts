@@ -2,7 +2,7 @@ import type { Bedingung, Effekt, Ereignis, Folge, Fund, Held, Karte, KampfStart,
 import { chance, waehle, wurf } from "../rng";
 import { entdeckChance, kannHandeln, maxLp, maxZp } from "../../regeln/formeln";
 import { SCHWIERIGKEIT } from "../../regeln/schwierigkeit";
-import { gegenstandName, wuerfleBeute } from "../gegenstaende";
+import { entferneGegenstand, gegenstandName, hatGegenstand, wuerfleBeute } from "../gegenstaende";
 import { aktuelleKarte, hatFlag, istAusser, karte, setzeFlag } from "../spiel";
 import { ereignisseBei, gegenueber, kante, kanteAktuell, kantenFlag, schritt, zellSchluessel } from "./karte";
 import { markiereGesehen } from "./sicht";
@@ -24,11 +24,7 @@ const WERT_NAMEN: Record<Wert | "ruestung" | "treffer", string> = {
   treffer: "Treffen",
 };
 
-// ── Bedingungen & Gegenstände ────────────────────────────────────────────
-
-export function hatGegenstand(s: Spielstand, id: string): boolean {
-  return s.gruppe.some((h) => h.inventar.some((g) => g.def === id) || Object.values(h.ausruestung).some((g) => g?.def === id));
-}
+// ── Bedingungen ──────────────────────────────────────────────────────────
 
 export function erfuellt(s: Spielstand, b: Bedingung | undefined): boolean {
   if (!b) return true;
@@ -36,18 +32,6 @@ export function erfuellt(s: Spielstand, b: Bedingung | undefined): boolean {
   if ("hat" in b) return hatGegenstand(s, b.hat);
   if ("nicht" in b) return !erfuellt(s, b.nicht);
   return b.alle.every((c) => erfuellt(s, c));
-}
-
-/** Gegenstand aus dem Inventar eines Helden entfernen (erster Fund). */
-function nimmGegenstand(s: Spielstand, id: string): boolean {
-  for (const h of s.gruppe) {
-    const i = h.inventar.findIndex((g) => g.def === id);
-    if (i >= 0) {
-      h.inventar.splice(i, 1);
-      return true;
-    }
-  }
-  return false;
 }
 
 // ── Helden ───────────────────────────────────────────────────────────────
@@ -118,7 +102,7 @@ function wendeEffekteAn(s: Spielstand, k: Karte, effekte: Effekt[]): Schritterge
     else if ("loesche" in e) s.flags = s.flags.filter((f) => f !== e.loesche);
     else if ("gib" in e) folgen.push({ art: "fund", fund: wuerfleBeute(s, e.gib, ebeneVon(k)) });
     else if ("nimm" in e) {
-      if (nimmGegenstand(s, e.nimm)) meldungen.push({ text: `Ihr gebt ${gegenstandName({ def: e.nimm })} ab.` });
+      if (entferneGegenstand(s, e.nimm)) meldungen.push({ text: `Ihr gebt ${gegenstandName({ def: e.nimm })} ab.` });
     } else if ("gold" in e) {
       s.gold = Math.max(0, s.gold + e.gold);
       meldungen.push({ text: e.gold >= 0 ? `Ihr bekommt ${e.gold} Gold.` : `Ihr zahlt ${-e.gold} Gold.`, ton: "muenzen" });

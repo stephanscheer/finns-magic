@@ -1,4 +1,4 @@
-import type { Folge, Meldung, Richtung, Spielstand } from "../../typen";
+import type { Folge, Meldung, Pos, Richtung, Spielstand } from "../../typen";
 import { aktuelleKarte } from "../spiel";
 import { betrete, tuerEreignis, zufallsBegegnung } from "./ereignisse";
 import { gegenueber, istBegehbar, kanteAktuell, linksVon, rechtsVon, schritt } from "./karte";
@@ -7,6 +7,21 @@ import { markiereGesehen } from "./sicht";
 export type Bewegung = "vor" | "zurueck" | "links" | "rechts" | "seitLinks" | "seitRechts";
 /** Ergebnis eines Schritts/einer Handlung: Meldungen (Text + Geräusch; leerer Text = nur Geräusch) und Folgen für die UI. */
 export type Schrittergebnis = { meldungen: Meldung[]; folgen: Folge[] };
+
+/** Ein ausgeführter Schritt: `von` vorige Position, `nach` Position nach dem Schritt (Ereignis-Zelle). */
+export type LetzterSchritt = { von: Pos; nach: Pos };
+
+/**
+ * Nach Laden, ungelöstem Rätsel oder Flucht einen Schritt zurück auf `von` – nur wenn die Gruppe noch
+ * auf der Ereignis-Zelle `nach` steht (im Kampf gegangen, Treppe, Heimweg → stehen bleiben, ⊥ Sprung).
+ */
+export function schrittZurueck(s: Spielstand, letzter: LetzterSchritt | null): boolean {
+  if (!letzter) return false;
+  const { von, nach } = letzter;
+  if (s.pos.karte !== nach.karte || s.pos.x !== nach.x || s.pos.y !== nach.y || von.karte !== nach.karte) return false;
+  s.pos = { ...von };
+  return true;
+}
 
 function richtung(b: Exclude<Bewegung, "links" | "rechts">, blick: Richtung): Richtung {
   return b === "vor" ? blick : b === "zurueck" ? gegenueber(blick) : b === "seitLinks" ? linksVon(blick) : rechtsVon(blick);

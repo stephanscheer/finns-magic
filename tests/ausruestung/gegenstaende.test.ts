@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { GEGENSTAENDE, MATERIALIEN, OHNE_MATERIAL, ZUSAETZE } from "../../src/daten/gegenstaende";
 import {
-  benutzeGegenstand, gegenstandName, gegenstandWerte, gib, INVENTAR_MAX, kannAnlegen, lege, legeAb, nimmAuf, verkaufsPreis, wegwerfen,
+  benutzeGegenstand, entferneGegenstand, gegenstandName, gegenstandWerte, hatGegenstand, kannAnlegen, lege, legeAb, nimmAuf,
+  RUCKSACK_PLAETZE, verkaufsPreis, wegwerfen,
 } from "../../src/engine/gegenstaende";
 import { ZAUBER } from "../../src/daten/zauber";
 import { SYMBOL_IDS } from "../../src/ui/symbole";
@@ -86,50 +87,59 @@ describe("kannAnlegen (V18)", () => {
     const s = stand();
     const hagen = s.gruppe[HAGEN]!;
     expect(kannAnlegen(hagen, { def: "stab" }).ok).toBe(false);
-    expect(legeAb(hagen, "schild")).toBe(true);
+    expect(legeAb(s, HAGEN, "schild")).toBe(true);
+    expect(s.rucksack).toEqual([{ def: "holzschild" }]);
     expect(kannAnlegen(hagen, { def: "stab" })).toEqual({ ok: true });
     const torvik = s.gruppe[TORVIK]!;
     torvik.ausruestung.nah = { def: "zweihaender" };
     expect(kannAnlegen(torvik, { def: "holzschild" }).ok).toBe(false);
   });
 
-  it("lege tauscht mit dem alten Gegenstand; verweigert mit Grund", () => {
+  it("Anlegen aus dem Rucksack tauscht mit dem alten Gegenstand; verweigert mit Grund", () => {
     const s = stand();
-    const torvik = s.gruppe[TORVIK]!;
-    torvik.inventar.push({ def: "kurzschwert" }, { def: "robe" });
-    expect(lege(torvik, 0)).toEqual({ ok: true });
-    expect(torvik.ausruestung.nah).toEqual({ def: "kurzschwert" });
-    expect(torvik.inventar).toEqual([{ def: "streitaxt" }, { def: "robe" }]);
-    const mira = s.gruppe[MIRA]!;
-    mira.inventar.push({ def: "zweihaender" });
-    expect(lege(mira, 0).ok).toBe(false);
-    expect(mira.inventar).toEqual([{ def: "zweihaender" }]);
-    expect(mira.ausruestung.nah).toEqual({ def: "stab" });
+    s.rucksack.push({ def: "kurzschwert" }, { def: "zweihaender" }, { def: "robe" });
+    expect(lege(s, TORVIK, 0)).toEqual({ ok: true });
+    expect(s.gruppe[TORVIK]!.ausruestung.nah).toEqual({ def: "kurzschwert" });
+    expect(s.rucksack).toEqual([{ def: "streitaxt" }, { def: "zweihaender" }, { def: "robe" }]);
+    // Mira darf keinen Zweihänder → nichts ändert sich
+    expect(lege(s, MIRA, 1).ok).toBe(false);
+    expect(s.rucksack).toHaveLength(3);
+    expect(s.gruppe[MIRA]!.ausruestung.nah).toEqual({ def: "stab" });
+    // auf leeren Platz anlegen → Rucksack schrumpft
+    expect(lege(s, MIRA, 2).ok).toBe(true);
+    expect(s.gruppe[MIRA]!.ausruestung.koerper).toEqual({ def: "robe" });
+    expect(s.rucksack).toEqual([{ def: "streitaxt" }, { def: "zweihaender" }, { def: "robe" }]);
   });
 });
 
-describe("Inventar (V20)", () => {
-  it("höchstens 12 je Held, nichts geht verloren", () => {
+describe("Gemeinsamer Rucksack (V20)", () => {
+  it("höchstens 40 Plätze, nichts geht verloren (Aufnehmen, Ablegen, Tausch)", () => {
     const s = stand();
-    for (let i = 0; i < INVENTAR_MAX; i++) expect(nimmAuf(s, LYSA, { def: "heiltrank" })).toBe(true);
-    expect(nimmAuf(s, LYSA, { def: "dolch" })).toBe(false);
-    const lysa = s.gruppe[LYSA]!;
-    expect(lysa.inventar).toHaveLength(INVENTAR_MAX);
+    for (let i = 0; i < RUCKSACK_PLAETZE; i++) expect(nimmAuf(s, { def: "heiltrank" })).toBe(true);
+    expect(nimmAuf(s, { def: "dolch" })).toBe(false);
+    expect(s.rucksack).toHaveLength(RUCKSACK_PLAETZE);
     // Ablegen in vollen Rucksack → bleibt angelegt
-    expect(legeAb(lysa, "nah")).toBe(false);
-    expect(lysa.ausruestung.nah).toEqual({ def: "dolch" });
-    // Geben an vollen Rucksack → bleibt beim Geber
-    s.gruppe[TORVIK]!.inventar.push({ def: "keule" });
-    expect(gib(s, TORVIK, 0, LYSA)).toBe(false);
-    expect(s.gruppe[TORVIK]!.inventar).toEqual([{ def: "keule" }]);
+    expect(legeAb(s, LYSA, "nah")).toBe(false);
+    expect(s.gruppe[LYSA]!.ausruestung.nah).toEqual({ def: "dolch" });
+    // Tausch geht auch bei vollem Rucksack: alter Gegenstand nimmt den Platz des neuen ein
+    s.rucksack[RUCKSACK_PLAETZE - 1] = { def: "kurzschwert" };
+    expect(lege(s, LYSA, RUCKSACK_PLAETZE - 1).ok).toBe(true);
+    expect(s.rucksack).toHaveLength(RUCKSACK_PLAETZE);
+    expect(s.rucksack[RUCKSACK_PLAETZE - 1]).toEqual({ def: "dolch" });
+    expect(s.gruppe[LYSA]!.ausruestung.nah).toEqual({ def: "kurzschwert" });
   });
 
-  it("Schlüssel kann man nicht wegwerfen", () => {
-    const h = stand().gruppe[LYSA]!;
-    h.inventar.push({ def: "schluessel-mine" }, { def: "keule" });
-    expect(wegwerfen(h, 0).ok).toBe(false);
-    expect(wegwerfen(h, 1).ok).toBe(true);
-    expect(h.inventar).toEqual([{ def: "schluessel-mine" }]);
+  it("Schlüssel: nicht wegwerfbar, finden & entfernen", () => {
+    const s = stand();
+    s.rucksack.push({ def: "schluessel-mine" }, { def: "keule" });
+    expect(wegwerfen(s, 0).ok).toBe(false);
+    expect(wegwerfen(s, 1).ok).toBe(true);
+    expect(s.rucksack).toEqual([{ def: "schluessel-mine" }]);
+    expect(hatGegenstand(s, "schluessel-mine")).toBe(true);
+    expect(hatGegenstand(s, "streitaxt")).toBe(true); // angelegt zählt mit
+    expect(entferneGegenstand(s, "schluessel-mine")).toBe(true);
+    expect(hatGegenstand(s, "schluessel-mine")).toBe(false);
+    expect(entferneGegenstand(s, "schluessel-mine")).toBe(false);
   });
 });
 
@@ -140,28 +150,34 @@ describe("Tränke & Rollen", () => {
     const voll = torvik.lp;
     torvik.lp = 1;
     torvik.zustaende = ["vergiftet"];
-    s.gruppe[LYSA]!.inventar.push({ def: "grosser-heiltrank" });
-    const r = benutzeGegenstand(s, LYSA, 0, TORVIK);
+    s.rucksack.push({ def: "grosser-heiltrank" });
+    const r = benutzeGegenstand(s, 0, TORVIK);
     expect(r.ok).toBe(true);
     expect(torvik.lp).toBe(Math.min(voll, 61));
     expect(torvik.zustaende).toEqual([]);
-    expect(s.gruppe[LYSA]!.inventar).toEqual([]);
+    expect(s.rucksack).toEqual([]);
+  });
+
+  it("Trank, der nichts bewirkt, bleibt im Rucksack", () => {
+    const s = stand();
+    s.rucksack.push({ def: "gegengift" });
+    expect(benutzeGegenstand(s, 0, LYSA).ok).toBe(false);
+    expect(s.rucksack).toHaveLength(1);
   });
 
   it("Rolle lehrt nur passende Schule ab Mindeststufe", () => {
     const s = stand();
     const stufe = ZAUBER.eispfeil!.stufe;
-    s.gruppe[HAGEN]!.inventar.push({ def: "rolle-eispfeil" });
-    expect(benutzeGegenstand(s, HAGEN, 0).ok).toBe(false);
+    s.rucksack.push({ def: "rolle-eispfeil" });
+    expect(benutzeGegenstand(s, 0, HAGEN).ok).toBe(false);
     const mira = s.gruppe[MIRA]!;
-    mira.inventar.push({ def: "rolle-eispfeil" });
     if (stufe > 1) {
-      expect(benutzeGegenstand(s, MIRA, 0)).toEqual({ ok: false, grund: `Stufe ${stufe} nötig` });
-      expect(mira.inventar).toHaveLength(1);
+      expect(benutzeGegenstand(s, 0, MIRA)).toEqual({ ok: false, grund: `Stufe ${stufe} nötig` });
+      expect(s.rucksack).toHaveLength(1);
     }
     mira.stufe = stufe;
-    expect(benutzeGegenstand(s, MIRA, 0).ok).toBe(true);
+    expect(benutzeGegenstand(s, 0, MIRA).ok).toBe(true);
     expect(mira.zauber).toContain("eispfeil");
-    expect(mira.inventar).toHaveLength(0);
+    expect(s.rucksack).toHaveLength(0);
   });
 });

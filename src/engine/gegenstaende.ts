@@ -6,8 +6,8 @@ import { effektiveWerte, maxLp, maxZp } from "../regeln/formeln";
 import { KLASSEN, zauberSchule } from "../regeln/klassen";
 import { chance, wurf, zufall, type MitRng } from "./rng";
 
-/** V20: höchstens so viele Gegenstände im Rucksack je Held */
-export const INVENTAR_MAX = 12;
+/** V20: Plätze im gemeinsamen Rucksack der Gruppe */
+export const RUCKSACK_PLAETZE = 40;
 
 export const PLAETZE: readonly Platz[] = ["nah", "fern", "koerper", "schild", "helm", "ring", "amulett"];
 export const PLATZ_NAME: Record<Platz, string> = {
@@ -123,17 +123,21 @@ export function kannAnlegen(h: Held, g: Gegenstand): Pruefung {
   return { ok: true };
 }
 
-/** Legt einen Gegenstand aus dem Rucksack an; was vorher dort lag, kommt an seine Stelle in den Rucksack. */
-export function lege(h: Held, inventarIndex: number): Pruefung {
-  const g = h.inventar[inventarIndex];
+/**
+ * Legt einen Gegenstand aus dem gemeinsamen Rucksack an. Was vorher auf dem Platz lag, kommt an dieselbe
+ * Rucksack-Stelle (Tausch) → Rucksack wächst nie, nichts geht verloren (V20).
+ */
+export function lege(s: Spielstand, held: number, rucksackIndex: number): Pruefung {
+  const h = s.gruppe[held]!;
+  const g = s.rucksack[rucksackIndex];
   if (!g) return { ok: false, grund: "Nichts da." };
   const pruefung = kannAnlegen(h, g);
   if (!pruefung.ok) return pruefung;
   const platz = grundtyp(g).platz!;
   const alt = h.ausruestung[platz];
   h.ausruestung[platz] = g;
-  if (alt) h.inventar[inventarIndex] = alt;
-  else h.inventar.splice(inventarIndex, 1);
+  if (alt) s.rucksack[rucksackIndex] = alt;
+  else s.rucksack.splice(rucksackIndex, 1);
   begrenzeLpZp(h);
   return { ok: true };
 }
@@ -145,60 +149,73 @@ function begrenzeLpZp(h: Held): void {
 }
 
 /** Ablegen in den Rucksack; false wenn der Platz leer oder der Rucksack voll ist (V20). */
-export function legeAb(h: Held, platz: Platz): boolean {
+export function legeAb(s: Spielstand, held: number, platz: Platz): boolean {
+  const h = s.gruppe[held]!;
   const g = h.ausruestung[platz];
-  if (!g || h.inventar.length >= INVENTAR_MAX) return false;
+  if (!g || s.rucksack.length >= RUCKSACK_PLAETZE) return false;
   delete h.ausruestung[platz];
-  h.inventar.push(g);
+  s.rucksack.push(g);
   begrenzeLpZp(h);
   return true;
 }
 
-/** V20: Inventar ≤ 12 → false wenn voll */
-export function nimmAuf(s: Spielstand, held: number, g: Gegenstand): boolean {
-  const h = s.gruppe[held]!;
-  if (h.inventar.length >= INVENTAR_MAX) return false;
-  h.inventar.push(g);
+/** V20: Rucksack ≤ RUCKSACK_PLAETZE → false wenn voll */
+export function nimmAuf(s: Spielstand, g: Gegenstand): boolean {
+  if (s.rucksack.length >= RUCKSACK_PLAETZE) return false;
+  s.rucksack.push(g);
   return true;
 }
 
-/** Gegenstand an einen anderen Helden geben; false wenn dessen Rucksack voll ist. */
-export function gib(s: Spielstand, von: number, inventarIndex: number, an: number): boolean {
-  const quelle = s.gruppe[von]!;
-  const g = quelle.inventar[inventarIndex];
-  if (!g || von === an || !nimmAuf(s, an, g)) return false;
-  quelle.inventar.splice(inventarIndex, 1);
-  return true;
+/** Liegt der Grundtyp im Rucksack oder ist er bei einem Helden angelegt? (Schlüssel, Quest) */
+export function hatGegenstand(s: Spielstand, defId: string): boolean {
+  return s.rucksack.some((g) => g.def === defId) || s.gruppe.some((h) => Object.values(h.ausruestung).some((g) => g?.def === defId));
 }
 
-export function wegwerfen(h: Held, inventarIndex: number): Pruefung {
-  const g = h.inventar[inventarIndex];
+/** Entfernt ein Stück dieses Grundtyps (zuerst aus dem Rucksack, sonst von der Ausrüstung). false = nicht vorhanden. */
+export function entferneGegenstand(s: Spielstand, defId: string): boolean {
+  const i = s.rucksack.findIndex((g) => g.def === defId);
+  if (i >= 0) {
+    s.rucksack.splice(i, 1);
+    return true;
+  }
+  for (const h of s.gruppe) {
+    const platz = PLAETZE.find((p) => h.ausruestung[p]?.def === defId);
+    if (platz) {
+      delete h.ausruestung[platz];
+      begrenzeLpZp(h);
+      return true;
+    }
+  }
+  return false;
+}
+
+export function wegwerfen(s: Spielstand, rucksackIndex: number): Pruefung {
+  const g = s.rucksack[rucksackIndex];
   if (!g) return { ok: false, grund: "Nichts da." };
   if (istWichtig(g)) return { ok: false, grund: "Das brauchst du noch!" };
-  h.inventar.splice(inventarIndex, 1);
+  s.rucksack.splice(rucksackIndex, 1);
   return { ok: true };
 }
 
 export type Benutzung = { ok: true; meldungen: Meldung[] } | { ok: false; grund: string };
 
 /**
- * Trank trinken (auf `ziel`, Standard: der Held selbst) oder Schriftrolle lesen.
- * Rolle lehrt den Zauber nur, wenn Schule zur Klasse passt und die Stufe reicht (V18). Verbraucht den Gegenstand.
+ * Gegenstand aus dem Rucksack benutzen: Trank wirkt auf `zielHeld`, Rolle lehrt `zielHeld` den Zauber –
+ * nur wenn Schule zur Klasse passt und die Stufe reicht (V18). Verbraucht den Gegenstand nur bei Erfolg.
  */
-export function benutzeGegenstand(s: Spielstand, held: number, inventarIndex: number, ziel = held): Benutzung {
-  const h = s.gruppe[held]!;
-  const g = h.inventar[inventarIndex];
+export function benutzeGegenstand(s: Spielstand, rucksackIndex: number, zielHeld: number): Benutzung {
+  const g = s.rucksack[rucksackIndex];
   if (!g) return { ok: false, grund: "Nichts da." };
   const def = grundtyp(g);
+  const z = s.gruppe[zielHeld]!;
   if (def.trank) {
-    const z = s.gruppe[ziel]!;
     if (z.zustaende.includes("tot")) return { ok: false, grund: "Da hilft nur der Tempel." };
     const t = def.trank;
     const lpPlus = t.lp ? Math.min(t.lp, maxLp(z) - z.lp) : 0;
     const zpPlus = t.zp ? Math.min(t.zp, maxZp(z) - z.zp) : 0;
     const heilt = (t.heilt ?? []).filter((zu) => z.zustaende.includes(zu));
     if (lpPlus <= 0 && zpPlus <= 0 && !heilt.length) return { ok: false, grund: "Das hilft gerade nicht." };
-    h.inventar.splice(inventarIndex, 1);
+    s.rucksack.splice(rucksackIndex, 1);
     const meldungen: Meldung[] = [];
     if (lpPlus > 0) {
       z.lp += lpPlus;
@@ -217,15 +234,15 @@ export function benutzeGegenstand(s: Spielstand, held: number, inventarIndex: nu
   }
   if (def.rolle) {
     const zauber = ZAUBER[def.rolle.zauber]!;
-    if (h.zustaende.includes("tot")) return { ok: false, grund: `${h.name} kann nicht lesen.` };
-    if (zauberSchule(h.klasse) !== zauber.schule) {
+    if (z.zustaende.includes("tot")) return { ok: false, grund: `${z.name} kann nicht lesen.` };
+    if (zauberSchule(z.klasse) !== zauber.schule) {
       return { ok: false, grund: zauber.schule === "arkan" ? "Nur Zauberer können das lernen." : "Nur Kleriker können das lernen." };
     }
-    if (h.zauber.includes(zauber.id)) return { ok: false, grund: `${h.name} kennt ${zauber.name} schon.` };
-    if (h.stufe < zauber.stufe) return { ok: false, grund: `Stufe ${zauber.stufe} nötig` };
-    h.inventar.splice(inventarIndex, 1);
-    h.zauber.push(zauber.id);
-    return { ok: true, meldungen: [{ text: `${h.name} lernt ${zauber.name}!`, ton: "richtig" }] };
+    if (z.zauber.includes(zauber.id)) return { ok: false, grund: `${z.name} kennt ${zauber.name} schon.` };
+    if (z.stufe < zauber.stufe) return { ok: false, grund: `Stufe ${zauber.stufe} nötig` };
+    s.rucksack.splice(rucksackIndex, 1);
+    z.zauber.push(zauber.id);
+    return { ok: true, meldungen: [{ text: `${z.name} lernt ${zauber.name}!`, ton: "richtig" }] };
   }
   return { ok: false, grund: "Das kann man nicht benutzen." };
 }

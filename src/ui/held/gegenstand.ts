@@ -64,6 +64,31 @@ export function gegenstandZeile(g: Gegenstand, h?: Held): HTMLElement {
   return zeile;
 }
 
+/** Passt der Gegenstand zu diesem Helden? Ausrüstung: Klasse, Werte, Stufe; Rolle: Klasse (Schule). Sonst false. */
+export function passtFuer(h: Held, g: Gegenstand): boolean {
+  const def = gegenstandWerte(g).def;
+  if (def.platz) return passtZu(h, g).ok;
+  return def.art === "rolle" && def.klassen.includes(h.klasse);
+}
+
+/** Kleine Porträt-Marken der Helden, denen der Gegenstand passt (Platzhalter: Anfangsbuchstabe). */
+export function heldMarken(gruppe: readonly Held[], g: Gegenstand): HTMLElement | null {
+  const passend = gruppe.filter((h) => passtFuer(h, g));
+  if (!passend.length) return null;
+  const box = el("span", "gg-marken");
+  for (const h of passend) {
+    const m = el("span", "gg-marke", h.name[0]);
+    m.title = h.name;
+    const img = el("img");
+    img.alt = "";
+    img.src = `img/portraet-${h.id}.webp`;
+    img.addEventListener("error", () => img.remove());
+    m.append(img);
+    box.append(m);
+  }
+  return box;
+}
+
 export type VergleichZeile = { name: string; jetzt: string; neu: string; urteil: "besser" | "schlechter" | "gleich" };
 
 function zahlen(w: GegenstandWerte | undefined): Map<string, { text: string; wert: number }> {

@@ -1,0 +1,17 @@
+/* Karten-Zeichnung (Automap & Minikarte) */
+.map-svg { width: 100%; height: 100%; }
+.map-boden { fill: #4a3f30; }
+.map-boden.dunkel { fill: #2c2620; }
+.map-wand { stroke: var(--pergament-dunkel); stroke-width: 3; stroke-linecap: square; }
+.map-tor { stroke: #9aa3ad; stroke-width: 3; stroke-dasharray: 3 3; }
+.map-tuer { fill: #a0703a; stroke: #2a1d10; stroke-width: 1; }
+.map-tuer.zu { fill: #b4553f; }
+.map-symbol {
+  fill: var(--gold);
+  font-size: 18px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.map-symbol.truhe { fill: #d9a54a; }
+.map-symbol.teleport { fill: #8fc8ff; }
+.map-pfeil { fill: #ff6a3d; stroke: #fff; stroke-width: 1.5; }

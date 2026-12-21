@@ -64,6 +64,13 @@
   cursor: pointer;
 }
 .hb-platz:active, .hb-ding:active { filter: brightness(1.2); }
+.hb-ding > .gg-zeile { flex: 1; }
+.hb-invkopf { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 6px; }
+.hb-invkopf h3 { margin: 0; }
+.hb-filter { padding: 2px 12px; font-size: 0.9em; }
+.hb-filter.aktiv { border-color: var(--gut); background: linear-gradient(#3f5a2a, #26381a); }
+.hb-filter.aktiv::before { content: "✓ "; color: var(--gut); }
+.hb-fuer { margin: 10px 0 0; color: var(--pergament-dunkel); }
 .hb-platz.leer { opacity: 0.6; cursor: default; }
 .hb-platzname { font-size: 0.8em; color: var(--pergament-dunkel); }
 

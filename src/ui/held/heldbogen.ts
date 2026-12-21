@@ -1,14 +1,14 @@
 import type { Gegenstand, Held, HeldZustand, Platz, Seltenheit } from "../../typen";
 import { ZAUBER } from "../../daten/zauber";
 import {
-  benutzeGegenstand, gegenstandWerte, gib, INVENTAR_MAX, istWichtig, kannAnlegen, lege, legeAb,
-  PLAETZE, PLATZ_NAME, wegwerfen, WERT_NAME, WERTE_REIHE,
+  benutzeGegenstand, gegenstandWerte, istWichtig, kannAnlegen, lege, legeAb, PLAETZE, PLATZ_NAME, RUCKSACK_PLAETZE, wegwerfen,
+  WERT_NAME, WERTE_REIHE,
 } from "../../engine/gegenstaende";
 import { klassenName, zauberSchule } from "../../regeln/klassen";
 import { effektiveWerte, epFuerStufe, maxLp, maxZp, ruestungsklasse } from "../../regeln/formeln";
 import { ton } from "../../ton/ton";
 import type { App } from "../app";
-import { el, gegenstandZeile, iconEl, knopf, kurzWerte, vergleichTabelle } from "./gegenstand";
+import { el, gegenstandZeile, heldMarken, iconEl, knopf, kurzWerte, passtFuer, vergleichTabelle } from "./gegenstand";
 import "./heldbogen.css";
 
 export const ZUSTAND_NAME: Record<HeldZustand, string> = { vergiftet: "vergiftet", schlaeft: "schläft", bewusstlos: "bewusstlos", tot: "tot" };
@@ -16,12 +16,16 @@ const SELTENHEIT_NAME: Record<Seltenheit, string> = { 1: "gewöhnlich", 2: "gut"
 const EINSATZ_NAME = { kampf: "im Kampf", erkundung: "beim Erkunden", beide: "immer" } as const;
 const WISCH_MIN = 70;
 
-type Quelle = { art: "inventar"; index: number } | { art: "platz"; platz: Platz };
+type Quelle = { art: "rucksack"; index: number } | { art: "platz"; platz: Platz };
 
-/** Held-Bogen: Werte, Zustände, 7 Plätze, Inventar mit Vergleich & Voraussetzungen, Zauberbuch, Tränke/Rollen benutzen. */
+/**
+ * Held-Bogen: Werte, Zustände, 7 Plätze des gewählten Helden, gemeinsamer Rucksack (Filter „passt“, Vergleich,
+ * Anlegen/Ablegen/Benutzen/Wegwerfen, Voraussetzungen rot mit Grund), Zauberbuch.
+ */
 export function zeigeHeldBogen(app: App, index: number, fertig: () => void): void {
   const s = app.spiel!;
   let aktiv = index;
+  let nurPassend = false;
   let detailZu: (() => void) | null = null;
 
   app.dialog((fenster, schliessen) => {
@@ -45,7 +49,6 @@ export function zeigeHeldBogen(app: App, index: number, fertig: () => void): voi
     };
 
     function zeichne(): void {
-      const h = s.gruppe[aktiv]!;
       kopf.replaceChildren();
       const zurueck = knopf("◀", "hb-pfeil", () => wechsle(aktiv - 1));
       zurueck.setAttribute("aria-label", "Voriger Held");
@@ -59,8 +62,11 @@ export function zeigeHeldBogen(app: App, index: number, fertig: () => void): voi
       });
       kopf.append(zurueck, reiter, vor, knopf("Fertig", "haupt hb-fertig", zu));
 
+      // Scroll-Stand der Rucksack-Liste beim Neuzeichnen behalten
+      const alt = inhalt.querySelector(".hb-inv")?.scrollTop ?? 0;
+      const h = s.gruppe[aktiv]!;
       inhalt.replaceChildren(spalteWerte(h), spalteAusruestung(h), spalteRucksack(h));
-      inhalt.scrollTop = 0;
+      inhalt.querySelector(".hb-inv")!.scrollTop = alt;
     }
 
     function spalteWerte(h: Held): HTMLElement {
@@ -117,7 +123,7 @@ export function zeigeHeldBogen(app: App, index: number, fertig: () => void): voi
 
     function spalteAusruestung(h: Held): HTMLElement {
       const sp = el("section", "hb-spalte hb-ausr");
-      sp.append(el("h3", "", "Ausrüstung"));
+      sp.append(el("h3", "", `Ausrüstung von ${h.name}`));
       for (const p of PLAETZE) {
         const g = h.ausruestung[p];
         const b = el("button", `hb-platz${g ? "" : " leer"}`);
@@ -138,21 +144,36 @@ export function zeigeHeldBogen(app: App, index: number, fertig: () => void): voi
 
     function spalteRucksack(h: Held): HTMLElement {
       const sp = el("section", "hb-spalte hb-inv");
-      sp.append(el("h3", "", `Rucksack ${h.inventar.length} / ${INVENTAR_MAX}`));
-      if (!h.inventar.length) sp.append(el("p", "hb-leer", "Leer."));
-      h.inventar.forEach((g, i) => {
+      const kopfZeile = el("div", "hb-invkopf");
+      kopfZeile.append(el("h3", "", `Rucksack ${s.rucksack.length} / ${RUCKSACK_PLAETZE}`));
+      const filter = knopf(`Passt zu ${h.name}`, `hb-filter${nurPassend ? " aktiv" : ""}`, () => {
+        nurPassend = !nurPassend;
+        zeichne();
+      });
+      filter.setAttribute("aria-pressed", String(nurPassend));
+      kopfZeile.append(filter);
+      sp.append(kopfZeile);
+      // Filter „passt“: Ausrüstung & Rollen für diesen Helden, Tränke immer
+      const zeigen = s.rucksack
+        .map((g, i) => ({ g, i }))
+        .filter(({ g }) => !nurPassend || passtFuer(h, g) || gegenstandWerte(g).def.art === "trank");
+      if (!s.rucksack.length) sp.append(el("p", "hb-leer", "Der Rucksack ist leer."));
+      else if (!zeigen.length) sp.append(el("p", "hb-leer", `Nichts passt zu ${h.name}.`));
+      for (const { g, i } of zeigen) {
         const b = el("button", "hb-ding");
         b.type = "button";
         b.append(gegenstandZeile(g, h));
-        b.addEventListener("click", () => zeigeDetail({ art: "inventar", index: i }));
+        const marken = heldMarken(s.gruppe, g);
+        if (marken) b.append(marken);
+        b.addEventListener("click", () => zeigeDetail({ art: "rucksack", index: i }));
         sp.append(b);
-      });
+      }
       return sp;
     }
 
     function zeigeDetail(q: Quelle): void {
       const h = s.gruppe[aktiv]!;
-      const g: Gegenstand = q.art === "inventar" ? h.inventar[q.index]! : h.ausruestung[q.platz]!;
+      const g: Gegenstand = q.art === "rucksack" ? s.rucksack[q.index]! : h.ausruestung[q.platz]!;
       const w = gegenstandWerte(g);
       detailZu = app.dialog((f, zuDetail) => {
         f.classList.add("hb-detail");
@@ -170,75 +191,57 @@ export function zeigeHeldBogen(app: App, index: number, fertig: () => void): voi
         if (w.def.beschreibung && werte !== w.def.beschreibung) f.append(el("p", "hb-detailwerte", w.def.beschreibung));
 
         const reihe = el("div", "knopfreihe");
-        if (q.art === "inventar" && w.def.platz) {
-          const p = kannAnlegen(h, g);
-          if (!p.ok) f.append(el("p", "gg-grund", p.grund));
-          const t = vergleichTabelle(h, g);
-          if (t) f.append(t);
-          const anlegen = knopf("Anlegen", "haupt", () => {
-            const r = lege(h, q.index);
-            if (r.ok) {
-              ton.spiele("klick");
-              fertigDetail();
-            } else app.hinweis(r.grund);
-          });
-          anlegen.disabled = !p.ok;
-          reihe.append(anlegen);
-        }
-        if (q.art === "platz") {
-          reihe.append(knopf("Ablegen", "", () => {
-            if (legeAb(h, q.platz)) fertigDetail();
-            else app.hinweis("Der Rucksack ist voll.");
-          }));
-        }
         const wahl = el("div", "hb-wahl");
-        if (q.art === "inventar") {
+        if (q.art === "rucksack") {
+          const benutze = (ziel: number) => {
+            const r = benutzeGegenstand(s, q.index, ziel);
+            if (!r.ok) {
+              app.hinweis(r.grund);
+              return;
+            }
+            for (const m of r.meldungen) if (m.ton) ton.spiele(m.ton);
+            app.hinweis(r.meldungen.map((m) => m.text).join(" "));
+            fertigDetail();
+          };
+          if (w.def.platz) {
+            f.append(el("p", "hb-fuer", `Für ${h.name}:`));
+            const p = kannAnlegen(h, g);
+            if (!p.ok) f.append(el("p", "gg-grund", p.grund));
+            const t = vergleichTabelle(h, g);
+            if (t) f.append(t);
+            const anlegen = knopf("Anlegen", "haupt", () => {
+              const r = lege(s, aktiv, q.index);
+              if (r.ok) {
+                ton.spiele("klick");
+                fertigDetail();
+              } else app.hinweis(r.grund);
+            });
+            anlegen.disabled = !p.ok;
+            reihe.append(anlegen);
+          }
           if (w.def.trank) {
             reihe.append(knopf("Trinken", "haupt", () => {
-              wahl.replaceChildren(el("p", "", "Wer soll trinken?"), heldenWahl(aktiv, true, (ziel) => {
-                const r = benutzeGegenstand(s, aktiv, q.index, ziel);
-                if (!r.ok) {
-                  app.hinweis(r.grund);
-                  return;
-                }
-                for (const m of r.meldungen) if (m.ton) ton.spiele(m.ton);
-                app.hinweis(r.meldungen.map((m) => m.text).join(" "));
-                fertigDetail();
-              }));
+              wahl.replaceChildren(el("p", "", "Wer soll trinken?"), heldenWahl(benutze));
             }));
           }
-          if (w.def.rolle) {
-            reihe.append(knopf("Lesen", "haupt", () => {
-              const r = benutzeGegenstand(s, aktiv, q.index);
-              if (!r.ok) {
-                app.hinweis(r.grund);
-                return;
-              }
-              for (const m of r.meldungen) if (m.ton) ton.spiele(m.ton);
-              app.hinweis(r.meldungen.map((m) => m.text).join(" "));
-              fertigDetail();
-            }));
-          }
-          reihe.append(knopf("Geben", "", () => {
-            wahl.replaceChildren(el("p", "", "Wer bekommt es?"), heldenWahl(aktiv, false, (an) => {
-              if (gib(s, aktiv, q.index, an)) fertigDetail();
-              else app.hinweis(`Der Rucksack von ${s.gruppe[an]!.name} ist voll.`);
-            }));
-          }));
+          if (w.def.rolle) reihe.append(knopf(`${h.name} liest`, "haupt", () => benutze(aktiv)));
           if (!istWichtig(g)) {
             reihe.append(knopf("Wegwerfen", "gefahr", () => {
               const ja = knopf("Ja, weg damit", "gefahr", () => {
-                const r = wegwerfen(h, q.index);
+                const r = wegwerfen(s, q.index);
                 if (r.ok) fertigDetail();
                 else app.hinweis(r.grund);
               });
               wahl.replaceChildren(el("p", "", "Wirklich wegwerfen?"), ja);
             }));
           }
+        } else {
+          reihe.append(knopf("Ablegen", "", () => {
+            if (legeAb(s, aktiv, q.platz)) fertigDetail();
+            else app.hinweis("Der Rucksack ist voll.");
+          }));
         }
-        reihe.append(knopf("Zurück", "", () => {
-          zuDetail();
-        }));
+        reihe.append(knopf("Zurück", "", () => zuDetail()));
         f.append(wahl, reihe);
         return () => {
           detailZu = null;
@@ -246,14 +249,9 @@ export function zeigeHeldBogen(app: App, index: number, fertig: () => void): voi
       });
     }
 
-    /** Knöpfe für die Helden; `mitSelbst` = auch der aktive Held (Trank) */
-    function heldenWahl(von: number, mitSelbst: boolean, waehle: (i: number) => void): HTMLElement {
+    function heldenWahl(waehle: (i: number) => void): HTMLElement {
       const r = el("div", "knopfreihe hb-heldenwahl");
-      s.gruppe.forEach((held, i) => {
-        if (i === von && !mitSelbst) return;
-        const voll = !mitSelbst && held.inventar.length >= INVENTAR_MAX;
-        r.append(knopf(voll ? `${held.name} (voll)` : held.name, "", () => waehle(i)));
-      });
+      s.gruppe.forEach((held, i) => r.append(knopf(held.name, "", () => waehle(i))));
       return r;
     }
 

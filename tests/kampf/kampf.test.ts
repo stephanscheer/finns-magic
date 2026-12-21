@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { MONSTER } from "../../src/daten/monster";
 import { aktiverHeld, handle, kannAktion, schnellkampf, standardAktion, starteKampf, weiter, type KampfEreignis } from "../../src/engine/kampf";
 import { effektiveWerte } from "../../src/regeln/formeln";
+import { monsterZug } from "../../src/engine/kampf/monsterzug";
 import { kampfStart, testStand } from "./hilfe";
 
 describe("Initiative (V29)", () => {
@@ -60,7 +61,7 @@ describe("Nah- & Fernkampf (V29, V33)", () => {
   it("Schießen: alle Helden mit Fernwaffe schießen auf Entfernung 3, ohne Fernwaffe kein Schuss", () => {
     const s = testStand();
     delete s.gruppe[3]!.ausruestung.fern; // Mira ohne Schleuder
-    const inventar = s.gruppe.map((h) => [...h.inventar]);
+    s.rucksack = [{ def: "heiltrank" }];
     const k = starteKampf(s, kampfStart([{ monster: "steingolem", anzahl: 1 }]));
     weiter(k, s);
     expect(k.monster[0]!.entfernung).toBe(3);
@@ -68,7 +69,52 @@ describe("Nah- & Fernkampf (V29, V33)", () => {
     const schuetzen = ev.filter((e): e is Extract<KampfEreignis, { art: "schuss" }> => e.art === "schuss").map((e) => e.held);
     expect([...schuetzen].sort()).toEqual([0, 1, 2]);
     expect(schuetzen).not.toContain(3);
-    expect(s.gruppe.map((h) => h.inventar)).toEqual(inventar); // ⊥ Munition
+    expect(s.rucksack).toEqual([{ def: "heiltrank" }]); // ⊥ Munition
+  });
+
+  it("Schießen nur auf Entfernung 2–3: Ziel in Entfernung 1 abgelehnt bzw. gewechselt", () => {
+    const s = testStand();
+    const k = starteKampf(s, kampfStart([{ monster: "steingolem", anzahl: 2 }]));
+    weiter(k, s);
+    for (const m of k.monster) m.entfernung = 1;
+    expect(kannAktion(k, s, "schiessen")).toEqual({ ok: false, grund: "Zu nah zum Schießen." });
+    expect(handle(k, s, { art: "schiessen", ziel: 0 })).toEqual([]);
+
+    k.monster[1]!.entfernung = 2;
+    expect(kannAktion(k, s, "schiessen").ok).toBe(true);
+    const ev = handle(k, s, { art: "schiessen", ziel: 0 });
+    const ziele = ev.flatMap((e) => (e.art === "schuss" ? [e.ziel] : []));
+    expect(ziele.length).toBeGreaterThan(0);
+    expect(new Set(ziele)).toEqual(new Set([1]));
+  });
+
+  it("Monster-Schütze auf Entfernung 1 greift im Nahkampf an", () => {
+    const s = testStand();
+    const k = starteKampf(s, kampfStart([{ monster: "koboldschuetze", anzahl: 1 }]));
+    const m = k.monster[0]!;
+    const angriff = (entfernung: number) => {
+      m.entfernung = entfernung;
+      const ev: KampfEreignis[] = [];
+      monsterZug(k, s, m, ev);
+      return ev.find((e) => e.art === "monsterAngriff") as Extract<KampfEreignis, { art: "monsterAngriff" }>;
+    };
+    expect(angriff(1).fern).toBe(false);
+    expect(angriff(3).fern).toBe(true);
+  });
+
+  it("Schnellkampf schießt nie auf Entfernung 1", () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const s = testStand("normal", seed);
+      const k = starteKampf(s, kampfStart([{ monster: "kobold", anzahl: 3 }, { monster: "koboldschuetze", anzahl: 2 }], seed));
+      weiter(k, s);
+      while (!k.ergebnis) {
+        const entfernung = new Map(k.monster.map((m) => [m.nr, m.entfernung]));
+        for (const e of schnellkampf(k, s)) {
+          if (e.art === "schuss") expect(entfernung.get(e.ziel)).toBeGreaterThan(1);
+          if (e.art === "bewegung") entfernung.set(e.monster, e.entfernung);
+        }
+      }
+    }
   });
 
   it("schlafende oder bewusstlose Helden schießen nicht", () => {
@@ -106,6 +152,78 @@ describe("Schnellkampf", () => {
     expect(standardAktion(k, s, 3)).toMatchObject({ art: "schiessen" });
     s.gruppe[2]!.zp = 0;
     expect(standardAktion(k, s, 2)).toMatchObject({ art: "schiessen" });
+  });
+});
+
+describe("Gehen im Kampf (V43)", () => {
+  const imGang = () => {
+    const s = testStand();
+    s.pos = { karte: "e1", x: 7, y: 1, blick: "O" }; // Gang in den Alten Kellern, vorne & hinten frei
+    return s;
+  };
+
+  it("Vorgehen: Gruppe 1 Feld vor, Monster 1 näher, Zug der Gruppe verbraucht", () => {
+    const s = imGang();
+    const k = starteKampf(s, kampfStart([{ monster: "schleim", anzahl: 2 }]));
+    weiter(k, s);
+    expect(kannAktion(k, s, "vorgehen").ok).toBe(true);
+    const runde = k.runde;
+    const ev = handle(k, s, { art: "vorgehen" });
+    expect(s.pos).toMatchObject({ x: 8, y: 1, blick: "O" });
+    const i = ev.findIndex((e) => e.art === "gruppeGeht");
+    expect(ev.slice(i + 1, i + 3)).toEqual(k.monster.map((m) => ({ art: "bewegung", monster: m.nr, entfernung: 2, spalte: m.spalte })));
+    expect(k.runde).toBe(runde + 1); // alle Helden dieser Runde haben ihren Zug verbraucht
+  });
+
+  it("Zurückweichen: Gruppe 1 Feld zurück, Monster weiter weg (über 3 → warten dahinter)", () => {
+    const s = imGang();
+    const k = starteKampf(s, kampfStart([{ monster: "schleim", anzahl: 2 }]));
+    weiter(k, s);
+    const ev = handle(k, s, { art: "zurueckweichen" });
+    expect(s.pos).toMatchObject({ x: 6, y: 1, blick: "O" });
+    expect(ev.filter((e) => e.art === "bewegung").slice(0, 2).map((e) => e.art === "bewegung" && e.entfernung)).toEqual([4, 4]);
+  });
+
+  it("Wand hinten und Monster direkt vorne blockieren", () => {
+    const s = testStand();
+    s.pos = { karte: "e1", x: 0, y: 1, blick: "O" }; // Westwand im Rücken
+    const k = starteKampf(s, kampfStart([{ monster: "schleim", anzahl: 1 }]));
+    weiter(k, s);
+    expect(kannAktion(k, s, "zurueckweichen")).toEqual({ ok: false, grund: "Hinter euch ist eine Wand." });
+    expect(handle(k, s, { art: "zurueckweichen" })).toEqual([]);
+    k.monster[0]!.entfernung = 1;
+    expect(kannAktion(k, s, "vorgehen")).toEqual({ ok: false, grund: "Die Monster stehen schon direkt vor euch." });
+    expect(s.pos).toMatchObject({ x: 0, y: 1 });
+  });
+
+  it("Reload im Kampf → Position vom Kampfbeginn", () => {
+    const s = imGang();
+    const start = kampfStart([{ monster: "schleim", anzahl: 2 }]);
+    const k = starteKampf(s, start);
+    weiter(k, s);
+    handle(k, s, { art: "vorgehen" });
+    expect(s.pos.x).toBe(8);
+    const geladen = structuredClone(s);
+    starteKampf(geladen, structuredClone(start));
+    expect(geladen.pos).toEqual({ karte: "e1", x: 7, y: 1, blick: "O" });
+  });
+});
+
+describe("Benutzen aus dem Rucksack", () => {
+  it("Trank für einen anderen Helden: heilt ihn und verschwindet aus dem Rucksack", () => {
+    const s = testStand();
+    s.rucksack = [{ def: "schluessel-keller" }, { def: "heiltrank" }];
+    s.gruppe[3]!.lp = 0;
+    s.gruppe[3]!.zustaende = ["bewusstlos"];
+    const k = starteKampf(s, kampfStart([{ monster: "steingolem", anzahl: 1 }]));
+    weiter(k, s);
+    expect(kannAktion(k, s, "benutzen").ok).toBe(true);
+    expect(handle(k, s, { art: "benutzen", rucksack: 0, zielHeld: 3 })).toEqual([]); // Schlüssel geht nicht
+    const ev = handle(k, s, { art: "benutzen", rucksack: 1, zielHeld: 3 });
+    expect(ev.some((e) => e.art === "heldWirkung" && e.held === 3)).toBe(true);
+    expect(s.gruppe[3]!.lp).toBeGreaterThan(0);
+    expect(s.gruppe[3]!.zustaende).not.toContain("bewusstlos");
+    expect(s.rucksack).toEqual([{ def: "schluessel-keller" }]);
   });
 });
 
@@ -164,6 +282,7 @@ describe("Determinismus (V1)", () => {
   it("Reload mitten im Kampf → Gruppe & Ablauf wie bei Kampfbeginn (V11)", () => {
     const s = testStand("normal", 7);
     s.edelsteine = 4;
+    s.rucksack = [{ def: "heiltrank" }];
     const start = kampfStart([{ monster: "kobold", anzahl: 3 }], 555);
     const k1 = starteKampf(s, start);
     expect(s.kampf?.helden).toEqual(s.gruppe);
@@ -176,12 +295,15 @@ describe("Determinismus (V1)", () => {
     // gespeicherter Stand mitten im Kampf → neu laden
     const geladen = structuredClone(s);
     geladen.edelsteine = 1; // mitten im Kampf für Zauber ausgegeben
+    geladen.rucksack = []; // Trank mitten im Kampf getrunken
     geladen.kampf = structuredClone(start);
     const k2 = starteKampf(geladen, geladen.kampf);
     expect(geladen.gruppe).toEqual(vorher);
     expect(geladen.edelsteine).toBe(4);
+    expect(geladen.rucksack).toEqual([{ def: "heiltrank" }]);
     const frisch = testStand("normal", 7);
     frisch.edelsteine = 4;
+    frisch.rucksack = [{ def: "heiltrank" }];
     expect(weiter(k2, geladen)).toEqual(weiter(starteKampf(frisch, kampfStart([{ monster: "kobold", anzahl: 3 }], 555)), frisch));
   });
 
