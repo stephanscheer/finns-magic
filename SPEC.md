@@ -246,7 +246,7 @@ T14|x|Stadt-Gebäude: Schmiede, Magiergilde, Tempel, Trainingshalle, Gasthaus|V1
 T15|x|Ereignisse: Truhen, Schlösser, Fallen, Hebel, Geheimtüren, Treppen, Teleporter, Brunnen, Inschriften, Dunkelzonen, Gespräche, Rast|V4,V5
 T16|x|Rätsel-System: Auswahl, Ziffernblock, Buchstaben-Kacheln, Varianten je Schwierigkeit, Hilfen|V6,V17
 T17|x|Balance: Referenzgruppen je Ebene, `npm run balance`, Werte justieren|V16,I.cmd
-T18|.|Bild-Pipeline: `scripts/bilder.py` aus Finns Quest übernehmen & um `art`, Größen, Stapel-Lauf im Hintergrund erweitern, `docs/bildstil.md`, `docs/bilder.json`; ⊥ separate Stilprobe (Stil steht fest)|V23,V24,V34
+T18|x|Bild-Pipeline: `scripts/bilder.py` aus Finns Quest übernehmen & um `art`, Größen, Stapel-Lauf im Hintergrund erweitern, `docs/bildstil.md`, `docs/bilder.json`; ⊥ separate Stilprobe (Stil steht fest)|V23,V24,V34
 T19|x|`scripts/waende.py` (Perspektive-Prerender, Abdunklung) + `scripts/freistellen.py` (Alpha)|V9,C
 T20|x|Inhalt Stadt Eschenfurt: Karte, Gebäude, NPCs, Gerüchte|V3,V4,V22
 T21|x|Inhalt E1 Alte Keller: Karte, Begegnungen, Schätze, Rätsel|V3-V6,V16,V22
@@ -257,7 +257,7 @@ T40|x|Kampf-Bewegung Vorgehen/Zurückweichen: Engine, Knöpfe ↑/↓ im Kampf (
 T37|x|Gemeinsamer Rucksack: Typen, Engine (Aufnehmen, Anlegen/Ablegen, Benutzen, Verkaufen, Kaufen), Held-Bogen, Fund, Läden, Kampf „Benutzen“, Balance, Lade-Übernahme alter Stände|V18,V20,V41,I.store
 T38|x|Minikarte in Erkundung (quer rechts oben, hoch/niedrig Einblendung), antippen → Automap|V42,V26
 T36|x|Ton: Web-Audio-Synthese ∀ Geräusche aus §C, Lautstärke, an/aus, Autoplay-Freigabe, suspend bei `visibilitychange`|V39,V38,I.api
-T24|.|Bilder als Stapel (≤ 32 Motive × 2 Seeds ≈ 1 h, Hintergrund): Texturen 3 Sätze, Monster 7, Porträts 4, Gebäude 3, Titel, Intro 4, Ende; 1 Kontaktbogen je Kategorie, Agent wählt vor|V23,V24,V34
+T24|x|Bilder als Stapel (≤ 32 Motive × 2 Seeds ≈ 1 h, Hintergrund): Texturen 3 Sätze, Monster 7, Porträts 4, Gebäude 3, Titel, Intro 4, Ende; 1 Kontaktbogen je Kategorie, Agent wählt vor|V23,V24,V34
 T25|x|Geschichte-Bildschirm (Folien) + langes Intro (≈ 250–350 Wörter) + Zwischentexte zw. Ebenen + Ende/Urkunde|V22,V26,I.ui
 T34|x|Vorlesen langer Texte: Satz-Zerlegung, Warteschlange je Satz, Satz-Markierung, Mitblättern, Stopp, Stimmen-Erkennung, ≥ 40-Wörter-Regel + Tests (Satz-Zerlegung, Regel)|V35,V36,I.api
 T26|x|Eltern-Menü: Schwierigkeit, Statistik, Notfall-Heimkehr, Löschen, Schriftgröße, Vorlesen, Effekte voll/reduziert, Ton an/aus + Lautstärke|V17,V27,I.ui

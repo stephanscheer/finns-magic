@@ -17,7 +17,7 @@
     11,
     42
    ],
-   "gewaehlt": null
+   "gewaehlt": 42
   },
   {
    "id": "textur-stadt-tuer",
@@ -28,7 +28,7 @@
     11,
     42
    ],
-   "gewaehlt": null
+   "gewaehlt": 42
   },
   {
    "id": "textur-stadt-boden",
@@ -39,7 +39,7 @@
     11,
     42
    ],
-   "gewaehlt": null
+   "gewaehlt": 42
   },
   {
    "id": "textur-stadt-decke",
@@ -50,7 +50,7 @@
     11,
     42
    ],
-   "gewaehlt": null
+   "gewaehlt": 11
   },
   {
    "id": "textur-stein-wand",
@@ -61,7 +61,7 @@
     11,
     42
    ],
-   "gewaehlt": null
+   "gewaehlt": 42
   },
   {
    "id": "textur-stein-tuer",
@@ -72,7 +72,7 @@
     11,
     42
    ],
-   "gewaehlt": null
+   "gewaehlt": 42
   },
   {
    "id": "textur-stein-boden",
@@ -83,7 +83,7 @@
     11,
     42
    ],
-   "gewaehlt": null
+   "gewaehlt": 42
   },
   {
    "id": "textur-stein-decke",
@@ -94,7 +94,7 @@
     11,
     42
    ],
-   "gewaehlt": null
+   "gewaehlt": 11
   },
   {
    "id": "textur-kristall-wand",
@@ -105,7 +105,7 @@
     11,
     42
    ],
-   "gewaehlt": null
+   "gewaehlt": 42
   },
   {
    "id": "textur-kristall-tuer",
@@ -116,7 +116,7 @@
     11,
     42
    ],
-   "gewaehlt": null
+   "gewaehlt": 42
   },
   {
    "id": "textur-kristall-boden",
@@ -127,7 +127,7 @@
     11,
     42
    ],
-   "gewaehlt": null
+   "gewaehlt": 11
   },
   {
    "id": "textur-kristall-decke",
@@ -138,7 +138,7 @@
     11,
     42
    ],
-   "gewaehlt": null
+   "gewaehlt": 42
   },
   {
    "id": "monster-ratte",
@@ -390,7 +390,7 @@
     42,
     7
    ],
-   "gewaehlt": null
+   "gewaehlt": 42
   }
  ]
 }

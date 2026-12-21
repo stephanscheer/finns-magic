@@ -10,7 +10,7 @@
 }
 .st-kopf { position: relative; flex: none; }
 .st-titelbild { width: 100%; height: clamp(110px, 32dvh, 340px); }
-.st-titelbild img { object-position: center 35%; }
+.st-titelbild img { object-position: center 12%; }
 .st-name {
   position: absolute;
   left: 0;
