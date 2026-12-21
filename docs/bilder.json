@@ -1,0 +1,396 @@
+{
+ "stil": "atmospheric fantasy concept art, digital matte painting, volumetric light, deep shadows, realistic proportions",
+ "figuren": {
+  "torvik": "Torvik, a tall broad-shouldered barbarian man with a braided red beard, long red hair, fur cloak over a leather harness and a big double-bladed axe, realistic proportions, natural-sized eyes",
+  "lysa": "Lysa, a slim young woman thief with a short black bob haircut, dark green hooded leather coat, belt with daggers and lockpicks, clever smile, realistic proportions, natural-sized eyes",
+  "hagen": "Hagen, a calm middle-aged cleric man with short grey hair and a short grey beard, white and gold robe over chain mail, a round wooden shield with a sun symbol and a mace, realistic proportions, natural-sized eyes",
+  "mira": "Mira, a young woman sorceress with long silver-white hair, deep blue robe with silver stars embroidered, a wooden staff with a glowing blue crystal on top, realistic proportions, natural-sized eyes",
+  "morvan": "Morvan, a tall gaunt shadow mage with a pale face, short black beard, hood of a tattered black and purple robe, wisps of dark shadow smoke curling around his hands, realistic proportions, natural-sized eyes"
+ },
+ "bilder": [
+  {
+   "id": "textur-stadt-wand",
+   "art": "textur",
+   "figuren": [],
+   "szene": "seamless texture, flat frontal orthographic view, even lighting, flat surface filling the entire square frame edge to edge, straight-on close-up, no horizon, no perspective, no depth, close-up of a flat half-timbered house wall, dark oak beams in a grid with pale plastered panels between them, a strip of rough stone at the bottom",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null
+  },
+  {
+   "id": "textur-stadt-tuer",
+   "art": "textur",
+   "figuren": [],
+   "szene": "seamless texture, flat frontal orthographic view, even lighting, flat surface filling the entire square frame edge to edge, straight-on close-up, no horizon, no perspective, no depth, a sturdy wooden plank door with iron hinges filling the frame, surrounded by a narrow stone frame, seen straight on",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null
+  },
+  {
+   "id": "textur-stadt-boden",
+   "art": "textur",
+   "figuren": [],
+   "szene": "seamless texture, flat frontal orthographic view, even lighting, flat surface filling the entire square frame edge to edge, straight-on close-up, no horizon, no perspective, no depth, top-down close-up of old cobblestone pavement, worn rounded grey stones with moss in the joints",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null
+  },
+  {
+   "id": "textur-stadt-decke",
+   "art": "textur",
+   "figuren": [],
+   "szene": "seamless texture, flat frontal orthographic view, even lighting, flat surface filling the entire square frame edge to edge, straight-on close-up, no horizon, no perspective, no depth, looking straight up into the evening sky at dusk, deep blue with soft purple clouds and first stars, only sky",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null
+  },
+  {
+   "id": "textur-stein-wand",
+   "art": "textur",
+   "figuren": [],
+   "szene": "seamless texture, flat frontal orthographic view, even lighting, flat surface filling the entire square frame edge to edge, straight-on close-up, no horizon, no perspective, no depth, close-up of a flat rough rock wall of a mine with a thick wooden support beam across it, warm torchlight",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null
+  },
+  {
+   "id": "textur-stein-tuer",
+   "art": "textur",
+   "figuren": [],
+   "szene": "seamless texture, flat frontal orthographic view, even lighting, flat surface filling the entire square frame edge to edge, straight-on close-up, no horizon, no perspective, no depth, a heavy iron-studded wooden dungeon door with iron bands filling the frame, seen straight on",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null
+  },
+  {
+   "id": "textur-stein-boden",
+   "art": "textur",
+   "figuren": [],
+   "szene": "seamless texture, flat frontal orthographic view, even lighting, flat surface filling the entire square frame edge to edge, straight-on close-up, no horizon, no perspective, no depth, top-down close-up of large worn grey flagstones of a dungeon floor, dust in the cracks",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null
+  },
+  {
+   "id": "textur-stein-decke",
+   "art": "textur",
+   "figuren": [],
+   "szene": "seamless texture, flat frontal orthographic view, even lighting, flat surface filling the entire square frame edge to edge, straight-on close-up, no horizon, no perspective, no depth, close-up of a flat grey brick ceiling surface of an old cellar seen from directly below",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null
+  },
+  {
+   "id": "textur-kristall-wand",
+   "art": "textur",
+   "figuren": [],
+   "szene": "seamless texture, flat frontal orthographic view, even lighting, flat surface filling the entire square frame edge to edge, straight-on close-up, no horizon, no perspective, no depth, close-up of a flat dark rock wall studded with glowing pale blue crystals",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null
+  },
+  {
+   "id": "textur-kristall-tuer",
+   "art": "textur",
+   "figuren": [],
+   "szene": "seamless texture, flat frontal orthographic view, even lighting, flat surface filling the entire square frame edge to edge, straight-on close-up, no horizon, no perspective, no depth, a tall gate of translucent glowing blue crystal filling the frame, seen straight on",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null
+  },
+  {
+   "id": "textur-kristall-boden",
+   "art": "textur",
+   "figuren": [],
+   "szene": "seamless texture, flat frontal orthographic view, even lighting, flat surface filling the entire square frame edge to edge, straight-on close-up, no horizon, no perspective, no depth, top-down close-up of smooth dark stone floor with small embedded glowing blue crystals",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null
+  },
+  {
+   "id": "textur-kristall-decke",
+   "art": "textur",
+   "figuren": [],
+   "szene": "seamless texture, flat frontal orthographic view, even lighting, flat surface filling the entire square frame edge to edge, straight-on close-up, no horizon, no perspective, no depth, close-up of dark rock ceiling covered with small clusters of pale blue glowing crystals, seen from directly below",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null
+  },
+  {
+   "id": "monster-ratte",
+   "art": "monster",
+   "figuren": [],
+   "szene": "a giant brown rat as big as a dog with matted fur, long pink tail and glinting dark eyes, crouching, full body, standing, front view, centered, whole figure visible with space around it, isolated on plain pure black background, dramatic rim light, exciting but not scary for children, no blood",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42,
+   "schwelle": 28
+  },
+  {
+   "id": "monster-schleim",
+   "art": "monster",
+   "figuren": [],
+   "szene": "a large wobbling blob of translucent green slime with bubbles and small pebbles floating inside, full body, standing, front view, centered, whole figure visible with space around it, isolated on plain pure black background, dramatic rim light, exciting but not scary for children, no blood",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42,
+   "schwelle": 28
+  },
+  {
+   "id": "monster-kobold",
+   "art": "monster",
+   "figuren": [],
+   "szene": "a small wiry goblin warrior with green-grey skin, pointed ears, a leather jerkin and a short rusty spear, sly grin, full body, standing, front view, centered, whole figure visible with space around it, isolated on plain pure black background, dramatic rim light, exciting but not scary for children, no blood",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 11,
+   "schwelle": 28
+  },
+  {
+   "id": "monster-spinne",
+   "art": "monster",
+   "figuren": [],
+   "szene": "a giant cave spider as big as a pony, dark brown hairy legs, several shiny black eyes, full body, standing, front view, centered, whole figure visible with space around it, isolated on plain pure black background, dramatic rim light, exciting but not scary for children, no blood",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 11
+  },
+  {
+   "id": "monster-golem",
+   "art": "monster",
+   "figuren": [],
+   "szene": "a massive stone golem made of rough grey boulders with glowing blue crystal cracks, heavy fists, full body, standing, front view, centered, whole figure visible with space around it, isolated on plain pure black background, dramatic rim light, exciting but not scary for children, no blood",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42
+  },
+  {
+   "id": "monster-skelett",
+   "art": "monster",
+   "figuren": [],
+   "szene": "a clean old skeleton warrior with a dented round shield and a notched sword, faint blue glow in its eye sockets, full body, standing, front view, centered, whole figure visible with space around it, isolated on plain pure black background, dramatic rim light, exciting but not scary for children, no blood",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 11,
+   "schwelle": 28
+  },
+  {
+   "id": "monster-morvan",
+   "art": "monster",
+   "figuren": [
+    "morvan"
+   ],
+   "szene": "raising one hand with crackling purple magic, full body, standing, front view, centered, whole figure visible with space around it, isolated on plain pure black background, dramatic rim light, exciting but not scary for children, no blood",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42
+  },
+  {
+   "id": "portraet-torvik",
+   "art": "portraet",
+   "figuren": [
+    "torvik"
+   ],
+   "szene": "head and shoulders portrait, front view, looking at the viewer, plain dark grey-brown background, warm torchlight from the side",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42
+  },
+  {
+   "id": "portraet-lysa",
+   "art": "portraet",
+   "figuren": [
+    "lysa"
+   ],
+   "szene": "head and shoulders portrait, front view, looking at the viewer, plain dark grey-brown background, warm torchlight from the side",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 11
+  },
+  {
+   "id": "portraet-hagen",
+   "art": "portraet",
+   "figuren": [
+    "hagen"
+   ],
+   "szene": "head and shoulders portrait, front view, looking at the viewer, plain dark grey-brown background, warm torchlight from the side",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 11
+  },
+  {
+   "id": "portraet-mira",
+   "art": "portraet",
+   "figuren": [
+    "mira"
+   ],
+   "szene": "head and shoulders portrait, front view, looking at the viewer, plain dark grey-brown background, warm torchlight from the side",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 11
+  },
+  {
+   "id": "gebaeude-laden",
+   "art": "bild",
+   "figuren": [],
+   "szene": "interior of a cosy medieval blacksmith shop, glowing forge, anvil, swords and shields hanging on the walls, wooden counter, no people",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 11
+  },
+  {
+   "id": "gebaeude-tempel",
+   "art": "bild",
+   "figuren": [],
+   "szene": "interior of a quiet stone temple with tall pillars, a golden sun disc above a simple altar, candles, warm light through high windows, no people",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42
+  },
+  {
+   "id": "gebaeude-gasthaus",
+   "art": "bild",
+   "figuren": [],
+   "szene": "interior of a warm medieval tavern with wooden tables, a crackling fireplace, barrels and hanging lanterns, no people",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42
+  },
+  {
+   "id": "titel",
+   "art": "bild",
+   "figuren": [
+    "torvik",
+    "lysa",
+    "hagen",
+    "mira"
+   ],
+   "szene": "the four heroes standing side by side seen from behind slightly turned, in front of a dark stone dungeon entrance in a hillside, torchlight, mysterious blue glow from inside, night",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42
+  },
+  {
+   "id": "intro-1",
+   "art": "bild",
+   "figuren": [],
+   "szene": "a small medieval town with half-timbered houses and a stone church tower at dusk, warm lit windows, a glowing golden crystal on top of the tower lighting the town, hills around",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 11
+  },
+  {
+   "id": "intro-2",
+   "art": "bild",
+   "figuren": [
+    "morvan"
+   ],
+   "szene": "at night on top of a town tower, stealing a big glowing golden sun crystal, holding it in both hands, dark shadows swirling, town below in darkness",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42
+  },
+  {
+   "id": "intro-3",
+   "art": "bild",
+   "figuren": [
+    "torvik",
+    "lysa",
+    "hagen",
+    "mira"
+   ],
+   "szene": "gathered in a lantern-lit town square at night together with a grey-haired woman mayor in a dark red coat who points towards an old cellar, worried townsfolk in the background",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 11
+  },
+  {
+   "id": "intro-4",
+   "art": "bild",
+   "figuren": [],
+   "szene": "a steep narrow stone staircase leading down into darkness of a deep cellar, a single torch on the wall, faint blue glow far below, no people",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 11
+  },
+  {
+   "id": "ende",
+   "art": "bild",
+   "figuren": [
+    "torvik",
+    "lysa",
+    "hagen",
+    "mira"
+   ],
+   "szene": "standing on a hill cheering at sunrise, a huge glowing golden sun crystal shining again on top of the town tower below them, warm golden light over the half-timbered town",
+   "seeds": [
+    11,
+    42,
+    7
+   ],
+   "gewaehlt": null
+  }
+ ]
+}

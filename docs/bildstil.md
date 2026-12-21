@@ -1,0 +1,66 @@
+# Bildstil — Finns Magic
+
+Stil steht fest: „Concept-Art, dunkel“ – Fantasy-Concept-Art, Matte Painting, Volumenlicht, tiefe Schatten, realistische Proportionen. Keine separate Stilprobe.
+
+## Quelle der Prompts
+
+`docs/bilder.json` ist die einzige Quelle (V24):
+
+- `stil` – steht wortgleich am Anfang jedes Prompts (V23).
+- `figuren` – fester Steckbrief je Figur (Torvik, Lysa, Hagen, Mira, Morvan).
+- `bilder[]` – `id`, `art` (`textur` | `monster` | `portraet` | `bild`), `figuren`, `szene`, `seeds`, `gewaehlt`.
+
+Prompt = `<stil>. <steckbrief 1>, <steckbrief 2>, …, <szene>`
+
+Größen (Vielfache von 64): Textur 768×768, Monster 768×1024, Porträt & Bild 1216×768.
+Modell `mflux-community/flux-1-schnell-mflux-q8`, `--base-model schnell --steps 4`, ≈ 50 s/Bild.
+
+## Ablauf
+
+```sh
+nohup python3 scripts/bilder.py alle > bilder-roh/gen.log 2>&1 &   # Stapel im Hintergrund, danach Kontaktbögen
+python3 scripts/bilder.py gen monster-ratte                        # einzelnes Motiv (z. B. nach 3. Seed)
+python3 scripts/bilder.py sheet monster                            # bilder-roh/_sheet-<art>.jpg
+# jeden Kandidaten ansehen, besseren Seed bei "gewaehlt" eintragen
+python3 scripts/bilder.py export
+```
+
+Export: `bild`/`portraet` → `public/img/<id>.webp` (≤ 300 KB), `titel` zusätzlich → App-Icons in `public/icons/` (Mitte-Ausschnitt);
+`textur` (`textur-<satz>-<teil>`) → `assets-quelle/texturen/<satz>/<teil>.png` → weiter mit `scripts/waende.py` (Slice Ansicht);
+`monster` (`monster-<name>`) → `scripts/freistellen.py` → `public/monster/<name>.webp`.
+
+Nie zwei mflux-Prozesse gleichzeitig (eine GPU): `gen` hält eine Sperre `bilder-roh/.gpu.lock`.
+
+## Seeds
+
+2 Seeds je Motiv. Nur bei Fehlbild in beiden einen 3. Seed ergänzen, nie mehr (V34).
+
+## Prüfung vor `gewaehlt` (V23)
+
+- keine Schrift, keine Ziffern (Schilder, Bücher, Ränder genau ansehen)
+- keine Kulleraugen, kein Chibi/Anime
+- kein Gore, keine Horror-Fratzen; Blut höchstens angedeutet
+- Figur passt zum Steckbrief
+- Textur wirklich frontal & flächig, ohne Figuren
+
+## Formulierungsregeln
+
+FLUX schnell ignoriert Negativ-Prompts weitgehend → Gewünschtes positiv beschreiben (Lichtstimmung, Material, Blickrichtung).
+Nie die Wörter „graphic novel“, „watercolor“, „gouache“, „storybook“ (→ Anime-Augen).
+Schrift-Auslöser (sign, notice board, book page, letters) vermeiden oder als „plain“/„blank“ beschreiben.
+
+## Steckbrief-Regel
+
+Jede wiederkehrende Figur nur über `figuren.<name>` einbinden, nie in der Szene neu beschreiben.
+Jeder Steckbrief enthält `realistic proportions, natural-sized eyes`. Passt die Figur nicht, Seed wechseln – nicht den Steckbrief.
+
+## Texturen
+
+Szene beginnt mit „seamless texture, flat frontal orthographic view, even lighting“, ohne Figuren. Je Satz (`stadt`, `stein`, `kristall`) `wand`, `tuer`, `boden`, `decke` (Stadt: `decke` = Himmel). Fugen zwischen Nachbarwänden sind ok.
+
+## Monster & Freistellung
+
+Ganze Figur frontal, „isolated on plain pure black background“, spannend, nicht verstörend.
+`scripts/freistellen.py`: `rembg`, falls installiert, sonst Helligkeitsschlüssel – nur der mit dem Bildrand verbundene schwarze Grund wird transparent, weiche Kante, Säume entfärbt, ~600 px hoch.
+Schwelle Standard 12 (Helligkeit 0–255); Motive mit Bodenschatten, aber hellem Körper bekommen `"schwelle": 28` in `bilder.json` (dunkle Monster wie Spinne, Golem, Morvan bleiben bei 12, sonst werden sie löchrig).
+Ergebnis vor dunkelgrauem Grund prüfen: `bilder-roh/_pruef-<name>.jpg`. Varianten (z. B. Pestratte) per Laufzeit-Tönung, kein eigenes Motiv.

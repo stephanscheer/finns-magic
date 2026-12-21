@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""Monster vom schwarzen Hintergrund freistellen.
+
+  python3 scripts/freistellen.py <quelle.png>=<name>[:schwelle] ...   → public/monster/<name>.webp (Alpha, ~600 px hoch, ≤ 300 KB)
+  python3 scripts/freistellen.py --pruefen <name> ...      → bilder-roh/_pruef-<name>.jpg (vor dunkelgrauem Grund)
+
+Verfahren: rembg, falls installiert; sonst Helligkeitsschlüssel mit weicher Kante.
+Nur Hintergrund, der mit dem Bildrand verbunden ist, wird transparent – dunkle Stellen
+im Monster (Augen, Schatten) bleiben. Danach Rand-Säuberung (dunkle Farbsäume entfärben).
+"""
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+ROOT = Path(__file__).resolve().parent.parent
+ZIEL = ROOT / "public" / "monster"
+ROH = ROOT / "bilder-roh"
+HOEHE = 600
+MAX_BYTES = 300_000
+SCHWARZ = 12  # Standard-Schwelle: darunter Hintergrund (je Motiv änderbar, `schwelle` in bilder.json)
+VOLL_ABSTAND = 45  # ab Schwelle + Abstand ganz deckend
+SAUM = 7  # Breite (px) der weichen Kante am Hintergrund
+
+
+def maske_schluessel(rgb: np.ndarray, schwelle: int) -> np.ndarray:
+    hell = rgb.max(axis=2).astype(np.float32)
+    # Hintergrund = fast schwarze Fläche, die mit dem Rand zusammenhängt
+    flaeche = Image.fromarray(np.where(hell < schwelle, 0, 255).astype(np.uint8)).copy()
+    hoehe, breite = hell.shape
+    fuellen = ImageDraw.floodfill
+    for x in range(breite):
+        for y in (0, hoehe - 1):
+            if flaeche.getpixel((x, y)) == 0:
+                fuellen(flaeche, (x, y), 128)
+    for y in range(hoehe):
+        for x in (0, breite - 1):
+            if flaeche.getpixel((x, y)) == 0:
+                fuellen(flaeche, (x, y), 128)
+    hintergrund = np.asarray(flaeche) == 128
+    # Weiche Kante nur im schmalen Saum neben dem Hintergrund; dunkle Stellen im Inneren bleiben deckend
+    hg = Image.fromarray((hintergrund * 255).astype(np.uint8))
+    saum = np.asarray(hg.filter(ImageFilter.MaxFilter(SAUM))) > 0
+    weich = np.clip((hell - schwelle) / VOLL_ABSTAND, 0, 1)
+    return np.where(hintergrund, 0.0, np.where(saum, weich, 1.0))
+
+
+def maske(bild: Image.Image, schwelle: int) -> np.ndarray:
+    try:
+        from rembg import remove  # nur wenn bereits installiert
+    except ImportError:
+        return maske_schluessel(np.asarray(bild), schwelle)
+    return np.asarray(remove(bild).getchannel("A"), dtype=np.float32) / 255
+
+
+def freistellen(quelle: Path, name: str, schwelle: int = SCHWARZ) -> Path:
+    bild = Image.open(quelle).convert("RGB")
+    alpha = maske(bild, schwelle)
+    a = Image.fromarray((alpha * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))
+    alpha = np.asarray(a, dtype=np.float32) / 255
+    rgb = np.asarray(bild, dtype=np.float32)
+    # Rand-Säuberung: halbtransparente Pixel enthalten Schwarz – herausrechnen (un-premultiply)
+    rgb = np.where(alpha[..., None] > 0.02, np.clip(rgb / np.maximum(alpha[..., None], 0.35), 0, 255), 0)
+    rgba = np.dstack([rgb, alpha * 255]).astype(np.uint8)
+    frei = Image.fromarray(rgba)
+    frei = frei.crop(frei.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox())
+    frei = frei.resize((round(frei.width * HOEHE / frei.height), HOEHE), Image.LANCZOS)
+    ZIEL.mkdir(parents=True, exist_ok=True)
+    ziel = ZIEL / f"{name}.webp"
+    for q in (85, 78, 70, 60, 50):
+        frei.save(ziel, "WEBP", quality=q, method=6)
+        if ziel.stat().st_size <= MAX_BYTES:
+            print(f"freigestellt {name} ({ziel.stat().st_size // 1000} KB)", flush=True)
+            return ziel
+    sys.exit(f"{ziel.name} bleibt über {MAX_BYTES} Bytes")
+
+
+def pruefen(name: str) -> None:
+    frei = Image.open(ZIEL / f"{name}.webp").convert("RGBA")
+    grund = Image.new("RGBA", (frei.width + 40, frei.height + 40), (60, 60, 64, 255))
+    grund.alpha_composite(frei, (20, 20))
+    grund.convert("RGB").save(ROH / f"_pruef-{name}.jpg", quality=85)
+
+
+if __name__ == "__main__":
+    args = sys.argv[1:]
+    if not args:
+        print(__doc__)
+    elif args[0] == "--pruefen":
+        for n in args[1:]:
+            pruefen(n)
+    else:
+        for paar in args:
+            quelle, name = paar.split("=")
+            name, _, schwelle = name.partition(":")
+            freistellen(Path(quelle), name, int(schwelle or SCHWARZ))
+            pruefen(name)
