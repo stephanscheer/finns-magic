@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { Spielstand } from "../../src/typen";
 import { neuesSpiel, setzeFlag } from "../../src/engine/spiel";
 import { bewege, schrittZurueck } from "../../src/engine/welt/bewegung";
-import { untersuche } from "../../src/engine/welt/ereignisse";
+import { personDa, tippeObjekt, untersuche } from "../../src/engine/welt/ereignisse";
 import { kantenFlag } from "../../src/engine/welt/karte";
 
 // vi.mock wird vor die Imports gehoben; Fixtures daher im Factory per import() (statisch ginge erst danach)
@@ -166,6 +166,90 @@ describe("Ereignis-Auslösung", () => {
     let kaempfe = 0;
     for (let i = 0; i < 200; i++) if (bewege(d, i % 2 ? "zurueck" : "vor").folgen.some((f) => f.art === "kampf")) kaempfe++;
     expect(kaempfe).toBeGreaterThan(0);
+  });
+});
+
+describe("Lesetexte nur beim ersten Betreten (V47)", () => {
+  const texte = (r: { folgen: { art: string }[] }) => r.folgen.filter((f) => f.art === "text");
+
+  it("Gespräch: 1. Mal Text + Effekt, danach still; ✋ zeigt den Text erneut ohne Effekt", () => {
+    const s = spiel(1, 0, "W", "testlesen");
+    const gold = s.gold;
+    expect(bewege(s, "vor").folgen).toEqual([{ art: "text", text: ["Ole sagt:", "Hier geht es in den Keller."] }]);
+    expect(s.gold).toBe(gold + 5);
+    bewege(s, "zurueck");
+    expect(texte(bewege(s, "vor"))).toEqual([]);
+    expect(untersuche(s).folgen).toEqual([{ art: "text", text: ["Ole sagt:", "Hier geht es in den Keller."] }]);
+    expect(s.gold).toBe(gold + 5);
+  });
+
+  it("Person direkt davor: ✋ heißt Ansprechen und zeigt ihren Text", () => {
+    const s = spiel(1, 0, "W", "testlesen");
+    expect(personDa(s)).toBe(true);
+    expect(untersuche(s).folgen).toContainEqual({ art: "text", text: ["Ole sagt:", "Hier geht es in den Keller."] });
+    s.pos.blick = "O";
+    expect(personDa(s)).toBe(false);
+  });
+
+  it("Inschrift & Text: 2. Betreten zeigt nichts, ✋ auf der Zelle zeigt beide", () => {
+    const s = spiel(2, 0, "O", "testlesen");
+    expect(texte(bewege(s, "vor"))).toHaveLength(2);
+    bewege(s, "zurueck");
+    expect(texte(bewege(s, "vor"))).toEqual([]);
+    s.pos.blick = "S";
+    expect(texte(untersuche(s))).toEqual([
+      { art: "text", text: ["Alte Schrift."] },
+      { art: "text", text: ["Es riecht nach Staub."] },
+    ]);
+  });
+
+  it("Brunnen über ✋: Text nur beim 1. Mal, danach kurze Bonus-Meldung", () => {
+    const s = spiel(1, 0, "O", "testlesen");
+    bewege(s, "vor");
+    expect(texte(untersuche(s))).toHaveLength(1);
+    s.gruppe[0]!.boni = [];
+    const r = untersuche(s);
+    expect(texte(r)).toEqual([]);
+    expect(r.meldungen.map((m) => m.text)).toContain("Kraft +2 für eine Weile.");
+    expect(s.gruppe[0]!.boni).toEqual([{ wert: "kraft", bonus: 2, schritte: 9 }]);
+  });
+});
+
+describe("Truhe & Brunnen erst auf ✋ / Antippen (V48)", () => {
+  it("Betreten der Truhen-Zelle öffnet nichts, nur Hinweis; ✋ öffnet die Truhe", () => {
+    const s = spiel(0, 1, "N", "testsicht");
+    const r = bewege(s, "vor");
+    expect(r.folgen).toEqual([]);
+    expect(r.meldungen.map((m) => m.text)).toContain("Eine Truhe. Tippe ✋.");
+    expect(untersuche(s).folgen).toEqual([{ art: "truhe", zelle: "0,0", index: 0 }]);
+  });
+
+  it("Betreten des Brunnens gibt keinen Bonus; erst ✋", () => {
+    const s = spiel(1, 0, "O", "testlesen");
+    const r = bewege(s, "vor");
+    expect(r.folgen).toEqual([]);
+    expect(r.meldungen.map((m) => m.text)).toContain("Ein Brunnen. Tippe ✋.");
+    expect(s.gruppe.every((h) => h.boni.length === 0)).toBe(true);
+    untersuche(s);
+    expect(s.gruppe[0]!.boni).toEqual([{ wert: "kraft", bonus: 2, schritte: 9 }]);
+  });
+
+  it("Antippen: eigene Zelle wie ✋, Objekt weiter weg → „Geht näher heran.“, Person davor → Gespräch", () => {
+    const s = spiel(0, 0, "N", "testsicht");
+    expect(tippeObjekt(s, 0, 0, "truhe").folgen).toEqual([{ art: "truhe", zelle: "0,0", index: 0 }]);
+    const fern = spiel(0, 2, "N", "testsicht");
+    expect(tippeObjekt(fern, 2, 0, "truhe")).toEqual({ meldungen: [{ text: "Geht näher heran." }], folgen: [] });
+    const g = spiel(1, 0, "W", "testlesen");
+    expect(tippeObjekt(g, 1, 0, "person").folgen).toEqual([{ art: "text", text: ["Ole sagt:", "Hier geht es in den Keller."] }]);
+  });
+
+  it("Person davor antippen zeigt ihr Gespräch, auch wenn auf der eigenen Zelle ein Brunnen steht", () => {
+    const s = spiel(1, 0, "W", "testplatz"); // auf dem Brunnen, Ida direkt davor
+    expect(tippeObjekt(s, 1, 0, "person")).toEqual({ meldungen: [], folgen: [{ art: "text", text: ["Ida sagt:", "Schön hier."] }] });
+    expect(s.gruppe.every((h) => h.boni.length === 0)).toBe(true);
+    // ✋ auf der eigenen Zelle: Brunnen hat Vorrang (V48) → Knopf heißt nicht „Ansprechen“
+    expect(personDa(s)).toBe(false);
+    expect(untersuche(s).folgen[0]).toMatchObject({ art: "text", text: ["Frisches Wasser.", "Kraft +1 für eine Weile."] });
   });
 });
 

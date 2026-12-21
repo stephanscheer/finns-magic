@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { ZAUBER } from "../../src/daten/zauber";
-import { gegenstandWerte, RUCKSACK_PLAETZE } from "../../src/engine/gegenstaende";
+import { gegenstandWerte, passtZu, RUCKSACK_PLAETZE, seltenheitVon } from "../../src/engine/gegenstaende";
 import {
-  gildeBeitreten, kaufen, kaufeProviant, kaufeZauber, schmiedeSortiment, spenden, tempelWiederbeleben, trainiere, verkaufen,
+  betreteSchmiede, gildeBeitreten, kaufen, kaufeProviant, kaufeWare, kaufeZauber, schmiedeTraenke, spenden, tempelWiederbeleben,
+  trainiere, verkaufen, wuerfleSchmiede,
 } from "../../src/engine/stadt";
 import { epFuerStufe, maxLp, trainingsKosten } from "../../src/regeln/formeln";
 import { HAGEN, MIRA, stand, TORVIK } from "./hilfe";
@@ -35,28 +36,48 @@ describe("Trainingshalle (V19)", () => {
 });
 
 describe("Schmiede (V20)", () => {
-  it("Kaufen & Verkaufen: Verkauf bringt weniger als der Kauf kostet", () => {
+  it("Kauf entfernt genau das Stück, Verkauf bringt es zurück ins Sortiment (weniger Gold als der Kauf)", () => {
     const s = stand();
-    const ware = schmiedeSortiment(s).find((g) => g.def === "kurzschwert")!;
-    const preis = gegenstandWerte(ware).preis;
-    expect(kaufen(s, ware).ok).toBe(true);
+    betreteSchmiede(s);
+    const vorher = structuredClone(s.schmiede!.waren);
+    const stueck = vorher[2]!;
+    const preis = gegenstandWerte(stueck).preis;
+    expect(kaufeWare(s, 2).ok).toBe(true);
     expect(s.gold).toBe(1000 - preis);
-    expect(s.rucksack).toEqual([{ def: "kurzschwert" }]);
+    expect(s.rucksack).toEqual([stueck]);
+    expect(s.schmiede!.waren).toEqual([...vorher.slice(0, 2), ...vorher.slice(3)]);
     expect(verkaufen(s, 0).ok).toBe(true);
     expect(s.gold).toBeLessThan(1000);
     expect(s.rucksack).toEqual([]);
+    expect(s.schmiede!.waren).toHaveLength(vorher.length);
+    expect(s.schmiede!.waren).toContainEqual(stueck);
+  });
+
+  it("Tränke sind unbegrenzt und landen nicht im Sortiment", () => {
+    const s = stand();
+    betreteSchmiede(s);
+    const waren = structuredClone(s.schmiede!.waren);
+    const trank = schmiedeTraenke(s).find((g) => g.def === "heiltrank")!;
+    expect(kaufen(s, trank).ok).toBe(true);
+    expect(kaufen(s, trank).ok).toBe(true);
+    expect(verkaufen(s, 0).ok).toBe(true);
+    expect(s.schmiede!.waren).toEqual(waren);
+    expect(schmiedeTraenke(s)).toContainEqual({ def: "heiltrank" });
   });
 
   it("voller Rucksack oder zu wenig Gold → kein Kauf, Gold bleibt", () => {
     const s = stand();
+    betreteSchmiede(s);
+    const anzahl = s.schmiede!.waren.length;
     for (let i = 0; i < RUCKSACK_PLAETZE; i++) s.rucksack.push({ def: "heiltrank" });
-    expect(kaufen(s, { def: "keule" }).ok).toBe(false);
+    expect(kaufeWare(s, 0).ok).toBe(false);
     expect(s.gold).toBe(1000);
     expect(s.rucksack).toHaveLength(RUCKSACK_PLAETZE);
     s.rucksack.pop();
-    s.gold = 3;
-    expect(kaufen(s, { def: "keule" }).ok).toBe(false);
-    expect(s.gold).toBe(3);
+    s.gold = 0;
+    expect(kaufeWare(s, 0).ok).toBe(false);
+    expect(s.gold).toBe(0);
+    expect(s.schmiede!.waren).toHaveLength(anzahl);
   });
 
   it("Schlüssel sind unverkäuflich", () => {
@@ -65,9 +86,54 @@ describe("Schmiede (V20)", () => {
     expect(verkaufen(s, 0).ok).toBe(false);
     expect(s.rucksack).toHaveLength(1);
   });
+});
 
-  it("Sortiment am Anfang nur Seltenheit 1", () => {
-    for (const g of schmiedeSortiment(stand())) expect(gegenstandWerte(g).def.seltenheit).toBe(1);
+describe("Schmiede-Sortiment (V49)", () => {
+  it("8–12 Stücke, am Anfang nur Seltenheit 1, für jeden Helden mindestens ein passendes", () => {
+    for (let seed = 1; seed <= 30; seed++) {
+      const s = stand(seed);
+      betreteSchmiede(s);
+      const waren = s.schmiede!.waren;
+      expect(waren.length).toBeGreaterThanOrEqual(8);
+      expect(waren.length).toBeLessThanOrEqual(12);
+      for (const g of waren) expect(seltenheitVon(g), JSON.stringify(g)).toBe(1);
+      for (const h of s.gruppe) expect(waren.some((g) => passtZu(h, g).ok), `${seed} ${h.name}`).toBe(true);
+    }
+  });
+
+  it("Seltenheit ≤ tiefste besuchte Ebene + 1", () => {
+    const s = stand(5);
+    s.gesehen = { e2: "1" };
+    for (let i = 0; i < 20; i++) {
+      wuerfleSchmiede(s);
+      for (const g of s.schmiede!.waren) expect(seltenheitVon(g)).toBeLessThanOrEqual(3);
+    }
+  });
+
+  it("gleiches Sortiment bis 3 Kämpfe vorbei sind, dann Nachschub", () => {
+    const s = stand(11);
+    expect(betreteSchmiede(s)).toBe(false);
+    const erst = structuredClone(s.schmiede);
+    s.statistik.kaempfe += 2;
+    expect(betreteSchmiede(s)).toBe(false);
+    expect(s.schmiede).toEqual(erst);
+    // Reload: Spielstand als JSON → gleiches Sortiment
+    const geladen = JSON.parse(JSON.stringify(s)) as typeof s;
+    expect(betreteSchmiede(geladen)).toBe(false);
+    expect(geladen.schmiede).toEqual(erst);
+    s.statistik.kaempfe += 1;
+    expect(betreteSchmiede(s)).toBe(true);
+    expect(s.schmiede!.kaempfeBeiNachschub).toBe(s.statistik.kaempfe);
+    expect(s.schmiede!.waren).not.toEqual(erst!.waren);
+  });
+
+  it("Determinismus: gleicher Seed → gleiches Sortiment", () => {
+    const a = stand(42);
+    const b = stand(42);
+    betreteSchmiede(a);
+    betreteSchmiede(b);
+    expect(a.schmiede).toEqual(b.schmiede);
+    expect(a.rng).toBe(b.rng);
   });
 });
 

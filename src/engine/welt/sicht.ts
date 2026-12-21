@@ -1,5 +1,7 @@
-import type { Karte, SichtWand, SichtZelle, Sichtfeld, Spielstand, WandArt } from "../../typen";
-import { istBegehbar, kanteAktuell, linksVon, rechtsVon, schritt } from "./karte";
+import type { Karte, Richtung, SichtObjekt, SichtWand, SichtZelle, Sichtfeld, Spielstand, WandArt, WandDeko } from "../../typen";
+import { KARTEN } from "../../welt/index";
+import { erfuellt } from "./bedingung";
+import { ereignisseBei, istBegehbar, kanteAktuell, linksVon, rechtsVon, schritt } from "./karte";
 
 /** Wie die Ansicht eine Kante zeichnet: verschlossene Tür sieht aus wie Tür, ungefundene Geheimtür wie Wand. */
 const SICHT: Record<WandArt, SichtWand> = {
@@ -25,6 +27,54 @@ function zelleRelativ(s: Spielstand, tiefe: number, versatz: number): { x: numbe
   return p;
 }
 
+/** Höchstens ein Objekt je Zelle; kleinere Zahl gewinnt (V46). */
+const OBJEKT_RANG: Record<SichtObjekt, number> = {
+  truhe: 0,
+  "truhe-offen": 0,
+  person: 1,
+  sockel: 2,
+  brunnen: 3,
+  "treppe-ab": 4,
+  "treppe-auf": 4,
+  teleport: 5,
+};
+
+/** Sichtbares Objekt einer Zelle (nur Ereignisse mit erfüllter `wenn`-Bedingung, Zustand aus Flags). */
+function objektBei(s: Spielstand, k: Karte, x: number, y: number): SichtObjekt | undefined {
+  let best: SichtObjekt | undefined;
+  for (const e of ereignisseBei(k, x, y)) {
+    if (!erfuellt(s, e.wenn)) continue;
+    let o: SichtObjekt | undefined;
+    if (e.art === "truhe") o = s.flags.includes(e.flag) ? "truhe-offen" : "truhe";
+    else if (e.art === "gespraech") o = "person";
+    else if (e.art === "ende") o = "sockel";
+    else if (e.art === "brunnen") o = "brunnen";
+    else if (e.art === "treppe") o = (KARTEN[e.ziel.karte]?.ebene ?? k.def.ebene) > k.def.ebene ? "treppe-ab" : "treppe-auf";
+    else if (e.art === "teleport") o = "teleport";
+    if (o && (!best || OBJEKT_RANG[o] < OBJEKT_RANG[best])) best = o;
+  }
+  return best;
+}
+
+/** Hebel & Inschriften an den Wänden der Zelle, relativ zum Blick (Hebel vor Inschrift an derselben Wand). */
+function dekoBei(s: Spielstand, k: Karte, x: number, y: number, blick: Richtung): SichtZelle["deko"] {
+  const seiten: [Richtung, "vorne" | "links" | "rechts"][] = [
+    [blick, "vorne"],
+    [linksVon(blick), "links"],
+    [rechtsVon(blick), "rechts"],
+  ];
+  let deko: SichtZelle["deko"];
+  for (const e of ereignisseBei(k, x, y)) {
+    if ((e.art !== "hebel" && e.art !== "inschrift") || !erfuellt(s, e.wenn)) continue;
+    const wo = seiten.find(([r]) => r === e.seite)?.[1];
+    if (!wo) continue;
+    const d: WandDeko = e.art === "inschrift" ? "inschrift" : s.flags.includes(e.flag) ? "hebel-unten" : "hebel";
+    deko ??= {};
+    if (deko[wo] === undefined || d !== "inschrift") deko[wo] = d;
+  }
+  return deko;
+}
+
 /** Dunkel & kein Licht-Zauber aktiv (Zelle der Gruppe zählt). */
 export function istDunkel(s: Spielstand, k: Karte): boolean {
   return s.licht <= 0 && !!k.dunkel[s.pos.y * k.breite + s.pos.x];
@@ -42,12 +92,17 @@ export function sichtfeld(s: Spielstand, k: Karte): Sichtfeld {
         reihe.push({ begehbar: false, vorne: "wand", links: "wand", rechts: "wand" });
         continue;
       }
-      reihe.push({
+      const zelle: SichtZelle = {
         begehbar: true,
         vorne: SICHT[kanteAktuell(s, k, x, y, blick)],
         links: SICHT[kanteAktuell(s, k, x, y, linksVon(blick))],
         rechts: SICHT[kanteAktuell(s, k, x, y, rechtsVon(blick))],
-      });
+      };
+      const objekt = objektBei(s, k, x, y);
+      if (objekt) zelle.objekt = objekt;
+      const deko = dekoBei(s, k, x, y, blick);
+      if (deko) zelle.deko = deko;
+      reihe.push(zelle);
     }
     zellen.push(reihe);
   }
@@ -66,24 +121,25 @@ export function istGesehen(s: Spielstand, k: Karte, x: number, y: number): boole
 }
 
 /**
- * Automap: alle Zellen im Sichtfeld mit freier Sichtlinie als gesehen markieren (V10).
+ * Zellen im Sichtfeld mit freier Sichtlinie (Automap V10, Objekt antippen V48): `t` Tiefe, `v` Spalte −2..+2.
  * Sichtlinie = von der Gruppe aus nur vorwärts oder seitlich nach außen durch offene Kanten
  * (Wände, geschlossene Türen, Tore und Geheimtüren verdecken), Tiefe 0–3, dunkel nur Tiefe 0–1.
  * Sichtkegel: Spalte |v| ≤ Tiefe + 1 (neben der Gruppe nur die direkten Nachbarn), höchstens ±2.
  */
-export function markiereGesehen(s: Spielstand, k: Karte): void {
+export function sichtbareZellen(s: Spielstand, k: Karte): { x: number; y: number; t: number; v: number }[] {
   const blick = s.pos.blick;
   const links = linksVon(blick);
   const rechts = rechtsVon(blick);
   const maxTiefe = istDunkel(s, k) ? DUNKEL_TIEFE : MAX_TIEFE;
   const offen: { x: number; y: number; t: number; v: number }[] = [{ x: s.pos.x, y: s.pos.y, t: 0, v: 0 }];
   const besucht = new Set<string>();
+  const aus: { x: number; y: number; t: number; v: number }[] = [];
   while (offen.length) {
     const c = offen.pop()!;
     const schl = `${c.t},${c.v}`;
     if (besucht.has(schl)) continue;
     besucht.add(schl);
-    markiere(s, k, c.x, c.y);
+    aus.push(c);
     const weiter = (r: typeof blick, t: number, v: number) => {
       const n = schritt(c.x, c.y, r);
       if (kanteAktuell(s, k, c.x, c.y, r) === "offen" && istBegehbar(k, n.x, n.y)) offen.push({ ...n, t, v });
@@ -93,4 +149,10 @@ export function markiereGesehen(s: Spielstand, k: Karte): void {
     if (c.v <= 0 && c.v > -breite) weiter(links, c.t, c.v - 1);
     if (c.v >= 0 && c.v < breite) weiter(rechts, c.t, c.v + 1);
   }
+  return aus;
+}
+
+/** Automap: alle Zellen mit freier Sichtlinie als gesehen markieren (V10). */
+export function markiereGesehen(s: Spielstand, k: Karte): void {
+  for (const c of sichtbareZellen(s, k)) markiere(s, k, c.x, c.y);
 }

@@ -1,11 +1,12 @@
 import type { Folge, KampfStart, Meldung, Richtung } from "../../typen";
 import type { App } from "../app";
+import { objektRechteck } from "../../ansicht/renderer";
 import { erzeugeSichtfenster } from "../../ansicht/sichtfenster";
 import { aktuelleKarte, gruppeBesiegt, gruppeImTempel } from "../../engine/spiel";
 import { bewege, schrittZurueck, type Bewegung, type LetzterSchritt, type Schrittergebnis } from "../../engine/welt/bewegung";
-import { hinweisVorne, raetselGeloest, raste, RAST_PROVIANT, untersuche } from "../../engine/welt/ereignisse";
+import { hinweisVorne, personDa, raetselGeloest, raste, RAST_PROVIANT, tippeObjekt, untersuche } from "../../engine/welt/ereignisse";
 import { pruefeFalle, schlossLage, versuche, type Verschluss } from "../../engine/welt/schloss";
-import { markiereGesehen, sichtfeld } from "../../engine/welt/sicht";
+import { markiereGesehen, sichtbareZellen, sichtfeld } from "../../engine/welt/sicht";
 import { ton } from "../../ton/ton";
 import { zeigeEnde } from "../ende/ende";
 import { zeigeFund } from "../fund/fund";
@@ -241,8 +242,11 @@ export function zeigeErkundung(app: App): void {
     };
     const aktionen = document.createElement("div");
     aktionen.className = "erk-aktionen";
+    // V47: steht eine Person auf/vor der Zelle, heißt ✋ „Ansprechen“
+    const untersuchenKnopf = aktionKnopf("✋", "Untersuchen", "␣", () => untersuchen());
+    const untersuchenWort = untersuchenKnopf.querySelector<HTMLElement>(".wort")!;
     aktionen.append(
-      aktionKnopf("✋", "Untersuchen", "␣", () => untersuchen()),
+      untersuchenKnopf,
       aktionKnopf("🗺️", "Karte", "M", () => karteZeigen()),
       aktionKnopf("✨", "Zaubern", "C", () => zaubern()),
       aktionKnopf("⛺", "Rast", "R", () => rastFragen()),
@@ -279,6 +283,9 @@ export function zeigeErkundung(app: App): void {
         `<span title="Gold">💰 ${s.gold}</span><span title="Edelsteine">💎 ${s.edelsteine}</span>` +
         `<span title="Proviant">🍞 ${s.proviant}</span>${s.licht > 0 ? `<span title="Licht">☀ ${s.licht}</span>` : ""}`;
       portraets.aktualisiere();
+      const wort = personDa(s) ? "Ansprechen" : "Untersuchen";
+      untersuchenWort.textContent = wort;
+      untersuchenKnopf.setAttribute("aria-label", wort);
       const mini = karteSvg(s, k, MINI_UMKREIS);
       miniSteuer.innerHTML = mini;
       miniSicht.innerHTML = mini;
@@ -389,6 +396,24 @@ export function zeigeErkundung(app: App): void {
     const untersuchen = () => {
       if (!gesperrt()) verarbeite(untersuche(s));
     };
+    /** V48: Objekt im Sichtfenster antippen – nahe Objekte zuerst (sie verdecken ferne). */
+    sf.el.addEventListener("click", (ev) => {
+      if (gesperrt() || (ev.target as Element).closest(".erk-mini")) return;
+      const p = sf.zuCanvas(ev.clientX, ev.clientY);
+      const k = aktuelleKarte(s);
+      const sicht = sichtfeld(s, k);
+      // nur Objekte mit freier Sichtlinie (hinter Wänden verdeckte zählen nicht), nahe zuerst
+      const sichtbar = sichtbareZellen(s, k).sort((a, b) => a.t - b.t);
+      for (const { t, v } of sichtbar) {
+        const objekt = sicht.zellen[t]![v + 2]!.objekt;
+        if (!objekt) continue;
+        const r = objektRechteck(t, v, objekt);
+        if (p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h) {
+          verarbeite(tippeObjekt(s, t, v, objekt));
+          return;
+        }
+      }
+    });
     const karteZeigen = () => {
       if (!gesperrt()) extern((fertig) => zeigeAutomap(app, fertig));
     };

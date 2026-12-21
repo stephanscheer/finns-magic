@@ -62,5 +62,65 @@ export const TEST_DUNKEL: KarteDef = {
   ereignisse: {},
 };
 
-export const KARTEN_TEST: Record<string, KarteDef> = { test: TEST, test2: TEST2, teststadt: TEST_STADT, testdunkel: TEST_DUNKEL };
+/** Offener Raum 3×3 mit Objekten & Wand-Deko (Sichtfeld-Tests) */
+export const TEST_SICHT: KarteDef = {
+  id: "testsicht",
+  name: "Schauraum",
+  satz: "stein",
+  ebene: 1,
+  raster: ["+-+-+-+", "|t . h|", "+ + + +", "|. m .|", "+ + + +", "|p . u|", "+-+-+-+"],
+  ereignisse: {
+    t: [{ art: "truhe", inhalt: [], flag: "truhe-t" }],
+    h: [
+      { art: "inschrift", seite: "O", text: ["Hallo."] },
+      { art: "hebel", seite: "N", flag: "hebel-h", schaltet: [] },
+    ],
+    m: [
+      { art: "treppe", ziel: { karte: "test2", x: 0, y: 0, blick: "S" } },
+      { art: "brunnen", wert: "kraft", bonus: 1, schritte: 5, text: ["Kühl."] },
+    ],
+    p: [{ art: "gespraech", npc: "Ida", text: ["Hallo."], wenn: { flag: "da" } }],
+    u: [{ art: "treppe", ziel: { karte: "teststadt", x: 0, y: 0, blick: "O" } }],
+  },
+};
+
+/** Gang 4×1 mit Lesetexten (V47): Person, leer, Brunnen, Inschrift + Text */
+export const TEST_LESEN: KarteDef = {
+  id: "testlesen",
+  name: "Lesegang",
+  satz: "stadt",
+  ebene: 0,
+  raster: ["+-+-+-+-+", "|g . b i|", "+-+-+-+-+"],
+  ereignisse: {
+    g: [{ art: "gespraech", npc: "Ole", text: ["Hier geht es in den Keller."], effekte: [{ gold: 5 }] }],
+    b: [{ art: "brunnen", wert: "kraft", bonus: 2, schritte: 9, text: ["Das Wasser ist kühl."] }],
+    i: [
+      { art: "inschrift", seite: "N", text: ["Alte Schrift."] },
+      { art: "text", text: ["Es riecht nach Staub."] },
+    ],
+  },
+};
+
+/** Platz 2×1: Person neben Brunnen (V48 Vorrang beim Antippen) */
+export const TEST_PLATZ: KarteDef = {
+  id: "testplatz",
+  name: "Platz",
+  satz: "stadt",
+  ebene: 0,
+  raster: ["+-+-+", "|p b|", "+-+-+"],
+  ereignisse: {
+    p: [{ art: "gespraech", npc: "Ida", text: ["Schön hier."] }],
+    b: [{ art: "brunnen", wert: "kraft", bonus: 1, schritte: 5, text: ["Frisches Wasser."] }],
+  },
+};
+
+export const KARTEN_TEST: Record<string, KarteDef> = {
+  testplatz: TEST_PLATZ,
+  testlesen: TEST_LESEN,
+  test: TEST,
+  test2: TEST2,
+  teststadt: TEST_STADT,
+  testdunkel: TEST_DUNKEL,
+  testsicht: TEST_SICHT,
+};
 export const START_TEST: Pos = { karte: "test", x: 1, y: 0, blick: "O" };

@@ -1,4 +1,5 @@
-import type { Kachelsatz, MonsterBild, SichtWand, Sichtfeld } from "../typen";
+import type { Kachelsatz, MonsterBild, SichtObjekt, SichtWand, Sichtfeld, WandDeko } from "../typen";
+import { DEKO_FORMEN, OBJEKT_FORMEN, schattieren } from "./objekte";
 import slotsJson from "./slots.json";
 import { SILHOUETTEN } from "./silhouetten";
 
@@ -23,6 +24,8 @@ export type SlotsDatei = {
   abdunklung: { a: number; b: number; exponent: number };
   /** je Satz: Nebelfarbe (Ferne), Nebel-Beginn/-Ende (Tiefe), Lichtfarbe nah */
   atmosphaere: Record<Kachelsatz, { nebel: Rgb; nebelAb: number; nebelBis: number; licht: Rgb }>;
+  /** Objekte auf dem Boden (Weltmaß); Tiefe 0 steht knapp vor der Gruppe bei z = tiefe0Z */
+  objekte: { tiefe0Z: number; formen: Record<SichtObjekt, { breite: number; hoehe: number }> };
   monster: { versatz: number; breite: number; hoehe: number };
   texturen: Record<SlotArt, string[]>;
   /** null = Slot liegt ganz außerhalb des Bildes */
@@ -35,8 +38,8 @@ export const SLOTS = slotsJson as unknown as SlotsDatei;
 /** Interne Auflösung des Sichtfensters (16:10), CSS skaliert. */
 export const BREITE = SLOTS.breite;
 export const HOEHE = SLOTS.hoehe;
-/** Obergrenze drawImage je Bild (V8) */
-export const MAX_DRAWIMAGE = 40;
+/** Obergrenze drawImage je Bild inkl. Objekte (V8) */
+export const MAX_DRAWIMAGE = 60;
 
 export type MonsterImBild = {
   bild: MonsterBild;
@@ -82,6 +85,47 @@ export function inTiefe(farbe: Rgb, z: number, satz: Kachelsatz): Rgb {
   return [0, 1, 2].map((i) => farbe[i]! * hell * (1 - f) + at.nebel[i]! * f) as Rgb;
 }
 
+/** Weltpunkt (x quer, y Höhe über Augenhöhe, z Tiefe) → Bildschirm */
+function projiziere(x: number, y: number, z: number): [number, number] {
+  const k = SLOTS.kamera;
+  return [k.mitteX + (k.brennweite * x) / z, k.mitteY - (k.brennweite * y) / z];
+}
+
+/** Tiefe der Zellmitte; Tiefe 0 (eigene Zelle) knapp vor der Gruppe */
+function objektZ(tiefe: number): number {
+  return tiefe === 0 ? SLOTS.objekte.tiefe0Z : SLOTS.kamera.z0 + tiefe - 0.5;
+}
+
+/** Ungeschnittenes Bildschirm-Rechteck eines Objekts, genau wie gezeichnet */
+function objektBox(tiefe: number, spalte: number, objekt?: SichtObjekt): Rechteck {
+  const k = SLOTS.kamera;
+  const z = objektZ(tiefe);
+  // ohne Objekt: allgemeines Antipp-Feld um die Zellmitte
+  const mass = objekt ? SLOTS.objekte.formen[objekt] : { breite: 0.7, hoehe: 0.7 };
+  if (objekt && OBJEKT_FORMEN[objekt].flach) {
+    const [x0, unten] = projiziere(spalte - mass.breite / 2, -k.halbeHoehe, z - mass.hoehe / 2);
+    const [x1] = projiziere(spalte + mass.breite / 2, -k.halbeHoehe, z - mass.hoehe / 2);
+    const [, oben] = projiziere(spalte, -k.halbeHoehe, z + mass.hoehe / 2);
+    return { x: x0, y: oben, w: x1 - x0, h: unten - oben };
+  }
+  const px = k.brennweite / z;
+  const [x, unten] = projiziere(spalte, -k.halbeHoehe, z);
+  return { x: x - (px * mass.breite) / 2, y: unten - px * mass.hoehe, w: px * mass.breite, h: px * mass.hoehe };
+}
+
+/**
+ * Bildschirm-Rechteck (Canvas-Koordinaten, aufs Bild geschnitten) eines Objekts in Zelle (tiefe 0–3, spalte −2..+2)
+ * → Objekt antippen (V48). Mit `objekt` genau die gezeichnete Fläche, sonst ein allgemeines Feld um die Zellmitte.
+ */
+export function objektRechteck(tiefe: number, spalte: number, objekt?: SichtObjekt): Rechteck {
+  const b = objektBox(tiefe, spalte, objekt);
+  const x0 = Math.max(0, b.x);
+  const y0 = Math.max(0, b.y);
+  const x1 = Math.min(BREITE, b.x + b.w);
+  const y1 = Math.min(HOEHE, b.y + b.h);
+  return { x: x0, y: y0, w: Math.max(0, x1 - x0), h: Math.max(0, y1 - y0) };
+}
+
 /** Bildschirm-Rechteck (Canvas-Koordinaten) eines Monsters → Ziel antippen, Effekte. */
 export function monsterRechteck(entfernung: 1 | 2 | 3, spalte: -1 | 0 | 1): Rechteck {
   const r = SLOTS.monsterRechtecke[String(entfernung)]?.[String(spalte)];
@@ -109,7 +153,10 @@ const GROESSE: Record<MonsterBild, number> = {
 const SPRITE_HOEHE: Record<1 | 2 | 3, number> = { 1: 460, 2: 280, 3: 200 };
 
 type Leinwand = HTMLCanvasElement;
-type WandTeil = { id: string; slot: Slot; textur: SichtWand };
+type WandTeil = { art: "wand"; id: string; slot: Slot; textur: SichtWand; deko?: WandDeko };
+type ObjektTeil = { art: "objekt"; objekt: SichtObjekt; tiefe: number; spalte: number };
+/** Sprite-Höhe im Cache je Tiefe */
+const OBJEKT_HOEHE = [420, 300, 200, 150];
 
 function leinwand(w: number, h: number): Leinwand {
   const c = document.createElement("canvas");
@@ -136,6 +183,7 @@ export class Renderer {
   private readonly wandBilder = new Map<string, HTMLImageElement | null>();
   private readonly ladend = new Map<Kachelsatz, Promise<void>>();
   private readonly monsterBilder = new Map<MonsterBild, HTMLImageElement | null | "laedt">();
+  private readonly objektBilder = new Map<SichtObjekt, HTMLImageElement | null | "laedt">();
   private readonly sprites = new Map<string, Leinwand>();
   private letzte: { sicht: Sichtfeld; monster: MonsterImBild[] } | null = null;
 
@@ -172,7 +220,7 @@ export class Renderer {
     this.letzte = { sicht, monster };
     if (!this.ladend.has(sicht.satz)) void this.lade(sicht.satz);
     const ctx = this.ctx;
-    const teile = this.sichtbareWaende(sicht, monster.length);
+    const teile = this.sichtbareTeile(sicht, monster.length);
 
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = "source-over";
@@ -183,7 +231,10 @@ export class Renderer {
     if (sicht.dunkel) this.dunkelBand();
 
     for (let t = 3; t >= 0; t--) {
-      for (const teil of teile) if (teil.slot.tiefe === t) this.wand(sicht.satz, teil);
+      for (const teil of teile) {
+        if (teil.art === "wand" && teil.slot.tiefe === t) this.wand(sicht.satz, teil);
+        else if (teil.art === "objekt" && teil.tiefe === t) this.objekt(sicht.satz, teil);
+      }
       if (t === 0) continue;
       const hier = monster.filter((m) => m.entfernung === t).sort((a, b) => Math.abs(b.spalte) - Math.abs(a.spalte));
       for (const m of hier) this.monster(m, sicht.satz, sicht.dunkel && t > 1);
@@ -192,19 +243,21 @@ export class Renderer {
   }
 
   /**
-   * Wände nah→fern sammeln, Verdecktes weglassen (Bildschirm-x-Bereiche), Budget V8 einhalten,
-   * Ergebnis fern→nah sortiert (innerhalb einer Tiefe: Front vor Seiten, außen vor innen).
+   * Wände & Objekte nah→fern sammeln, Verdecktes weglassen (Bildschirm-x-Bereiche), Budget V8 einhalten,
+   * Ergebnis fern→nah sortiert. Innerhalb einer Tiefe: Frontwände, dann je Spalte von außen nach innen
+   * erst die Seitenwände der Zelle, dann ihr Objekt (steht vor der eigenen, hinter den inneren Seitenwänden).
    */
-  private sichtbareWaende(sicht: Sichtfeld, monsterAnzahl: number): WandTeil[] {
-    const teile: WandTeil[] = [];
+  private sichtbareTeile(sicht: Sichtfeld, monsterAnzahl: number): (WandTeil | ObjektTeil)[] {
+    const teile: (WandTeil | ObjektTeil)[] = [];
     let bedeckt: [number, number][] = [];
+    const istBedeckt = (x0: number, x1: number) => bedeckt.some(([a, b]) => a <= x0 && b >= x1);
     const maxTiefe = sicht.dunkel ? 1 : 3;
     for (let t = 0; t <= maxTiefe; t++) {
       const neu: [number, number][] = [];
       for (let s = -2; s <= 2; s++) {
         const zelle = sicht.zellen[t]?.[s + 2];
         if (!zelle?.begehbar) continue;
-        const kandidaten: [SlotArt, SichtWand][] = [["front", zelle.vorne]];
+        const kandidaten: ["front" | "links" | "rechts", SichtWand][] = [["front", zelle.vorne]];
         if (s <= 0) kandidaten.push(["links", zelle.links]);
         if (s >= 0) kandidaten.push(["rechts", zelle.rechts]);
         for (const [art, wand] of kandidaten) {
@@ -214,23 +267,117 @@ export class Renderer {
           if (!slot) continue;
           const x0 = slot.rahmen.x;
           const x1 = slot.rahmen.x + slot.rahmen.w;
-          if (bedeckt.some(([a, b]) => a <= x0 && b >= x1)) continue;
-          teile.push({ id, slot, textur: wand });
+          if (istBedeckt(x0, x1)) continue;
+          const seite = art === "front" ? "vorne" : art;
+          teile.push({ art: "wand", id, slot, textur: wand, deko: wand === "wand" ? zelle.deko?.[seite] : undefined });
           if (wand !== "tor") neu.push([x0, x1]);
+        }
+        if (zelle.objekt) {
+          const r = objektRechteck(t, s, zelle.objekt);
+          if (r.w > 0 && r.h > 0 && !istBedeckt(r.x, r.x + r.w)) {
+            teile.push({ art: "objekt", objekt: zelle.objekt, tiefe: t, spalte: s });
+          }
         }
       }
       bedeckt = vereinige(bedeckt, neu);
     }
-    // Budget: Decke + Boden + Monster + Wände ≤ MAX_DRAWIMAGE → fernste Teile zuerst weglassen
-    const frei = MAX_DRAWIMAGE - 2 - monsterAnzahl;
-    if (teile.length > frei) teile.length = Math.max(0, frei);
-    const rang = (a: SlotArt) => (a === "front" ? 0 : 1);
-    return teile.sort(
-      (a, b) =>
-        b.slot.tiefe - a.slot.tiefe ||
-        rang(a.slot.art) - rang(b.slot.art) ||
-        Math.abs(b.slot.spalte) - Math.abs(a.slot.spalte),
+    // Budget: Decke + Boden + Monster + Wände + Objekt-Bilder ≤ MAX_DRAWIMAGE → fernste Teile zuerst weglassen
+    let frei = MAX_DRAWIMAGE - 2 - monsterAnzahl;
+    const behalten = teile.filter((teil) => {
+      if (teil.art === "objekt" && !this.objektKostet(teil.objekt)) return true;
+      return frei-- > 0;
+    });
+    const tiefe = (x: WandTeil | ObjektTeil) => (x.art === "wand" ? x.slot.tiefe : x.tiefe);
+    const spalte = (x: WandTeil | ObjektTeil) => Math.abs(x.art === "wand" ? x.slot.spalte : x.spalte);
+    const phase = (x: WandTeil | ObjektTeil) => (x.art === "wand" && x.slot.art === "front" ? 0 : 1);
+    const rang = (x: WandTeil | ObjektTeil) => (x.art === "wand" ? 0 : 1);
+    return behalten.sort(
+      (a, b) => tiefe(b) - tiefe(a) || phase(a) - phase(b) || spalte(b) - spalte(a) || rang(a) - rang(b),
     );
+  }
+
+  /** braucht das Objekt ein drawImage? (stehend immer, flach nur mit eigenem Bild) */
+  private objektKostet(objekt: SichtObjekt): boolean {
+    const bild = this.objektBilder.get(objekt);
+    return !OBJEKT_FORMEN[objekt].flach || (bild !== undefined && bild !== null && bild !== "laedt");
+  }
+
+  private objekt(satz: Kachelsatz, teil: ObjektTeil): void {
+    const ctx = this.ctx;
+    const z = objektZ(teil.tiefe);
+    const mass = SLOTS.objekte.formen[teil.objekt];
+    const form = OBJEKT_FORMEN[teil.objekt];
+    const bild = this.objektBild(teil.objekt);
+    const px = SLOTS.kamera.brennweite / z;
+    if (form.flach) {
+      // flach auf dem Boden: Quadrat um die Zellmitte, u quer, v von nah nach fern
+      const boden = (u: number, v: number, y = 0): [number, number] =>
+        projiziere(teil.spalte + (u - 0.5) * mass.breite, y - SLOTS.kamera.halbeHoehe, z + (v - 0.5) * mass.hoehe);
+      if (bild) {
+        const [xl, yn] = boden(0, 0);
+        const [xr] = boden(1, 0);
+        const [, yf] = boden(0.5, 1);
+        ctx.drawImage(bild, xl, yf, xr - xl, yn - yf);
+        return;
+      }
+      form.zeichne(ctx, boden, (c) => rgb(inTiefe(c, z, satz)), px);
+      ctx.globalCompositeOperation = "source-over";
+      return;
+    }
+    const b = objektBox(teil.tiefe, teil.spalte, teil.objekt);
+    ctx.drawImage(this.objektSprite(teil.objekt, satz, teil.tiefe, bild), b.x, b.y, b.w, b.h);
+  }
+
+  /** Bild aus public/objekte/<id>.webp (falls vorhanden), lädt beim ersten Bedarf */
+  private objektBild(objekt: SichtObjekt): HTMLImageElement | null {
+    const geladen = this.objektBilder.get(objekt);
+    if (geladen === undefined) {
+      this.objektBilder.set(objekt, "laedt");
+      void ladeBild(`objekte/${objekt}.webp`).then((img) => {
+        this.objektBilder.set(objekt, img);
+        if (!img) return;
+        for (const key of [...this.sprites.keys()]) if (key.startsWith(`objekt|${objekt}|`)) this.sprites.delete(key);
+        this.neuZeichnen();
+      });
+    }
+    return geladen && geladen !== "laedt" ? geladen : null;
+  }
+
+  /** Stehendes Objekt als Sprite, nach Tiefe abgedunkelt bzw. im Dunst (gecacht) */
+  private objektSprite(objekt: SichtObjekt, satz: Kachelsatz, tiefe: number, bild: HTMLImageElement | null): Leinwand {
+    const key = `objekt|${objekt}|${satz}|${tiefe}`;
+    const vorhanden = this.sprites.get(key);
+    if (vorhanden) return vorhanden;
+    const mass = SLOTS.objekte.formen[objekt];
+    const h = OBJEKT_HOEHE[tiefe] ?? 150;
+    const c = leinwand((h * mass.breite) / mass.hoehe, h);
+    const ctx = c.getContext("2d");
+    if (!ctx) throw new Error("Canvas 2D nicht verfügbar");
+    const form = OBJEKT_FORMEN[objekt];
+    if (bild) ctx.drawImage(bild, 0, 0, c.width, c.height);
+    else if (!form.flach) {
+      ctx.scale(c.width / form.breite, c.height / form.hoehe);
+      form.zeichne(ctx);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      schattieren(ctx, c.width, c.height);
+    }
+    this.nebeln(ctx, c, objektZ(tiefe), satz);
+    this.sprites.set(key, c);
+    return c;
+  }
+
+  /** Sprite wie die Wände nach Tiefe abdunkeln bzw. in den Dunst tauchen (source-atop) */
+  private nebeln(ctx: CanvasRenderingContext2D, c: Leinwand, z: number, satz: Kachelsatz): void {
+    const nebel = SLOTS.atmosphaere[satz].nebel;
+    const weiss = inTiefe([255, 255, 255], z, satz);
+    const anteil = 1 - (weiss[0] - nebel[0]) / (255 - nebel[0]);
+    if (anteil <= 0) return;
+    ctx.globalCompositeOperation = "source-atop";
+    ctx.globalAlpha = anteil * 0.85;
+    ctx.fillStyle = rgb(nebel);
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
   }
 
   private flaeche(satz: Kachelsatz, art: "boden" | "decke"): void {
@@ -270,6 +417,22 @@ export class Renderer {
     const bild = this.wandBilder.get(`${satz}/${dateiName(teil.id, teil.textur)}.webp`);
     if (bild) this.ctx.drawImage(bild, r.x, r.y, r.w, r.h);
     else this.platzhalterWand(satz, teil);
+    if (teil.deko) this.deko(satz, teil.slot, teil.deko);
+  }
+
+  /** Hebel/Inschrift perspektivisch exakt auf die Wandfläche */
+  private deko(satz: Kachelsatz, slot: Slot, deko: WandDeko): void {
+    const k = SLOTS.kamera;
+    const zf = k.z0 + slot.tiefe;
+    const punkt = (u: number, v: number): [number, number] => {
+      const y = k.halbeHoehe * (1 - 2 * v);
+      if (slot.art === "front") return projiziere(slot.spalte - 0.5 + u, y, zf);
+      if (slot.art === "links") return projiziere(slot.spalte - 0.5, y, zf - 1 + u);
+      return projiziere(slot.spalte + 0.5, y, zf - u);
+    };
+    const z = slot.art === "front" ? zf : zf - 0.5;
+    DEKO_FORMEN[deko](this.ctx, punkt, (c) => rgb(inTiefe(c, z, satz)), k.brennweite / z);
+    this.ctx.lineCap = "butt";
   }
 
   private platzhalterWand(satz: Kachelsatz, teil: WandTeil): void {
@@ -365,16 +528,11 @@ export class Renderer {
       ctx.fillStyle = m.toenung;
       ctx.fillRect(0, 0, c.width, c.height);
     }
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
     // wie die Wände: in der Ferne dunkler bzw. im Dunst
-    const z = SLOTS.kamera.z0 + m.entfernung - 0.5;
-    const nebel = SLOTS.atmosphaere[satz].nebel;
-    const weiss = inTiefe([255, 255, 255], z, satz);
-    const anteil = 1 - (weiss[0] - nebel[0]) / (255 - nebel[0]);
-    if (anteil > 0) {
-      ctx.globalAlpha = anteil * 0.85;
-      ctx.fillStyle = rgb(nebel);
-      ctx.fillRect(0, 0, c.width, c.height);
-    }
+    this.nebeln(ctx, c, SLOTS.kamera.z0 + m.entfernung - 0.5, satz);
+    ctx.globalCompositeOperation = "source-atop";
     if (m.blinkt) {
       ctx.globalAlpha = 0.6;
       ctx.fillStyle = "#ff2a1a";

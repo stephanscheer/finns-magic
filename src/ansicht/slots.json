@@ -19,6 +19,19 @@
   "stein": {"nebel": [0, 0, 0], "nebelAb": 2.8, "nebelBis": 6.0, "licht": [1.0, 0.88, 0.72]},
   "kristall": {"nebel": [2, 8, 18], "nebelAb": 2.8, "nebelBis": 6.0, "licht": [0.86, 0.95, 1.08]}
  },
+ "objekte": {
+  "tiefe0Z": 0.8,
+  "formen": {
+   "truhe": {"breite": 0.5, "hoehe": 0.36},
+   "truhe-offen": {"breite": 0.5, "hoehe": 0.5},
+   "treppe-ab": {"breite": 0.74, "hoehe": 0.74},
+   "treppe-auf": {"breite": 0.84, "hoehe": 0.72},
+   "brunnen": {"breite": 0.66, "hoehe": 0.66},
+   "person": {"breite": 0.34, "hoehe": 0.68},
+   "sockel": {"breite": 0.32, "hoehe": 0.6},
+   "teleport": {"breite": 0.7, "hoehe": 0.7}
+  }
+ },
  "monster": {
   "versatz": 0.36,
   "breite": 0.36,

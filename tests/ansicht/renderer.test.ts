@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { MAX_DRAWIMAGE, Renderer, type MonsterImBild } from "../../src/ansicht/renderer";
-import type { Kachelsatz, SichtWand, SichtZelle, Sichtfeld } from "../../src/typen";
+import { DEKO_FORMEN, OBJEKT_FORMEN } from "../../src/ansicht/objekte";
+import { BREITE, HOEHE, MAX_DRAWIMAGE, objektRechteck, Renderer, type MonsterImBild } from "../../src/ansicht/renderer";
+import type { Kachelsatz, SichtObjekt, SichtWand, SichtZelle, Sichtfeld, WandDeko } from "../../src/typen";
 import { FakeBild, fakeCanvas, type Aufruf } from "./fakes";
 
 function sicht(zelle: Partial<SichtZelle>, satz: Kachelsatz = "stein", dunkel = false): Sichtfeld {
@@ -14,6 +15,9 @@ function gang(): Sichtfeld {
   s.zellen[3]![2]!.vorne = "wand";
   return s;
 }
+
+const OBJEKTE: SichtObjekt[] = ["truhe", "truhe-offen", "treppe-ab", "treppe-auf", "brunnen", "person", "sockel", "teleport"];
+const DEKO: WandDeko[] = ["hebel", "hebel-unten", "inschrift"];
 
 const ALLE_MONSTER: MonsterImBild[] = ([1, 2, 3] as const).flatMap((entfernung) =>
   ([-1, 0, 1] as const).map((spalte) => ({ bild: "golem" as const, entfernung, spalte, toenung: "#c0a080" })),
@@ -45,6 +49,80 @@ describe("Renderer", () => {
     const bilder = gezeichneteBilder(aufrufe);
     expect(bilder.length).toBeLessThanOrEqual(MAX_DRAWIMAGE);
     expect(bilder.filter((b) => b === "sprite")).toHaveLength(9);
+  });
+
+  it(`bleibt mit Objekten in jeder Zelle, Gittern überall und 9 Monstern ≤ ${MAX_DRAWIMAGE} drawImage (V8)`, async () => {
+    const { canvas, aufrufe } = fakeCanvas();
+    const r = new Renderer(canvas);
+    await r.lade("stein");
+    const s = sicht({ vorne: "tor", links: "tor", rechts: "tor", deko: { vorne: "hebel", links: "inschrift", rechts: "hebel" } });
+    s.zellen.forEach((reihe) => reihe.forEach((z, i) => (z.objekt = OBJEKTE[i % OBJEKTE.length])));
+    r.zeichne(s, ALLE_MONSTER);
+    await Promise.resolve();
+    aufrufe.length = 0;
+    r.zeichne(s, ALLE_MONSTER);
+    expect(gezeichneteBilder(aufrufe).length).toBeLessThanOrEqual(MAX_DRAWIMAGE);
+  });
+
+  it("jedes Objekt und jede Wand-Deko hat eine gezeichnete Form (V46)", () => {
+    vi.stubGlobal("Image", undefined);
+    expect(Object.keys(OBJEKT_FORMEN).sort()).toEqual([...OBJEKTE].sort());
+    expect(Object.keys(DEKO_FORMEN).sort()).toEqual([...DEKO].sort());
+    const { canvas, aufrufe } = fakeCanvas();
+    const r = new Renderer(canvas);
+    const zaehle = (s: Sichtfeld) => {
+      aufrufe.length = 0;
+      r.zeichne(s);
+      return aufrufe.filter((a) => a.name === "drawImage" || a.name === "fill" || a.name === "stroke").length;
+    };
+    const leer = zaehle(gang());
+    for (const objekt of OBJEKTE) {
+      for (const tiefe of [0, 1, 3]) {
+        const s = gang();
+        s.zellen[tiefe]![2]!.objekt = objekt;
+        expect(zaehle(s), `${objekt} in Tiefe ${tiefe}`).toBeGreaterThan(leer);
+      }
+    }
+    for (const deko of DEKO) {
+      const s = gang();
+      s.zellen[1]![2]!.deko = { links: deko };
+      expect(zaehle(s), deko).toBeGreaterThan(leer);
+    }
+  });
+
+  it("Objekte hinter einer Wand und im Dunkeln hinter Tiefe 1 werden nicht gezeichnet", () => {
+    vi.stubGlobal("Image", undefined);
+    const { canvas, aufrufe } = fakeCanvas();
+    const r = new Renderer(canvas);
+    const sprites = (s: Sichtfeld) => {
+      aufrufe.length = 0;
+      r.zeichne(s);
+      return gezeichneteBilder(aufrufe).filter((b) => b === "sprite").length;
+    };
+    const s = gang();
+    s.zellen[2]![2]!.objekt = "truhe";
+    expect(sprites(s)).toBe(1);
+    s.zellen[1]![2]!.vorne = "wand";
+    expect(sprites(s)).toBe(0);
+    const dunkel = sicht({}, "stein", true);
+    dunkel.zellen[2]![2]!.objekt = "brunnen";
+    expect(sprites(dunkel)).toBe(0);
+  });
+
+  it("objektRechteck liegt im Bild; die eigene Zelle ist groß, unten in der Mitte (V48)", () => {
+    for (const objekt of [...OBJEKTE, undefined]) {
+      for (let t = 0; t <= 3; t++) {
+        const r = objektRechteck(t, 0, objekt);
+        expect(r.x >= 0 && r.y >= 0 && r.x + r.w <= BREITE && r.y + r.h <= HOEHE, `${objekt} ${t}`).toBe(true);
+        expect(r.w * r.h).toBeGreaterThan(0);
+      }
+      const nah = objektRechteck(0, 0, objekt);
+      const fern = objektRechteck(1, 0, objekt);
+      expect(nah.w * nah.h, String(objekt)).toBeGreaterThan(fern.w * fern.h);
+      expect(nah.y + nah.h).toBe(HOEHE);
+      expect(Math.abs(nah.x + nah.w / 2 - BREITE / 2)).toBeLessThan(2);
+      expect(nah.w).toBeGreaterThan(200);
+    }
   });
 
   it("zeichnet Wände fern → nah und nur sichtbare (Verdecktes fällt weg)", async () => {

@@ -186,7 +186,7 @@ V4: ∀ Karte: von Start erreichbar (BFS über (Zelle, Schlüssel, Flags)) ∀ P
 V5: ∀ Schlüssel für Pflichtweg ∈ erreichbar vor seiner Tür; verschlossene Pflicht-Türen ⊥ nur per Dieb/Zauber öffenbar (Schlüssel | Aufbrechen immer möglich)
 V6: ∀ Rätsel auf Pflichtweg: ∀ Variante `hilfen` ≥ 2 & letzte nennt Lösung; Hilfe n nach n-tem Fehlversuch
 V7: Bewegung: ⊥ durch Wand/geschlossene Tür; Drehen ändert nur `blick`; Seitschritt & Rückschritt = Bewegung ohne Drehen
-V8: Renderer zeichnet fern→nah; ∀ Slot aus `slots.json`; pro Schritt ≤ 40 `drawImage`, ⊥ Pixel-Schleifen zur Laufzeit
+V8: Renderer zeichnet fern→nah; ∀ Slot aus `slots.json`; pro Schritt ≤ 60 `drawImage` (inkl. Objekte & Deko), ⊥ Pixel-Schleifen zur Laufzeit
 V9: `public/wand/<satz>/` ∀ Slot aus `slots.json` vorhanden ∀ Satz; Geometrie nur in `slots.json`
 V10: Automap zeigt nur gesehene Zellen/Wände; Geheimtür erst nach Entdecken; Pfeil = `pos.blick`
 V11: Autosave nach ∀ Schritt, Ereignis, Kampfende, Kauf; Reload → gleiche Pos & Zustand. Reload im Kampf → Kampf ab Kampfstart
@@ -224,6 +224,10 @@ V42: Minikarte zeigt dieselben gesehenen Zellen wie Automap (V10), ⊥ mehr
 V43: Kampf-Bewegung: Vorgehen nur wenn vorderste Monster-Reihe Entfernung ≥ 2 & Feld voraus begehbar; Zurückweichen nur wenn Feld hinter Gruppe begehbar (⊥ durch Wand/geschlossene Tür); Bewegung = Gruppen-Aktion (verbraucht Zug wie Schießen); Monster folgen nach ihren Regeln; `pos` ändert sich mit; Reload im Kampf → Pos vom Kampfbeginn
 V44: Silbenfarben an → ∀ Lesetext (Geschichte-Folien, Textfenster/Gespräch/Inschrift, Rätsel-Frage & -Hilfen, Gerüchte) Wörter in Sprechsilben abwechselnd `.s1`/`.s2` (je Wort neu ab blau), Satz-Markierung bleibt sichtbar, Wortlaut unverändert (textContent gleich); aus → normaler Text; Knöpfe/Meldungen/Werte ⊥ gefärbt
 V45: Vorlesen aus (Eltern-Menü) → ⊥ Vorlesen-Knopf auf ∀ Bildschirmen, laufendes Vorlesen stoppt sofort
+V46: Objekte sichtbar (Stephan 2026-12-21: Truhen nur auf Minikarte sichtbar): ∀ Zelle im Sichtfeld m. Truhe | Treppe | Brunnen | Person (Gespräch) | Sockel (Ende) | Teleporter → Objekt im Sichtfenster in Größe & Nebel der Tiefe gezeichnet, fern→nah m. Wänden verdeckt; Hebel & Inschrift als Wand-Deko; Zustand aktuell (Truhe offen nach Flag, Hebel umgelegt); `wenn`-Bedingung nicht erfüllt → ⊥ gezeichnet; Bild `public/objekte/<id>.webp` falls ∃, sonst gezeichnete Form
+V47: Gespräch | Text | Inschrift | Brunnen-Text beim Betreten nur beim 1. Mal automatisch (Stephan 2026-12-21: „muss man nicht immer sehen“); danach still, erneut lesbar über ✋ (Untersuchen/Ansprechen) auf bzw. vor der Zelle; Effekte weiterhin nur 1×; gemerkt im Spielstand (Flag je Ereignis)
+V48: Truhe & Brunnen ⊥ automatisch beim Betreten (Stephan 2026-12-21: „erst bei Klick“); Betreten → nur kurzer Hinweis in Meldungszeile („Eine Truhe. Tippe ✋.“); Aktion erst über ✋ auf der Zelle oder Antippen des Objekts im Sichtfenster (Tiefe 0; Tiefe ≥ 1 → Hinweis „Geht näher heran.“); Fallen der Truhe greifen erst beim Öffnen
+V49: Schmiede-Sortiment zufällig (Stephan 2026-12-21): beim 1. Besuch per Seed-RNG gewürfelt (8–12 Ausrüstungsstücke, Material/Zusatz möglich, Seltenheit ≤ tiefste besuchte Ebene + 1, ≥ 1 Stück passend je Held) & im Spielstand gespeichert; jedes Stück 1× → gekauft = weg; verkaufte Ware erscheint im Sortiment; Nachschub (neu würfeln) erst nach ≥ 3 Kämpfen seit letztem Nachschub; Tränke & Proviant unbegrenzt; Reload ändert Sortiment ⊥
 
 ## §T Aufgaben
 
@@ -255,6 +259,10 @@ T21|x|Inhalt E1 Alte Keller: Karte, Begegnungen, Schätze, Rätsel|V3-V6,V16,V22
 T22|x|Inhalt E2 Zwergenmine|V3-V6,V16,V22
 T23|x|Inhalt E3 Kristallhalle + Endgegner Morvan + Ende|V3-V6,V16,V22
 T39|x|Fernkampf nur Entfernung 2–3 (Helden & Monster), Schießen-Knopf/Zielwahl, Schnellkampf, Balance neu|V33,V16,V40
+T45|x|Schmiede mit zufälligem, begrenztem Sortiment: Würfeln, Kauf entfernt, Verkauf fügt hinzu, Nachschub nach 3 Kämpfen, UI, Tests|V49,V20,V32
+T44|x|Truhe & Brunnen erst auf ✋/Antippen: Engine (Betreten löst nicht aus), Untersuchen & Objekt-Antippen (Treffer-Rechteck aus Renderer), Hinweis, Tests|V48,V46
+T43|x|Wiederholte Meldungen: Gespräch/Text/Inschrift nur beim 1. Betreten automatisch, sonst über ✋; Test|V47
+T42|x|Objekte & Wand-Deko im Sichtfenster: `Sichtfeld` um `objekt`/`deko` erweitern (Erkundung), Renderer zeichnet Sprites je Tiefe/Spalte m. Nebel (Ansicht), Platzhalter-Formen, Tests|V46,V8
 T41|x|Vorlesen stoppt nach jeder Folie; Silbenfarben (hyphen/de, `src/ui/silben.ts`, Eltern-Schalter) in allen Lesetexten; Vorlesen-aus wirkt überall|V36,V44,V45
 T40|x|Kampf-Bewegung Vorgehen/Zurückweichen: Engine, Knöpfe ↑/↓ im Kampf (+ Tasten W/S), Pos-Schnappschuss, Schnellkampf unverändert, Tests, Balance|V43,V11,V16
 T37|x|Gemeinsamer Rucksack: Typen, Engine (Aufnehmen, Anlegen/Ablegen, Benutzen, Verkaufen, Kaufen), Held-Bogen, Fund, Läden, Kampf „Benutzen“, Balance, Lade-Übernahme alter Stände|V18,V20,V41,I.store

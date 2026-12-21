@@ -254,7 +254,8 @@ export function maxSeltenheitEbene(ebene: number): Seltenheit {
   return Math.min(4, Math.max(1, ebene)) as Seltenheit;
 }
 
-function gewichtet<T>(z: MitRng, liste: readonly T[], gewicht: (t: T) => number): T {
+/** Gewichtete Auswahl über Seed-RNG (Liste darf nicht leer sein). */
+export function gewichtet<T>(z: MitRng, liste: readonly T[], gewicht: (t: T) => number): T {
   const summe = liste.reduce((a, t) => a + gewicht(t), 0);
   let r = zufall(z) * summe;
   for (const t of liste) {
@@ -270,20 +271,27 @@ function wuerfleTabelle(s: Spielstand, tab: BeuteTabelle, grenze: Seltenheit, fu
   for (const id of tab.immer ?? []) fund.gegenstaende.push({ def: id });
   if (!chance(s, tab.gegenstand)) return;
   const kandidaten = tab.eintraege.filter((e) => GEGENSTAENDE[e.def]!.seltenheit <= grenze);
-  const def = GEGENSTAENDE[gewichtet(s, kandidaten, (e) => e.gewicht).def]!;
-  const g: Gegenstand = { def: def.id };
-  const platz = def.platz;
-  if (platz) {
-    if (chance(s, tab.material)) {
-      const mats = Object.values(MATERIALIEN).filter((m) => m.fuer.includes(platz) && !OHNE_MATERIAL[def.id] && m.seltenheit <= grenze);
-      if (mats.length) g.material = gewichtet(s, mats, (m) => 5 - m.seltenheit).id;
-    }
-    if (chance(s, tab.zusatz)) {
-      const zus = Object.values(ZUSAETZE).filter((z) => z.fuer.includes(platz) && z.seltenheit <= grenze);
-      if (zus.length) g.zusatz = gewichtet(s, zus, (z) => 5 - z.seltenheit).id;
-    }
-  }
+  const g: Gegenstand = { def: gewichtet(s, kandidaten, (e) => e.gewicht).def };
+  veredle(s, g, tab.material, tab.zusatz, grenze);
   fund.gegenstaende.push(g);
+}
+
+/**
+ * Ausrüstung mit Chance `material` / `zusatz` (0–1) veredeln – nur passende Teile bis Seltenheit `grenze` (V32).
+ * Seltene Teile sind seltener. Andere Gegenstände bleiben unverändert.
+ */
+export function veredle(s: Spielstand, g: Gegenstand, material: number, zusatz: number, grenze: Seltenheit): void {
+  const def = grundtyp(g);
+  const platz = def.platz;
+  if (!platz) return;
+  if (chance(s, material)) {
+    const mats = Object.values(MATERIALIEN).filter((m) => m.fuer.includes(platz) && !OHNE_MATERIAL[def.id] && m.seltenheit <= grenze);
+    if (mats.length) g.material = gewichtet(s, mats, (m) => 5 - m.seltenheit).id;
+  }
+  if (chance(s, zusatz)) {
+    const zus = Object.values(ZUSAETZE).filter((z) => z.fuer.includes(platz) && z.seltenheit <= grenze);
+    if (zus.length) g.zusatz = gewichtet(s, zus, (z) => 5 - z.seltenheit).id;
+  }
 }
 
 /** V32: Wurf nur über Seed-RNG im Spielstand; `ebene` begrenzt Seltenheit. `{ gegenstand }` ist immer dabei. */

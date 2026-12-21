@@ -1,12 +1,12 @@
-import type { Gegenstand, Held, Spielstand, ZauberDef } from "../typen";
+import type { Gegenstand, GegenstandDef, Held, Seltenheit, Spielstand, ZauberDef } from "../typen";
 import { GEGENSTAENDE } from "../daten/gegenstaende";
 import { ZAUBER } from "../daten/zauber";
 import { epFuerStufe, maxLp, maxZp, trainingsKosten } from "../regeln/formeln";
 import { SCHWIERIGKEIT } from "../regeln/schwierigkeit";
 import { GERUECHTE, KARTEN } from "../welt/index";
 import { zauberSchule } from "../regeln/klassen";
-import { gegenstandWerte, nimmAuf, PLAETZE, verkaufsPreis } from "./gegenstaende";
-import { waehle } from "./rng";
+import { gegenstandWerte, gewichtet, grundtyp, nimmAuf, passtZu, PLAETZE, veredle, verkaufsPreis } from "./gegenstaende";
+import { waehle, wurf } from "./rng";
 
 /** Ergebnis einer Stadt-Aktion: `text` für die Anzeige, bei Fehlschlag ein kindgerechter Grund. */
 export type Ergebnis = { ok: true; text: string } | { ok: false; grund: string };
@@ -24,21 +24,65 @@ export function fortschritt(s: Spielstand): number {
   return ebene;
 }
 
-/** Tränke im Laden ab Ebene (0 = von Anfang an) */
+/** Tränke im Laden ab Ebene (0 = von Anfang an); unbegrenzt vorrätig */
 const LADEN_TRAENKE: Record<string, number> = { heiltrank: 0, zaubertrank: 0, gegengift: 0, "grosser-heiltrank": 2 };
 
-/** Ware der Schmiede: Ausrüstung bis zur Seltenheit der tiefsten besuchten Ebene (mind. 1, höchstens 3) + Tränke. */
-export function schmiedeSortiment(s: Spielstand): Gegenstand[] {
+/** Tränke der Schmiede (unbegrenzt, V49) */
+export function schmiedeTraenke(s: Spielstand): Gegenstand[] {
   const f = fortschritt(s);
-  const grenze = Math.min(3, Math.max(1, f));
-  const ruestzeug = Object.values(GEGENSTAENDE)
-    .filter((d) => d.platz && d.seltenheit <= grenze)
-    .sort((a, b) => PLAETZE.indexOf(a.platz!) - PLAETZE.indexOf(b.platz!) || a.preis - b.preis);
-  const traenke = Object.entries(LADEN_TRAENKE).filter(([, ab]) => f >= ab).map(([id]) => GEGENSTAENDE[id]!);
-  return [...ruestzeug, ...traenke].map((d) => ({ def: d.id }));
+  return Object.entries(LADEN_TRAENKE).filter(([, ab]) => f >= ab).map(([id]) => ({ def: id }));
 }
 
-/** Kauf landet im gemeinsamen Rucksack; voll → kein Kauf, Gold bleibt (V20). */
+/** Nachschub nach so vielen Kämpfen seit dem letzten Würfeln (V49) */
+export const NACHSCHUB_KAEMPFE = 3;
+const WAREN_ANZAHL: [number, number] = [8, 12];
+const WAREN_MATERIAL = 0.3;
+const WAREN_ZUSATZ = 0.2;
+
+function sortiere(waren: Gegenstand[]): void {
+  const platz = (g: Gegenstand) => PLAETZE.indexOf(gegenstandWerte(g).def.platz!);
+  waren.sort((a, b) => platz(a) - platz(b) || gegenstandWerte(a).preis - gegenstandWerte(b).preis);
+}
+
+/**
+ * V49: Sortiment neu würfeln (Seed-RNG): 8–12 Ausrüstungsstücke, Seltenheit ≤ tiefste besuchte Ebene + 1,
+ * mindestens ein Stück, das jedem Helden passt; Material/Zusatz wie bei der Beute.
+ */
+export function wuerfleSchmiede(s: Spielstand): void {
+  const grenze = Math.min(4, fortschritt(s) + 1) as Seltenheit;
+  const defs = Object.values(GEGENSTAENDE).filter((d) => d.platz && d.seltenheit <= grenze);
+  const selten = (d: GegenstandDef) => 5 - d.seltenheit;
+  const anzahl = wurf(s, WAREN_ANZAHL[0], WAREN_ANZAHL[1]);
+  const waren: Gegenstand[] = s.gruppe.map((h) => ({ def: gewichtet(s, defs.filter((d) => passtZu(h, { def: d.id }).ok), selten).id }));
+  while (waren.length < anzahl) waren.push({ def: gewichtet(s, defs, selten).id });
+  for (const g of waren) veredle(s, g, WAREN_MATERIAL, WAREN_ZUSATZ, grenze);
+  sortiere(waren);
+  s.schmiede = { waren, kaempfeBeiNachschub: s.statistik.kaempfe };
+}
+
+/** Beim Betreten: 1. Besuch → würfeln; ≥ 3 Kämpfe seit Nachschub → neu würfeln (true = „Neue Ware ist da!“). */
+export function betreteSchmiede(s: Spielstand): boolean {
+  if (!s.schmiede) {
+    wuerfleSchmiede(s);
+    return false;
+  }
+  if (s.statistik.kaempfe - s.schmiede.kaempfeBeiNachschub < NACHSCHUB_KAEMPFE) return false;
+  wuerfleSchmiede(s);
+  return true;
+}
+
+/** Stück aus dem Sortiment kaufen: nur mit Platz & Gold, danach ist es weg (V49). */
+export function kaufeWare(s: Spielstand, index: number): Ergebnis {
+  if (!s.schmiede) wuerfleSchmiede(s);
+  const waren = s.schmiede!.waren;
+  const ware = waren[index];
+  if (!ware) return { ok: false, grund: "Ausverkauft." };
+  const r = kaufen(s, ware);
+  if (r.ok) waren.splice(index, 1);
+  return r;
+}
+
+/** Unbegrenzte Ware (Tränke) kaufen; landet im gemeinsamen Rucksack; voll → kein Kauf, Gold bleibt (V20). */
 export function kaufen(s: Spielstand, ware: Gegenstand): Ergebnis {
   const preis = gegenstandWerte(ware).preis;
   if (s.gold < preis) return ZU_WENIG_GOLD;
@@ -55,6 +99,12 @@ export function verkaufen(s: Spielstand, rucksackIndex: number): Ergebnis {
   if (preis <= 0) return { ok: false, grund: "Das kauft hier niemand." };
   s.rucksack.splice(rucksackIndex, 1);
   s.gold += preis;
+  // verkaufte Ausrüstung steht danach im Sortiment (zum vollen Kaufpreis); Tränke sind ohnehin unbegrenzt
+  if (grundtyp(g).platz) {
+    if (!s.schmiede) wuerfleSchmiede(s);
+    s.schmiede!.waren.push(g);
+    sortiere(s.schmiede!.waren);
+  }
   return { ok: true, text: `Verkauft für ${preis} Gold.` };
 }
 

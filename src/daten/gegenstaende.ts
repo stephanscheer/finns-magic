@@ -124,10 +124,11 @@ export const MATERIALIEN: Record<string, Material> = {
   silber: { id: "silber", name: "Silber", fuer: METALL, schaden: 3, ruestung: 3, preisFaktor: 2.6, seltenheit: 3 },
   sternenstahl: { id: "sternenstahl", name: "Sternenstahl", fuer: METALL, schaden: 4, ruestung: 4, preisFaktor: 4, seltenheit: 4 },
 };
-/** Grundtypen aus Holz, Leder oder Stoff → bekommen kein Metall. */
+/** Grundtypen aus Holz, Leder oder Stoff (oder schon mit Metall im Namen) → bekommen kein Material. */
 export const OHNE_MATERIAL: Readonly<Record<string, true>> = {
   keule: true, stab: true, zauberstab: true, schleuder: true, jagdschleuder: true, kurzbogen: true, langbogen: true,
   robe: true, magierrobe: true, sternenrobe: true, lederruestung: true, lederkappe: true, zauberhut: true, holzschild: true,
+  eisenhelm: true, eisenschild: true,
 };
 
 const WAFFE: Platz[] = ["nah", "fern"];

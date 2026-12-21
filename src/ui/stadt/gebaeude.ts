@@ -2,8 +2,8 @@ import type { Gebaeude, Gegenstand, Geraeusch } from "../../typen";
 import { gegenstandWerte, RUCKSACK_PLAETZE, verkaufsPreis } from "../../engine/gegenstaende";
 import { zauberSchule } from "../../regeln/klassen";
 import {
-  entgiftenPreis, gildeBeitreten, GILDE_BEITRAG, gildeZauber, heilenPreis, hoereGeruecht, istTot, kannZauberKaufen, kaufen,
-  kaufeProviant, kaufeZauber, PROVIANT_PAKET, PROVIANT_PREIS, schmiedeSortiment, SPENDE, spenden, tempelEntgiften,
+  betreteSchmiede, entgiftenPreis, gildeBeitreten, GILDE_BEITRAG, gildeZauber, heilenPreis, hoereGeruecht, istTot, kannZauberKaufen,
+  kaufen, kaufeProviant, kaufeWare, kaufeZauber, PROVIANT_PAKET, PROVIANT_PREIS, schmiedeTraenke, SPENDE, spenden, tempelEntgiften,
   tempelHeilen, tempelWiederbeleben, trainiere, trainingsStand, verkaufen, wiederbelebenPreis, type Ergebnis,
 } from "../../engine/stadt";
 import { maxLp } from "../../regeln/formeln";
@@ -33,8 +33,11 @@ export function zeigeGebaeude(app: App, g: Gebaeude, fertig: () => void): void {
   const s = app.spiel!;
   let held = 0;
   let schmiedeReiter: "kaufen" | "verkaufen" = "kaufen";
+  // Schmiede: 1. Besuch würfelt das Sortiment, nach 3 Kämpfen gibt es Nachschub (V49)
+  const nachschub = g === "schmiede" && betreteSchmiede(s);
+  if (g === "schmiede") app.speichern();
   /** `gruss` = Begrüßung (Lesetext, Silbenfarben); Kauf-Meldungen bleiben ungefärbt (V44) */
-  let meldung: { text: string; ok: boolean; gruss?: true } = { text: GRUSS[g], ok: true, gruss: true };
+  let meldung: { text: string; ok: boolean; gruss?: true } = { text: nachschub ? "Neue Ware ist da!" : GRUSS[g], ok: true, gruss: true };
   let geruecht: string | null = null;
 
   app.zeige(TITEL[g], (wurzel) => {
@@ -140,11 +143,20 @@ export function zeigeGebaeude(app: App, g: Gebaeude, fertig: () => void): void {
 
     function schmiede(liste: HTMLElement): void {
       if (schmiedeReiter === "kaufen") {
-        for (const angebot of schmiedeSortiment(s)) {
+        const waren = s.schmiede!.waren;
+        if (!waren.length) liste.append(el("p", "geb-leer", "Ausverkauft! Bald kommt neue Ware."));
+        waren.forEach((angebot, i) => {
           const preis = gegenstandWerte(angebot).preis;
-          const k = knopf("Kaufen", "", () => tu(kaufen(s, angebot)));
+          const k = knopf("Kaufen", "", () => tu(kaufeWare(s, i)));
           k.disabled = s.gold < preis;
           liste.append(zeile(ware(angebot), [`${preis} Gold`, k]));
+        });
+        // Tränke sind immer vorrätig
+        for (const trank of schmiedeTraenke(s)) {
+          const preis = gegenstandWerte(trank).preis;
+          const k = knopf("Kaufen", "", () => tu(kaufen(s, trank)));
+          k.disabled = s.gold < preis;
+          liste.append(zeile(ware(trank), [`${preis} Gold`, k]));
         }
         return;
       }
