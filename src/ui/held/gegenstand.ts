@@ -1,5 +1,5 @@
 import type { Gegenstand, Held } from "../../typen";
-import { gegenstandWerte, passtZu, verbesserung, verkaufsPreis, WERT_NAME, WERTE_REIHE, type GegenstandWerte } from "../../engine/gegenstaende";
+import { gegenstandWerte, passtZu, verbesserung, WERT_NAME, WERTE_REIHE, type GegenstandWerte } from "../../engine/gegenstaende";
 import { symbol } from "../symbole";
 import "./gegenstand.css";
 
@@ -89,14 +89,8 @@ export function heldMarken(gruppe: readonly Held[], g: Gegenstand): HTMLElement 
     img.addEventListener("error", () => img.remove());
     m.append(img);
     held.append(m);
-    let titel = h.name;
-    if (ausruestung) {
-      const n = verbesserung(h, g);
-      const text = n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "=";
-      held.append(el("span", `gg-badge ${n > 0 ? "besser" : n < 0 ? "schlechter" : "gleich"}`, text));
-      titel += ` ${text}`;
-    }
-    held.title = titel;
+    held.title = h.name;
+    if (ausruestung) held.append(badgeEl(verbesserung(h, g)));
     box.append(held);
   }
   return box;
@@ -132,23 +126,21 @@ export function vergleich(h: Held, g: Gegenstand): VergleichZeile[] {
   });
 }
 
+/** Badge „+n“ grün / „−n“ rot / „=“ grau (V51) */
+export function badgeEl(n: number, gross = false): HTMLElement {
+  const text = n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "=";
+  return el("span", `gg-badge ${n > 0 ? "besser" : n < 0 ? "schlechter" : "gleich"}${gross ? " gross" : ""}`, text);
+}
+
+/** Werte-Vergleich als Tabelle „Wert: alt → neu“ (neu grün besser / rot schlechter). */
 export function vergleichTabelle(h: Held, g: Gegenstand): HTMLElement | null {
   const zeilen = vergleich(h, g);
   if (!zeilen.length) return null;
-  const platz = gegenstandWerte(g).def.platz!;
-  const jetzt = h.ausruestung[platz];
   const t = el("table", "gg-vergleich");
-  const kopf = el("tr");
-  kopf.append(el("th", "", ""), el("th", "", jetzt ? "Jetzt" : "Jetzt: nichts"), el("th", "", "Neu"));
-  t.append(kopf);
   for (const z of zeilen) {
     const tr = el("tr");
-    tr.append(el("td", "", z.name), el("td", "", z.jetzt), el("td", z.urteil, z.neu));
+    tr.append(el("td", "", z.name), el("td", "", z.jetzt), el("td", "gg-pfeil", "→"), el("td", z.urteil, z.neu));
     t.append(tr);
   }
   return t;
-}
-
-export function preisText(g: Gegenstand, verkauf = false): string {
-  return `${verkauf ? verkaufsPreis(g) : gegenstandWerte(g).preis} Gold`;
 }

@@ -1,13 +1,19 @@
 #!/usr/bin/env python3
 """Monster vom schwarzen Hintergrund freistellen.
 
-  python3 scripts/freistellen.py <quelle.png>=<name>[:schwelle] ...   → public/monster/<name>.webp (Alpha, ~600 px hoch, ≤ 300 KB)
-  python3 scripts/freistellen.py --objekte <quelle.png>=<id>[:schwelle] ...  → public/objekte/<id>.webp (längste Seite 512 px)
+  python3 scripts/freistellen.py <quelle.png>=<name>[:schwelle[:kalt[:leuchten]]] ...  → public/monster/<name>.webp (Alpha, ~600 px hoch, ≤ 300 KB)
+  python3 scripts/freistellen.py --objekte <quelle.png>=<id>[:schwelle[:kalt[:leuchten]]] ...  → public/objekte/<id>.webp (längste Seite 512 px)
   python3 scripts/freistellen.py --pruefen <name> ...      → bilder-roh/_pruef-<name>.jpg (vor dunkelgrauem Grund)
 
 Verfahren: rembg, falls installiert; sonst Helligkeitsschlüssel mit weicher Kante.
 Nur Hintergrund, der mit dem Bildrand verbunden ist, wird transparent – dunkle Stellen
 im Monster (Augen, Schatten) bleiben. Danach Rand-Säuberung (dunkle Farbsäume entfärben).
+
+Je Motiv einstellbar (Felder in docs/bilder.json):
+  schwelle  Helligkeit, unter der zusammenhängender Rand-Grund transparent wird
+  kalt      zusätzlich kühl-graue Hintergrund-Lichtkegel bis zu dieser Helligkeit entfernen (blau ≥ rot)
+  leuchten  leuchtende Objekte: Alpha aus der Helligkeit (voll ab schwelle + leuchten) – der Lichtschein
+            bleibt als weiches, durchscheinendes Glühen erhalten statt als dunkler Ring
 """
 import sys
 from pathlib import Path
@@ -27,10 +33,15 @@ VOLL_ABSTAND = 45  # ab Schwelle + Abstand ganz deckend
 SAUM = 7  # Breite (px) der weichen Kante am Hintergrund
 
 
-def maske_schluessel(rgb: np.ndarray, schwelle: int) -> np.ndarray:
+def maske_schluessel(rgb: np.ndarray, schwelle: int, kalt: int = 0, leuchten: int = 0) -> np.ndarray:
     hell = rgb.max(axis=2).astype(np.float32)
-    # Hintergrund = fast schwarze Fläche, die mit dem Rand zusammenhängt
-    flaeche = Image.fromarray(np.where(hell < schwelle, 0, 255).astype(np.uint8)).copy()
+    if leuchten:
+        return np.clip((hell - schwelle) / leuchten, 0, 1)
+    # Hintergrund = fast schwarze (oder kühl-graue) Fläche, die mit dem Rand zusammenhängt
+    frei = hell < schwelle
+    if kalt:
+        frei |= (hell < kalt) & (rgb[..., 2] >= rgb[..., 0])
+    flaeche = Image.fromarray(np.where(frei, 0, 255).astype(np.uint8)).copy()
     hoehe, breite = hell.shape
     fuellen = ImageDraw.floodfill
     for x in range(breite):
@@ -49,22 +60,25 @@ def maske_schluessel(rgb: np.ndarray, schwelle: int) -> np.ndarray:
     return np.where(hintergrund, 0.0, np.where(saum, weich, 1.0))
 
 
-def maske(bild: Image.Image, schwelle: int) -> np.ndarray:
+def maske(bild: Image.Image, schwelle: int, kalt: int, leuchten: int) -> np.ndarray:
     try:
         from rembg import remove  # nur wenn bereits installiert
     except ImportError:
-        return maske_schluessel(np.asarray(bild), schwelle)
+        return maske_schluessel(np.asarray(bild), schwelle, kalt, leuchten)
     return np.asarray(remove(bild).getchannel("A"), dtype=np.float32) / 255
 
 
-def freistellen(quelle: Path, name: str, schwelle: int = SCHWARZ, ordner: Path = ZIEL, objekt: bool = False) -> Path:
+def freistellen(quelle: Path, name: str, schwelle: int = SCHWARZ, ordner: Path = ZIEL, objekt: bool = False,
+                kalt: int = 0, leuchten: int = 0) -> Path:
     bild = Image.open(quelle).convert("RGB")
-    alpha = maske(bild, schwelle)
+    alpha = maske(bild, schwelle, kalt, leuchten)
     a = Image.fromarray((alpha * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))
     alpha = np.asarray(a, dtype=np.float32) / 255
     rgb = np.asarray(bild, dtype=np.float32)
     # Rand-Säuberung: halbtransparente Pixel enthalten Schwarz – herausrechnen (un-premultiply)
-    rgb = np.where(alpha[..., None] > 0.02, np.clip(rgb / np.maximum(alpha[..., None], 0.35), 0, 255), 0)
+    # (leuchtende Objekte: tiefer Boden, damit der Schein farbig statt grau bleibt)
+    boden = 0.05 if leuchten else 0.35
+    rgb = np.where(alpha[..., None] > 0.02, np.clip(rgb / np.maximum(alpha[..., None], boden), 0, 255), 0)
     rgba = np.dstack([rgb, alpha * 255]).astype(np.uint8)
     frei = Image.fromarray(rgba)
     frei = frei.crop(frei.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox())
@@ -100,6 +114,7 @@ if __name__ == "__main__":
         ordner = OBJEKTE if objekt else ZIEL
         for paar in args[1:] if objekt else args:
             quelle, name = paar.split("=")
-            name, _, schwelle = name.partition(":")
-            freistellen(Path(quelle), name, int(schwelle or SCHWARZ), ordner, objekt)
+            name, *werte = name.split(":")
+            schwelle, kalt, leuchten = (int(w) if w else 0 for w in (werte + ["", "", ""])[:3])
+            freistellen(Path(quelle), name, schwelle or SCHWARZ, ordner, objekt, kalt, leuchten)
             pruefen(name, ordner)

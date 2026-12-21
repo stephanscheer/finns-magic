@@ -14,16 +14,21 @@
 .hb-reiter .knopf.tot { text-decoration: line-through; opacity: 0.75; }
 .hb-pfeil { padding: 4px 10px; }
 
+/* quer: Werte links, Figur Mitte, Rucksack rechts – jede Spalte scrollt für sich */
 .hb-inhalt {
   flex: 1;
   min-height: 0;
   margin-top: var(--abstand);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.15fr);
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr) minmax(0, 1.2fr);
+  grid-template-areas: "werte figur inv";
   gap: var(--abstand);
   overflow: hidden;
   touch-action: pan-y;
 }
+.hb-werte { grid-area: werte; }
+.hb-ausr { grid-area: figur; }
+.hb-inv { grid-area: inv; }
 .hb-spalte { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
 .hb-spalte h2, .hb-spalte h3 { margin: 0 0 6px; color: var(--gold); font-size: 1.05em; }
 .hb-spalte h2 { font-size: 1.15em; }
@@ -49,7 +54,66 @@
 .hb-zauberzeile { padding: 6px 0; border-top: 1px solid rgba(125, 100, 64, 0.5); }
 .hb-leer { margin: 4px 0; color: var(--pergament-dunkel); }
 
-.hb-platz, .hb-ding {
+/* ── Figur mit Plätzen (V53) ─────────────────────────────────────── */
+.hb-ausr { display: flex; flex-direction: column; align-items: center; overflow: hidden; container-type: size; }
+.hb-ausr h3 { align-self: stretch; flex: none; }
+.hb-figur {
+  position: relative;
+  flex: none;
+  aspect-ratio: 5 / 6;
+  /* so groß wie möglich, ohne aus der Spalte zu ragen */
+  width: min(100cqw, calc((100cqh - 2.2em) * 5 / 6));
+  /* Platz-Kachel: ≥ 48 px (V25), wächst mit der Figur */
+  container-type: inline-size;
+}
+.hb-figur-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hb-figur-portraet {
+  position: absolute;
+  left: 2%;
+  top: 2%;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--rand-hell);
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--stein-hell);
+  font-weight: 700;
+}
+.hb-figur-portraet img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hb-slot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: clamp(48px, 19cqw, 68px);
+  height: clamp(48px, 19cqw, 68px);
+  padding: 0;
+  overflow: hidden;
+  border: none;
+  border-radius: 12px;
+  background: none;
+  cursor: pointer;
+}
+.hb-slot > .gg-icon { width: 100%; height: 100%; border-radius: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6); }
+.hb-slot.leer {
+  padding: 10px;
+  border: 2px dashed var(--rand);
+  background: rgba(20, 16, 12, 0.75);
+  cursor: default;
+}
+.hb-slot.leer .symbol { width: 100%; height: 100%; display: block; opacity: 0.35; filter: grayscale(1); }
+.hb-slot.leuchtet, .hb-slot.gesperrt { overflow: visible; }
+.hb-slot:active { filter: brightness(1.25); }
+/* gewähltes Rucksack-Stück passt hierher: Platz leuchtet; antippen = anlegen */
+.hb-slot.leuchtet { border-radius: 12px; box-shadow: 0 0 0 3px var(--gut), 0 0 18px 6px rgba(108, 191, 90, 0.75); animation: hb-leuchten 1.2s ease-in-out infinite alternate; cursor: pointer; }
+.hb-slot.gesperrt { border-radius: 12px; box-shadow: 0 0 0 3px var(--schlecht); }
+@keyframes hb-leuchten { to { box-shadow: 0 0 0 3px var(--gut), 0 0 26px 10px rgba(108, 191, 90, 0.4); } }
+:root[data-effekte="reduziert"] .hb-slot.leuchtet { animation: none; }
+@media (prefers-reduced-motion: reduce) { .hb-slot.leuchtet { animation: none; } }
+
+/* ── Rucksack ────────────────────────────────────────────────────── */
+.hb-ding {
   width: 100%;
   min-height: 60px;
   display: flex;
@@ -63,16 +127,25 @@
   text-align: left;
   cursor: pointer;
 }
-.hb-platz:active, .hb-ding:active { filter: brightness(1.2); }
+.hb-ding:active { filter: brightness(1.2); }
+.hb-ding.gewaehlt { border-color: var(--gold); background: #3d3122; }
 .hb-ding > .gg-zeile { flex: 1; }
 .hb-invkopf { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 6px; }
 .hb-invkopf h3 { margin: 0; }
 .hb-filter { padding: 2px 12px; font-size: 0.9em; }
 .hb-filter.aktiv { border-color: var(--gut); background: linear-gradient(#3f5a2a, #26381a); }
 .hb-filter.aktiv::before { content: "✓ "; color: var(--gut); }
-.hb-fuer { margin: 10px 0 0; color: var(--pergament-dunkel); }
-.hb-platz.leer { opacity: 0.6; cursor: default; }
-.hb-platzname { font-size: 0.8em; color: var(--pergament-dunkel); }
+
+.hb-auswahl {
+  margin: -4px 0 12px;
+  padding: 10px 12px;
+  border: 2px solid var(--gold);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.35);
+}
+.hb-auswahl .knopfreihe { justify-content: flex-start; }
+.hb-fuer { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 10px; }
+.hb-fuer-text { color: var(--pergament-dunkel); }
 
 .dialog.hb-detail { width: min(560px, 100%); }
 .hb-detailkopf { display: flex; align-items: center; gap: 12px; }
@@ -81,23 +154,32 @@
 .hb-wahl p { margin: 8px 0 0; }
 .hb-heldenwahl { justify-content: flex-start; }
 
-/* Tablet hoch, kleine Tablets: Werte oben, darunter Ausrüstung & Rucksack nebeneinander; alles scrollt gemeinsam */
+/* Tablet hoch, kleine Tablets: Figur & Werte nebeneinander, Rucksack darunter; alles scrollt gemeinsam */
 @media (max-width: 900px) {
-  .hb-inhalt { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: max-content; overflow-y: auto; align-content: start; }
-  .hb-werte { grid-column: 1 / -1; }
+  .hb-inhalt {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-areas: "figur werte" "inv inv";
+    grid-auto-rows: max-content;
+    overflow-y: auto;
+    align-content: start;
+  }
   .hb-spalte { overflow: visible; min-height: auto; }
+  .hb-ausr { container-type: normal; }
+  .hb-figur { width: min(100%, 420px); }
 }
-/* Handy hoch */
+/* Handy hoch: alles untereinander – Figur, Rucksack, Werte */
 @media (max-width: 600px) {
-  .hb-inhalt { grid-template-columns: minmax(0, 1fr); }
+  .hb-inhalt { grid-template-columns: minmax(0, 1fr); grid-template-areas: "figur" "inv" "werte"; }
   .hb-pfeil { display: none; }
   .hb-kopf, .hb-reiter { gap: 4px; }
   .hb-reiter .knopf { padding: 2px; font-size: 0.85em; }
   .hb-kopf .hb-fertig { padding: 2px 8px; font-size: 0.85em; }
+  .hb-figur { width: min(100%, 360px); }
 }
 /* niedrige Höhe (Fire 7, Handy quer): kompakter */
 @media (max-height: 560px) {
-  .hb-platz, .hb-ding { min-height: 52px; margin-bottom: 6px; }
+  .hb-ding { min-height: 52px; margin-bottom: 6px; }
   .hb-spalte h2, .hb-spalte h3 { font-size: 1em; margin-bottom: 4px; }
   .gg-icon { width: 42px; height: 42px; }
+  .hb-figur-portraet { width: 36px; height: 36px; }
 }

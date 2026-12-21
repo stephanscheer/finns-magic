@@ -401,8 +401,8 @@
     11,
     42
    ],
-   "gewaehlt": null,
-   "schwelle": 12
+   "gewaehlt": 11,
+   "schwelle": 4
   },
   {
    "id": "truhe-offen",
@@ -413,8 +413,8 @@
     11,
     42
    ],
-   "gewaehlt": null,
-   "schwelle": 12
+   "gewaehlt": 11,
+   "schwelle": 4
   },
   {
    "id": "brunnen",
@@ -425,8 +425,8 @@
     11,
     42
    ],
-   "gewaehlt": null,
-   "schwelle": 12
+   "gewaehlt": 11,
+   "schwelle": 4
   },
   {
    "id": "person",
@@ -438,8 +438,9 @@
     42,
     7
    ],
-   "gewaehlt": null,
-   "schwelle": 12
+   "gewaehlt": 7,
+   "schwelle": 4,
+   "kalt": 60
   },
   {
    "id": "sockel",
@@ -450,8 +451,9 @@
     11,
     42
    ],
-   "gewaehlt": null,
-   "schwelle": 12
+   "gewaehlt": 42,
+   "schwelle": 4,
+   "leuchten": 40
   }
  ]
 }

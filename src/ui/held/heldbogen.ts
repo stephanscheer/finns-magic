@@ -1,14 +1,16 @@
 import type { Gegenstand, Held, HeldZustand, Platz, Seltenheit } from "../../typen";
 import { ZAUBER } from "../../daten/zauber";
 import {
-  benutzeGegenstand, gegenstandWerte, istWichtig, kannAnlegen, lege, legeAb, PLAETZE, PLATZ_NAME, RUCKSACK_PLAETZE, wegwerfen,
-  WERT_NAME, WERTE_REIHE,
+  benutzeGegenstand, gegenstandWerte, istWichtig, kannAnlegen, lege, legeAb, PLAETZE, PLATZ_NAME, RUCKSACK_PLAETZE, verbesserung,
+  wegwerfen, WERT_NAME, WERTE_REIHE,
 } from "../../engine/gegenstaende";
 import { klassenName, zauberSchule } from "../../regeln/klassen";
 import { effektiveWerte, epFuerStufe, maxLp, maxZp, ruestungsklasse } from "../../regeln/formeln";
 import { ton } from "../../ton/ton";
+import { symbol } from "../symbole";
 import type { App } from "../app";
-import { el, gegenstandZeile, heldMarken, iconEl, knopf, kurzWerte, passtFuer, vergleichTabelle } from "./gegenstand";
+import { FIGUR_SVG, PLATZ_ORT, PLATZ_SYMBOL } from "./figur";
+import { badgeEl, el, gegenstandZeile, heldMarken, iconEl, knopf, kurzWerte, passtFuer, vergleichTabelle } from "./gegenstand";
 import "./heldbogen.css";
 
 export const ZUSTAND_NAME: Record<HeldZustand, string> = { vergiftet: "vergiftet", schlaeft: "schläft", bewusstlos: "bewusstlos", tot: "tot" };
@@ -16,16 +18,19 @@ const SELTENHEIT_NAME: Record<Seltenheit, string> = { 1: "gewöhnlich", 2: "gut"
 const EINSATZ_NAME = { kampf: "im Kampf", erkundung: "beim Erkunden", beide: "immer" } as const;
 const WISCH_MIN = 70;
 
-type Quelle = { art: "rucksack"; index: number } | { art: "platz"; platz: Platz };
-
 /**
- * Held-Bogen: Werte, Zustände, 7 Plätze des gewählten Helden, gemeinsamer Rucksack (Filter „passt“, Vergleich,
- * Anlegen/Ablegen/Benutzen/Wegwerfen, Voraussetzungen rot mit Grund), Zauberbuch.
+ * Held-Bogen: Werte & Zauberbuch, Ausrüstung als Figur mit 7 Plätzen an den Körperstellen (V53),
+ * gemeinsamer Rucksack (Filter „passt“). Rucksack-Stück antippen → Auswahl mit Vergleich & Badge (V51),
+ * passender Platz an der Figur leuchtet; leuchtenden Platz antippen = Anlegen. Belegten Platz antippen → Details/Ablegen.
  */
 export function zeigeHeldBogen(app: App, index: number, fertig: () => void): void {
   const s = app.spiel!;
   let aktiv = index;
   let nurPassend = false;
+  /** gewähltes Stück im Rucksack (Objekt, damit die Auswahl Umsortieren übersteht) */
+  let auswahl: Gegenstand | null = null;
+  let bestaetigeWeg = false;
+  let trinkWahl = false;
   let detailZu: (() => void) | null = null;
 
   app.dialog((fenster, schliessen) => {
@@ -38,8 +43,15 @@ export function zeigeHeldBogen(app: App, index: number, fertig: () => void): voi
       schliessen();
       fertig();
     };
+    const waehleAus = (g: Gegenstand | null) => {
+      auswahl = g;
+      bestaetigeWeg = false;
+      trinkWahl = false;
+    };
     const wechsle = (i: number) => {
       aktiv = (i + s.gruppe.length) % s.gruppe.length;
+      bestaetigeWeg = false;
+      trinkWahl = false;
       ton.spiele("klick");
       zeichne();
     };
@@ -62,11 +74,14 @@ export function zeigeHeldBogen(app: App, index: number, fertig: () => void): voi
       });
       kopf.append(zurueck, reiter, vor, knopf("Fertig", "haupt hb-fertig", zu));
 
-      // Scroll-Stand der Rucksack-Liste beim Neuzeichnen behalten
-      const alt = inhalt.querySelector(".hb-inv")?.scrollTop ?? 0;
+      if (auswahl && !s.rucksack.includes(auswahl)) waehleAus(null);
+      // Scroll-Stände beim Neuzeichnen behalten
+      const scroll = [...inhalt.querySelectorAll<HTMLElement>(".hb-spalte")].map((e) => e.scrollTop);
+      const innen = inhalt.scrollTop;
       const h = s.gruppe[aktiv]!;
-      inhalt.replaceChildren(spalteWerte(h), spalteAusruestung(h), spalteRucksack(h));
-      inhalt.querySelector(".hb-inv")!.scrollTop = alt;
+      inhalt.replaceChildren(spalteWerte(h), spalteFigur(h), spalteRucksack(h));
+      inhalt.querySelectorAll<HTMLElement>(".hb-spalte").forEach((e, i) => (e.scrollTop = scroll[i] ?? 0));
+      inhalt.scrollTop = innen;
     }
 
     function spalteWerte(h: Held): HTMLElement {
@@ -121,25 +136,55 @@ export function zeigeHeldBogen(app: App, index: number, fertig: () => void): voi
       return box;
     }
 
-    function spalteAusruestung(h: Held): HTMLElement {
+    /** Figur mit 7 Plätzen an den Körperstellen (V53) */
+    function spalteFigur(h: Held): HTMLElement {
       const sp = el("section", "hb-spalte hb-ausr");
-      sp.append(el("h3", "", `Ausrüstung von ${h.name}`));
+      const figur = el("div", "hb-figur");
+      figur.innerHTML = FIGUR_SVG;
+      const bild = el("span", "hb-figur-portraet", h.name[0]);
+      const img = el("img");
+      img.alt = "";
+      img.src = `img/portraet-${h.id}.webp`;
+      img.addEventListener("error", () => img.remove());
+      bild.append(img);
+      figur.append(bild);
+
+      const zielPlatz = auswahl ? gegenstandWerte(auswahl).def.platz : undefined;
+      const anlegbar = auswahl && zielPlatz ? kannAnlegen(h, auswahl).ok : false;
       for (const p of PLAETZE) {
         const g = h.ausruestung[p];
-        const b = el("button", `hb-platz${g ? "" : " leer"}`);
+        const b = el("button", `hb-slot${g ? "" : " leer"}`);
         b.type = "button";
+        b.style.left = `${PLATZ_ORT[p].x}%`;
+        b.style.top = `${PLATZ_ORT[p].y}%`;
         if (g) {
-          const z = gegenstandZeile(g);
-          z.querySelector(".gg-text")!.prepend(el("div", "hb-platzname", PLATZ_NAME[p]));
-          b.append(z);
-          b.addEventListener("click", () => zeigeDetail({ art: "platz", platz: p }));
+          b.append(iconEl(g));
+          b.setAttribute("aria-label", `${PLATZ_NAME[p]}: ${gegenstandWerte(g).name}`);
         } else {
-          b.append(el("span", "gg-icon"), el("span", "hb-platzname", `${PLATZ_NAME[p]}: frei`));
-          b.disabled = true;
+          b.innerHTML = symbol(PLATZ_SYMBOL[p]);
+          b.setAttribute("aria-label", `${PLATZ_NAME[p]}: frei`);
         }
-        sp.append(b);
+        b.title = PLATZ_NAME[p];
+        if (p === zielPlatz) b.classList.add(anlegbar ? "leuchtet" : "gesperrt");
+        b.addEventListener("click", () => {
+          if (p === zielPlatz && anlegbar) legeAuswahlAn();
+          else if (g) zeigePlatz(p);
+        });
+        figur.append(b);
       }
+      sp.append(el("h3", "", `Ausrüstung von ${h.name}`), figur);
       return sp;
+    }
+
+    function legeAuswahlAn(): void {
+      const r = lege(s, aktiv, s.rucksack.indexOf(auswahl!));
+      if (!r.ok) {
+        app.hinweis(r.grund);
+        return;
+      }
+      ton.spiele("klick");
+      waehleAus(null);
+      geaendert();
     }
 
     function spalteRucksack(h: Held): HTMLElement {
@@ -154,105 +199,133 @@ export function zeigeHeldBogen(app: App, index: number, fertig: () => void): voi
       kopfZeile.append(filter);
       sp.append(kopfZeile);
       // Filter „passt“: Ausrüstung & Rollen für diesen Helden, Tränke immer
-      const zeigen = s.rucksack
-        .map((g, i) => ({ g, i }))
-        .filter(({ g }) => !nurPassend || passtFuer(h, g) || gegenstandWerte(g).def.art === "trank");
+      const zeigen = s.rucksack.filter((g) => !nurPassend || passtFuer(h, g) || gegenstandWerte(g).def.art === "trank");
       if (!s.rucksack.length) sp.append(el("p", "hb-leer", "Der Rucksack ist leer."));
       else if (!zeigen.length) sp.append(el("p", "hb-leer", `Nichts passt zu ${h.name}.`));
-      for (const { g, i } of zeigen) {
-        const b = el("button", "hb-ding");
+      for (const g of zeigen) {
+        const b = el("button", `hb-ding${g === auswahl ? " gewaehlt" : ""}`);
         b.type = "button";
         b.append(gegenstandZeile(g, h));
         const marken = heldMarken(s.gruppe, g);
         if (marken) b.append(marken);
-        b.addEventListener("click", () => zeigeDetail({ art: "rucksack", index: i }));
+        b.addEventListener("click", () => {
+          waehleAus(g === auswahl ? null : g);
+          zeichne();
+          inhalt.querySelector(".hb-auswahl")?.scrollIntoView({ block: "nearest" });
+        });
         sp.append(b);
+        if (g === auswahl) sp.append(auswahlPanel(h, g));
       }
       return sp;
     }
 
-    function zeigeDetail(q: Quelle): void {
-      const h = s.gruppe[aktiv]!;
-      const g: Gegenstand = q.art === "rucksack" ? s.rucksack[q.index]! : h.ausruestung[q.platz]!;
+    /** Auswahl direkt unter dem Stück: Werte, Badge groß, Vergleich alt → neu, Aktionen (Figur bleibt sichtbar). */
+    function auswahlPanel(h: Held, g: Gegenstand): HTMLElement {
       const w = gegenstandWerte(g);
-      detailZu = app.dialog((f, zuDetail) => {
-        f.classList.add("hb-detail");
-        const fertigDetail = () => {
-          zuDetail();
-          geaendert();
-        };
-        const kopfZeile = el("div", "hb-detailkopf");
-        const titel = el("div");
-        titel.append(el("div", "hb-detailname", w.name), el("div", "gg-werte", SELTENHEIT_NAME[w.def.seltenheit]));
-        kopfZeile.append(iconEl(g, true), titel);
-        f.append(kopfZeile);
-        const werte = kurzWerte(g);
-        if (werte) f.append(el("p", "hb-detailwerte", werte));
-        if (w.def.beschreibung && werte !== w.def.beschreibung) f.append(el("p", "hb-detailwerte", w.def.beschreibung));
+      const index = s.rucksack.indexOf(g);
+      const box = el("div", "hb-auswahl");
+      const kopfZeile = el("div", "hb-detailkopf");
+      const titel = el("div");
+      titel.append(el("div", "hb-detailname", w.name), el("div", "gg-werte", SELTENHEIT_NAME[w.def.seltenheit]));
+      kopfZeile.append(iconEl(g, true), titel);
+      box.append(kopfZeile);
+      const werte = kurzWerte(g);
+      if (w.def.beschreibung && werte !== w.def.beschreibung) box.append(el("p", "hb-detailwerte", w.def.beschreibung));
 
-        const reihe = el("div", "knopfreihe");
-        const wahl = el("div", "hb-wahl");
-        if (q.art === "rucksack") {
-          const benutze = (ziel: number) => {
-            const r = benutzeGegenstand(s, q.index, ziel);
+      const reihe = el("div", "knopfreihe");
+      const wahl = el("div", "hb-wahl");
+      const benutze = (ziel: number) => {
+        const r = benutzeGegenstand(s, index, ziel);
+        if (!r.ok) {
+          app.hinweis(r.grund);
+          return;
+        }
+        for (const m of r.meldungen) if (m.ton) ton.spiele(m.ton);
+        app.hinweis(r.meldungen.map((m) => m.text).join(" "));
+        waehleAus(null);
+        geaendert();
+      };
+
+      if (w.def.platz) {
+        const fuer = el("div", "hb-fuer");
+        fuer.append(badgeEl(verbesserung(h, g), true), el("span", "hb-fuer-text", `für ${h.name} (${PLATZ_NAME[w.def.platz]})`));
+        box.append(fuer);
+        const p = kannAnlegen(h, g);
+        if (!p.ok) box.append(el("p", "gg-grund", p.grund));
+        const t = vergleichTabelle(h, g);
+        if (t) box.append(t);
+        const anlegen = knopf("Anlegen", "haupt", legeAuswahlAn);
+        anlegen.disabled = !p.ok;
+        reihe.append(anlegen);
+      } else if (werte) box.append(el("p", "hb-detailwerte", werte));
+      if (w.def.trank) {
+        reihe.append(knopf("Trinken", "haupt", () => {
+          trinkWahl = true;
+          zeichne();
+        }));
+        if (trinkWahl) {
+          const helden = el("div", "knopfreihe hb-heldenwahl");
+          s.gruppe.forEach((held, i) => helden.append(knopf(held.name, "", () => benutze(i))));
+          wahl.append(el("p", "", "Wer soll trinken?"), helden);
+        }
+      }
+      if (w.def.rolle) reihe.append(knopf(`${h.name} liest`, "haupt", () => benutze(aktiv)));
+      if (!istWichtig(g)) {
+        reihe.append(knopf("Wegwerfen", "gefahr", () => {
+          bestaetigeWeg = true;
+          zeichne();
+        }));
+        if (bestaetigeWeg) {
+          wahl.append(el("p", "", "Wirklich wegwerfen?"), knopf("Ja, weg damit", "gefahr", () => {
+            const r = wegwerfen(s, index);
             if (!r.ok) {
               app.hinweis(r.grund);
               return;
             }
-            for (const m of r.meldungen) if (m.ton) ton.spiele(m.ton);
-            app.hinweis(r.meldungen.map((m) => m.text).join(" "));
-            fertigDetail();
-          };
-          if (w.def.platz) {
-            f.append(el("p", "hb-fuer", `Für ${h.name}:`));
-            const p = kannAnlegen(h, g);
-            if (!p.ok) f.append(el("p", "gg-grund", p.grund));
-            const t = vergleichTabelle(h, g);
-            if (t) f.append(t);
-            const anlegen = knopf("Anlegen", "haupt", () => {
-              const r = lege(s, aktiv, q.index);
-              if (r.ok) {
-                ton.spiele("klick");
-                fertigDetail();
-              } else app.hinweis(r.grund);
-            });
-            anlegen.disabled = !p.ok;
-            reihe.append(anlegen);
-          }
-          if (w.def.trank) {
-            reihe.append(knopf("Trinken", "haupt", () => {
-              wahl.replaceChildren(el("p", "", "Wer soll trinken?"), heldenWahl(benutze));
-            }));
-          }
-          if (w.def.rolle) reihe.append(knopf(`${h.name} liest`, "haupt", () => benutze(aktiv)));
-          if (!istWichtig(g)) {
-            reihe.append(knopf("Wegwerfen", "gefahr", () => {
-              const ja = knopf("Ja, weg damit", "gefahr", () => {
-                const r = wegwerfen(s, q.index);
-                if (r.ok) fertigDetail();
-                else app.hinweis(r.grund);
-              });
-              wahl.replaceChildren(el("p", "", "Wirklich wegwerfen?"), ja);
-            }));
-          }
-        } else {
-          reihe.append(knopf("Ablegen", "", () => {
-            if (legeAb(s, aktiv, q.platz)) fertigDetail();
-            else app.hinweis("Der Rucksack ist voll.");
+            waehleAus(null);
+            geaendert();
           }));
         }
-        reihe.append(knopf("Zurück", "", () => zuDetail()));
-        f.append(wahl, reihe);
+      }
+      reihe.append(knopf("Schließen", "", () => {
+        waehleAus(null);
+        zeichne();
+      }));
+      box.append(wahl, reihe);
+      return box;
+    }
+
+    /** Belegter Platz: Details & Ablegen */
+    function zeigePlatz(platz: Platz): void {
+      const h = s.gruppe[aktiv]!;
+      const g = h.ausruestung[platz]!;
+      const w = gegenstandWerte(g);
+      detailZu = app.dialog((f, zuDetail) => {
+        f.classList.add("hb-detail");
+        const kopfZeile = el("div", "hb-detailkopf");
+        const titel = el("div");
+        titel.append(el("div", "hb-detailname", w.name), el("div", "gg-werte", `${PLATZ_NAME[platz]} · ${SELTENHEIT_NAME[w.def.seltenheit]}`));
+        kopfZeile.append(iconEl(g, true), titel);
+        f.append(kopfZeile);
+        const werte = kurzWerte(g);
+        if (werte) f.append(el("p", "hb-detailwerte", werte));
+        const reihe = el("div", "knopfreihe");
+        reihe.append(
+          knopf("Ablegen", "", () => {
+            if (!legeAb(s, aktiv, platz)) {
+              app.hinweis("Der Rucksack ist voll.");
+              return;
+            }
+            zuDetail();
+            geaendert();
+          }),
+          knopf("Zurück", "", () => zuDetail()),
+        );
+        f.append(reihe);
         return () => {
           detailZu = null;
         };
       });
-    }
-
-    function heldenWahl(waehle: (i: number) => void): HTMLElement {
-      const r = el("div", "knopfreihe hb-heldenwahl");
-      s.gruppe.forEach((held, i) => r.append(knopf(held.name, "", () => waehle(i))));
-      return r;
     }
 
     // Wischen zwischen den Helden
@@ -273,14 +346,17 @@ export function zeigeHeldBogen(app: App, index: number, fertig: () => void): voi
       if (Math.abs(dx) >= WISCH_MIN && Math.abs(dx) > Math.abs(dy) * 1.5) wechsle(aktiv + (dx < 0 ? 1 : -1));
     });
 
-    // Tastatur: ←/→ wechseln, 1–4 Held, Esc schließt (zuerst die Detail-Ansicht). Das Fenster ist modal.
+    // Tastatur: ←/→ wechseln, 1–4 Held, Esc schließt (zuerst Details, dann Auswahl, dann Bogen). Das Fenster ist modal.
     const taste = (ev: KeyboardEvent) => {
       if (ev.key === "Tab") return;
       ev.stopImmediatePropagation();
       if (ev.key === "Escape") {
         ev.preventDefault();
         if (detailZu) detailZu();
-        else zu();
+        else if (auswahl) {
+          waehleAus(null);
+          zeichne();
+        } else zu();
         return;
       }
       if (detailZu) return;

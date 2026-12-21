@@ -231,6 +231,7 @@ V49: Schmiede-Sortiment zufällig (Stephan 2026-12-21): beim 1. Besuch per Seed-
 V50: Held tot → ⊥ LP/ZP-Heilung durch Heil-Zauber, Gruppenheilung, Trank, Rast, Tempel-„Heilen“, Notfall bleibt (Eltern); nur „Erwecken“/Tempel-„Wiederbeleben“ machen lebendig; tot ⊥ handelt/schießt/zaubert; Schnellkampf heilt ⊥ Tote; Zauber/Trank-Ziel tot → Grund „Torvik ist tot. Nur Erwecken hilft.“
 V51: Gegenstand-Marken je Held (Rucksack, Fund, Schmiede) zeigen kleines Badge mit Verbesserung ggü. aktueller Ausrüstung dieses Helden am selben Platz: Waffe Ø-Schaden-Differenz, Rüstung/Schild/Helm Rüstungs-Differenz, Schmuck Summe Boni-Differenz; „+n“ grün, „−n“ rot, „=“ grau; nur wenn Held den Gegenstand benutzen darf
 V52: Kampf ⇒ Monster immer sichtbar: Kampfbeginn (fest | zufällig | Reload) & Gruppe blickt auf Wand/geschlossene Tür/Tor → Gruppe dreht sich zur freien Seite (Reihenfolge: links, rechts, hinten); Monster-Entfernung ≤ Länge des freien Gangs voraus (Sichtlinie); nach Vor/Zurück gleiche Regel; ⊥ Monster hinter Wand
+V53: Held-Bogen zeigt Ausrüstung als Figur (Stephan 2026-12-21: „Person mit den Slots“): Silhouette mit 7 Plätzen an Körperstellen (Helm Kopf, Amulett Hals, Körper Brust, Nahwaffe rechte Hand, Schild linke Hand, Fernwaffe Rücken/Schulter, Ring Hand); leerer Platz = Umriss; Gegenstand im Rucksack antippen → passende Plätze leuchten auf, Badge (V51) auch in der Detailansicht neben Werte-Vergleich; Platz antippen → Details/Ablegen; quer & hoch & Handy ohne Überlauf
 
 ## §T Aufgaben
 
@@ -265,7 +266,8 @@ T39|x|Fernkampf nur Entfernung 2–3 (Helden & Monster), Schießen-Knopf/Zielwah
 T45|x|Schmiede mit zufälligem, begrenztem Sortiment: Würfeln, Kauf entfernt, Verkauf fügt hinzu, Nachschub nach 3 Kämpfen, UI, Tests|V49,V20,V32
 T46|x|Tote nicht heilbar (Zauber, Trank, Rast, Tempel-Heilen, Schnellkampf), K.O./💀/💤-Symbole|V50
 T47|x|Verbesserungs-Badge (+n/−n/=) an Helden-Marken bei Gegenständen|V51
-T48|.|FLUX-Bilder für Objekte (truhe, truhe-offen, brunnen, person, sockel) → `public/objekte/<id>.webp` m. Alpha, Pausen & niedrige Priorität|V34,V46,V23,V24
+T49|x|Held-Bogen m. Figur & Slots an Körperstellen, Aufleuchten passender Plätze|V53,V51,V26
+T48|x|FLUX-Bilder für Objekte (truhe, truhe-offen, brunnen, person, sockel) → `public/objekte/<id>.webp` m. Alpha, Pausen & niedrige Priorität|V34,V46,V23,V24
 T44|x|Truhe & Brunnen erst auf ✋/Antippen: Engine (Betreten löst nicht aus), Untersuchen & Objekt-Antippen (Treffer-Rechteck aus Renderer), Hinweis, Tests|V48,V46
 T43|x|Wiederholte Meldungen: Gespräch/Text/Inschrift nur beim 1. Betreten automatisch, sonst über ✋; Test|V47
 T42|x|Objekte & Wand-Deko im Sichtfenster: `Sichtfeld` um `objekt`/`deko` erweitern (Erkundung), Renderer zeichnet Sprites je Tiefe/Spalte m. Nebel (Ansicht), Platzhalter-Formen, Tests|V46,V8

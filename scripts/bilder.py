@@ -141,11 +141,13 @@ def export() -> None:
             ziel.parent.mkdir(parents=True, exist_ok=True)
             Image.open(quelle).convert("RGB").save(ziel, optimize=True)
         elif art in ("monster", "objekt"):
-            schwelle = f":{bild['schwelle']}" if "schwelle" in bild else ""
+            # Schlüssel-Einstellungen je Motiv: name:schwelle:kalt:leuchten (leer = Standard)
+            werte = ":".join(str(bild.get(k, "")) for k in ("schwelle", "kalt", "leuchten")).rstrip(":")
+            werte = f":{werte}" if werte else ""
             if art == "monster":
-                monster.append(f"{quelle}={bild['id'].removeprefix('monster-')}{schwelle}")
+                monster.append(f"{quelle}={bild['id'].removeprefix('monster-')}{werte}")
             else:
-                objekte.append(f"{quelle}={bild['id']}{schwelle}")
+                objekte.append(f"{quelle}={bild['id']}{werte}")
         else:
             als_webp(quelle, IMG / f"{bild['id']}.webp")
             if bild["id"] == "titel":
