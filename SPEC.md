@@ -9,9 +9,9 @@ Stufe 1 (dieses Spec): 1 Stadt, 1 Dungeon m. 3 Ebenen, Endgegner, Spielzeit ≈ 
 
 - Plattform: Browser, statische Dateien, ⊥ Backend. Hauptgerät Samsung Galaxy Tab S5e (Chrome, CSS-Viewport ≈ 1280×800 quer / 800×1280 hoch), Quer bevorzugt. Touch zuerst; Tastatur am Computer zusätzlich. ⊥ Hover-Abhängigkeit, ⊥ Tastatur nötig.
 - Gerätecheck vor Veröffentlichung, Tablets zuerst: Tab S5e, Fire 7 / HD 8 / HD 10 (Silk, Kinder-Profile), Samsung Tab A 8", iPad mini; dann iPhone 16 (Safari + installiert), Android-Handy.
-- Stack wie Finns Quest: Vite + TypeScript, Vanilla DOM + 1 `<canvas>` für Sichtfenster, ⊥ Framework, Vitest. Skripte `dev` (vite --host), `build` (tsc --noEmit && vite build), `check`, `test`, `balance`. Boring > clever.
+- Stack wie Finns Quest: Vite + TypeScript, Vanilla DOM + 1 `<canvas>` für Sichtfenster, ⊥ Framework, Vitest. Skripte `dev` (vite --host), `build` (tsc --noEmit && vite build), `preview`, `check`, `test`, `balance`. Boring > clever.
 - PWA (`vite-plugin-pwa`): installierbar, offline nach 1. Laden, Update automatisch beim nächsten Öffnen m. Internet. `base: "./"`.
-- Hosting: GitHub Pages via Actions `.github/workflows/pages.yml` (Tests → Build → Deploy). Repo privat `stephanscheer/finns-magic`. Commit-Identität `stephan` / `stephan.scheer@gmail.com` (repo-lokal gesetzt); ⊥ Firmenkonto `stephan-schorka`, ⊥ clintworld.de-Adresse. `gh` aktiv = `stephan-schorka` → Befehle fürs Repo m. `GH_TOKEN=$(gh auth token -u stephanscheer)`; Remote-URL m. `stephanscheer@`.
+- Hosting: GitHub Pages via Actions `.github/workflows/pages.yml` (Tests → Build → Deploy), live `https://stephanscheer.github.io/finns-magic/`. Repo `stephanscheer/finns-magic` öffentlich wie finns-quest (Konto Free → Pages auf privatem Repo ⊥; Stephan 2026-12-21). Pages `build_type: workflow` aktiv. README, `.gitignore`, Workflow wie finns-quest. Commit-Identität `stephan` / `stephan.scheer@gmail.com` (repo-lokal gesetzt); ⊥ Firmenkonto `stephan-schorka`, ⊥ clintworld.de-Adresse. `gh` aktiv = `stephan-schorka` → Befehle fürs Repo m. `GH_TOKEN=$(gh auth token -u stephanscheer)`; Remote-URL m. `stephanscheer@`.
 - Datenschutz: ⊥ externe Requests zur Laufzeit, ⊥ Tracking, ⊥ Accounts. Daten nur `localStorage`.
 - Rechtlich: eigene Welt. ⊥ Namen, Karten, Texte, Grafiken, Musik, Zauber-/Monsternamen aus Might and Magic (Rechte Ubisoft). Übernommen nur allgemeines Spielprinzip.
 - Zielgruppe: Finn, darf komplexer sein (Werte, Zahlen, Ausrüstung ok). Sprache Deutsch, kurze Sätze, Alltagswörter; Spielbegriffe einfach (Lebenspunkte, Zauberpunkte, Stufe).
@@ -31,6 +31,8 @@ Stufe 1 (dieses Spec): 1 Stadt, 1 Dungeon m. 3 Ebenen, Endgegner, Spielzeit ≈ 
   - Größen: Texturen 768×768, Monster 768×1024, Rest 1216×768.
 - Bildstil: „Concept-Art, dunkel“ (Fantasy-Concept-Art, Matte Painting, Volumenlicht, tiefe Schatten, realistische Proportionen). ⊥ Chibi, ⊥ Riesenaugen, ⊥ Pastell. ⊥ Prompt-Wörter „graphic novel“, „watercolor“, „gouache“, „storybook“ (→ Anime-Augen). Negativ-Prompts wirken kaum → Gewünschtes positiv beschreiben. ⊥ Schrift/Ziffern im Bild; Text & Zahlen als HTML/SVG drüber.
 - Texturen-Prompts: „seamless texture, flat frontal orthographic view, even lighting“. Fugen zw. Nachbarwänden ok (MM-Look).
+- Alle Bilder (auch Texturen) m. FLUX wie geplant, ⊥ prozedural (Stephan 2026-12-21: 1 h Rechenzeit ok). Prozedural nur Platzhalter & SVG-Icons.
+- Gleiche Figur auf mehreren Bildern (4 Helden: Porträt, Titel, Intro, Ende; Morvan: Monster, Intro, Ende) → fester Steckbrief `figuren.<name>` in `docs/bilder.json`, wortgleich in ∀ Prompts, + Seeds bis Figur passt.
 - Schrift `Andika` (SIL OFL) lokal gebündelt.
 - Bedienung: oben immer Leiste m. Home-Knopf & Zahnrad (auch Intro, Gebäude, Kampf, Ende). Eltern-Menü = Zahnrad 3 s gedrückt halten.
 - Speicher blockiert (eingeschränkte Profile) → Spiel läuft im RAM, Warnhinweis.
@@ -200,8 +202,8 @@ V34: Bildumfang Stufe 1: `docs/bilder.json` ≤ 30 Motive, je ≤ 3 Seeds; ⊥ F
 ## §T Aufgaben
 
 id|status|task|cites
-T1|.|Gerüst: Vite+TS+Vitest, Skripte, PWA, Andika, Leiste m. Home & Zahnrad (3 s), Safe Areas, Gesten-Sperren, `.gitignore` (`bilder-roh/`)|I.cmd,I.pwa,V25,V27
-T2|.|Typen & Regeln: Völker, Klassen, Werte, Formeln, EP-Tabelle, `schwierigkeit.ts`, Seed-RNG|V1,V17,I.data
+T1|.|Gerüst: Vite+TS+Vitest, Skripte, PWA, Andika, Leiste m. Home & Zahnrad (3 s), Safe Areas, Gesten-Sperren, `.gitignore` wie finns-quest (`node_modules/` `dist/` `bilder-roh/` `*.log` `.DS_Store`), README|I.cmd,I.pwa,V25,V27
+T2|.|Typen & Regeln: 4 Klassen, `helden.ts`, Werte, Formeln, EP-Tabelle, `schwierigkeit.ts`, Seed-RNG|V1,V17,V31,I.data
 T3|.|Karten-Parser (ASCII-Raster) + Validator-Test|V2,V3,V4,V5,I.schema
 T4|.|Engine Bewegung: vor/zurück/seitlich/drehen, Türen, Ereignis-Auslösung, Flags|V1,V7
 T5|.|`slots.json` + Renderer Canvas m. Platzhalter-Texturen & -Monstern (prozedural) + Testgang → früher Gerätecheck Tab S5e & Fire 7 (Flüssigkeit, Layout)|V8,V9,V34,C
@@ -238,3 +240,4 @@ T31|.|Spieltest m. Finn: Schwierigkeit, Texte, Bedienung → §B|V16,V22
 
 id|date|cause|fix
 B1|2026-12-21|Initial-Commit m. globaler Firmen-Adresse (`~/.gitconfig` clintworld.de) erstellt; `gh` aktiv = Firmenkonto|C
+B2|2026-12-21|Repo privat angelegt → Pages 422 „plan does not support“; finns-quest war öffentlich, Übergabe sagte „privat“|C
