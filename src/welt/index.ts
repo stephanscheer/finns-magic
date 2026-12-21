@@ -46,8 +46,8 @@ export const INTRO: Folie[] = [
     bild: "intro-3",
     text: [
       "Da kamen vier Helden in die Stadt.",
-      "Torvik ist ein starker Barbar mit einer großen Axt. Lysa ist eine flinke Diebin. Sie öffnet jedes Schloss.",
-      "Hagen ist ein Kleriker. Er kann Wunden heilen. Mira ist eine kluge Zauberin. Sie schleudert Funken und macht Licht.",
+      "{torvik} ist ein starker Barbar mit einer großen Axt. {lysa} ist eine flinke Diebin. Sie öffnet jedes Schloss.",
+      "{hagen} ist ein Kleriker. Er kann Wunden heilen. {mira} ist eine kluge Zauberin. Sie schleudert Funken und macht Licht.",
     ],
   },
   {
@@ -61,8 +61,8 @@ export const INTRO: Folie[] = [
   },
   {
     text: [
-      "Die vier Helden schauen sich an. Torvik grinst. „Wir holen den Kristall zurück!“",
-      "Lysa nickt. Hagen und Mira nicken auch. Gemeinsam sind sie stark.",
+      "Die vier Helden schauen sich an. {torvik} grinst. „Wir holen den Kristall zurück!“",
+      "{lysa} nickt. {hagen} und {mira} nicken auch. Gemeinsam sind sie stark.",
       "Geht zuerst zur Bürgermeisterin auf dem Marktplatz. Sie wartet schon auf euch. Euer Abenteuer beginnt jetzt!",
     ],
   },
@@ -104,7 +104,7 @@ export const GERUECHTE: string[] = [
   "Im Vorratsraum der Keller liegt ein Schlüssel in einer Truhe.",
   "Klopft an die Wände! Neben dem Kellerschlüssel ist eine Wand gar keine Wand.",
   "Die sprechende Tür im Keller liebt Rätsel. Sie lässt nur Kluge durch.",
-  "Pestratten sind giftig. Ein Gegengift oder Hagens Zauber hilft.",
+  "Pestratten sind giftig. Ein Gegengift oder {hagen}s Zauber hilft.",
   "In der Mine öffnet ein Hebel im Osten ein großes Gitter.",
   "Der Schlüssel der Mine liegt im dunklen Stollen. Nehmt Licht mit!",
   "Kobold-Schützen schießen von weitem. Schießt zurück, bevor sie näher kommen!",

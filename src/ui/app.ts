@@ -1,4 +1,4 @@
-import type { Einstellungen, Spielstand } from "../typen";
+import type { Einstellungen, HeldId, Spielstand } from "../typen";
 import { ladeEinstellungen, speichereEinstellungen, speichereSpiel, type Ablage } from "../engine/speicher";
 import { ton } from "../ton/ton";
 import { ladeSilben, silbenText, type Silbenzerleger } from "./silben";
@@ -10,6 +10,7 @@ import "./app.css";
 export type Render = (el: HTMLElement) => (() => void) | void;
 
 const HALTEN_MS = 3000;
+const STANDARD_NAMEN: Record<HeldId, string> = { torvik: "Torvik", lysa: "Lysa", hagen: "Hagen", mira: "Mira" };
 
 /**
  * App-Hülle: Leiste (Start-Knopf, Titel, Zahnrad) + Inhaltsbereich.
@@ -24,6 +25,8 @@ export class App {
   einstellungen: Einstellungen;
   /** Silbenzerleger, solange Silbenfarben an sind (V44); null = aus oder noch nicht geladen */
   silben: Silbenzerleger | null = null;
+  /** Namen beim neuen Spiel, bevor `spiel` existiert (Intro läuft vor `neuesSpiel`) */
+  vorlaeufigeNamen: Partial<Record<HeldId, string>> = {};
   private aufraeumen: (() => void) | null = null;
   private dialoge: (() => void)[] = [];
   private imSpiel = false;
@@ -74,9 +77,18 @@ export class App {
     zeigeStart(this);
   }
 
-  /** Lesetext als DOM: mit Silbenfarben, wenn eingeschaltet (V44). */
+  /** Lesetext als DOM: Heldennamen eingesetzt (V56), mit Silbenfarben, wenn eingeschaltet (V44). */
   lesetext(text: string): DocumentFragment {
-    return silbenText(text, this.silben);
+    return silbenText(this.namen(text), this.silben);
+  }
+
+  /** Platzhalter {torvik} {lysa} {hagen} {mira} → aktuelle Heldennamen (V56). Auch für Vorlesen benutzen. */
+  namen(text: string): string {
+    return text.replace(/\{(torvik|lysa|hagen|mira)\}/g, (_, id: HeldId) => this.heldName(id));
+  }
+
+  heldName(id: HeldId): string {
+    return this.spiel?.gruppe.find((h) => h.id === id)?.name ?? this.vorlaeufigeNamen[id] ?? STANDARD_NAMEN[id];
   }
 
   private async silbenLaden(): Promise<void> {

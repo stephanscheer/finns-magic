@@ -82,7 +82,9 @@ function textDialog(app: App, text: string[], dann: () => void): void {
     const inhalt = document.createElement("div");
     inhalt.className = "erk-dialog-text";
     const satzEls: HTMLElement[] = [];
-    for (const absatz of text) {
+    // V56: Namens-Platzhalter vorab ersetzen → Anzeige, Vorlesen & Wörterzahl nutzen die echten Namen
+    const absaetze = text.map((a) => app.namen(a));
+    for (const absatz of absaetze) {
       const p = document.createElement("p");
       for (const satz of zerlegeSaetze(absatz)) {
         const span = document.createElement("span");
@@ -136,7 +138,7 @@ function textDialog(app: App, text: string[], dann: () => void): void {
     });
     if (app.einstellungen.vorlesen) {
       void deutscheStimme().then((stimme) => {
-        if (!stimme || !d.isConnected || !vorlesenAnbieten(text, app.einstellungen.vorlesen, true)) return;
+        if (!stimme || !d.isConnected || !vorlesenAnbieten(absaetze, app.einstellungen.vorlesen, true)) return;
         vorleser = new Vorleser(stimme);
         vorlesen.hidden = false;
       });
@@ -266,7 +268,7 @@ export function zeigeErkundung(app: App): void {
       meldungEl.replaceChildren(
         ...texte.slice(-3).map((t) => {
           const p = document.createElement("p");
-          p.textContent = t;
+          p.textContent = app.namen(t);
           return p;
         }),
       );
@@ -479,13 +481,13 @@ export function zeigeErkundung(app: App): void {
           text.className = "erk-dialog-text";
           for (const t of lage.text) {
             const p = document.createElement("p");
-            p.textContent = t;
+            p.textContent = app.namen(t);
             text.append(p);
           }
           for (const m of meldungen) {
             const p = document.createElement("p");
             p.className = "erk-ergebnis";
-            p.textContent = m.text;
+            p.textContent = app.namen(m.text);
             text.append(p);
           }
           const reihe = document.createElement("div");

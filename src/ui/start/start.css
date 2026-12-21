@@ -94,7 +94,7 @@
 /* Helden-Vorstellung */
 .st-helden {
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   gap: var(--abstand);
   padding: var(--abstand);
   padding-bottom: max(var(--abstand), env(safe-area-inset-bottom));
@@ -121,7 +121,41 @@
   text-align: center;
 }
 .st-portraet { width: 100%; aspect-ratio: 4 / 3; }
-.st-held h3 { margin: 4px 0 0; color: var(--gold); }
+.st-name-huelle { width: 100%; display: flex; justify-content: center; }
+/* Name antippbar → Textfeld (V56) */
+.st-heldname {
+  max-width: 100%;
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 12px;
+  border: 1px dashed transparent;
+  border-radius: 10px;
+  background: none;
+  color: var(--gold);
+  font-weight: 700;
+  font-size: 1.15em;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.st-heldname:active, .st-heldname:focus-visible { border-color: var(--gold-dunkel); }
+.st-stift { font-size: 0.8em; color: var(--pergament-dunkel); }
+.st-namensfeld {
+  width: min(100%, 14em);
+  min-height: 48px;
+  padding: 4px 10px;
+  border: 2px solid var(--gold);
+  border-radius: 10px;
+  background: var(--nacht);
+  color: var(--pergament);
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.st-namenhinweis { margin: 0; text-align: center; color: var(--pergament-dunkel); font-size: 0.9em; }
 .st-klasse { color: var(--pergament-dunkel); font-size: 0.9em; }
 .st-held p { margin: 0; }
 .st-heldenknoepfe { margin-top: 0; justify-content: space-between; }

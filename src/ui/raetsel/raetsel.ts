@@ -95,7 +95,7 @@ export function zeigeRaetsel(app: App, raetselId: string, fertig: (geloest: bool
     };
 
     let taste: ((ev: KeyboardEvent) => void) | null = null;
-    if (v.typ === "auswahl") baueAuswahl(eingabe, v, pruefe);
+    if (v.typ === "auswahl") baueAuswahl(eingabe, v, pruefe, (t) => app.namen(t));
     else if (v.typ === "zahl") taste = baueZahl(eingabe, pruefe);
     else taste = baueWort(eingabe, v, raetselId, spiel.rng, pruefe);
 
@@ -111,9 +111,10 @@ export function zeigeRaetsel(app: App, raetselId: string, fertig: (geloest: bool
   });
 }
 
-function baueAuswahl(eingabe: HTMLElement, v: RaetselVariante, pruefe: (a: string) => boolean): void {
+function baueAuswahl(eingabe: HTMLElement, v: RaetselVariante, pruefe: (a: string) => boolean, namen: (t: string) => string): void {
   for (const o of v.optionen ?? []) {
-    const k = knopf(o);
+    // Anzeige mit Heldennamen (V56), geprüft wird der Rohwert gegen die Roh-Lösung
+    const k = knopf(namen(o));
     k.classList.add("gross");
     k.addEventListener("click", () => {
       if (pruefe(o)) return;

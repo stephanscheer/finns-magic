@@ -33,6 +33,24 @@
 .hb-spalte h2, .hb-spalte h3 { margin: 0 0 6px; color: var(--gold); font-size: 1.05em; }
 .hb-spalte h2 { font-size: 1.15em; }
 
+.hb-name { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.hb-name h2 { margin: 0; flex: 1; min-width: 0; }
+.hb-stift { flex: none; min-width: 48px; min-height: 48px; padding: 0; font-size: 1.2em; }
+.hb-namefeld { margin-bottom: 8px; }
+.hb-namefeld input {
+  width: 100%;
+  min-height: var(--knopf);
+  padding: 4px 12px;
+  border: 2px solid var(--gold);
+  border-radius: 10px;
+  background: var(--nacht);
+  color: var(--pergament);
+  font: inherit;
+  font-size: 1.1em;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.hb-namefeld .knopfreihe { justify-content: flex-start; margin-top: 8px; }
 .hb-kern { display: grid; gap: 2px; }
 .hb-kernzeile { display: flex; justify-content: space-between; gap: 8px; }
 .hb-kernzeile.lp b { color: #ff8a7a; }

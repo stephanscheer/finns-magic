@@ -106,7 +106,7 @@ export const E2: KarteDef = {
     ],
     // Dunkler Stollen im Westen (Dunkelzone) mit dem Minenschlüssel
     "7,11": [
-      { art: "text", text: ["Hier ist es stockdunkel.", "Mira kann Licht zaubern."], einmal: true },
+      { art: "text", text: ["Hier ist es stockdunkel.", "{mira} kann Licht zaubern."], einmal: true },
     ],
     "1,8": [{ art: "kampf", gruppe: [{ monster: "hoehlenspinne", anzahl: 3 }], flag: "e2-kampf-dunkel" }],
     "1,2": [
@@ -195,8 +195,8 @@ export const E2: KarteDef = {
           },
           {
             text: [
-              "Hagen hebt die Hand. „Hört ihr das? Knochen klappern. Und Steine knirschen.“",
-              "Lysa lächelt. „Dann sind wir hier richtig.“",
+              "{hagen} hebt die Hand. „Hört ihr das? Knochen klappern. Und Steine knirschen.“",
+              "{lysa} lächelt. „Dann sind wir hier richtig.“",
             ],
           },
           {

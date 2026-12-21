@@ -1,11 +1,11 @@
 import type { HeldId, Schwierigkeit } from "../../typen";
 
-/** Vorstellung der 4 festen Helden (Name & Werte kommen aus `helden.ts`, hier nur Anzeige). */
-export const HELDEN_VORSTELLUNG: { id: HeldId; name: string; klasse: string; satz: string }[] = [
-  { id: "torvik", name: "Torvik", klasse: "Barbar", satz: "Torvik ist sehr stark und hält viel aus." },
-  { id: "lysa", name: "Lysa", klasse: "Diebin", satz: "Lysa ist flink und knackt jedes Schloss." },
-  { id: "hagen", name: "Hagen", klasse: "Kleriker", satz: "Hagen heilt Wunden mit heiligen Zaubern." },
-  { id: "mira", name: "Mira", klasse: "Zauberin", satz: "Mira wirft Funken und kennt viele Zauber." },
+/** Vorstellung der 4 festen Helden; Namen nur als Platzhalter → `app.namen()` setzt eigene Namen ein (V56). */
+export const HELDEN_VORSTELLUNG: { id: HeldId; klasse: string; satz: string }[] = [
+  { id: "torvik", klasse: "Barbar", satz: "{torvik} ist sehr stark und hält viel aus." },
+  { id: "lysa", klasse: "Diebin", satz: "{lysa} ist flink und knackt jedes Schloss." },
+  { id: "hagen", klasse: "Kleriker", satz: "{hagen} heilt Wunden mit heiligen Zaubern." },
+  { id: "mira", klasse: "Zauberin", satz: "{mira} wirft Funken und kennt viele Zauber." },
 ];
 
 export const SCHWIERIGKEIT_TEXT: Record<Schwierigkeit, { name: string; satz: string }> = {

@@ -16,7 +16,9 @@ export function zeigeGeschichte(app: App, titel: string, folien: Folie[], fertig
   app.zeige(titel, (el) => {
     el.classList.add("geschichte");
     // alle Sätze in Text-Reihenfolge: je Folie, je Absatz
-    const saetze: Satz[] = folien.flatMap((f, folie) => f.text.flatMap((a) => zerlegeSaetze(a).map((text) => ({ folie, text }))));
+    // Heldennamen-Platzhalter vor der Satz-Zerlegung ersetzen → Anzeige & Vorlesen gleich (V56)
+    const absaetze = folien.map((f) => f.text.map((a) => app.namen(a)));
+    const saetze: Satz[] = absaetze.flatMap((f, folie) => f.flatMap((a) => zerlegeSaetze(a).map((text) => ({ folie, text }))));
     // Index des ersten Satzes je Folie (Folie ohne Text → erster Satz der nächsten)
     const ersterSatz = folien.map((_, i) => saetze.filter((s) => s.folie < i).length);
 
@@ -65,7 +67,7 @@ export function zeigeGeschichte(app: App, titel: string, folien: Folie[], fertig
       text.replaceChildren();
       satzSpans = [];
       let s = ersterSatz[i]!;
-      for (const absatz of f.text) {
+      for (const absatz of absaetze[i]!) {
         const p = document.createElement("p");
         for (const satz of zerlegeSaetze(absatz)) {
           const span = document.createElement("span");
@@ -139,7 +141,7 @@ export function zeigeGeschichte(app: App, titel: string, folien: Folie[], fertig
     if (app.einstellungen.vorlesen) {
       void deutscheStimme().then((stimme) => {
         if (weg || !stimme) return;
-        if (!vorlesenAnbieten(folien.flatMap((f) => f.text), app.einstellungen.vorlesen, true)) return;
+        if (!vorlesenAnbieten(absaetze.flat(), app.einstellungen.vorlesen, true)) return;
         vorleser = new Vorleser(stimme);
         vorlesen.hidden = false;
       });

@@ -207,8 +207,8 @@ export const E1: KarteDef = {
           },
           {
             text: [
-              "Mira flüstert: „Ich spüre Morvans Zauber. Er ist noch weit unten.“",
-              "Torvik packt seine Axt fester. „Dann los!“",
+              "{mira} flüstert: „Ich spüre Morvans Zauber. Er ist noch weit unten.“",
+              "{torvik} packt seine Axt fester. „Dann los!“",
             ],
           },
         ],

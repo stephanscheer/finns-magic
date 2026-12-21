@@ -5,6 +5,8 @@ import {
   wegwerfen, WERT_NAME, WERTE_REIHE,
 } from "../../engine/gegenstaende";
 import { klassenName, zauberSchule } from "../../regeln/klassen";
+import { HELDEN_VORLAGEN } from "../../regeln/helden";
+import { bereinigeNamenEingabe, NAME_MAX_ZEICHEN, pruefeHeldName } from "../start/namen";
 import { effektiveWerte, epFuerStufe, maxLp, maxZp, ruestungsklasse } from "../../regeln/formeln";
 import { ton } from "../../ton/ton";
 import { symbol } from "../symbole";
@@ -31,6 +33,8 @@ export function zeigeHeldBogen(app: App, index: number, fertig: () => void): voi
   let auswahl: Gegenstand | null = null;
   let bestaetigeWeg = false;
   let trinkWahl = false;
+  /** Namensfeld offen (V56) */
+  let nameAendern = false;
   let detailZu: (() => void) | null = null;
 
   app.dialog((fenster, schliessen) => {
@@ -52,6 +56,7 @@ export function zeigeHeldBogen(app: App, index: number, fertig: () => void): voi
       aktiv = (i + s.gruppe.length) % s.gruppe.length;
       bestaetigeWeg = false;
       trinkWahl = false;
+      nameAendern = false;
       ton.spiele("klick");
       zeichne();
     };
@@ -86,7 +91,7 @@ export function zeigeHeldBogen(app: App, index: number, fertig: () => void): voi
 
     function spalteWerte(h: Held): HTMLElement {
       const sp = el("section", "hb-spalte hb-werte");
-      sp.append(el("h2", "", `${h.name} – ${klassenName(h)}`));
+      sp.append(nameAendern ? namensFeld(h) : namensZeile(h));
       const kern = el("div", "hb-kern");
       const zeile = (name: string, wert: string, klasse = "") => {
         const z = el("div", `hb-kernzeile ${klasse}`.trim());
@@ -116,6 +121,53 @@ export function zeigeHeldBogen(app: App, index: number, fertig: () => void): voi
       }
       sp.append(tabelle, zauberbuch(h));
       return sp;
+    }
+
+    /** „<Name> – <Klasse>“ mit Stift-Knopf zum Umbenennen */
+    function namensZeile(h: Held): HTMLElement {
+      const z = el("div", "hb-name");
+      const stift = knopf("✎", "hb-stift", () => {
+        nameAendern = true;
+        zeichne();
+        inhalt.querySelector<HTMLInputElement>(".hb-namefeld input")?.focus();
+      });
+      stift.setAttribute("aria-label", "Namen ändern");
+      z.append(el("h2", "", `${h.name} – ${klassenName(h)}`), stift);
+      return z;
+    }
+
+    /** V56: Name laut `pruefeHeldName` (1–12 Zeichen); leer/ungültig → Standardname des Helden */
+    function namensFeld(h: Held): HTMLElement {
+      const box = el("div", "hb-namefeld");
+      const feld = el("input");
+      feld.type = "text";
+      feld.value = h.name;
+      feld.maxLength = NAME_MAX_ZEICHEN;
+      feld.autocomplete = "off";
+      feld.spellcheck = false;
+      feld.setAttribute("aria-label", "Neuer Name");
+      feld.addEventListener("input", () => {
+        const sauber = bereinigeNamenEingabe(feld.value);
+        if (sauber !== feld.value) feld.value = sauber;
+      });
+      const ok = () => {
+        h.name = pruefeHeldName(feld.value) || HELDEN_VORLAGEN.find((v) => v.id === h.id)!.name;
+        nameAendern = false;
+        geaendert();
+      };
+      const abbrechen = () => {
+        nameAendern = false;
+        zeichne();
+      };
+      feld.addEventListener("keydown", (ev) => {
+        ev.stopPropagation();
+        if (ev.key === "Enter") ok();
+        else if (ev.key === "Escape") abbrechen();
+      });
+      const reihe = el("div", "knopfreihe");
+      reihe.append(knopf("OK", "haupt", ok), knopf("Abbrechen", "", abbrechen));
+      box.append(feld, reihe);
+      return box;
     }
 
     function zauberbuch(h: Held): HTMLElement {
@@ -327,7 +379,8 @@ export function zeigeHeldBogen(app: App, index: number, fertig: () => void): voi
     inhalt.addEventListener("pointerdown", (ev) => {
       startX = ev.clientX;
       startY = ev.clientY;
-      wischt = true;
+      // Markieren im Namensfeld ist kein Wischen
+      wischt = !(ev.target instanceof HTMLInputElement);
     });
     inhalt.addEventListener("pointercancel", () => (wischt = false));
     inhalt.addEventListener("pointerup", (ev) => {
@@ -340,7 +393,8 @@ export function zeigeHeldBogen(app: App, index: number, fertig: () => void): voi
 
     // Tastatur: ←/→ wechseln, 1–4 Held, Esc schließt (zuerst Details, dann Auswahl, dann Bogen). Das Fenster ist modal.
     const taste = (ev: KeyboardEvent) => {
-      if (ev.key === "Tab") return;
+      // Tippen im Namensfeld nicht abfangen (das Feld behandelt Enter/Esc selbst)
+      if (ev.key === "Tab" || ev.target instanceof HTMLInputElement) return;
       ev.stopImmediatePropagation();
       if (ev.key === "Escape") {
         ev.preventDefault();

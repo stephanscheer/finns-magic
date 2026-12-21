@@ -1,11 +1,12 @@
 import { neuesSpiel } from "../../engine/spiel";
 import { ladeSpiel, PLAETZE, platzInfo, type Platz } from "../../engine/speicher";
-import type { Schwierigkeit } from "../../typen";
+import type { HeldId, Schwierigkeit } from "../../typen";
 import { INTRO } from "../../welt/index";
 import type { App } from "../app";
 import { zeigeErkundung } from "../erkundung/erkundung";
 import { bildMitPlatzhalter } from "../geschichte/bild";
 import { zeigeGeschichte } from "../geschichte/geschichte";
+import { bereinigeNamenEingabe, NAME_MAX_ZEICHEN, pruefeHeldName } from "./namen";
 import { HELDEN_VORSTELLUNG, SCHWIERIGKEIT_TEXT, spielzeitText } from "./texte";
 import "./start.css";
 
@@ -61,7 +62,7 @@ function platzKarte(app: App, platz: Platz): HTMLElement {
   const gruppe = document.createElement("div");
   gruppe.className = "st-gruppe";
   if (info && !("fehler" in info)) {
-    for (const h of HELDEN_VORSTELLUNG) gruppe.append(bildMitPlatzhalter(`portraet-${h.id}`, "st-mini", h.name));
+    for (const h of HELDEN_VORSTELLUNG) gruppe.append(bildMitPlatzhalter(`portraet-${h.id}`, "st-mini", h.klasse));
   } else gruppe.classList.add("leer");
   karte.append(gruppe);
 
@@ -72,7 +73,7 @@ function platzKarte(app: App, platz: Platz): HTMLElement {
 
   if (info === null) {
     text.textContent = "Noch leer";
-    knoepfe.append(knopf("Neues Spiel", "haupt", () => waehleSchwierigkeit(app, platz)));
+    knoepfe.append(knopf("Neues Spiel", "haupt", () => neuesSpielBeginnen(app, platz)));
   } else if ("fehler" in info) {
     // V12: unlesbar → Hinweis + Neu-Option, kein Absturz
     text.textContent = "Spielstand unlesbar";
@@ -101,11 +102,17 @@ function fragUeberschreiben(app: App, platz: Platz): void {
       knopf("Abbrechen", "", schliessen),
       knopf("Neu beginnen", "gefahr", () => {
         schliessen();
-        waehleSchwierigkeit(app, platz);
+        neuesSpielBeginnen(app, platz);
       }),
     );
     el.append(t, reihe);
   });
+}
+
+/** Neues Spiel startet immer mit den Standardnamen (V56). */
+function neuesSpielBeginnen(app: App, platz: Platz): void {
+  app.vorlaeufigeNamen = {};
+  waehleSchwierigkeit(app, platz);
 }
 
 function weiterspielen(app: App, platz: Platz): void {
@@ -148,17 +155,25 @@ function zeigeHelden(app: App, platz: Platz, schwierigkeit: Schwierigkeit): void
     el.classList.add("st-helden");
     const liste = document.createElement("div");
     liste.className = "st-heldenliste";
+    const hinweis = document.createElement("p");
+    hinweis.className = "st-namenhinweis";
+    hinweis.textContent = "Tippe auf einen Namen, um ihn zu ändern.";
+    el.append(hinweis);
     for (const h of HELDEN_VORSTELLUNG) {
       const karte = document.createElement("article");
       karte.className = "st-held";
-      const name = document.createElement("h3");
-      name.textContent = h.name;
       const klasse = document.createElement("div");
       klasse.className = "st-klasse";
       klasse.textContent = h.klasse;
       const satz = document.createElement("p");
-      satz.textContent = h.satz;
-      karte.append(bildMitPlatzhalter(`portraet-${h.id}`, "st-portraet", h.name), name, klasse, satz);
+      const zeigeSatz = () => satz.replaceChildren(app.lesetext(h.satz));
+      zeigeSatz();
+      karte.append(
+        bildMitPlatzhalter(`portraet-${h.id}`, "st-portraet", h.klasse),
+        namensFeld(app, h.id, zeigeSatz),
+        klasse,
+        satz,
+      );
       liste.append(karte);
     }
     const reihe = document.createElement("div");
@@ -168,7 +183,11 @@ function zeigeHelden(app: App, platz: Platz, schwierigkeit: Schwierigkeit): void
       knopf("Los geht's ▶", "haupt gross", () =>
         zeigeGeschichte(app, "Wie alles begann", INTRO, () => {
           const seed = crypto.getRandomValues(new Uint32Array(1))[0]!;
-          app.spiel = neuesSpiel(platz, schwierigkeit, seed);
+          const s = neuesSpiel(platz, schwierigkeit, seed);
+          // eigene Namen aus der Vorstellung übernehmen (V56)
+          for (const h of s.gruppe) h.name = app.vorlaeufigeNamen[h.id] ?? h.name;
+          app.vorlaeufigeNamen = {};
+          app.spiel = s;
           app.speichern();
           zeigeErkundung(app);
         }),
@@ -176,6 +195,72 @@ function zeigeHelden(app: App, platz: Platz, schwierigkeit: Schwierigkeit): void
     );
     el.append(liste, reihe);
   });
+}
+
+/**
+ * Name eines Helden: antippen → Textfeld (Bildschirmtastatur), freiwillig. Fertig/Enter/Wegtippen übernimmt,
+ * Esc bricht ab; leer oder ungültig → Standardname (V56).
+ */
+function namensFeld(app: App, id: HeldId, geaendert: () => void): HTMLElement {
+  const huelle = document.createElement("div");
+  huelle.className = "st-name-huelle";
+  const knopfEl = document.createElement("button");
+  knopfEl.type = "button";
+  knopfEl.className = "st-heldname";
+  const zeigeName = () => {
+    const name = document.createElement("span");
+    name.textContent = app.heldName(id);
+    knopfEl.setAttribute("aria-label", `${app.heldName(id)}: Namen ändern`);
+    const stift = document.createElement("span");
+    stift.className = "st-stift";
+    stift.setAttribute("aria-hidden", "true");
+    stift.textContent = "✎";
+    knopfEl.replaceChildren(name, stift);
+  };
+  zeigeName();
+
+  knopfEl.addEventListener("click", () => {
+    const feld = document.createElement("input");
+    feld.type = "text";
+    feld.className = "st-namensfeld";
+    feld.value = app.heldName(id);
+    feld.maxLength = NAME_MAX_ZEICHEN;
+    feld.autocomplete = "off";
+    feld.spellcheck = false;
+    feld.setAttribute("autocapitalize", "words");
+    feld.setAttribute("enterkeyhint", "done");
+    feld.setAttribute("aria-label", "Name des Helden");
+    let fertig = false;
+    const schliesse = (uebernehmen: boolean) => {
+      if (fertig) return;
+      fertig = true;
+      if (uebernehmen) {
+        const n = pruefeHeldName(feld.value);
+        if (n) app.vorlaeufigeNamen[id] = n;
+        else delete app.vorlaeufigeNamen[id];
+        geaendert();
+      }
+      zeigeName();
+      feld.replaceWith(knopfEl);
+    };
+    feld.addEventListener("input", () => {
+      const sauber = bereinigeNamenEingabe(feld.value);
+      if (sauber !== feld.value) feld.value = sauber;
+    });
+    feld.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter") schliesse(true);
+      else if (ev.key === "Escape") schliesse(false);
+      else return;
+      ev.preventDefault();
+      ev.stopPropagation();
+    });
+    feld.addEventListener("blur", () => schliesse(true));
+    knopfEl.replaceWith(feld);
+    feld.focus();
+    feld.select();
+  });
+  huelle.append(knopfEl);
+  return huelle;
 }
 
 function knopf(text: string, klassen: string, klick: () => void): HTMLButtonElement {

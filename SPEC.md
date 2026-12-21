@@ -236,6 +236,7 @@ V52: Kampf ⇒ Monster immer sichtbar: Kampfbeginn (fest | zufällig | Reload) &
 V53: Held-Bogen zeigt Ausrüstung als Figur (Stephan 2026-12-21: „Person mit den Slots“): Ganzkörperbild des Helden `img/figur-<id>.webp` (FLUX, freigestellt; fehlt → SVG-Silhouette) mit 7 Plätzen an Körperstellen (Helm Kopf, Amulett Hals, Körper Brust, Nahwaffe rechte Hand, Schild linke Hand, Fernwaffe Rücken/Schulter, Ring Hand); leerer Platz = Umriss; Gegenstand im Rucksack antippen → passende Plätze leuchten auf, Badge (V51) auch in der Detailansicht neben Werte-Vergleich; Platz antippen → Details/Ablegen; quer & hoch & Handy ohne Überlauf
 V54: Rast ⊥ Zufallsbegegnung (Engine-Test)
 V55: Zufallsbegegnung nur im Dungeon, Rate aus `SCHWIERIGKEIT.zufall`, ⊥ während Schonzeit (`ruhe` > 0: nach Kampf-Ende/Flucht & Treppe/Teleport auf 25 gesetzt, −1 je Schritt); Feld schon betreten → Rate ×0,5
+V56: Heldennamen änderbar (Stephan 2026-12-21): beim neuen Spiel in der Helden-Vorstellung & später im Held-Bogen; 1–12 Zeichen (Buchstaben inkl. ÄÖÜß, Leerzeichen, Bindestrich), leer → Standardname; gespeichert in `Held.name`; Inhaltstexte nennen Helden nur über Platzhalter `{torvik}` `{lysa}` `{hagen}` `{mira}` (Test: ⊥ Literal-Namen in `src/welt`), ∀ Anzeige & Vorlesen über `app.namen()`/`app.lesetext()`; Kampf-/Spielmeldungen nutzen `Held.name`
 
 ## §T Aufgaben
 
@@ -272,6 +273,7 @@ T46|x|Tote nicht heilbar (Zauber, Trank, Rast, Tempel-Heilen, Schnellkampf), K.O
 T47|x|Verbesserungs-Badge (+n/−n/=) an Helden-Marken bei Gegenständen|V51
 T50|x|Schießen nur auf vorderste Monster-Reihe, Ziel-Auswahl entsprechend, Balance|V33,V16
 T51|x|Rast ohne Zufallsbegegnung|V54
+T54|x|Eigene Heldennamen: Eingabe in Helden-Vorstellung & Held-Bogen, Platzhalter in Inhaltstexten, Ersetzung in Anzeige & Vorlesen, Tests|V56
 T53|x|Seltenere Zufallsbegegnungen: Raten 1/2/3 %, Schonzeit 25 Schritte, halbe Rate auf betretenen Feldern, Tests|V55
 T52|.|4 Ganzkörper-Figuren (FLUX, Steckbrief, freigestellt) für Held-Bogen|V53,V34,V24
 T49|x|Held-Bogen m. Figur & Slots an Körperstellen, Aufleuchten passender Plätze|V53,V51,V26
