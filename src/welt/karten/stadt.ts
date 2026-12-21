@@ -4,7 +4,8 @@ import { auftrag, auftragsGespraeche } from "../auftraege";
 /**
  * Eschenfurt (V68): verwinkelte Gassen, kleine Plätze (Marktplatz, Tempelplatz, Gasthof, Schmiedeplatz),
  * Sackgassen; kein gerader Gang länger als 5 Felder. Gebäude: Tür D, dahinter eine Zelle mit `laden`.
- * Keller-Eingang im Südosten → e1. Ereignisse über Koordinaten "x,y".
+ * Keller-Eingang im Südosten → e1. Stadttor `T` im Ostrand (15,4) bleibt in Stufe 1 zu.
+ * Ereignisse über Koordinaten "x,y".
  */
 export const STADT: KarteDef = {
   id: "stadt",
@@ -21,7 +22,7 @@ export const STADT: KarteDef = {
     "##+-+ + +-+-+#########+ + +-+-+##",
     "##|. . . . .|#########|. . . .|##",
     "##+ +-+-+-+ +-+-+#####+-+ +-+ +-+",
-    "##|.|#####|. . .|#######|.|#|.|.|",
+    "##|.|#####|. . .|#######|.|#|.|.T",
     "##+ +-+###+D+-+ +###+-+-+ +#+ + +",
     "##|. .|###|.|#|.|###|. . .|#|. .|",
     "##+-+ +#+-+-+-+ +-+#+ +-+-+#+ +-+",
@@ -234,10 +235,16 @@ export const STADT: KarteDef = {
         flag: "stadt-kiste-nord",
       },
     ],
+    // Stadttor im Osten (V72): in Stufe 1 immer zu, davor die Torwache
     "15,4": [
       {
-        art: "text",
-        text: ["Hier ist die Stadtmauer.", "Das Tor ist zu. Draußen ist alles dunkel und grau."],
+        art: "gespraech",
+        npc: "Torwache Kai",
+        bild: "kai",
+        text: [
+          "Halt! Solange der Sonnenkristall fehlt, ist es draußen zu gefährlich.",
+          "Im Wald heulen Wölfe, und Schatten schleichen umher.",
+        ],
       },
     ],
     // Alter Wegstein mit Rätsel (Gegenstand + Gold)

@@ -21,7 +21,7 @@ import { karteSvg } from "../karte/karte-svg";
 import { portraetLeiste } from "../portraets";
 import { zeigeRaetsel } from "../raetsel/raetsel";
 import { zeigeGebaeude } from "../stadt/gebaeude";
-import { deutscheStimme, vorlesenAnbieten, Vorleser, zerlegeSaetze } from "../vorlesen";
+import { vorlesenKnopf, zerlegeSaetze } from "../vorlesen";
 import { zeigeZauberErkundung } from "../zauber/zaubermenue";
 import "./erkundung.css";
 
@@ -99,16 +99,11 @@ function textDialog(app: App, text: string[], dann: () => void): void {
       }
       inhalt.append(p);
     }
-    const vorlesen = knopf("🔊 Vorlesen");
-    vorlesen.classList.add("vorlesen-knopf");
-    vorlesen.hidden = true;
     const weiter = knopf("Weiter", "haupt");
     const reihe = document.createElement("div");
     reihe.className = "knopfreihe";
-    reihe.append(vorlesen, weiter);
     d.append(inhalt, reihe);
 
-    let vorleser: Vorleser | null = null;
     /** Laufender Satz (boundary-Events) – löscht die dezente Teil-Markierung */
     const markiere = (i: number | null) =>
       satzEls.forEach((el, j) => {
@@ -121,31 +116,17 @@ function textDialog(app: App, text: string[], dann: () => void): void {
         el.classList.remove("laeuft");
         el.classList.toggle("teil", j >= von && j < bis);
       });
-    vorlesen.addEventListener("click", () => {
-      if (!vorleser) return;
-      if (vorleser.laeuft) {
-        vorleser.stopp();
-        return;
-      }
-      vorlesen.textContent = "■ Stopp";
-      vorleser.lies(
-        satzEls.map((el) => el.textContent ?? ""),
-        0,
-        (i) => markiere(i),
-        () => {
-          markiere(null);
-          vorlesen.textContent = "🔊 Vorlesen";
-        },
-        { beiTeil: markiereTeil },
-      );
+    // Gemeinsamer Vorlesen-Knopf: ≥ 40 Wörter (V35), Vorlesen an (V45), Preis (V71), Erzähler-Audio (V70)
+    const vk = vorlesenKnopf(app, {
+      ganzerText: absaetze,
+      absaetze: () => absaetze,
+      saetze: () => satzEls.map((el) => el.textContent ?? ""),
+      beiSatz: (i) => markiere(i),
+      beiTeil: markiereTeil,
+      ende: () => markiere(null),
     });
-    if (app.einstellungen.vorlesen) {
-      void deutscheStimme().then((stimme) => {
-        if (!stimme || !d.isConnected || !vorlesenAnbieten(absaetze, app.einstellungen.vorlesen, true)) return;
-        vorleser = new Vorleser(stimme);
-        vorlesen.hidden = false;
-      });
-    }
+    reihe.append(vk.knopf, weiter);
+    vk.aktualisiere();
 
     let fertig = false;
     const los = () => {
@@ -164,7 +145,7 @@ function textDialog(app: App, text: string[], dann: () => void): void {
     window.addEventListener("keydown", taste);
     weiter.focus({ preventScroll: true });
     return () => {
-      vorleser?.stopp();
+      vk.stopp();
       window.removeEventListener("keydown", taste);
     };
   });

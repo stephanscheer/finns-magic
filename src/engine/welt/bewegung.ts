@@ -2,7 +2,7 @@ import type { Folge, Meldung, Pos, Richtung, Spielstand } from "../../typen";
 import { aktuelleKarte } from "../spiel";
 import { betrete, tuerEreignis, zufallsBegegnung } from "./ereignisse";
 import { erfuellt } from "./bedingung";
-import { ereignisseBei, gegenueber, istBegehbar, kanteAktuell, kantenFlag, linksVon, rechtsVon, schritt, zellSchluessel } from "./karte";
+import { ereignisseBei, gegenueber, istBegehbar, istRandTor, kanteAktuell, kantenFlag, linksVon, rechtsVon, schritt, zellSchluessel } from "./karte";
 import { istBesucht, istDunkel, markiereBesucht, markiereGesehen } from "./sicht";
 
 export type Bewegung = "vor" | "zurueck" | "links" | "rechts" | "seitLinks" | "seitRechts";
@@ -73,6 +73,7 @@ export function bewege(s: Spielstand, b: Bewegung): Schrittergebnis {
   }
   // Türen öffnen sich nur, wenn die Gruppe auf sie zugeht
   if (art === "tuer" && b !== "vor") return stoss("Dreht euch zur Tür, um sie zu öffnen.");
+  if (art === "tor" && istRandTor(k, x, y, r)) return stoss("Das Stadttor ist zu.");
   if (art === "tor") return stoss("Ein Gitter versperrt den Weg.", torRaetsel(s, x, y, r));
   if ((art !== "offen" && art !== "tuer") || !istBegehbar(k, ziel.x, ziel.y)) return stoss("Hier ist eine Wand.");
 

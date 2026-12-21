@@ -169,13 +169,19 @@ function einstellungenTeil(app: App): HTMLElement {
       vorlesenUmschalten(v);
     }),
   );
+  // V71: Preis je vorgelesener Folie bzw. Textfenster (Intro vor Spielstart immer gratis)
+  teil.append(
+    wahl<number>("Vorlesen kostet", [[0, "0 Gold"], [1, "1 Gold"], [2, "2 Gold"], [5, "5 Gold"]], e.vorlesePreis, (v) =>
+      setze("vorlesePreis", v),
+    ),
+  );
   const stimmeHinweis = notiz("");
   stimmeHinweis.hidden = true;
   teil.append(stimmeHinweis);
   void deutscheStimme().then((stimme) => {
     if (stimme) return;
     stimmeHinweis.textContent =
-      "Keine deutsche Stimme gefunden, Vorlesen ist aus. " +
+      "Keine deutsche Stimme gefunden. Vorgelesen wird nur, wo eine Erzähler-Aufnahme da ist. " +
       "Android: Einstellungen → Sprachausgabe → Google-Sprachausgabe → Deutsch offline laden. " +
       "Danach das Spiel neu öffnen.";
     stimmeHinweis.classList.add("warnung");

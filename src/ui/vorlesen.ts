@@ -4,6 +4,9 @@
  * je Folie/Textfenster (je Satz klickte die Sprachausgabe hörbar, B4) und markiert Sätze über `boundary`-Events.
  */
 
+import type { App } from "./app";
+import { stimmeFuer } from "./stimme";
+
 /** Grenze „lang“: zusammenhängender Text ab so vielen Wörtern ist vorlesbar (V35). */
 export const LANG_AB_WOERTERN = 40;
 
@@ -175,6 +178,23 @@ export function satzBeiZeichen(anfaenge: readonly number[], charIndex: number): 
 export type VorlesenOptionen = {
   /** Start einer Äußerung mit Sätzen `von` … `bis - 1` (ganzen Text dezent markieren, bis `boundary`-Events kommen) */
   beiTeil?: (von: number, bis: number) => void;
+  /** URL der vorab erzeugten Erzählerstimme für genau diesen Text (V70); fehlt/Fehler → Browser-Stimme */
+  audio?: string | null;
+};
+
+/** Was der Vorleser von `HTMLAudioElement` braucht (Tests: Fake). */
+export type AudioSpieler = {
+  volume: number;
+  currentTime: number;
+  play(): Promise<void>;
+  pause(): void;
+  onended: ((this: never, ev: Event) => unknown) | null;
+  onerror: ((this: never, ev: Event | string) => unknown) | null;
+};
+export type VorleserUmgebung = {
+  neuesAudio?: (url: string) => AudioSpieler;
+  /** 0–1, aus den Einstellungen */
+  lautstaerke?: () => number;
 };
 
 /** Gerade lesende Vorleser → „Vorlesen aus“ stoppt alle sofort (V45). */
@@ -199,13 +219,23 @@ export function vorlesenUmschalten(an: boolean): void {
 export class Vorleser {
   private durchlauf = 0;
   private aktuell: SpeechSynthesisUtterance | null = null;
+  private audio: AudioSpieler | null = null;
   private laeuftFlag = false;
   private beendet: ((abgebrochen: boolean) => void) | null = null;
   private readonly beiVerstecken = () => {
     if (document.visibilityState === "hidden") this.stopp();
   };
 
-  constructor(private readonly stimme: SpeechSynthesisVoice) {}
+  /** `stimme` = Browser-Stimme oder null (dann nur Erzähler-Audio möglich). */
+  constructor(
+    private readonly stimme: SpeechSynthesisVoice | null,
+    private readonly umgebung: VorleserUmgebung = {},
+  ) {}
+
+  /** Kann überhaupt mit der Browser-Stimme lesen? */
+  get hatStimme(): boolean {
+    return this.stimme !== null;
+  }
 
   get laeuft(): boolean {
     return this.laeuftFlag;
@@ -222,15 +252,49 @@ export class Vorleser {
     fertig: (abgebrochen: boolean) => void,
     opt: VorlesenOptionen = {},
   ): void {
-    const s = synth();
-    if (!s) return;
     this.stopp();
     const nr = ++this.durchlauf;
     this.laeuftFlag = true;
     aktive.add(this);
-    document.addEventListener("visibilitychange", this.beiVerstecken);
+    globalThis.document?.addEventListener("visibilitychange", this.beiVerstecken);
     this.beendet = fertig;
-    const teile = bildeTeile(saetze, ab, this.stimme.localService);
+    if (opt.audio) this.spieleAudio(nr, opt.audio, () => this.sprichBrowser(nr, saetze, ab, beiSatz, opt), () => opt.beiTeil?.(ab, saetze.length));
+    else this.sprichBrowser(nr, saetze, ab, beiSatz, opt);
+  }
+
+  /** Erzähler-Audio (V70): ganzer Text markiert; Fehler → `sonst` (Browser-Stimme). */
+  private spieleAudio(nr: number, url: string, sonst: () => void, markiereGanz: () => void): void {
+    const neu = this.umgebung.neuesAudio ?? ((u: string) => new Audio(u));
+    const a = neu(url);
+    a.volume = this.umgebung.lautstaerke?.() ?? 1;
+    this.audio = a;
+    const fehler = () => {
+      if (nr !== this.durchlauf || this.audio !== a) return;
+      this.audio = null;
+      sonst();
+    };
+    a.onended = () => {
+      if (nr === this.durchlauf) this.ende(false);
+    };
+    a.onerror = fehler;
+    markiereGanz();
+    a.play().catch(fehler);
+  }
+
+  private sprichBrowser(
+    nr: number,
+    saetze: readonly string[],
+    ab: number,
+    beiSatz: (i: number) => void,
+    opt: VorlesenOptionen,
+  ): void {
+    const s = synth();
+    const stimme = this.stimme;
+    if (!s || !stimme) {
+      this.ende(false);
+      return;
+    }
+    const teile = bildeTeile(saetze, ab, stimme.localService);
     const sprich = (t: number) => {
       if (nr !== this.durchlauf) return;
       const teil = teile[t];
@@ -241,7 +305,7 @@ export class Vorleser {
       opt.beiTeil?.(teil.von, teil.bis);
       const u = new SpeechSynthesisUtterance(teil.text);
       u.lang = "de-DE";
-      u.voice = this.stimme;
+      u.voice = stimme;
       u.rate = 0.9;
       let letzter = -1;
       u.onboundary = (ev) => {
@@ -274,7 +338,7 @@ export class Vorleser {
     this.laeuftFlag = false;
     this.aktuell = null;
     aktive.delete(this);
-    document.removeEventListener("visibilitychange", this.beiVerstecken);
+    globalThis.document?.removeEventListener("visibilitychange", this.beiVerstecken);
     const f = this.beendet;
     this.beendet = null;
     f?.(abgebrochen);
@@ -283,8 +347,133 @@ export class Vorleser {
   /** Sofort verstummen (V36). Ruft `fertig(true)`, falls gerade gelesen wurde. */
   stopp(): void {
     this.durchlauf++;
-    const s = synth();
-    if (this.laeuftFlag || this.aktuell) s?.cancel();
+    if (this.audio) {
+      this.audio.pause();
+      this.audio.currentTime = 0;
+      this.audio = null;
+    }
+    if (this.aktuell) synth()?.cancel();
     this.ende(true);
   }
+}
+
+// ── Vorlesen-Knopf (gemeinsam für Geschichte & Textfenster) ──────────────
+
+/** V71: Beschriftung „🔊 2 Gold“, kostenlos nur „🔊“. */
+export function vorlesePreisText(preis: number): string {
+  return preis > 0 ? `🔊 ${preis} Gold` : "🔊";
+}
+
+/**
+ * V71: Vorlesen bezahlen. Kein laufendes Spiel (Intro vor Spielstart) oder Preis 0 → kostenlos.
+ * Zu wenig Gold → false, nichts abgebucht.
+ */
+export function bezahleVorlesen(spiel: { gold: number } | null, preis: number): boolean {
+  if (!spiel || preis <= 0) return true;
+  if (spiel.gold < preis) return false;
+  spiel.gold -= preis;
+  return true;
+}
+
+/** Was vorgelesen wird: eine Folie bzw. ein Textfenster, alles schon mit `app.namen()` ersetzt. */
+export type Vorlesestelle = {
+  /** Absätze des ganzen zusammenhängenden Texts (alle Folien | das Textfenster) → 40-Wörter-Regel (V35) */
+  ganzerText: readonly string[];
+  /** Absätze der aktuellen Folie bzw. des Textfensters (für die Erzählerstimme, V70) */
+  absaetze(): readonly string[];
+  /** deren Sätze in Anzeige-Reihenfolge; `beiSatz`/`beiTeil` zählen ab 0 in dieser Liste */
+  saetze(): readonly string[];
+  /** laufender Satz (boundary-Events) */
+  beiSatz(i: number): void;
+  /** ganzer Text dezent markiert (Erzähler-Audio | noch keine boundary-Events) */
+  beiTeil(von: number, bis: number): void;
+  /** Vorlesen vorbei (fertig | gestoppt) → Markierung weg */
+  ende(): void;
+};
+export type VorlesenKnopf = {
+  knopf: HTMLButtonElement;
+  /** nach Folienwechsel: stoppt, prüft Erzähler-Audio & Stimme neu */
+  aktualisiere(): void;
+  /** Bildschirm verlassen / blättern: sofort still (V36) */
+  stopp(): void;
+};
+
+/**
+ * Vorlesen-Knopf samt Logik: sichtbar ⇔ Vorlesen an & Text lang (V35) & (Erzähler-Audio für diesen Text (V70)
+ * | deutsche Browser-Stimme); Preis je Folie/Textfenster beim Start abgebucht (V71); `vorlesen-knopf` → V45.
+ */
+export function vorlesenKnopf(app: App, stelle: Vorlesestelle): VorlesenKnopf {
+  const knopf = document.createElement("button");
+  knopf.type = "button";
+  knopf.className = "knopf vorlesen-knopf";
+  knopf.hidden = true;
+  const lang = istLangerText(stelle.ganzerText);
+  let vorleser: Vorleser | null = null;
+  let audio: string | null = null;
+  /** Prüf-Durchlauf: verspätete Antworten nach Folienwechsel verwerfen */
+  let pruefung = 0;
+  const preis = () => (app.spiel ? app.einstellungen.vorlesePreis : 0);
+
+  const zeige = () => {
+    if (vorleser?.laeuft) {
+      knopf.disabled = false;
+      knopf.textContent = "■ Stopp";
+      knopf.setAttribute("aria-label", "Vorlesen stoppen");
+      return;
+    }
+    const p = preis();
+    const zuWenig = app.spiel !== null && p > 0 && app.spiel.gold < p;
+    knopf.disabled = zuWenig;
+    knopf.textContent = zuWenig ? "Zu wenig Gold." : vorlesePreisText(p);
+    knopf.setAttribute("aria-label", zuWenig ? "Zu wenig Gold zum Vorlesen" : p > 0 ? `Vorlesen für ${p} Gold` : "Vorlesen");
+  };
+
+  const stopp = () => {
+    pruefung++;
+    vorleser?.stopp();
+  };
+
+  const aktualisiere = () => {
+    stopp();
+    const nr = pruefung;
+    audio = null;
+    if (!app.einstellungen.vorlesen || !lang) {
+      knopf.hidden = true;
+      return;
+    }
+    void Promise.all([deutscheStimme(), stimmeFuer(stelle.absaetze().join("\n"))]).then(([stimme, url]) => {
+      if (nr !== pruefung) return;
+      audio = url;
+      vorleser = new Vorleser(stimme, { lautstaerke: () => app.einstellungen.lautstaerke });
+      knopf.hidden = !app.einstellungen.vorlesen || (!stimme && !url);
+      zeige();
+    });
+  };
+
+  knopf.addEventListener("click", () => {
+    if (!vorleser) return;
+    if (vorleser.laeuft) {
+      vorleser.stopp();
+      return;
+    }
+    const p = preis();
+    if (!bezahleVorlesen(app.spiel, p)) {
+      zeige();
+      return;
+    }
+    if (p > 0) app.speichern();
+    vorleser.lies(
+      stelle.saetze(),
+      0,
+      (i) => stelle.beiSatz(i),
+      () => {
+        stelle.ende();
+        zeige();
+      },
+      { beiTeil: (von, bis) => stelle.beiTeil(von, bis), audio },
+    );
+    zeige();
+  });
+
+  return { knopf, aktualisiere, stopp };
 }

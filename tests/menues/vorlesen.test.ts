@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bildeTeile, LANG_AB_WOERTERN, NETZ_TEIL_ZEICHEN, satzBeiZeichen, vorlesenAnbieten, zaehleWoerter, zerlegeSaetze } from "../../src/ui/vorlesen";
+import { type AudioSpieler, bezahleVorlesen, bildeTeile, LANG_AB_WOERTERN, vorlesePreisText, Vorleser, NETZ_TEIL_ZEICHEN, satzBeiZeichen, vorlesenAnbieten, zaehleWoerter, zerlegeSaetze } from "../../src/ui/vorlesen";
 
 describe("Satz-Zerlegung (V36)", () => {
   it("trennt nach Punkt, Ausruf und Frage", () => {
@@ -94,5 +94,88 @@ describe("Äußerung je Folie & Satz-Markierung (V36, B4)", () => {
     for (const t of teile) expect(t.text.length).toBeLessThanOrEqual(NETZ_TEIL_ZEICHEN);
     // kurze Folie bleibt auch bei Netz-Stimme eine Äußerung
     expect(bildeTeile(saetze.slice(0, 2), 0, false)).toHaveLength(1);
+  });
+});
+
+describe("Erzählerstimme abspielen (V70) mit Fake-Audio", () => {
+  type Fake = AudioSpieler & { gespielt: number; pausiert: number; url: string };
+  const fabrik = (spielen: () => Promise<void> = () => Promise.resolve()) => {
+    const erzeugt: Fake[] = [];
+    const neuesAudio = (url: string): AudioSpieler => {
+      const a: Fake = {
+        url, volume: 1, currentTime: 0, gespielt: 0, pausiert: 0, onended: null, onerror: null,
+        play() { a.gespielt++; return spielen(); },
+        pause() { a.pausiert++; },
+      };
+      erzeugt.push(a);
+      return a;
+    };
+    return { erzeugt, neuesAudio };
+  };
+  const saetze = ["Erster Satz.", "Zweiter Satz.", "Dritter Satz."];
+
+  it("spielt die URL mit der eingestellten Lautstärke, markiert die ganze Folie, Ende → fertig", () => {
+    const { erzeugt, neuesAudio } = fabrik();
+    const v = new Vorleser(null, { neuesAudio, lautstaerke: () => 0.4 });
+    const teile: [number, number][] = [];
+    const fertig: boolean[] = [];
+    v.lies(saetze, 0, () => {}, (abgebrochen) => fertig.push(abgebrochen), { audio: "stimme/abc.opus", beiTeil: (a, b) => teile.push([a, b]) });
+    expect(erzeugt).toHaveLength(1);
+    expect(erzeugt[0]!.url).toBe("stimme/abc.opus");
+    expect(erzeugt[0]!.volume).toBe(0.4);
+    expect(erzeugt[0]!.gespielt).toBe(1);
+    expect(teile).toEqual([[0, 3]]);
+    expect(v.laeuft).toBe(true);
+    erzeugt[0]!.onended?.call(undefined as never, {} as Event);
+    expect(fertig).toEqual([false]);
+    expect(v.laeuft).toBe(false);
+  });
+
+  it("Stopp → pause & zurückspulen, fertig(abgebrochen); späteres `ended` wirkt nicht mehr", () => {
+    const { erzeugt, neuesAudio } = fabrik();
+    const v = new Vorleser(null, { neuesAudio });
+    const fertig: boolean[] = [];
+    v.lies(saetze, 0, () => {}, (x) => fertig.push(x), { audio: "stimme/abc.opus" });
+    erzeugt[0]!.currentTime = 12;
+    v.stopp();
+    expect(erzeugt[0]!.pausiert).toBe(1);
+    expect(erzeugt[0]!.currentTime).toBe(0);
+    expect(fertig).toEqual([true]);
+    erzeugt[0]!.onended?.call(undefined as never, {} as Event);
+    expect(fertig).toEqual([true]);
+  });
+
+  it("Audio-Fehler ohne Browser-Stimme → endet sauber statt zu hängen", async () => {
+    const { neuesAudio } = fabrik(() => Promise.reject(new Error("kaputt")));
+    const v = new Vorleser(null, { neuesAudio });
+    const fertig: boolean[] = [];
+    v.lies(saetze, 0, () => {}, (x) => fertig.push(x), { audio: "stimme/fehlt.opus" });
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(fertig).toEqual([false]);
+    expect(v.laeuft).toBe(false);
+  });
+});
+
+describe("Vorlesen kostet Gold (V71)", () => {
+  it("Preis wird beim Start abgebucht; zu wenig Gold → nichts abgebucht", () => {
+    const s = { gold: 5 };
+    expect(bezahleVorlesen(s, 2)).toBe(true);
+    expect(s.gold).toBe(3);
+    const arm = { gold: 1 };
+    expect(bezahleVorlesen(arm, 2)).toBe(false);
+    expect(arm.gold).toBe(1);
+  });
+
+  it("Intro vor Spielstart (kein Spiel) und Preis 0 sind gratis", () => {
+    expect(bezahleVorlesen(null, 2)).toBe(true);
+    const s = { gold: 0 };
+    expect(bezahleVorlesen(s, 0)).toBe(true);
+    expect(s.gold).toBe(0);
+  });
+
+  it("Knopf zeigt den Preis", () => {
+    expect(vorlesePreisText(2)).toBe("🔊 2 Gold");
+    expect(vorlesePreisText(0)).toBe("🔊");
   });
 });

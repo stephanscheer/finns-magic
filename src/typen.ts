@@ -195,6 +195,8 @@ export type Einstellungen = {
   effekte: "voll" | "reduziert";
   /** Tempo der Kampf-Animationen & Pausen (V62); fehlt in alten Einstellungen → "schnell" */
   kampfTempo: "normal" | "schnell" | "blitz";
+  /** Gold je vorgelesener Folie/Textfenster (V71); Intro gratis */
+  vorlesePreis: number;
   ton: boolean;
   lautstaerke: number;
   tastenhilfe: boolean;

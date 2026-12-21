@@ -4,14 +4,17 @@ import { KARTEN } from "../../src/welt";
 
 /** V68: Stadt verwinkelt; V66: jede Person hat ein eigenes Bild. */
 
-const PERSONEN_BILDER = ["hella", "pia", "jost", "ole", "brom", "paul", "ilse", "greta", "bodo", "albrecht"];
+const PERSONEN_BILDER = ["hella", "pia", "jost", "ole", "brom", "paul", "ilse", "greta", "bodo", "albrecht", "kai"];
 
 describe("Stadt Eschenfurt (V68)", () => {
   it("kein gerader begehbarer Gang ist länger als 5 Felder", () => {
     const def = KARTEN["stadt"];
     if (!def) throw new Error("Karte stadt fehlt");
     const k = parseKarte(def);
-    const frei = (x: number, y: number, seite: "O" | "S") => (k.kanten[`${x},${y},${seite}`] ?? "wand") !== "wand";
+    const frei = (x: number, y: number, seite: "O" | "S") => {
+      const art = k.kanten[`${x},${y},${seite}`] ?? "wand";
+      return art !== "wand" && art !== "tor";
+    };
     let laengster = 0;
     for (let y = 0; y < k.hoehe; y++) {
       for (let x = 0; x < k.breite; x++) {

@@ -250,6 +250,9 @@ V66: Personen: je NPC eigenes FLUX-Bild `objekte/person-<bild>.webp` (gespraech.
 V67: Ausrüstung am Helden sichtbar (Stephan: „Kettenhemd soll auch so aussehen“): Figurbild je (Held, Körperrüstung, die er tragen darf) `img/figur-<held>-<ruestungDef>.webp`, fehlt → Grundbild; Waffen/Schild/Helm/Schmuck/Tränke als FLUX-Gegenstandsbild `img/gegenstand/<def>.webp` (freigestellt) in Plätzen, Listen, Fund, Schmiede; fehlt → SVG
 V68: Stadt verwinkelt (Stephan): Gassen mit Ecken, Sackgassen, kleine Plätze, ⊥ gerader Gang > 5 Felder; Größe 16×16 bleibt; alle Gebäude, NPCs, Rätsel, Keller erreichbar (Validator); alter Stand mit Position in Fels/Wand → Startfeld
 V69: Bessere Gegenstände (Stephan): ≥ 12 neue Grundtypen (u. a. Runenaxt, Flammenschwert, Elfenbogen, Mithrilhemd, Drachenschuppen, Spiegelschild, Zwergenhelm, Kristallstab), neue Materialien (Mithril, Drachen) & Zusätze; Verteilung nach Ebene (E3 & Endgegner-nah beste), Schmiede-Sortiment je Fortschritt; V16/V32 bleiben grün
+V70: Erzählerstimme (Stephan: „vernünftige Stimmen für die langen Intros“): vorab erzeugte Audios (XTTS-v2 lokal, männlicher Erzähler, Deutsch) für Intro, alle `geschichte`-Folien, Ende & Textfenster ≥ 40 Wörter → `public/stimme/<hash>.opus` (Hash = FNV-1a `vorleseId` des Textes mit Standardnamen) + `public/stimme/index.json` = Liste der Hashes; offline im Precache; Vorlesen spielt Audio ⇔ Hash(aktueller Text nach `app.namen`) ∈ Liste, Abspielfehler → Browser-Stimme, sonst Browser-Stimme (eigene Heldennamen → Browser); Markierung ohne boundary → ganze Folie; Stopp/Folienwechsel/Verlassen stoppt Audio; Erzeugung nur nach den Bildern, `taskpolicy -b`, nie parallel zu FLUX; Lizenz CPML = ⊥ kommerziell (auch Audios) → `docs/lizenzen.md`
+V71: Vorlesen kostet Gold (Stephan): 2 Gold je Folie/Textfenster, abgebucht beim Start des Vorlesens; Intro gratis (vor Spielstart); zu wenig Gold → Knopf aus, „Zu wenig Gold.“; Knopf zeigt Preis „🔊 2 Gold“; Eltern-Menü kann Preis auf 0 stellen
+V72: Stadtausgang (Stephan): Stadttor am Stadtrand, davor Torwache (eigenes Bild); Antippen → „Solange der Sonnenkristall fehlt, ist es draußen zu gefährlich.“; Tor ⊥ passierbar in Stufe 1
 
 ## §T Aufgaben
 
@@ -324,6 +327,9 @@ T67|.|Helden-Figuren je Körperrüstung, FLUX-Gegenstandsbilder für alle Grundt
 T68|x|Stadtkarte verwinkelt, Positions-Rettung alter Stände|V68
 T69|x|Neue & bessere Gegenstände, Materialien, Zusätze, Verteilung|V69,V16,V32
 T70|x|Steingolem entschärfen, Balance-Referenz prüfen|V16,V40
+T71|.|Stimmen-Pipeline: Texte exportieren, XTTS-v2 erzeugen, Opus + index.json, Abspielen mit Rückfall|V70,V36
+T72|x|Vorlesen kostet 2 Gold je Folie, Intro gratis, Eltern-Preis|V71
+T73|x|Stadttor + Torwache + Bild|V72,V66
 
 ## §B Bugs
 

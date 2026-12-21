@@ -81,8 +81,9 @@ export function parseKarte(def: KarteDef): Karte {
     for (let x = 0; x < breite; x++) {
       const z = r[2 * y]![2 * x + 1]!;
       const art = KANTEN_ZEICHEN[z] ?? fehler(`unbekanntes Kantenzeichen "${z}" bei Zeile ${2 * y}, Spalte ${2 * x + 1}`);
+      // Rand: Wand oder Stadttor „T“ (V72, bleibt immer zu)
       if ((y === 0 || y === hoehe) && art === "offen") fehler(`Rand offen bei Zeile ${2 * y}, Spalte ${2 * x + 1}`);
-      if ((y === 0 || y === hoehe) && art !== "wand") fehler(`Tür im Rand bei Zeile ${2 * y}, Spalte ${2 * x + 1}`);
+      if ((y === 0 || y === hoehe) && art !== "wand" && art !== "tor") fehler(`Tür im Rand bei Zeile ${2 * y}, Spalte ${2 * x + 1}`);
       // Kante zu Fels ist für Bewegung & Sicht eine Wand
       const wirk = art === "offen" && (!offenZu(x, y - 1) || !offenZu(x, y)) ? "wand" : art;
       if (y > 0) kanten[`${x},${y - 1},S`] = wirk;
@@ -93,7 +94,7 @@ export function parseKarte(def: KarteDef): Karte {
     for (let x = 0; x <= breite; x++) {
       const z = r[2 * y + 1]![2 * x]!;
       const art = KANTEN_ZEICHEN[z] ?? fehler(`unbekanntes Kantenzeichen "${z}" bei Zeile ${2 * y + 1}, Spalte ${2 * x}`);
-      if ((x === 0 || x === breite) && art !== "wand") fehler(`Rand offen bei Zeile ${2 * y + 1}, Spalte ${2 * x}`);
+      if ((x === 0 || x === breite) && art !== "wand" && art !== "tor") fehler(`Rand offen bei Zeile ${2 * y + 1}, Spalte ${2 * x}`);
       const wirk = art === "offen" && (!offenZu(x - 1, y) || !offenZu(x, y)) ? "wand" : art;
       if (x > 0) kanten[`${x - 1},${y},O`] = wirk;
       if (x < breite) kanten[`${x},${y},W`] = wirk;
@@ -131,8 +132,14 @@ export function kanteAktuell(s: Spielstand, k: Karte, x: number, y: number, seit
   const flag = (a: "offen" | "geheim" | "tor") => s.flags.includes(kantenFlag(a, k.def.id, x, y, seite));
   if (art === "verschlossen") return flag("offen") ? "tuer" : "verschlossen";
   if (art === "geheim") return flag("geheim") ? "tuer" : "geheim";
-  if (art === "tor") return flag("tor") ? "offen" : "tor";
+  if (art === "tor") return flag("tor") && !istRandTor(k, x, y, seite) ? "offen" : "tor";
   return art;
+}
+
+/** V72: Tor im Kartenrand (Stadtausgang) – führt aus der Karte hinaus, bleibt immer zu. */
+export function istRandTor(k: Karte, x: number, y: number, seite: Richtung): boolean {
+  const n = schritt(x, y, seite);
+  return kante(k, x, y, seite) === "tor" && !imFeld(k, n.x, n.y);
 }
 
 /**

@@ -9,7 +9,7 @@ import { GEGENSTAENDE } from "../../src/daten/gegenstaende";
 import { MONSTER } from "../../src/daten/monster";
 import { RAETSEL } from "../../src/daten/raetsel";
 import { ZAUBER } from "../../src/daten/zauber";
-import { ereignisseBei, gegenueber, istBegehbar, kante, kantenFlag, parseKarte, RICHTUNGEN, schritt } from "../../src/engine/welt/karte";
+import { ereignisseBei, gegenueber, istBegehbar, istRandTor, kante, kantenFlag, parseKarte, RICHTUNGEN, schritt } from "../../src/engine/welt/karte";
 import { KARTEN, START, TEMPEL } from "../../src/welt/index";
 import { AUFTRAEGE } from "../../src/welt/auftraege";
 
@@ -314,7 +314,8 @@ describe("Karten-Validator", () => {
               ereignisseBei(k, n.x, n.y).some((e) => e.art === a && "seite" in e && e.seite === gegenueber(r));
             if (art === "verschlossen" && !wandEreignis("tuer")) fehler.push(`${ort}: L ohne tuer-Ereignis`);
             if (art === "geheim" && !wandEreignis("geheim") && !setzbar.has(kantenFlag("geheim", k.def.id, x, y, r))) fehler.push(`${ort}: S nicht findbar`);
-            if (art === "tor" && !setzbar.has(kantenFlag("tor", k.def.id, x, y, r))) fehler.push(`${ort}: T ohne Hebel/Rätsel`);
+            // Stadttor im Rand (V72) bleibt immer zu, braucht keinen Öffner
+            if (art === "tor" && !istRandTor(k, x, y, r) && !setzbar.has(kantenFlag("tor", k.def.id, x, y, r))) fehler.push(`${ort}: T ohne Hebel/Rätsel`);
           }
         }
       }

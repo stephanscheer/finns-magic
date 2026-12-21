@@ -15,6 +15,7 @@ export const STANDARD_EINSTELLUNGEN: Einstellungen = {
   vorlesen: true,
   effekte: "voll",
   kampfTempo: "schnell",
+  vorlesePreis: 2,
   ton: true,
   lautstaerke: 0.7,
   tastenhilfe: true,
@@ -121,6 +122,7 @@ export function ladeEinstellungen(a: Ablage): Einstellungen {
   if (daten.schriftGroesse === "normal" || daten.schriftGroesse === "gross" || daten.schriftGroesse === "riesig") e.schriftGroesse = daten.schriftGroesse;
   if (daten.effekte === "voll" || daten.effekte === "reduziert") e.effekte = daten.effekte;
   if (daten.kampfTempo === "normal" || daten.kampfTempo === "schnell" || daten.kampfTempo === "blitz") e.kampfTempo = daten.kampfTempo;
+  if (typeof daten.vorlesePreis === "number" && Number.isInteger(daten.vorlesePreis) && daten.vorlesePreis >= 0 && daten.vorlesePreis <= 50) e.vorlesePreis = daten.vorlesePreis;
   if (typeof daten.vorlesen === "boolean") e.vorlesen = daten.vorlesen;
   if (typeof daten.ton === "boolean") e.ton = daten.ton;
   if (typeof daten.tastenhilfe === "boolean") e.tastenhilfe = daten.tastenhilfe;

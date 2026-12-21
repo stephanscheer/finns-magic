@@ -1,6 +1,6 @@
 import type { Folie } from "../../typen";
 import type { App } from "../app";
-import { deutscheStimme, vorlesenAnbieten, Vorleser, zerlegeSaetze } from "../vorlesen";
+import { vorlesenKnopf, zerlegeSaetze } from "../vorlesen";
 import { bildMitPlatzhalter } from "./bild";
 import "./geschichte.css";
 
@@ -39,18 +39,12 @@ export function zeigeGeschichte(app: App, titel: string, folien: Folie[], fertig
     const zurueck = knopf("◀ Zurück");
     const zaehler = document.createElement("div");
     zaehler.className = "gs-zaehler";
-    const vorlesen = knopf("🔊 Vorlesen");
-    // `vorlesen-knopf`: verschwindet sofort, wenn Eltern Vorlesen abschalten (V45)
-    vorlesen.classList.add("vorlesen-knopf");
-    vorlesen.hidden = true;
     const weiter = knopf("Weiter ▶");
     weiter.classList.add("haupt");
-    unten.append(zurueck, zaehler, vorlesen, weiter);
-    el.append(buehne, unten);
 
     let aktuell = 0;
     let satzSpans: HTMLElement[] = [];
-    let vorleser: Vorleser | null = null;
+    const folienSaetze = () => saetze.slice(ersterSatz[aktuell]!, ersterSatz[aktuell + 1] ?? saetze.length);
 
     const pruefeMehr = () => {
       mehr.hidden = text.scrollTop + text.clientHeight >= text.scrollHeight - 4;
@@ -85,25 +79,41 @@ export function zeigeGeschichte(app: App, titel: string, folien: Folie[], fertig
       weiter.textContent = i === folien.length - 1 ? "Fertig ▶" : "Weiter ▶";
       zaehler.textContent = `${i + 1} / ${folien.length}`;
       requestAnimationFrame(pruefeMehr);
+      // Folienwechsel stoppt Vorlesen (V36) & prüft Erzähler-Audio für die neue Folie (V70)
+      vorlesen.aktualisiere();
     };
 
-    const markiere = (satzIndex: number) => {
-      for (const sp of satzSpans) {
-        sp.classList.remove("teil");
-        sp.classList.toggle("laeuft", sp.dataset.satz === String(satzIndex));
-      }
-      text.querySelector<HTMLElement>(".gs-satz.laeuft")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-    };
-
-    const vorlesenAus = () => {
-      for (const sp of satzSpans) sp.classList.remove("laeuft", "teil");
-      vorlesen.textContent = "🔊 Vorlesen";
-      vorlesen.classList.remove("laeuft");
-    };
+    // Vorlesen: nur die aktuelle Folie, danach Schluss – das Kind versucht die nächste Seite selbst (V36)
+    const vorlesen = vorlesenKnopf(app, {
+      ganzerText: absaetze.flat(),
+      absaetze: () => absaetze[aktuell]!,
+      saetze: () => folienSaetze().map((s) => s.text),
+      beiSatz: (k) => {
+        const satzIndex = String(ersterSatz[aktuell]! + k);
+        for (const sp of satzSpans) {
+          sp.classList.remove("teil");
+          sp.classList.toggle("laeuft", sp.dataset.satz === satzIndex);
+        }
+        text.querySelector<HTMLElement>(".gs-satz.laeuft")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      },
+      // ganz dezent markieren (Erzähler-Audio | bis `boundary`-Events den laufenden Satz zeigen)
+      beiTeil: (von, bis) => {
+        for (const sp of satzSpans) {
+          const i = Number(sp.dataset.satz) - ersterSatz[aktuell]!;
+          sp.classList.remove("laeuft");
+          sp.classList.toggle("teil", i >= von && i < bis);
+        }
+      },
+      ende: () => {
+        for (const sp of satzSpans) sp.classList.remove("laeuft", "teil");
+      },
+    });
+    unten.append(zurueck, zaehler, vorlesen.knopf, weiter);
+    el.append(buehne, unten);
 
     // Folie von Hand wechseln → Vorlesen stoppt (V36)
     const blaettere = (ziel: number) => {
-      vorleser?.stopp();
+      vorlesen.stopp();
       if (ziel >= folien.length) {
         fertig();
         return;
@@ -112,40 +122,6 @@ export function zeigeGeschichte(app: App, titel: string, folien: Folie[], fertig
     };
     zurueck.addEventListener("click", () => blaettere(aktuell - 1));
     weiter.addEventListener("click", () => blaettere(aktuell + 1));
-
-    vorlesen.addEventListener("click", () => {
-      if (!vorleser) return;
-      if (vorleser.laeuft) {
-        vorleser.stopp();
-        return;
-      }
-      vorlesen.textContent = "■ Stopp";
-      vorlesen.classList.add("laeuft");
-      // nur die aktuelle Folie, danach Schluss: das Kind versucht die nächste Seite selbst (V36)
-      const erster = ersterSatz[aktuell]!;
-      const folienSaetze = saetze.slice(erster, ersterSatz[aktuell + 1] ?? saetze.length).map((s) => s.text);
-      vorleser.lies(folienSaetze, 0, (k) => markiere(erster + k), vorlesenAus, {
-        // ganz dezent markieren, bis `boundary`-Events den laufenden Satz zeigen
-        beiTeil: (von, bis) => {
-          for (const sp of satzSpans) {
-            const i = Number(sp.dataset.satz) - erster;
-            sp.classList.remove("laeuft");
-            sp.classList.toggle("teil", i >= von && i < bis);
-          }
-        },
-      });
-    });
-
-    // Knopf nur bei langem Text, Einstellung an & deutscher Stimme (V35)
-    let weg = false;
-    if (app.einstellungen.vorlesen) {
-      void deutscheStimme().then((stimme) => {
-        if (weg || !stimme) return;
-        if (!vorlesenAnbieten(absaetze.flat(), app.einstellungen.vorlesen, true)) return;
-        vorleser = new Vorleser(stimme);
-        vorlesen.hidden = false;
-      });
-    }
 
     const taste = (ev: KeyboardEvent) => {
       if (ev.key === "ArrowRight") blaettere(aktuell + 1);
@@ -159,8 +135,7 @@ export function zeigeGeschichte(app: App, titel: string, folien: Folie[], fertig
     zeigeFolie(0);
     // Bildschirm verlassen → Vorlesen stoppt (V36)
     return () => {
-      weg = true;
-      vorleser?.stopp();
+      vorlesen.stopp();
       window.removeEventListener("keydown", taste);
       window.removeEventListener("resize", pruefeMehr);
     };

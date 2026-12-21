@@ -3,3 +3,4 @@ dist/
 bilder-roh/
 *.log
 .DS_Store
+.venv-stimmen/

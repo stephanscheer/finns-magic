@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { KarteDef, Spielstand } from "../../src/typen";
-import { kante, kanteAktuell, kantenFlag, parseKarte } from "../../src/engine/welt/karte";
+import { istRandTor, kante, kanteAktuell, kantenFlag, parseKarte } from "../../src/engine/welt/karte";
 import { TEST } from "./fixtures";
 
 const mitRaster = (raster: string[], ereignisse: KarteDef["ereignisse"] = {}): KarteDef => ({ ...TEST, raster, ereignisse });
@@ -58,6 +58,13 @@ describe("Karten-Parser (V2)", () => {
     ["doppelte Marke", ["+-+-+", "|a a|", "+-+-+"]],
   ])("wirft bei Formfehler: %s", (_name, raster) => {
     expect(() => parseKarte(mitRaster(raster))).toThrow();
+  });
+
+  it("V72: Stadttor „T“ im Rand ist erlaubt und bleibt zu, auch mit Tor-Flag", () => {
+    const k = parseKarte(mitRaster(["+-+-+", "|. .T", "+-+-+"]));
+    expect(kante(k, 1, 0, "O")).toBe("tor");
+    expect(istRandTor(k, 1, 0, "O")).toBe(true);
+    expect(kanteAktuell(stand([kantenFlag("tor", "test", 1, 0, "O")]), k, 1, 0, "O")).toBe("tor");
   });
 
   it("wirft bei Ereignis-Marke ohne Zelle", () => {
