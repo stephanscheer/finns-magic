@@ -164,8 +164,47 @@ describe("Ereignis-Auslösung", () => {
     }
     const d = spiel(0, 0, "S", "test2");
     let kaempfe = 0;
-    for (let i = 0; i < 200; i++) if (bewege(d, i % 2 ? "zurueck" : "vor").folgen.some((f) => f.art === "kampf")) kaempfe++;
+    for (let i = 0; i < 2000; i++) if (bewege(d, i % 2 ? "zurueck" : "vor").folgen.some((f) => f.art === "kampf")) kaempfe++;
     expect(kaempfe).toBeGreaterThan(0);
+  });
+});
+
+describe("Seltenere Zufallsbegegnungen (V55)", () => {
+  const kampf = (r: { folgen: { art: string }[] }) => r.folgen.some((f) => f.art === "kampf");
+
+  it("während der Schonzeit (25 Schritte) keine Zufallsbegegnung", () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const s = neuesSpiel(1, "schwer", seed);
+      s.pos = { karte: "test2", x: 0, y: 0, blick: "S" };
+      s.ruhe = 25;
+      for (let i = 0; i < 25; i++) expect(kampf(bewege(s, i % 2 ? "zurueck" : "vor"))).toBe(false);
+      expect(s.ruhe).toBe(0);
+    }
+  });
+
+  it("Treppe/Teleport setzt die Schonzeit", () => {
+    const s = spiel(2, 2, "O");
+    bewege(s, "vor");
+    expect(s.pos.karte).toBe("test2");
+    expect(s.ruhe).toBe(25);
+  });
+
+  it("auf schon betretenen Feldern halbe Rate (fester Seed)", () => {
+    const zaehle = (vergessen: boolean) => {
+      const s = neuesSpiel(1, "schwer", 4711);
+      s.pos = { karte: "test2", x: 0, y: 0, blick: "S" };
+      let n = 0;
+      for (let i = 0; i < 20000; i++) {
+        if (vergessen) s.besucht = {};
+        if (kampf(bewege(s, i % 2 ? "zurueck" : "vor"))) n++;
+      }
+      return n;
+    };
+    const neu = zaehle(true);
+    const besucht = zaehle(false);
+    expect(neu).toBeGreaterThan(400); // 3 % von 20000 ≈ 600
+    expect(besucht / neu).toBeGreaterThan(0.35);
+    expect(besucht / neu).toBeLessThan(0.65);
   });
 });
 

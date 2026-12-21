@@ -13,7 +13,7 @@ export type Faktoren = {
   wiederbelebenGratis: boolean;
 };
 export const SCHWIERIGKEIT: Record<Schwierigkeit, Faktoren> = {
-  leicht: { monsterLp: 0.7, monsterSchaden: 0.6, anzahl: -1, zufall: 0.03, goldverlust: 0, wiederbelebenGratis: true },
-  normal: { monsterLp: 1.0, monsterSchaden: 1.0, anzahl: 0, zufall: 0.06, goldverlust: 0.25, wiederbelebenGratis: false },
-  schwer: { monsterLp: 1.4, monsterSchaden: 1.3, anzahl: 1, zufall: 0.09, goldverlust: 0.5, wiederbelebenGratis: false },
+  leicht: { monsterLp: 0.7, monsterSchaden: 0.6, anzahl: -1, zufall: 0.01, goldverlust: 0, wiederbelebenGratis: true },
+  normal: { monsterLp: 1.0, monsterSchaden: 1.0, anzahl: 0, zufall: 0.02, goldverlust: 0.25, wiederbelebenGratis: false },
+  schwer: { monsterLp: 1.4, monsterSchaden: 1.3, anzahl: 1, zufall: 0.03, goldverlust: 0.5, wiederbelebenGratis: false },
 };

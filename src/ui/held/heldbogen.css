@@ -97,8 +97,8 @@
 .hb-slot {
   position: absolute;
   transform: translate(-50%, -50%);
-  width: clamp(48px, 19cqw, 68px);
-  height: clamp(48px, 19cqw, 68px);
+  width: clamp(48px, 17cqw, 68px);
+  height: clamp(48px, 17cqw, 68px);
   padding: 0;
   overflow: hidden;
   border: none;

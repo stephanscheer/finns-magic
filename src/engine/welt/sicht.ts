@@ -109,15 +109,26 @@ export function sichtfeld(s: Spielstand, k: Karte): Sichtfeld {
   return { satz: k.def.satz, zellen, dunkel: istDunkel(s, k) };
 }
 
-function markiere(s: Spielstand, k: Karte, x: number, y: number): void {
-  const alt = s.gesehen[k.def.id] ?? "0".repeat(k.breite * k.hoehe);
+/** Zelle in einem Bitset je Karte (`gesehen`, `besucht`) setzen: String Länge breite*hoehe, "1" = gesetzt. */
+function setzeBit(feld: Record<string, string>, k: Karte, x: number, y: number): void {
+  const alt = feld[k.def.id] ?? "0".repeat(k.breite * k.hoehe);
   const i = y * k.breite + x;
   if (alt[i] === "1") return;
-  s.gesehen[k.def.id] = alt.slice(0, i) + "1" + alt.slice(i + 1);
+  feld[k.def.id] = alt.slice(0, i) + "1" + alt.slice(i + 1);
 }
 
 export function istGesehen(s: Spielstand, k: Karte, x: number, y: number): boolean {
   return s.gesehen[k.def.id]?.[y * k.breite + x] === "1";
+}
+
+/** V55: Zelle der Gruppe als betreten merken (halbe Zufallsrate beim nächsten Mal). */
+export function markiereBesucht(s: Spielstand, k: Karte): void {
+  s.besucht ??= {};
+  setzeBit(s.besucht, k, s.pos.x, s.pos.y);
+}
+
+export function istBesucht(s: Spielstand, k: Karte, x: number, y: number): boolean {
+  return s.besucht?.[k.def.id]?.[y * k.breite + x] === "1";
 }
 
 /**
@@ -154,5 +165,5 @@ export function sichtbareZellen(s: Spielstand, k: Karte): { x: number; y: number
 
 /** Automap: alle Zellen mit freier Sichtlinie als gesehen markieren (V10). */
 export function markiereGesehen(s: Spielstand, k: Karte): void {
-  for (const c of sichtbareZellen(s, k)) markiere(s, k, c.x, c.y);
+  for (const c of sichtbareZellen(s, k)) setzeBit(s.gesehen, k, c.x, c.y);
 }

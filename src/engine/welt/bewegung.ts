@@ -2,7 +2,7 @@ import type { Folge, Meldung, Pos, Richtung, Spielstand } from "../../typen";
 import { aktuelleKarte } from "../spiel";
 import { betrete, tuerEreignis, zufallsBegegnung } from "./ereignisse";
 import { gegenueber, istBegehbar, kanteAktuell, linksVon, rechtsVon, schritt } from "./karte";
-import { markiereGesehen } from "./sicht";
+import { istBesucht, markiereBesucht, markiereGesehen } from "./sicht";
 
 export type Bewegung = "vor" | "zurueck" | "links" | "rechts" | "seitLinks" | "seitRechts";
 /** Ergebnis eines Schritts/einer Handlung: Meldungen (Text + Geräusch; leerer Text = nur Geräusch) und Folgen für die UI. */
@@ -66,12 +66,18 @@ export function bewege(s: Spielstand, b: Bewegung): Schrittergebnis {
   s.pos.y = ziel.y;
   s.statistik.schritte++;
   schrittZeit(s);
+  // V55: Schonzeit zählt je Schritt herunter; solange sie läuft, keine Zufallsbegegnung
+  const schonzeit = (s.ruhe ?? 0) > 0;
+  if (schonzeit) s.ruhe = s.ruhe! - 1;
+  const schonBetreten = istBesucht(s, k, ziel.x, ziel.y);
+  markiereBesucht(s, k);
   markiereGesehen(s, k);
   const e = betrete(s, k);
   meldungen.push(...e.meldungen);
   const folgen = e.folgen;
-  if (!folgen.length && s.pos.karte === k.def.id) {
-    const zufall = zufallsBegegnung(s, k);
+  // keine Begegnung, wenn die Zelle selbst eine Treppe/Teleport war (setzt neue Schonzeit, auch auf derselben Karte)
+  if (!folgen.length && !schonzeit && !s.ruhe && s.pos.karte === k.def.id) {
+    const zufall = zufallsBegegnung(s, k, schonBetreten);
     if (zufall) {
       meldungen.push({ text: "Monster greifen an!" });
       folgen.push(zufall);

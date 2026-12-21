@@ -26,9 +26,9 @@ const FIGUR_SVG = `<svg class="hb-figur-svg" viewBox="0 -5 200 250" preserveAspe
  * im Format 3:4 (Kopf oben, Füße unten). Rechte Hand der Figur = links im Bild.
  */
 export const PLATZ_ORT: Record<Platz, { x: number; y: number }> = {
-  helm: { x: 50, y: 11 },
-  amulett: { x: 50, y: 23 },
-  koerper: { x: 50, y: 36 },
+  helm: { x: 50, y: 10 },
+  amulett: { x: 50, y: 23.5 },
+  koerper: { x: 50, y: 37.5 },
   fern: { x: 84, y: 15 },
   nah: { x: 16, y: 53 },
   schild: { x: 84, y: 53 },

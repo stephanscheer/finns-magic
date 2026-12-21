@@ -67,9 +67,11 @@ Stufe 1 (dieses Spec): 1 Stadt, 1 Dungeon m. 3 Ebenen, Endgegner, Spielzeit ≈ 
 
   stufe|monster LP|monster Schaden|anzahl|zufall/schritt|goldverlust K.O.|wiederbeleben|rätsel
   ---|---|---|---|---|---|---|---
-  leicht|×0,7|×0,6|−1 (≥1)|3 %|0 %|gratis|leicht
-  normal|×1,0|×1,0|±0|6 %|25 %|Gold|normal
-  schwer|×1,4|×1,3|+1|9 %|50 %|Gold|schwer
+  leicht|×0,7|×0,6|−1 (≥1)|1 %|0 %|gratis|leicht
+  normal|×1,0|×1,0|±0|2 %|25 %|Gold|normal
+  schwer|×1,4|×1,3|+1|3 %|50 %|Gold|schwer
+
+  Zufallsbegegnungen seltener (Stephan 2026-12-21: „zu viele Monster, gerade wenn man zurück will“): Raten oben; Schonzeit 25 Schritte nach jedem Kampf/Flucht & nach Treppe/Ebenenwechsel; auf schon betretenen Feldern halbe Rate.
 
 - Rätsel: Typen Auswahl, Zahl (Ziffernblock), Wort (Buchstaben-Kacheln). Je Rätsel Varianten `leicht|normal|schwer`. ⊥ Tastatur-Eingabe nötig.
 - Speichern: 3 Spielstand-Plätze (z. B. Finn, Papa). Autosave.
@@ -233,6 +235,7 @@ V51: Gegenstand-Marken je Held (Rucksack, Fund, Schmiede) zeigen kleines Badge m
 V52: Kampf ⇒ Monster immer sichtbar: Kampfbeginn (fest | zufällig | Reload) & Gruppe blickt auf Wand/geschlossene Tür/Tor → Gruppe dreht sich zur freien Seite (Reihenfolge: links, rechts, hinten); Monster-Entfernung ≤ Länge des freien Gangs voraus (Sichtlinie); nach Vor/Zurück gleiche Regel; ⊥ Monster hinter Wand
 V53: Held-Bogen zeigt Ausrüstung als Figur (Stephan 2026-12-21: „Person mit den Slots“): Ganzkörperbild des Helden `img/figur-<id>.webp` (FLUX, freigestellt; fehlt → SVG-Silhouette) mit 7 Plätzen an Körperstellen (Helm Kopf, Amulett Hals, Körper Brust, Nahwaffe rechte Hand, Schild linke Hand, Fernwaffe Rücken/Schulter, Ring Hand); leerer Platz = Umriss; Gegenstand im Rucksack antippen → passende Plätze leuchten auf, Badge (V51) auch in der Detailansicht neben Werte-Vergleich; Platz antippen → Details/Ablegen; quer & hoch & Handy ohne Überlauf
 V54: Rast ⊥ Zufallsbegegnung (Engine-Test)
+V55: Zufallsbegegnung nur im Dungeon, Rate aus `SCHWIERIGKEIT.zufall`, ⊥ während Schonzeit (`ruhe` > 0: nach Kampf-Ende/Flucht & Treppe/Teleport auf 25 gesetzt, −1 je Schritt); Feld schon betreten → Rate ×0,5
 
 ## §T Aufgaben
 
@@ -269,6 +272,7 @@ T46|x|Tote nicht heilbar (Zauber, Trank, Rast, Tempel-Heilen, Schnellkampf), K.O
 T47|x|Verbesserungs-Badge (+n/−n/=) an Helden-Marken bei Gegenständen|V51
 T50|x|Schießen nur auf vorderste Monster-Reihe, Ziel-Auswahl entsprechend, Balance|V33,V16
 T51|x|Rast ohne Zufallsbegegnung|V54
+T53|x|Seltenere Zufallsbegegnungen: Raten 1/2/3 %, Schonzeit 25 Schritte, halbe Rate auf betretenen Feldern, Tests|V55
 T52|.|4 Ganzkörper-Figuren (FLUX, Steckbrief, freigestellt) für Held-Bogen|V53,V34,V24
 T49|x|Held-Bogen m. Figur & Slots an Körperstellen, Aufleuchten passender Plätze|V53,V51,V26
 T48|x|FLUX-Bilder für Objekte (truhe, truhe-offen, brunnen, person, sockel) → `public/objekte/<id>.webp` m. Alpha, Pausen & niedrige Priorität|V34,V46,V23,V24

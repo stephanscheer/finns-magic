@@ -153,6 +153,10 @@ export type Spielstand = {
   rng: number;
   /** verbleibende Schritte des Licht-Zaubers */
   licht: number;
+  /** Schonzeit: Schritte ohne Zufallsbegegnung (V55) */
+  ruhe?: number;
+  /** je Karte: String Länge breite*hoehe, "1" = schon betreten (V55: halbe Zufallsrate) */
+  besucht?: Record<string, string>;
   gildeMitglied: boolean;
   /** Zufälliges Sortiment der Schmiede (V49); fehlt → beim 1. Besuch gewürfelt */
   schmiede?: { waren: Gegenstand[]; kaempfeBeiNachschub: number };

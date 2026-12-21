@@ -4,7 +4,7 @@ import { objektRechteck } from "../../ansicht/renderer";
 import { erzeugeSichtfenster } from "../../ansicht/sichtfenster";
 import { aktuelleKarte, gruppeBesiegt, gruppeImTempel } from "../../engine/spiel";
 import { bewege, schrittZurueck, type Bewegung, type LetzterSchritt, type Schrittergebnis } from "../../engine/welt/bewegung";
-import { hinweisVorne, personDa, raetselGeloest, raste, RAST_PROVIANT, tippeObjekt, untersuche } from "../../engine/welt/ereignisse";
+import { beginneSchonzeit, hinweisVorne, personDa, raetselGeloest, raste, RAST_PROVIANT, tippeObjekt, untersuche } from "../../engine/welt/ereignisse";
 import { pruefeFalle, schlossLage, versuche, type Verschluss } from "../../engine/welt/schloss";
 import { markiereGesehen, sichtbareZellen, sichtfeld } from "../../engine/welt/sicht";
 import { ton } from "../../ton/ton";
@@ -60,6 +60,8 @@ function starteKampf(app: App, kampf: KampfStart): void {
   // Reload im Kampf → identischer Ablauf ab Kampfstart (V11)
   s.rng = kampf.rng;
   zeigeKampf(app, kampf, (ergebnis) => {
+    // V55: nach jedem Kampf-Ende (Sieg, Flucht, Niederlage) Schonzeit
+    beginneSchonzeit(s);
     if (ergebnis === "niederlage") {
       niederlage(app);
       return;

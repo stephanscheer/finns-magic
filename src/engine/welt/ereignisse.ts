@@ -5,11 +5,20 @@ import { SCHWIERIGKEIT } from "../../regeln/schwierigkeit";
 import { entferneGegenstand, gegenstandName, wuerfleBeute } from "../gegenstaende";
 import { aktuelleKarte, hatFlag, istAusser, karte, setzeFlag } from "../spiel";
 import { ereignisseBei, gegenueber, kante, kanteAktuell, kantenFlag, schritt, zellSchluessel } from "./karte";
-import { markiereGesehen } from "./sicht";
+import { markiereBesucht, markiereGesehen } from "./sicht";
 import type { Schrittergebnis } from "./bewegung";
 import { erfuellt } from "./bedingung";
 
 export const RAST_PROVIANT = 1;
+/** V55: Schonzeit (Schritte ohne Zufallsbegegnung) nach Kampf-Ende/Flucht und Treppe/Teleport */
+export const RUHE_SCHRITTE = 25;
+/** V55: Zufallsrate auf schon betretenen Feldern */
+export const BESUCHT_FAKTOR = 0.5;
+
+/** V55: Schonzeit beginnen (nach Kampf-Ende, Flucht, Niederlage, Treppe, Teleport). */
+export function beginneSchonzeit(s: Spielstand): void {
+  s.ruhe = RUHE_SCHRITTE;
+}
 
 const WERT_NAMEN: Record<Wert | "ruestung" | "treffer", string> = {
   kraft: "Kraft",
@@ -71,11 +80,11 @@ function kampfStart(s: Spielstand, k: Karte, gruppe: MonsterGruppe, flag?: strin
   return kampf;
 }
 
-/** Zufallsbegegnung je Schritt nur im Dungeon, Rate aus SCHWIERIGKEIT. */
-export function zufallsBegegnung(s: Spielstand, k: Karte): Folge | null {
+/** Zufallsbegegnung je Schritt nur im Dungeon, Rate aus SCHWIERIGKEIT; auf schon betretenem Feld halbe Rate (V55). */
+export function zufallsBegegnung(s: Spielstand, k: Karte, schonBetreten: boolean): Folge | null {
   const tabelle = k.def.begegnungen;
   if (k.def.ebene < 1 || !tabelle?.length) return null;
-  if (!chance(s, SCHWIERIGKEIT[s.schwierigkeit].zufall)) return null;
+  if (!chance(s, SCHWIERIGKEIT[s.schwierigkeit].zufall * (schonBetreten ? BESUCHT_FAKTOR : 1))) return null;
   const e = waehle(s, tabelle);
   const anzahl = wurf(s, e.anzahl[0], e.anzahl[1]);
   return { art: "kampf", kampf: kampfStart(s, k, [{ monster: e.monster, anzahl }]) };
@@ -164,6 +173,8 @@ export function betrete(s: Spielstand, k: Karte): Schrittergebnis {
         meldungen.push({ text, ton: e.art === "teleport" ? "zauber-heimweg" : "schritt" });
         s.pos = { ...e.ziel };
         markiereGesehen(s, ziel);
+        markiereBesucht(s, ziel);
+        beginneSchonzeit(s);
         return { meldungen, folgen };
       }
       case "raetsel":
