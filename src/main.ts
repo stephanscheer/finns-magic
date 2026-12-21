@@ -17,7 +17,7 @@ function oeffneAblage(): Ablage | null {
 registerSW({ immediate: true });
 const ablage = oeffneAblage();
 const fluechtig = new Map<string, string>();
-new App(
+void new App(
   document.getElementById("app")!,
   ablage ?? {
     getItem: (k) => fluechtig.get(k) ?? null,

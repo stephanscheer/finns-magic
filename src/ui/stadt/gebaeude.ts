@@ -33,7 +33,8 @@ export function zeigeGebaeude(app: App, g: Gebaeude, fertig: () => void): void {
   const s = app.spiel!;
   let held = 0;
   let schmiedeReiter: "kaufen" | "verkaufen" = "kaufen";
-  let meldung: { text: string; ok: boolean } | null = { text: GRUSS[g], ok: true };
+  /** `gruss` = Begrüßung (Lesetext, Silbenfarben); Kauf-Meldungen bleiben ungefärbt (V44) */
+  let meldung: { text: string; ok: boolean; gruss?: true } = { text: GRUSS[g], ok: true, gruss: true };
   let geruecht: string | null = null;
 
   app.zeige(TITEL[g], (wurzel) => {
@@ -47,6 +48,13 @@ export function zeigeGebaeude(app: App, g: Gebaeude, fertig: () => void): void {
     const menue = el("div", "geb-menue");
     seite.append(bild, menue);
     wurzel.append(seite);
+
+    /** Absatz mit Lesetext (Silbenfarben laut Einstellung, V44) */
+    const lese = (klasse: string, text: string): HTMLElement => {
+      const p = el("p", klasse);
+      p.append(app.lesetext(text));
+      return p;
+    };
 
     /** Aktion ausführen, Meldung zeigen, bei Erfolg speichern (Autosave nach Kauf, V11). */
     const tu = (e: Ergebnis, erfolgTon: Geraeusch = "muenzen") => {
@@ -78,7 +86,7 @@ export function zeigeGebaeude(app: App, g: Gebaeude, fertig: () => void): void {
       ({ schmiede, gilde, tempel, training, gasthaus })[g](liste);
 
       const fuss = el("div", "geb-fuss");
-      const m = el("p", `geb-meldung${meldung && !meldung.ok ? " fehler" : ""}`, meldung?.text ?? "");
+      const m = meldung.gruss ? lese("geb-meldung", meldung.text) : el("p", `geb-meldung${meldung.ok ? "" : " fehler"}`, meldung.text);
       fuss.append(m, knopf("Hinaus", "haupt", fertig));
       const alteListe = menue.querySelector(".geb-liste");
       const scroll = alteListe?.scrollTop ?? 0;
@@ -151,7 +159,7 @@ export function zeigeGebaeude(app: App, g: Gebaeude, fertig: () => void): void {
 
     function gilde(liste: HTMLElement): void {
       if (!s.gildeMitglied) {
-        liste.append(el("p", "", `Nur Mitglieder dürfen Zauber lernen. Das kostet einmal ${GILDE_BEITRAG} Gold.`));
+        liste.append(lese("", `Nur Mitglieder dürfen Zauber lernen. Das kostet einmal ${GILDE_BEITRAG} Gold.`));
         const k = knopf("Mitglied werden", "haupt", () => tu(gildeBeitreten(s)));
         k.disabled = s.gold < GILDE_BEITRAG;
         liste.append(k);
@@ -207,7 +215,7 @@ export function zeigeGebaeude(app: App, g: Gebaeude, fertig: () => void): void {
         liste.append(zeile(text, rechts));
       });
       const spende = el("div", "geb-spende");
-      spende.append(el("p", "", "Eine Spende bringt euch Segen."));
+      spende.append(lese("", "Eine Spende bringt euch Segen."));
       const k = knopf(`Spenden: ${SPENDE} Gold`, "haupt", () => tu(spenden(s), "zauber-segen"));
       k.disabled = s.gold < SPENDE;
       spende.append(k);
@@ -243,7 +251,11 @@ export function zeigeGebaeude(app: App, g: Gebaeude, fertig: () => void): void {
         app.speichern();
         zeichne();
       }));
-      if (geruecht) gerueche.append(el("p", "geb-geruecht-text", `„${geruecht}“`));
+      if (geruecht) {
+        const p = el("p", "geb-geruecht-text");
+        p.append("„", app.lesetext(geruecht), "“");
+        gerueche.append(p);
+      }
       liste.append(gerueche);
     }
 

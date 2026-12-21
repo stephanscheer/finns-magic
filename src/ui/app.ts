@@ -1,6 +1,7 @@
 import type { Einstellungen, Spielstand } from "../typen";
 import { ladeEinstellungen, speichereEinstellungen, speichereSpiel, type Ablage } from "../engine/speicher";
 import { ton } from "../ton/ton";
+import { ladeSilben, silbenText, type Silbenzerleger } from "./silben";
 import { zeigeElternMenue } from "./eltern/elternmenue";
 import { zeigeStart } from "./start/start";
 import "./app.css";
@@ -21,6 +22,8 @@ export class App {
   private readonly startKnopf: HTMLButtonElement;
   spiel: Spielstand | null = null;
   einstellungen: Einstellungen;
+  /** Silbenzerleger, solange Silbenfarben an sind (V44); null = aus oder noch nicht geladen */
+  silben: Silbenzerleger | null = null;
   private aufraeumen: (() => void) | null = null;
   private dialoge: (() => void)[] = [];
   private imSpiel = false;
@@ -66,8 +69,18 @@ export class App {
     this.einstellungenAnwenden();
   }
 
-  start(): void {
+  async start(): Promise<void> {
+    await this.silbenLaden();
     zeigeStart(this);
+  }
+
+  /** Lesetext als DOM: mit Silbenfarben, wenn eingeschaltet (V44). */
+  lesetext(text: string): DocumentFragment {
+    return silbenText(text, this.silben);
+  }
+
+  private async silbenLaden(): Promise<void> {
+    this.silben = this.einstellungen.silbenFarben ? await ladeSilben() : null;
   }
 
   /**
@@ -127,10 +140,11 @@ export class App {
     if (this.spiel) speichereSpiel(this.ablage, this.spiel);
   }
 
-  /** Nach Änderung von `einstellungen` aufrufen: speichert und wendet an. */
+  /** Nach Änderung von `einstellungen` aufrufen: speichert und wendet an (Silbenfarben wirken ab dem nächsten Bildschirm/Text). */
   einstellungenGeaendert(): void {
     speichereEinstellungen(this.ablage, this.einstellungen);
     this.einstellungenAnwenden();
+    void this.silbenLaden();
   }
 
   nachHause(): void {
@@ -146,6 +160,8 @@ export class App {
     const e = this.einstellungen;
     document.documentElement.dataset.schrift = e.schriftGroesse;
     document.documentElement.dataset.effekte = e.effekte;
+    // V45: Vorlesen aus → alle `.vorlesen-knopf` ausgeblendet (CSS in geschichte.css)
+    document.documentElement.dataset.vorlesen = e.vorlesen ? "an" : "aus";
     ton.setze({ an: e.ton, lautstaerke: e.lautstaerke });
   }
 

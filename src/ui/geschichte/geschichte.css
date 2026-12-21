@@ -41,6 +41,9 @@
     radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, 0.35), transparent 60%),
     linear-gradient(var(--pergament), var(--pergament-dunkel));
   color: var(--tinte);
+  /* Silbenfarben dunkel auf Pergament (V44) */
+  --silbe-1: #1d4f9c;
+  --silbe-2: #b02a20;
   font-size: calc(var(--schrift) * 1.2);
   line-height: 1.6;
   letter-spacing: 0.01em;
@@ -53,6 +56,8 @@
 .gs-satz.laeuft { background: var(--markierung); box-shadow: 0 0 0 3px var(--markierung); }
 /* ohne `boundary`-Events: ganze vorgelesene Folie dezent markiert */
 .gs-satz.teil { background: rgba(255, 224, 138, 0.35); }
+/* V45: Vorlesen im Eltern-Menü abgeschaltet → jeder Vorlesen-Knopf sofort weg (gilt für alle Bildschirme) */
+:root[data-vorlesen="aus"] .vorlesen-knopf { display: none !important; }
 .gs-mehr {
   position: absolute;
   right: 12px;

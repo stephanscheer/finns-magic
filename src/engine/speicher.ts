@@ -15,6 +15,7 @@ export const STANDARD_EINSTELLUNGEN: Einstellungen = {
   ton: true,
   lautstaerke: 0.7,
   tastenhilfe: true,
+  silbenFarben: true,
 };
 
 export const PLAETZE: readonly Platz[] = [1, 2, 3];
@@ -116,6 +117,7 @@ export function ladeEinstellungen(a: Ablage): Einstellungen {
   if (typeof daten.vorlesen === "boolean") e.vorlesen = daten.vorlesen;
   if (typeof daten.ton === "boolean") e.ton = daten.ton;
   if (typeof daten.tastenhilfe === "boolean") e.tastenhilfe = daten.tastenhilfe;
+  if (typeof daten.silbenFarben === "boolean") e.silbenFarben = daten.silbenFarben;
   if (typeof daten.lautstaerke === "number" && daten.lautstaerke >= 0 && daten.lautstaerke <= 1) e.lautstaerke = daten.lautstaerke;
   return e;
 }

@@ -26,7 +26,7 @@ export function zeigeRaetsel(app: App, raetselId: string, fertig: (geloest: bool
     frage.className = "rt-frage";
     for (const z of v.frage) {
       const p = document.createElement("p");
-      p.textContent = z;
+      p.append(app.lesetext(z));
       frage.append(p);
     }
     const hilfe = document.createElement("div");
@@ -73,7 +73,7 @@ export function zeigeRaetsel(app: App, raetselId: string, fertig: (geloest: bool
       const h = hilfeNach(v, fehlversuche);
       if (h) {
         hilfe.hidden = false;
-        hilfe.textContent = `Tipp: ${h}`;
+        hilfe.replaceChildren(app.lesetext(`Tipp: ${h}`));
         hilfe.classList.remove("neu");
         void hilfe.offsetWidth;
         hilfe.classList.add("neu");

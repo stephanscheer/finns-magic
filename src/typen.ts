@@ -184,6 +184,8 @@ export type KampfErgebnis = "sieg" | "flucht" | "niederlage";
 export type Einstellungen = {
   schriftGroesse: "normal" | "gross" | "riesig";
   vorlesen: boolean;
+  /** Sprechsilben abwechselnd blau/rot (V44) */
+  silbenFarben: boolean;
   effekte: "voll" | "reduziert";
   ton: boolean;
   lautstaerke: number;

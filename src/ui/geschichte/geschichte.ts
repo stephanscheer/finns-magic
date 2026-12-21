@@ -38,6 +38,8 @@ export function zeigeGeschichte(app: App, titel: string, folien: Folie[], fertig
     const zaehler = document.createElement("div");
     zaehler.className = "gs-zaehler";
     const vorlesen = knopf("🔊 Vorlesen");
+    // `vorlesen-knopf`: verschwindet sofort, wenn Eltern Vorlesen abschalten (V45)
+    vorlesen.classList.add("vorlesen-knopf");
     vorlesen.hidden = true;
     const weiter = knopf("Weiter ▶");
     weiter.classList.add("haupt");
@@ -68,7 +70,8 @@ export function zeigeGeschichte(app: App, titel: string, folien: Folie[], fertig
         for (const satz of zerlegeSaetze(absatz)) {
           const span = document.createElement("span");
           span.className = "gs-satz";
-          span.textContent = satz;
+          // Silbenfarben (V44); Markierung läuft über den Hintergrund und bleibt sichtbar
+          span.append(app.lesetext(satz));
           span.dataset.satz = String(s++);
           satzSpans.push(span);
           p.append(span, " ");
@@ -83,8 +86,6 @@ export function zeigeGeschichte(app: App, titel: string, folien: Folie[], fertig
     };
 
     const markiere = (satzIndex: number) => {
-      const satz = saetze[satzIndex]!;
-      if (satz.folie !== aktuell) zeigeFolie(satz.folie);
       for (const sp of satzSpans) {
         sp.classList.remove("teil");
         sp.classList.toggle("laeuft", sp.dataset.satz === String(satzIndex));
@@ -118,26 +119,19 @@ export function zeigeGeschichte(app: App, titel: string, folien: Folie[], fertig
       }
       vorlesen.textContent = "■ Stopp";
       vorlesen.classList.add("laeuft");
-      vorleser.lies(
-        saetze.map((s) => s.text),
-        ersterSatz[aktuell]!,
-        markiere,
-        vorlesenAus,
-        {
-          // eine Äußerung je Folie (V36)
-          gruppen: saetze.map((s) => s.folie),
-          // Folie blättern & ganz dezent markieren, bis `boundary`-Events den laufenden Satz zeigen
-          beiTeil: (von, bis) => {
-            const folie = saetze[von]!.folie;
-            if (folie !== aktuell) zeigeFolie(folie);
-            for (const sp of satzSpans) {
-              const i = Number(sp.dataset.satz);
-              sp.classList.remove("laeuft");
-              sp.classList.toggle("teil", i >= von && i < bis);
-            }
-          },
+      // nur die aktuelle Folie, danach Schluss: das Kind versucht die nächste Seite selbst (V36)
+      const erster = ersterSatz[aktuell]!;
+      const folienSaetze = saetze.slice(erster, ersterSatz[aktuell + 1] ?? saetze.length).map((s) => s.text);
+      vorleser.lies(folienSaetze, 0, (k) => markiere(erster + k), vorlesenAus, {
+        // ganz dezent markieren, bis `boundary`-Events den laufenden Satz zeigen
+        beiTeil: (von, bis) => {
+          for (const sp of satzSpans) {
+            const i = Number(sp.dataset.satz) - erster;
+            sp.classList.remove("laeuft");
+            sp.classList.toggle("teil", i >= von && i < bis);
+          }
         },
-      );
+      });
     });
 
     // Knopf nur bei langem Text, Einstellung an & deutscher Stimme (V35)

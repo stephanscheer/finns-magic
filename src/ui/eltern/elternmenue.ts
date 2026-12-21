@@ -8,7 +8,7 @@ import { TEMPEL } from "../../welt/index";
 import type { App } from "../app";
 import { zeigeErkundung } from "../erkundung/erkundung";
 import { SCHWIERIGKEIT_TEXT, spielzeitText } from "../start/texte";
-import { deutscheStimme } from "../vorlesen";
+import { deutscheStimme, vorlesenUmschalten } from "../vorlesen";
 import "./elternmenue.css";
 
 /** Eltern-Menü (Zahnrad 3 s): Schwierigkeit, Statistik, Notfall-Heimkehr, Löschen, Schrift, Vorlesen, Effekte, Ton. */
@@ -162,7 +162,12 @@ function einstellungenTeil(app: App): HTMLElement {
 
   teil.append(
     wahl<Einstellungen["schriftGroesse"]>("Schriftgröße", [["normal", "Normal"], ["gross", "Groß"], ["riesig", "Riesig"]], e.schriftGroesse, (v) => setze("schriftGroesse", v)),
-    wahl("Vorlesen", [[true, "An"], [false, "Aus"]], e.vorlesen, (v) => setze("vorlesen", v)),
+    wahl("Silben farbig (blau/rot)", [[true, "An"], [false, "Aus"]], e.silbenFarben, (v) => setze("silbenFarben", v)),
+    wahl("Vorlesen", [[true, "An"], [false, "Aus"]], e.vorlesen, (v) => {
+      setze("vorlesen", v);
+      // V45: aus → laufendes Vorlesen sofort stoppen, Vorlesen-Knöpfe überall weg
+      vorlesenUmschalten(v);
+    }),
   );
   const stimmeHinweis = notiz("");
   stimmeHinweis.hidden = true;

@@ -7,6 +7,10 @@
   --knopf: 52px;
   --abstand: 12px;
 }
+/* Silbenfarben (V44): dunkler Grund → helle Töne; helle Flächen (Pergament) setzen --silbe-1/--silbe-2 dunkel */
+:root { --silbe-1: #8fb8ff; --silbe-2: #ff9a8a; }
+.s1 { color: var(--silbe-1); }
+.s2 { color: var(--silbe-2); }
 :root[data-schrift="gross"] { --schrift: 23px; }
 :root[data-schrift="riesig"] { --schrift: 26px; }
 /* niedrige Querformat-Höhen (Fire 7, Handy quer) */

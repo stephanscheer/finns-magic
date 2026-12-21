@@ -23,6 +23,9 @@
   background: linear-gradient(var(--pergament), var(--pergament-dunkel));
   color: var(--tinte);
   font-size: calc(var(--schrift) * 1.15);
+  /* Silbenfarben dunkel auf Pergament (V44) */
+  --silbe-1: #1d4f9c;
+  --silbe-2: #b02a20;
 }
 .rt-frage p { margin: 0 0 0.4em; }
 .rt-frage p:last-child { margin: 0; }

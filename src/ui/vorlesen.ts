@@ -142,33 +142,26 @@ function teilAus(saetze: readonly string[], von: number, bis: number): Teil {
 }
 
 /**
- * Sätze ab `ab` → Äußerungen: je Folie (gleiche Nummer in `gruppen`, fehlt → alles eine Gruppe) genau eine (V36).
- * Netz-Stimme (`lokal = false`) & Folie länger als NETZ_TEIL_ZEICHEN → höchstens 2 Teile, geteilt an der Satzgrenze,
+ * Sätze ab `ab` (eine Folie | ein Textfenster) → genau EINE Äußerung (V36).
+ * Netz-Stimme (`lokal = false`) & Text länger als NETZ_TEIL_ZEICHEN → höchstens 2 Teile, geteilt an der Satzgrenze,
  * die den längeren Teil am kürzesten macht.
  */
-export function bildeTeile(saetze: readonly string[], ab: number, gruppen: readonly number[] | undefined, lokal: boolean): Teil[] {
-  const teile: Teil[] = [];
-  let von = ab;
-  while (von < saetze.length) {
-    let bis = von + 1;
-    while (bis < saetze.length && (gruppen?.[bis] ?? 0) === (gruppen?.[von] ?? 0)) bis++;
-    const ganz = teilAus(saetze, von, bis);
-    if (lokal || ganz.text.length <= NETZ_TEIL_ZEICHEN || bis - von < 2) teile.push(ganz);
-    else {
-      let best = von + 1;
-      let bestLaenge = Infinity;
-      for (let t = von + 1; t < bis; t++) {
-        const laengste = Math.max(ganz.anfaenge[t - von]! - 1, ganz.text.length - ganz.anfaenge[t - von]!);
-        if (laengste < bestLaenge) {
-          bestLaenge = laengste;
-          best = t;
-        }
-      }
-      teile.push(teilAus(saetze, von, best), teilAus(saetze, best, bis));
+export function bildeTeile(saetze: readonly string[], ab: number, lokal: boolean): Teil[] {
+  const von = ab;
+  const bis = saetze.length;
+  if (von >= bis) return [];
+  const ganz = teilAus(saetze, von, bis);
+  if (lokal || ganz.text.length <= NETZ_TEIL_ZEICHEN || bis - von < 2) return [ganz];
+  let best = von + 1;
+  let bestLaenge = Infinity;
+  for (let t = von + 1; t < bis; t++) {
+    const laengste = Math.max(ganz.anfaenge[t - von]! - 1, ganz.text.length - ganz.anfaenge[t - von]!);
+    if (laengste < bestLaenge) {
+      bestLaenge = laengste;
+      best = t;
     }
-    von = bis;
   }
-  return teile;
+  return [teilAus(saetze, von, best), teilAus(saetze, best, bis)];
 }
 
 /** `boundary`-charIndex → Satz-Nummer innerhalb des Teils (letzter Satzanfang ≤ charIndex). */
@@ -180,14 +173,25 @@ export function satzBeiZeichen(anfaenge: readonly number[], charIndex: number): 
 
 /** Optionen für `Vorleser.lies`. */
 export type VorlesenOptionen = {
-  /** Folie je Satz (gleiche Nummer → eine Äußerung); fehlt → alle Sätze eine Äußerung (Textfenster) */
-  gruppen?: readonly number[];
-  /** Start einer Äußerung mit Sätzen `von` … `bis - 1` (Folie blättern, ganze Folie dezent markieren) */
+  /** Start einer Äußerung mit Sätzen `von` … `bis - 1` (ganzen Text dezent markieren, bis `boundary`-Events kommen) */
   beiTeil?: (von: number, bis: number) => void;
 };
 
+/** Gerade lesende Vorleser → „Vorlesen aus“ stoppt alle sofort (V45). */
+const aktive = new Set<Vorleser>();
+
 /**
- * Liest Sätze vor: EINE `SpeechSynthesisUtterance` je Folie/Textfenster (V36; je Satz klickt die Sprachausgabe, B4).
+ * V45: Einstellung „Vorlesen“ geändert. Aus → laufendes Vorlesen überall sofort stoppen und
+ * jeden Knopf mit Klasse `vorlesen-knopf` ausblenden (`:root[data-vorlesen="aus"]`, siehe geschichte.css).
+ */
+export function vorlesenUmschalten(an: boolean): void {
+  document.documentElement.dataset.vorlesen = an ? "an" : "aus";
+  if (!an) for (const v of [...aktive]) v.stopp();
+}
+
+/**
+ * Liest EINE Folie bzw. EIN Textfenster vor und stoppt danach (V36: kein Auto-Blättern):
+ * eine `SpeechSynthesisUtterance` für den ganzen Text (je Satz klickt die Sprachausgabe, B4).
  * Satz-Markierung über `boundary`-Events (`beiSatz`); ohne Events bleibt es bei der Teil-Markierung (`beiTeil`).
  * `stopp()` bricht sofort ab (`speechSynthesis.cancel()`); verspätete Ereignisse der abgebrochenen Äußerung
  * werden über die Durchlauf-Nummer verworfen.
@@ -208,7 +212,7 @@ export class Vorleser {
   }
 
   /**
-   * Liest `saetze[ab…]` bis zum Ende. `beiSatz(i)` sobald ein `boundary`-Event Satz i erreicht,
+   * Liest `saetze[ab…]` (eine Folie | ein Textfenster). `beiSatz(i)` sobald ein `boundary`-Event Satz i erreicht,
    * `fertig(abgebrochen)` am Schluss.
    */
   lies(
@@ -223,9 +227,10 @@ export class Vorleser {
     this.stopp();
     const nr = ++this.durchlauf;
     this.laeuftFlag = true;
+    aktive.add(this);
     document.addEventListener("visibilitychange", this.beiVerstecken);
     this.beendet = fertig;
-    const teile = bildeTeile(saetze, ab, opt.gruppen, this.stimme.localService);
+    const teile = bildeTeile(saetze, ab, this.stimme.localService);
     const sprich = (t: number) => {
       if (nr !== this.durchlauf) return;
       const teil = teile[t];
@@ -268,6 +273,7 @@ export class Vorleser {
     if (!this.laeuftFlag) return;
     this.laeuftFlag = false;
     this.aktuell = null;
+    aktive.delete(this);
     document.removeEventListener("visibilitychange", this.beiVerstecken);
     const f = this.beendet;
     this.beendet = null;

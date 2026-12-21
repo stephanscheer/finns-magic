@@ -84,13 +84,15 @@ function textDialog(app: App, text: string[], dann: () => void): void {
       for (const satz of zerlegeSaetze(absatz)) {
         const span = document.createElement("span");
         span.className = "erk-satz";
-        span.textContent = satz;
+        // Lesetext mit Silbenfarben, falls eingeschaltet (V44); textContent bleibt der Satz
+        span.append(app.lesetext(satz));
         satzEls.push(span);
         p.append(span, " ");
       }
       inhalt.append(p);
     }
     const vorlesen = knopf("🔊 Vorlesen");
+    vorlesen.classList.add("vorlesen-knopf");
     vorlesen.hidden = true;
     const weiter = knopf("Weiter", "haupt");
     const reihe = document.createElement("div");
