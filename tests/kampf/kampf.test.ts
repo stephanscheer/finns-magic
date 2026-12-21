@@ -209,6 +209,28 @@ describe("Gehen im Kampf (V43)", () => {
   });
 });
 
+describe("Tote im Kampf (V50)", () => {
+  it("Tote kommen nicht dran, werden nicht geheilt und bekommen keinen Trank", () => {
+    const s = testStand();
+    s.rucksack = [{ def: "heiltrank" }];
+    const torvik = s.gruppe[0]!;
+    torvik.lp = -20;
+    torvik.zustaende = ["tot"];
+    s.gruppe[1]!.lp = 1; // Lysa schwach, aber lebendig
+    const k = starteKampf(s, kampfStart([{ monster: "steingolem", anzahl: 1 }]));
+    weiter(k, s);
+    expect(k.reihenfolge.some((t) => t.art === "held" && t.index === 0)).toBe(false);
+    expect(kannAktion(k, s, "benutzen").ok).toBe(true);
+    expect(handle(k, s, { art: "benutzen", rucksack: 0, zielHeld: 0 })).toEqual([]);
+    expect(s.rucksack).toEqual([{ def: "heiltrank" }]);
+    // Schnellkampf: Hagen heilt Lysa, nie den toten Torvik
+    expect(standardAktion(k, s, 2)).toEqual({ art: "zaubern", zauber: "heilen", zielHeld: 1 });
+    s.gruppe[1]!.lp = 10;
+    expect(standardAktion(k, s, 2)).not.toMatchObject({ art: "zaubern", zauber: "heilen" });
+    expect(torvik.lp).toBe(-20);
+  });
+});
+
 describe("Benutzen aus dem Rucksack", () => {
   it("Trank für einen anderen Helden: heilt ihn und verschwindet aus dem Rucksack", () => {
     const s = testStand();

@@ -1,5 +1,5 @@
 import type { Gegenstand, Held } from "../../typen";
-import { gegenstandWerte, passtZu, verkaufsPreis, WERT_NAME, WERTE_REIHE, type GegenstandWerte } from "../../engine/gegenstaende";
+import { gegenstandWerte, passtZu, verbesserung, verkaufsPreis, WERT_NAME, WERTE_REIHE, type GegenstandWerte } from "../../engine/gegenstaende";
 import { symbol } from "../symbole";
 import "./gegenstand.css";
 
@@ -71,20 +71,33 @@ export function passtFuer(h: Held, g: Gegenstand): boolean {
   return def.art === "rolle" && def.klassen.includes(h.klasse);
 }
 
-/** Kleine Porträt-Marken der Helden, denen der Gegenstand passt (Platzhalter: Anfangsbuchstabe). */
+/**
+ * Kleine Porträt-Marken der Helden, denen der Gegenstand passt (Platzhalter: Anfangsbuchstabe).
+ * Bei Ausrüstung je Held ein Badge mit der Verbesserung ggü. seinem jetzigen Stück (V51).
+ */
 export function heldMarken(gruppe: readonly Held[], g: Gegenstand): HTMLElement | null {
   const passend = gruppe.filter((h) => passtFuer(h, g));
   if (!passend.length) return null;
+  const ausruestung = !!gegenstandWerte(g).def.platz;
   const box = el("span", "gg-marken");
   for (const h of passend) {
+    const held = el("span", "gg-held");
     const m = el("span", "gg-marke", h.name[0]);
-    m.title = h.name;
     const img = el("img");
     img.alt = "";
     img.src = `img/portraet-${h.id}.webp`;
     img.addEventListener("error", () => img.remove());
     m.append(img);
-    box.append(m);
+    held.append(m);
+    let titel = h.name;
+    if (ausruestung) {
+      const n = verbesserung(h, g);
+      const text = n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "=";
+      held.append(el("span", `gg-badge ${n > 0 ? "besser" : n < 0 ? "schlechter" : "gleich"}`, text));
+      titel += ` ${text}`;
+    }
+    held.title = titel;
+    box.append(held);
   }
   return box;
 }

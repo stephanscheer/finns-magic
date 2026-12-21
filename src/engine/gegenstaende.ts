@@ -142,6 +142,25 @@ export function lege(s: Spielstand, held: number, rucksackIndex: number): Pruefu
   return { ok: true };
 }
 
+/**
+ * V51: Verbesserung ggü. dem, was der Held gerade auf demselben Platz trägt (leerer Platz zählt 0).
+ * Waffe: Ø-Schaden-Differenz (gerundet); Körper/Schild/Helm: Rüstungs-Differenz;
+ * Schmuck: Differenz der Summe aller Boni (Werte + Rüstung). Nicht anlegbare Dinge → 0.
+ */
+export function verbesserung(h: Held, g: Gegenstand): number {
+  const platz = grundtyp(g).platz;
+  if (!platz) return 0;
+  const jetzt = h.ausruestung[platz];
+  const wert = (x: Gegenstand | undefined): number => {
+    if (!x) return 0;
+    const w = gegenstandWerte(x);
+    if (platz === "nah" || platz === "fern") return w.schaden ? (w.schaden[0] + w.schaden[1]) / 2 : 0;
+    if (platz === "ring" || platz === "amulett") return Object.values(w.boni).reduce((a, n) => a + n, 0) + (w.ruestung ?? 0);
+    return w.ruestung ?? 0;
+  };
+  return Math.round(wert(g) - wert(jetzt)) || 0;
+}
+
 /** Ausdauer-/Klugheit-Boni ändern das Maximum → LP/ZP nie darüber. */
 function begrenzeLpZp(h: Held): void {
   h.lp = Math.min(h.lp, maxLp(h));
@@ -208,8 +227,9 @@ export function benutzeGegenstand(s: Spielstand, rucksackIndex: number, zielHeld
   if (!g) return { ok: false, grund: "Nichts da." };
   const def = grundtyp(g);
   const z = s.gruppe[zielHeld]!;
+  // V50: Tote heilt kein Trank und keine Rolle – nur Erwecken bzw. Tempel
+  if (z.zustaende.includes("tot") && (def.trank || def.rolle)) return { ok: false, grund: `${z.name} ist tot. Nur Erwecken hilft.` };
   if (def.trank) {
-    if (z.zustaende.includes("tot")) return { ok: false, grund: "Da hilft nur der Tempel." };
     const t = def.trank;
     const lpPlus = t.lp ? Math.min(t.lp, maxLp(z) - z.lp) : 0;
     const zpPlus = t.zp ? Math.min(t.zp, maxZp(z) - z.zp) : 0;
@@ -234,7 +254,6 @@ export function benutzeGegenstand(s: Spielstand, rucksackIndex: number, zielHeld
   }
   if (def.rolle) {
     const zauber = ZAUBER[def.rolle.zauber]!;
-    if (z.zustaende.includes("tot")) return { ok: false, grund: `${z.name} kann nicht lesen.` };
     if (zauberSchule(z.klasse) !== zauber.schule) {
       return { ok: false, grund: zauber.schule === "arkan" ? "Nur Zauberer können das lernen." : "Nur Kleriker können das lernen." };
     }

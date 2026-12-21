@@ -164,7 +164,8 @@ export function benutzenGrund(k: Kampf, s: Spielstand, i: number, rucksack: numb
   if (art === "rolle") return kampfZielGrund(k, s, ZAUBER[def.rolle!.zauber]!, zielHeld);
   const ziel = s.gruppe[zielHeld ?? i];
   if (!ziel) return "Wähle einen Helden.";
-  if (ziel.zustaende.includes("tot") && !def.trank!.heilt?.includes("tot")) return `${ziel.name} ist tot. Nur der Tempel hilft.`;
+  // V50: Tränke helfen Toten nie, nur der Zauber Erwecken
+  if (ziel.zustaende.includes("tot")) return `${ziel.name} ist tot. Nur Erwecken hilft.`;
   return null;
 }
 

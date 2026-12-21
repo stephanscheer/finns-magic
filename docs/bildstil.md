@@ -63,4 +63,5 @@ Szene beginnt mit „seamless texture, flat frontal orthographic view, even ligh
 Ganze Figur frontal, „isolated on plain pure black background“, spannend, nicht verstörend.
 `scripts/freistellen.py`: `rembg`, falls installiert, sonst Helligkeitsschlüssel – nur der mit dem Bildrand verbundene schwarze Grund wird transparent, weiche Kante, Säume entfärbt, ~600 px hoch.
 Schwelle Standard 12 (Helligkeit 0–255); Motive mit Bodenschatten, aber hellem Körper bekommen `"schwelle": 28` in `bilder.json` (dunkle Monster wie Spinne, Golem, Morvan bleiben bei 12, sonst werden sie löchrig).
+Objekte (`art: "objekt"`: truhe, truhe-offen, brunnen, person, sockel) laufen gleich: 768×768, frontal leicht von oben, schwarzer Grund, `schwelle` je Motiv → `public/objekte/<id>.webp`, längste Seite 512 px. Der Renderer zeichnet sie im Sichtfenster (V46).
 Ergebnis vor dunkelgrauem Grund prüfen: `bilder-roh/_pruef-<name>.jpg`. Varianten (z. B. Pestratte) per Laufzeit-Tönung, kein eigenes Motiv.

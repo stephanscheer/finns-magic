@@ -43,7 +43,7 @@ export function zielGrund(s: Spielstand, def: ZauberDef, zielHeld: number | unde
   if (!z) return "Wähle einen Helden.";
   const tot = z.zustaende.includes("tot");
   if (def.effekt === "erwecken") return tot ? null : `${z.name} lebt doch.`;
-  if (tot) return `${z.name} ist tot. Nur der Tempel hilft.`;
+  if (tot) return `${z.name} ist tot. Nur Erwecken hilft.`;
   if (def.effekt === "entgiften" && !z.zustaende.includes("vergiftet")) return `${z.name} ist nicht vergiftet.`;
   return null;
 }

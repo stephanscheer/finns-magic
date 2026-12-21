@@ -18,7 +18,7 @@ export type PortraetLeiste = {
 const ZUSTAND: Record<HeldZustand, { symbol: string; name: string }> = {
   vergiftet: { symbol: "🤢", name: "vergiftet" },
   schlaeft: { symbol: "💤", name: "schläft" },
-  bewusstlos: { symbol: "😵", name: "bewusstlos" },
+  bewusstlos: { symbol: "K.O.", name: "bewusstlos" },
   tot: { symbol: "💀", name: "tot" },
 };
 
@@ -87,8 +87,9 @@ export function portraetLeiste(app: App, opt: { beiAntippen?: (index: number) =>
       k.zp.zahl.textContent = `${h.zp}/${mz}`;
       const tot = h.zustaende.includes("tot");
       const ausser = tot || h.zustaende.includes("bewusstlos");
-      // K.O.-Symbol groß über dem Bild, übrige Zustände klein in der Ecke
+      // tot → 💀 groß über dem Bild, bewusstlos → Badge „K.O.“; übrige Zustände (💤, Gift) klein in der Ecke
       k.ko.textContent = tot ? ZUSTAND.tot.symbol : ausser ? ZUSTAND.bewusstlos.symbol : "";
+      k.ko.classList.toggle("badge", ausser && !tot);
       k.zustaende.textContent = h.zustaende
         .filter((z) => z !== "tot" && z !== "bewusstlos")
         .map((z) => ZUSTAND[z].symbol)

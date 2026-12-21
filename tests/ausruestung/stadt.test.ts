@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { ZAUBER } from "../../src/daten/zauber";
 import { gegenstandWerte, passtZu, RUCKSACK_PLAETZE, seltenheitVon } from "../../src/engine/gegenstaende";
 import {
-  betreteSchmiede, gildeBeitreten, kaufen, kaufeProviant, kaufeWare, kaufeZauber, schmiedeTraenke, spenden, tempelWiederbeleben,
-  trainiere, verkaufen, wuerfleSchmiede,
+  betreteSchmiede, gildeBeitreten, heilenPreis, kaufen, kaufeProviant, kaufeWare, kaufeZauber, schmiedeTraenke, spenden,
+  tempelEntgiften, tempelHeilen, tempelWiederbeleben, trainiere, verkaufen, wuerfleSchmiede,
 } from "../../src/engine/stadt";
 import { epFuerStufe, maxLp, trainingsKosten } from "../../src/regeln/formeln";
 import { HAGEN, MIRA, stand, TORVIK } from "./hilfe";
@@ -156,6 +156,20 @@ describe("Magiergilde (V18)", () => {
 });
 
 describe("Tempel & Gasthaus", () => {
+  it("V50: Heilen & Entgiften wirken nicht auf Tote, nur Wiederbeleben", () => {
+    const s = stand();
+    const h = s.gruppe[MIRA]!;
+    h.zustaende = ["tot", "vergiftet"];
+    h.lp = -10;
+    expect(heilenPreis(h)).toBe(0);
+    expect(tempelHeilen(s, MIRA).ok).toBe(false);
+    expect(tempelEntgiften(s, MIRA).ok).toBe(false);
+    expect(h.lp).toBe(-10);
+    expect(s.gold).toBe(1000);
+    expect(tempelWiederbeleben(s, MIRA).ok).toBe(true);
+    expect(h.zustaende).toEqual([]);
+  });
+
   it("Wiederbeleben gratis auf leicht, sonst Gold", () => {
     for (const [schw, gratis] of [["leicht", true], ["normal", false]] as const) {
       const s = stand(1, schw);

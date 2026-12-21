@@ -69,6 +69,54 @@ describe("kannZaubern (V18)", () => {
   });
 });
 
+describe("Tote (V50)", () => {
+  const mitToter = () => {
+    const s = testStand();
+    const torvik = s.gruppe[TORVIK]!;
+    torvik.lp = -20;
+    torvik.zustaende = ["tot"];
+    return s;
+  };
+
+  it("Heilen auf einen Toten ändert nichts und kostet nichts", () => {
+    const s = mitToter();
+    const zp = s.gruppe[HAGEN]!.zp;
+    expect(wirkeZauberErkundung(s, HAGEN, "heilen", TORVIK)[0]!.text).toBe("Torvik ist tot. Nur Erwecken hilft.");
+    expect(s.gruppe[TORVIK]!.lp).toBe(-20);
+    expect(s.gruppe[TORVIK]!.zustaende).toEqual(["tot"]);
+    expect(s.gruppe[HAGEN]!.zp).toBe(zp);
+  });
+
+  it("Gruppenheilung überspringt Tote, heilt Bewusstlose", () => {
+    const s = mitToter();
+    const hagen = s.gruppe[HAGEN]!;
+    hagen.stufe = 5;
+    hagen.zp = 30;
+    hagen.zauber.push("gruppenheilung");
+    const mira = s.gruppe[MIRA]!;
+    mira.lp = -1;
+    mira.zustaende = ["bewusstlos"];
+    wirkeZauberErkundung(s, HAGEN, "gruppenheilung");
+    expect(s.gruppe[TORVIK]!.lp).toBe(-20);
+    expect(s.gruppe[TORVIK]!.zustaende).toEqual(["tot"]);
+    expect(mira.lp).toBeGreaterThan(0);
+    expect(mira.zustaende).toEqual([]);
+  });
+
+  it("nur Erwecken belebt Tote", () => {
+    const s = mitToter();
+    const hagen = s.gruppe[HAGEN]!;
+    hagen.stufe = 5;
+    hagen.zp = 30;
+    hagen.zauber.push("erwecken");
+    s.edelsteine = 3;
+    expect(wirkeZauberErkundung(s, HAGEN, "erwecken", MIRA)[0]!.text).toBe("Mira lebt doch.");
+    wirkeZauberErkundung(s, HAGEN, "erwecken", TORVIK);
+    expect(s.gruppe[TORVIK]!.zustaende).toEqual([]);
+    expect(s.gruppe[TORVIK]!.lp).toBe(1);
+  });
+});
+
 describe("Erkundungs-Zauber", () => {
   it("Licht setzt Licht-Schritte und kostet ZP", () => {
     const s = testStand();

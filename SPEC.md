@@ -50,7 +50,7 @@ Stufe 1 (dieses Spec): 1 Stadt, 1 Dungeon m. 3 Ebenen, Endgegner, Spielzeit ≈ 
 
   - Abgeleitet: Lebenspunkte (LP), Zauberpunkte (ZP), Rüstungsklasse, Trefferwert (Nah: Kraft/Geschick, Fern: Geschick).
   - Klassen-Rollen: Barbar viel LP, alle Nahwaffen, Bogen/Armbrust/Wurfwaffen, ⊥ Zauber. Dieb knackt Schlösser & entschärft Fallen, leichte Waffen, alle Fernwaffen, ⊥ Zauber. Kleriker heilige Zauber, stumpfe Waffen, Schleuder, Schild. Zauberer arkane Zauber, Dolch/Stab, Schleuder/Wurfdolch, nur Robe.
-  - Zustände: vergiftet, schläft, bewusstlos (LP ≤ 0), tot (LP ≤ −Ausdauer). Heilung: Zauber, Tränke, Tempel, Rast.
+  - Zustände: vergiftet, schläft, bewusstlos (LP ≤ 0), tot (LP ≤ −Ausdauer). Heilung: Zauber, Tränke, Tempel, Rast — ⊥ für Tote; Tote nur durch Zauber „Erwecken“ oder Tempel „Wiederbeleben“ (Stephan 2026-12-21). Porträt: bewusstlos = „K.O.“, tot = 💀, schläft = 💤 (⊥ Smiley).
   - Erfahrung (EP) aus Kämpfen/Ereignissen; Stufenaufstieg nur in Trainingshalle gegen Gold, wenn EP reichen. Stufe 1 Spiel ≈ max. Stufe 7.
   - Zauber: 2 Schulen — arkan (Zauberer) & heilig (Kleriker). Lernen: in Magiergilde kaufen (einmalig Mitgliedschaft) | Schriftrolle im Dungeon lesen. Kosten ZP, starke Zauber zusätzlich Edelsteine. Je Zauber Mindeststufe, Einsatz Kampf | Erkundung | beides.
   - Gegenstände: Waffen (Nah, Fern), Rüstung (Körper, Schild, Helm), Schmuck (Ring, Amulett), Tränke, Schriftrollen, Schlüssel, Quest-Dinge. Gemeinsamer Rucksack der Gruppe (Stephan 2026-12-21) ≤ 40 Plätze; je Held nur angelegte Ausrüstung. Gold & Edelsteine gemeinsam. Proviant für Rast.
@@ -212,7 +212,7 @@ V30: 3 Spielstand-Plätze unabhängig; Löschen eines Platzes ⊥ berührt ander
 V31: Neues Spiel → ∀ Held Startwerte & Startausrüstung exakt laut `helden.ts`, unabhängig von Seed & Schwierigkeit
 V32: Zufallsbeute: ∀ Beutetabelle-Eintrag ∃ (Grundtyp, Material, Zusatz); Seltenheit ≤ Maximum der Ebene; ∀ Ebene ∀ Held ≥ 1 Ausrüstungs-Eintrag, den er benutzen kann; Wurf nur über Seed-RNG → gespeichert als `Gegenstand`-Instanz
 V33: Fernkampf: „Schießen“ nur auf Ziel in Entfernung 2–3, Ziel in Entfernung 1 ⊥ (Knopf deaktiviert, wenn kein Monster in 2–3; Monster in 1 nicht anwählbar zum Schießen); gilt auch für Monster-Fernangriffe (Entf. 1 → Nahangriff); Held ohne Fernwaffe | bewusstlos | schlafend ⊥ schießt; ⊥ Munitionsverbrauch; Nahangriff bei Entfernung > 1 ⊥ möglich (Knopf deaktiviert)
-V34: Bildumfang Stufe 1: `docs/bilder.json` ≤ 32 Motive, je ≤ 3 Seeds; ⊥ FLUX-Gegenstand-Icons; Spiel ohne `public/img|wand|monster` voll spielbar (Platzhalter)
+V34: Bildumfang Stufe 1: `docs/bilder.json` ≤ 37 Motive (32 + 5 Objekte: truhe, truhe-offen, brunnen, person, sockel), je ≤ 3 Seeds; ⊥ FLUX-Gegenstand-Icons; Spiel ohne `public/img|wand|monster` voll spielbar (Platzhalter)
 V35: Vorlesen-Knopf ⇔ zusammenhängender Text (alle Folien einer `geschichte` | 1 Textfenster) ≥ 40 Wörter & Einstellung `vorlesen` an & ∃ Stimme `de`; Text < 40 Wörter ⊥ vorlesbar (⊥ Knopf, ⊥ Antippen-Vorlesen). Intro ≥ 40 Wörter → immer vorlesbar
 V36: Vorlesen: liest Sätze der aktuellen Folie in Text-Reihenfolge ohne Lücke & ohne Doppel, stoppt am Folienende (⊥ Auto-Blättern); 1 Äußerung je Folie/Textfenster (⊥ je Satz: Sprachausgabe klickt zw. Äußerungen); Markierung = laufender Satz über `boundary`-Events, ohne Events ganze Folie markiert; lokale Stimme (`localService`) bevorzugt; Bildschirm verlassen | Folie von Hand wechseln | „Stopp“ → `speechSynthesis.cancel()`, ⊥ Weiterreden im Hintergrund
 V37: Effekte & Ton nur Darstellung: Kampf-Ergebnis & Zustand identisch m. Effekten voll/reduziert/aus & Ton an/aus (Engine ⊥ kennt Effekte/Ton); Partikel ≤ 300; Dauer ≤ 1,5 s (Endgegner ≤ 3 s); Antippen überspringt; Blut-Partikel ≤ 40 je Effekt & ≤ 0,6 s; ⊥ Körperteile
@@ -227,7 +227,9 @@ V45: Vorlesen aus (Eltern-Menü) → ⊥ Vorlesen-Knopf auf ∀ Bildschirmen, la
 V46: Objekte sichtbar (Stephan 2026-12-21: Truhen nur auf Minikarte sichtbar): ∀ Zelle im Sichtfeld m. Truhe | Treppe | Brunnen | Person (Gespräch) | Sockel (Ende) | Teleporter → Objekt im Sichtfenster in Größe & Nebel der Tiefe gezeichnet, fern→nah m. Wänden verdeckt; Hebel & Inschrift als Wand-Deko; Zustand aktuell (Truhe offen nach Flag, Hebel umgelegt); `wenn`-Bedingung nicht erfüllt → ⊥ gezeichnet; Bild `public/objekte/<id>.webp` falls ∃, sonst gezeichnete Form
 V47: Gespräch | Text | Inschrift | Brunnen-Text beim Betreten nur beim 1. Mal automatisch (Stephan 2026-12-21: „muss man nicht immer sehen“); danach still, erneut lesbar über ✋ (Untersuchen/Ansprechen) auf bzw. vor der Zelle; Effekte weiterhin nur 1×; gemerkt im Spielstand (Flag je Ereignis)
 V48: Truhe & Brunnen ⊥ automatisch beim Betreten (Stephan 2026-12-21: „erst bei Klick“); Betreten → nur kurzer Hinweis in Meldungszeile („Eine Truhe. Tippe ✋.“); Aktion erst über ✋ auf der Zelle oder Antippen des Objekts im Sichtfenster (Tiefe 0; Tiefe ≥ 1 → Hinweis „Geht näher heran.“); Fallen der Truhe greifen erst beim Öffnen
-V49: Schmiede-Sortiment zufällig (Stephan 2026-12-21): beim 1. Besuch per Seed-RNG gewürfelt (8–12 Ausrüstungsstücke, Material/Zusatz möglich, Seltenheit ≤ tiefste besuchte Ebene + 1, ≥ 1 Stück passend je Held) & im Spielstand gespeichert; jedes Stück 1× → gekauft = weg; verkaufte Ware erscheint im Sortiment; Nachschub (neu würfeln) erst nach ≥ 3 Kämpfen seit letztem Nachschub; Tränke & Proviant unbegrenzt; Reload ändert Sortiment ⊥
+V49: Schmiede-Sortiment zufällig (Stephan 2026-12-21): beim 1. Besuch per Seed-RNG gewürfelt (8–12 Ausrüstungsstücke, Material/Zusatz möglich, Seltenheit ≤ tiefste besuchte Ebene + 1, ≥ 1 Stück passend je Held, Doppelte erlaubt) & im Spielstand gespeichert; jedes Stück 1× → gekauft = weg; verkaufte Ware erscheint im Sortiment; Nachschub (neu würfeln) erst nach ≥ 3 Kämpfen seit letztem Nachschub; Tränke & Proviant unbegrenzt; Reload ändert Sortiment ⊥
+V50: Held tot → ⊥ LP/ZP-Heilung durch Heil-Zauber, Gruppenheilung, Trank, Rast, Tempel-„Heilen“, Notfall bleibt (Eltern); nur „Erwecken“/Tempel-„Wiederbeleben“ machen lebendig; tot ⊥ handelt/schießt/zaubert; Schnellkampf heilt ⊥ Tote; Zauber/Trank-Ziel tot → Grund „Torvik ist tot. Nur Erwecken hilft.“
+V51: Gegenstand-Marken je Held (Rucksack, Fund, Schmiede) zeigen kleines Badge mit Verbesserung ggü. aktueller Ausrüstung dieses Helden am selben Platz: Waffe Ø-Schaden-Differenz, Rüstung/Schild/Helm Rüstungs-Differenz, Schmuck Summe Boni-Differenz; „+n“ grün, „−n“ rot, „=“ grau; nur wenn Held den Gegenstand benutzen darf
 
 ## §T Aufgaben
 
@@ -260,6 +262,9 @@ T22|x|Inhalt E2 Zwergenmine|V3-V6,V16,V22
 T23|x|Inhalt E3 Kristallhalle + Endgegner Morvan + Ende|V3-V6,V16,V22
 T39|x|Fernkampf nur Entfernung 2–3 (Helden & Monster), Schießen-Knopf/Zielwahl, Schnellkampf, Balance neu|V33,V16,V40
 T45|x|Schmiede mit zufälligem, begrenztem Sortiment: Würfeln, Kauf entfernt, Verkauf fügt hinzu, Nachschub nach 3 Kämpfen, UI, Tests|V49,V20,V32
+T46|x|Tote nicht heilbar (Zauber, Trank, Rast, Tempel-Heilen, Schnellkampf), K.O./💀/💤-Symbole|V50
+T47|x|Verbesserungs-Badge (+n/−n/=) an Helden-Marken bei Gegenständen|V51
+T48|.|FLUX-Bilder für Objekte (truhe, truhe-offen, brunnen, person, sockel) → `public/objekte/<id>.webp` m. Alpha, Pausen & niedrige Priorität|V34,V46,V23,V24
 T44|x|Truhe & Brunnen erst auf ✋/Antippen: Engine (Betreten löst nicht aus), Untersuchen & Objekt-Antippen (Treffer-Rechteck aus Renderer), Hinweis, Tests|V48,V46
 T43|x|Wiederholte Meldungen: Gespräch/Text/Inschrift nur beim 1. Betreten automatisch, sonst über ✋; Test|V47
 T42|x|Objekte & Wand-Deko im Sichtfenster: `Sichtfeld` um `objekt`/`deko` erweitern (Erkundung), Renderer zeichnet Sprites je Tiefe/Spalte m. Nebel (Ansicht), Platzhalter-Formen, Tests|V46,V8
@@ -275,7 +280,7 @@ T26|x|Eltern-Menü: Schwierigkeit, Statistik, Notfall-Heimkehr, Löschen, Schrif
 T27|x|Text-Lint + Blockliste als Tests|V21,V22
 T28|x|`eltern.html`|I.page
 T29|~|Geräte-Audit (Viewports aus V26) + Gerätecheck Tablets zuerst, dann Handys|V26,V28
-T30|.|Pages-Workflow (Tests → Build → Deploy), Offline-Test installierte App|V14,V28
+T30|~|Pages-Workflow (Tests → Build → Deploy), Offline-Test installierte App|V14,V28
 T31|.|Spieltest m. Finn: Schwierigkeit, Texte, Bedienung → §B|V16,V22
 
 ## §B Bugs

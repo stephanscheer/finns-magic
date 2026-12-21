@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { GEGENSTAENDE, MATERIALIEN, OHNE_MATERIAL, ZUSAETZE } from "../../src/daten/gegenstaende";
 import {
   benutzeGegenstand, entferneGegenstand, gegenstandName, gegenstandWerte, hatGegenstand, kannAnlegen, lege, legeAb, nimmAuf,
-  RUCKSACK_PLAETZE, verkaufsPreis, wegwerfen,
+  RUCKSACK_PLAETZE, verbesserung, verkaufsPreis, wegwerfen,
 } from "../../src/engine/gegenstaende";
 import { ZAUBER } from "../../src/daten/zauber";
 import { SYMBOL_IDS } from "../../src/ui/symbole";
@@ -143,7 +143,35 @@ describe("Gemeinsamer Rucksack (V20)", () => {
   });
 });
 
+describe("Verbesserung (V51)", () => {
+  it("Waffe: Ø-Schaden, Rüstung: Rüstungswert, Schmuck: Summe der Boni – jeweils ggü. dem Stück am Platz", () => {
+    const s = stand();
+    const torvik = s.gruppe[TORVIK]!; // Streitaxt 2–8 (Ø 5), Lederrüstung 3
+    expect(verbesserung(torvik, { def: "zweihaender" })).toBe(5); // Ø 9,5 − 5 = 4,5 → 5
+    expect(verbesserung(torvik, { def: "kurzschwert" })).toBe(-1); // Ø 4 − 5
+    expect(verbesserung(torvik, { def: "streitaxt" })).toBe(0);
+    expect(verbesserung(torvik, { def: "kettenhemd", material: "eisen" })).toBe(4); // 7 − 3
+    expect(verbesserung(torvik, { def: "holzschild" })).toBe(1); // leerer Platz zählt 0
+    torvik.ausruestung.ring = { def: "kupferring" }; // Glück +1
+    expect(verbesserung(torvik, { def: "silberring" })).toBe(1); // Geschick +1, Rüstung 1 → 2 − 1
+    expect(verbesserung(torvik, { def: "kupferring", zusatz: "staerke" })).toBe(2);
+    expect(verbesserung(torvik, { def: "heiltrank" })).toBe(0);
+  });
+});
+
 describe("Tränke & Rollen", () => {
+  it("V50: tote Helden heilt kein Trank, Trank bleibt im Rucksack", () => {
+    const s = stand();
+    const hagen = s.gruppe[HAGEN]!;
+    hagen.zustaende = ["tot"];
+    hagen.lp = -15;
+    s.rucksack.push({ def: "heiltrank" });
+    expect(benutzeGegenstand(s, 0, HAGEN)).toEqual({ ok: false, grund: "Hagen ist tot. Nur Erwecken hilft." });
+    expect(hagen.lp).toBe(-15);
+    expect(hagen.zustaende).toEqual(["tot"]);
+    expect(s.rucksack).toHaveLength(1);
+  });
+
   it("Heiltrank heilt bis zum Maximum und wird verbraucht", () => {
     const s = stand();
     const torvik = s.gruppe[TORVIK]!;

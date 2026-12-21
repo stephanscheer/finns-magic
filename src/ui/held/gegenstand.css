@@ -24,7 +24,22 @@
 .gg-grund { font-size: 0.82em; color: var(--schlecht); font-weight: 700; line-height: 1.3; }
 
 /* Porträt-Marken der passenden Helden */
-.gg-marken { flex: none; display: inline-flex; gap: 3px; }
+.gg-marken { flex: none; display: inline-flex; flex-wrap: wrap; gap: 4px 6px; }
+.gg-held { display: inline-flex; align-items: center; gap: 2px; }
+/* Verbesserung ggü. jetziger Ausrüstung des Helden (V51) */
+.gg-badge {
+  min-width: 26px;
+  padding: 0 5px;
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+  color: #10140c;
+}
+.gg-badge.besser { background: var(--gut); }
+.gg-badge.schlechter { background: var(--schlecht); }
+.gg-badge.gleich { background: #8d857a; }
 .gg-marke {
   position: relative;
   width: 26px;

@@ -1,6 +1,6 @@
 import type { Effekt, Ereignis, Folge, Fund, Held, Karte, KampfStart, Meldung, MonsterGruppe, Richtung, SichtObjekt, Spielstand, Wert } from "../../typen";
 import { chance, waehle, wurf } from "../rng";
-import { entdeckChance, kannHandeln, maxLp, maxZp } from "../../regeln/formeln";
+import { effektiveWerte, entdeckChance, kannHandeln, maxLp, maxZp } from "../../regeln/formeln";
 import { SCHWIERIGKEIT } from "../../regeln/schwierigkeit";
 import { entferneGegenstand, gegenstandName, wuerfleBeute } from "../gegenstaende";
 import { aktuelleKarte, hatFlag, istAusser, karte, setzeFlag } from "../spiel";
@@ -31,7 +31,7 @@ const WERT_NAMEN: Record<Wert | "ruestung" | "treffer", string> = {
 export function schadeHeld(h: Held, n: number): void {
   if (h.zustaende.includes("tot")) return;
   h.lp -= n;
-  if (h.lp <= -h.werte.ausdauer) {
+  if (h.lp <= -effektiveWerte(h).ausdauer) {
     h.zustaende = ["tot"];
   } else if (h.lp <= 0 && !h.zustaende.includes("bewusstlos")) {
     h.zustaende = h.zustaende.filter((z) => z !== "schlaeft");
@@ -101,12 +101,14 @@ function wendeEffekteAn(s: Spielstand, k: Karte, effekte: Effekt[]): Schritterge
       for (const h of s.gruppe) if (!h.zustaende.includes("tot")) h.ep += e.ep;
       meldungen.push({ text: `Jeder bekommt ${e.ep} Erfahrung.` });
     } else {
+      // V50: Tote heilt nur Erwecken/Tempel-Wiederbeleben
       for (const h of s.gruppe) {
+        if (h.zustaende.includes("tot")) continue;
         h.zustaende = [];
         h.lp = maxLp(h);
         h.zp = maxZp(h);
       }
-      meldungen.push({ text: "Alle sind wieder gesund.", ton: "heilen" });
+      meldungen.push({ text: "Alle Lebenden sind wieder gesund.", ton: "heilen" });
     }
   }
   return { meldungen, folgen };

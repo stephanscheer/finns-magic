@@ -187,6 +187,7 @@ export function tempelHeilen(s: Spielstand, held: number): Ergebnis {
 
 export function tempelEntgiften(s: Spielstand, held: number): Ergebnis {
   const h = s.gruppe[held]!;
+  if (istTot(h)) return { ok: false, grund: `${h.name} muss erst wiederbelebt werden.` };
   const preis = entgiftenPreis(h);
   if (preis === 0) return { ok: false, grund: `${h.name} ist nicht vergiftet.` };
   if (s.gold < preis) return ZU_WENIG_GOLD;

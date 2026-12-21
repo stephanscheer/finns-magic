@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { Spielstand } from "../../src/typen";
 import { neuesSpiel, setzeFlag } from "../../src/engine/spiel";
 import { bewege, schrittZurueck } from "../../src/engine/welt/bewegung";
-import { personDa, tippeObjekt, untersuche } from "../../src/engine/welt/ereignisse";
+import { personDa, raste, tippeObjekt, untersuche } from "../../src/engine/welt/ereignisse";
 import { kantenFlag } from "../../src/engine/welt/karte";
 
 // vi.mock wird vor die Imports gehoben; Fixtures daher im Factory per import() (statisch ginge erst danach)
@@ -250,6 +250,33 @@ describe("Truhe & Brunnen erst auf ✋ / Antippen (V48)", () => {
     // ✋ auf der eigenen Zelle: Brunnen hat Vorrang (V48) → Knopf heißt nicht „Ansprechen“
     expect(personDa(s)).toBe(false);
     expect(untersuche(s).folgen[0]).toMatchObject({ art: "text", text: ["Frisches Wasser.", "Kraft +1 für eine Weile."] });
+  });
+});
+
+describe("Rast (V50)", () => {
+  it("heilt Lebende & weckt Bewusstlose, Tote bleiben tot ohne Heilung", () => {
+    const s = spiel(0, 0, "O", "teststadt");
+    const [torvik, lysa] = s.gruppe as [Spielstand["gruppe"][number], Spielstand["gruppe"][number]];
+    torvik.lp = -30;
+    torvik.zp = 0;
+    torvik.zustaende = ["tot"];
+    lysa.lp = -2;
+    lysa.zustaende = ["bewusstlos"];
+    const proviant = s.proviant;
+    raste(s);
+    expect(s.proviant).toBe(proviant - 1);
+    expect(torvik).toMatchObject({ lp: -30, zp: 0, zustaende: ["tot"] });
+    expect(lysa.zustaende).toEqual([]);
+    expect(lysa.lp).toBeGreaterThan(0);
+  });
+
+  it("Gift-Schritte ändern Tote nicht", () => {
+    const s = spiel(0, 0, "O", "teststadt");
+    const h = s.gruppe[0]!;
+    h.lp = -25;
+    h.zustaende = ["tot", "vergiftet"];
+    bewege(s, "vor");
+    expect(h.lp).toBe(-25);
   });
 });
 
