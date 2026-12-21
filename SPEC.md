@@ -2,7 +2,7 @@
 
 ## §G Ziel
 
-Browser-Dungeon-Crawler für Finn (8) & Stephan, eigene Welt, Spielprinzip nah an Might and Magic 5 (1993): Ego-Sicht, Rasterbewegung, Drehung 90°, Gruppe aus 4 Helden, Rundenkampf, Zauber lernen & kaufen, Gegenstände & Ausrüstung, Stufenaufstieg per Training, Automap, Stadt + Dungeon. Schwierigkeit wählbar: schwerer → stärkere Monster & schwerere Rätsel.
+Browser-Dungeon-Crawler für Finn (8) & Stephan, eigene Welt, Spielprinzip nah an Might and Magic 5 (1993): Ego-Sicht, Rasterbewegung, Drehung 90°, 4 feste Helden, Rundenkampf m. Nah- & Fernkampf, Zauber lernen & kaufen, Zufallsbeute (Waffen, Rüstung, Schmuck) m. Voraussetzungen, Stufenaufstieg per Training, Automap, Stadt + Dungeon. Schwierigkeit wählbar: schwerer → stärkere Monster & schwerere Rätsel.
 Stufe 1 (dieses Spec): 1 Stadt, 1 Dungeon m. 3 Ebenen, Endgegner, Spielzeit ≈ 1–2 h. Stufe 2 (Außenwelt, mehr Dungeons, Quests, 5–10 h) & Stufe 3 (großes Spiel) → spätere Specs.
 
 ## §C Rahmen
@@ -20,7 +20,15 @@ Stufe 1 (dieses Spec): 1 Stadt, 1 Dungeon m. 3 Ebenen, Endgegner, Spielzeit ≈ 
 - Ansicht wie Original: fertige Wandbilder in festen Entfernungen. Wand-/Boden-/Decken-Texturen m. FLUX → Build-Skript verzerrt perspektivisch in feste Slots (Tiefe 0–3, Spalten −1/0/+1) inkl. Abdunklung nach Entfernung → `webp` m. Alpha. Laufzeit nur `drawImage` der Slots fern→nah, ⊥ Pixel-Schleifen, ⊥ WebGL → flüssig auch auf Fire 7.
 - Sichtfenster intern 1280×800 (16:10), CSS-skaliert.
 - Monster als freigestellte Bilder (Alpha) im Gang, Größe je Entfernung. Freistellung im Build (`rembg` lokal | Farbschlüssel vor schwarzem Grund). Risiko: Freistellung unsauber → Rückfall: Monster-Bild gerahmt über abgedunkelter Sicht.
-- Bilder: Agent erzeugt selbst lokal m. FLUX.1 [schnell] (`mflux-generate`, `mflux-community/flux-1-schnell-mflux-q8`, `--base-model schnell --steps 4`, 1216×768, ≈ 40–60 s/Bild). Pro Bild mehrere Seeds → Kontaktbogen → Stephan wählt. Prompt + Seed in `docs/bilder.json` → reproduzierbar. Export `webp` ≤ 300 KB. Vorlage `finns-quest/scripts/bilder.py`.
+- Bilder: Agent erzeugt selbst lokal m. FLUX.1 [schnell] (`mflux-generate`, `mflux-community/flux-1-schnell-mflux-q8`, `--base-model schnell --steps 4`, ≈ 40–60 s/Bild). Prompt + Seed in `docs/bilder.json` → reproduzierbar. Export `webp` ≤ 300 KB. Vorlage `finns-quest/scripts/bilder.py`.
+- Bildaufwand klein halten (Lehre Finns Quest: zu viele Bilder & Auswahlrunden):
+  - Spiel komplett spielbar m. prozeduralen Platzhaltern (Texturen, Monster-Silhouetten) → Bilder blockieren ⊥ Entwicklung.
+  - ≤ 30 FLUX-Motive Stufe 1: Texturen 3 Sätze (Stadt, Stein für E1 & E2, Kristall) × (Wand, Tür, Boden, Decke) = 12, Monster-Grundbilder 7 (inkl. Endgegner), Porträts 4, Gebäude 3 (Laden, Tempel, Gasthaus; Gilde/Training/Schmiede teilen Bild „Laden“), Titel 1, Intro 2, Ende 1.
+  - Monster-Varianten (z. B. Ratte → Pestratte) per Farbton-Verschiebung im Build aus Grundbild, ⊥ eigenes Motiv.
+  - Gegenstand-Icons als eigene SVG-Symbole je Typ (Schwert, Bogen, Schild …), ⊥ FLUX.
+  - 2 Seeds/Motiv Standard, 3. nur bei Fehlbild. Erzeugung als Stapel im Hintergrund während Code-Arbeit.
+  - 1 Kontaktbogen je Kategorie, Agent wählt vor; Stephan antwortet nur m. Abweichungen → ≤ 1 Auswahlrunde je Kategorie.
+  - Größen: Texturen 768×768, Monster 768×1024, Rest 1216×768.
 - Bildstil: „Concept-Art, dunkel“ (Fantasy-Concept-Art, Matte Painting, Volumenlicht, tiefe Schatten, realistische Proportionen). ⊥ Chibi, ⊥ Riesenaugen, ⊥ Pastell. ⊥ Prompt-Wörter „graphic novel“, „watercolor“, „gouache“, „storybook“ (→ Anime-Augen). Negativ-Prompts wirken kaum → Gewünschtes positiv beschreiben. ⊥ Schrift/Ziffern im Bild; Text & Zahlen als HTML/SVG drüber.
 - Texturen-Prompts: „seamless texture, flat frontal orthographic view, even lighting“. Fugen zw. Nachbarwänden ok (MM-Look).
 - Schrift `Andika` (SIL OFL) lokal gebündelt.
@@ -29,14 +37,27 @@ Stufe 1 (dieses Spec): 1 Stadt, 1 Dungeon m. 3 Ebenen, Endgegner, Spielzeit ≈ 
 - Eltern-Anleitung eigene Seite `eltern.html`, ⊥ Link aufs Repo.
 - Layout-Lehren Finns Quest: ⊥ `position: fixed` über scrollendem Inhalt; kompakte Layouts für niedrige Querformat-Höhen (Fire 7, Handy quer); Eingaben unten anheften, Inhalt scrollt, Scroll-Hinweis ▼; Safe Areas (Notch, Home-Indicator).
 - Spielprinzip Stufe 1 (MM5-nah, eigene Namen):
-  - Gruppe 4 Helden (? später 6). Völker: Mensch, Elf, Zwerg, Gnom, Halbork (kleine Start-Boni). Klassen: Ritter, Paladin, Bogenschütze, Kleriker, Zauberer, Dieb. Standardgruppe vorgeschlagen: Ritter, Dieb, Kleriker, Zauberer.
-  - Werte (gewürfelt, neu würfeln erlaubt): Kraft, Klugheit, Weisheit, Ausdauer, Tempo, Geschick, Glück (je 3–20). Abgeleitet: Lebenspunkte (LP), Zauberpunkte (ZP), Rüstungsklasse, Trefferwert.
+  - 4 feste Helden, ⊥ Gruppe erstellen, ⊥ Würfeln, ⊥ Völker. Jedes neue Spiel gleiche Startwerte & Startausrüstung (Namen Vorschlag):
+
+    held|klasse|Kraft|Klugheit|Weisheit|Ausdauer|Tempo|Geschick|Glück|Start nah|Start fern|Start Rüstung
+    ---|---|---|---|---|---|---|---|---|---|---|---
+    Torvik|Barbar|18|7|8|17|12|12|10|Streitaxt|Wurfaxt|Lederrüstung
+    Lysa|Diebin|11|12|9|11|17|16|15|Dolch|Kurzbogen|Lederrüstung
+    Hagen|Kleriker|13|9|17|13|10|10|11|Keule|Schleuder|Kettenhemd, Holzschild
+    Mira|Zauberin|8|18|11|9|12|13|12|Stab|Schleuder|Robe
+
+  - Abgeleitet: Lebenspunkte (LP), Zauberpunkte (ZP), Rüstungsklasse, Trefferwert (Nah: Kraft/Geschick, Fern: Geschick).
+  - Klassen-Rollen: Barbar viel LP, alle Nahwaffen, Bogen/Armbrust/Wurfwaffen, ⊥ Zauber. Dieb knackt Schlösser & entschärft Fallen, leichte Waffen, alle Fernwaffen, ⊥ Zauber. Kleriker heilige Zauber, stumpfe Waffen, Schleuder, Schild. Zauberer arkane Zauber, Dolch/Stab, Schleuder/Wurfdolch, nur Robe.
   - Zustände: vergiftet, schläft, bewusstlos (LP ≤ 0), tot (LP ≤ −Ausdauer). Heilung: Zauber, Tränke, Tempel, Rast.
   - Erfahrung (EP) aus Kämpfen/Ereignissen; Stufenaufstieg nur in Trainingshalle gegen Gold, wenn EP reichen. Stufe 1 Spiel ≈ max. Stufe 7.
-  - Zauber: 2 Schulen — arkan (Zauberer voll, Bogenschütze ab Stufe 3) & heilig (Kleriker voll, Paladin ab Stufe 3). Lernen: in Magiergilde kaufen (einmalig Mitgliedschaft) | Schriftrolle im Dungeon lesen. Kosten ZP, starke Zauber zusätzlich Edelsteine. Je Zauber Mindeststufe, Einsatz Kampf | Erkundung | beides.
-  - Gegenstände: Waffen (Nah, Fern), Rüstung (Körper, Schild, Helm), Schmuck (Ring, Amulett), Tränke, Schriftrollen, Schlüssel, Quest-Dinge. Klassen-Beschränkungen. Je Held Inventar ≤ 12. Gold & Edelsteine gemeinsam. Proviant für Rast.
+  - Zauber: 2 Schulen — arkan (Zauberer) & heilig (Kleriker). Lernen: in Magiergilde kaufen (einmalig Mitgliedschaft) | Schriftrolle im Dungeon lesen. Kosten ZP, starke Zauber zusätzlich Edelsteine. Je Zauber Mindeststufe, Einsatz Kampf | Erkundung | beides.
+  - Gegenstände: Waffen (Nah, Fern), Rüstung (Körper, Schild, Helm), Schmuck (Ring, Amulett), Tränke, Schriftrollen, Schlüssel, Quest-Dinge. Je Held Inventar ≤ 12. Gold & Edelsteine gemeinsam. Proviant für Rast.
+  - Ausrüstungsplätze je Held: Nahwaffe, Fernwaffe, Körper, Schild, Helm, Ring, Amulett. Zweihandwaffe ⊥ Schild.
+  - Voraussetzungen je Gegenstand: erlaubte Klassen + ? Mindestwerte (z. B. Zweihänder Kraft ≥ 16, Langbogen Geschick ≥ 14) + ? Mindeststufe. Nicht erfüllt → im Inventar markiert m. Grund („Kraft 16 nötig“), ⊥ anlegen.
+  - Zufallsbeute: Truhen & besiegte Monster → Wurf auf Beutetabelle der Ebene (Gold, Edelsteine, Tränke, Rollen, Ausrüstung). Gegenstand = Grundtyp + ? Material (Eisen, Stahl, Silber … → Schaden/Rüstung +) + ? Zusatz (z. B. „Flammen-“, „der Stärke“ → Bonus). Seltenheit 1–4 steigt m. Ebene. Gefunden = sofort bekannt (⊥ Identifizieren). Stärke Zufallsbeute begrenzt je Ebene → Balance bleibt.
+  - Fernkampf wie MM5: Fernwaffen (Kurzbogen, Langbogen, Armbrust, Schleuder, Wurfdolch, Wurfaxt) ⊥ Munition. „Schießen“ = ∀ Helden m. Fernwaffe schießen auf gewähltes Monster, jede Entfernung (1–3). Nahkampf nur Entfernung 1. Monster nähern sich pro Runde → Fernkampf lohnt vor Nahkampf. ∃ Monster m. eigenem Fernangriff (Schützen, Zauberer) → bleiben auf Abstand.
   - Stadt-Gebäude: Schmiede (kaufen/verkaufen), Magiergilde (Zauber), Tempel (heilen, wiederbeleben, entgiften, Spende → Segen), Trainingshalle (Stufe), Gasthaus (Proviant, Gerüchte/Hinweise).
-  - Kampf rundenbasiert, Reihenfolge nach Tempo (Helden & Monster gemischt). Monster in Entfernung 1–3, bis 3 nebeneinander, kommen pro Runde näher. Aktionen: Angreifen (Entf. 1), Schießen (Fernwaffe), Zaubern, Benutzen, Abwehren, Fliehen; „Schnellkampf“ = Standardaktion ∀ Helden. Ziel per Antippen.
+  - Kampf rundenbasiert, Reihenfolge nach Tempo (Helden & Monster gemischt). Monster in Entfernung 1–3, bis 3 nebeneinander, kommen pro Runde näher. Aktionen je Held: Angreifen (Entf. 1), Zaubern, Benutzen, Abwehren, Fliehen; Gruppen-Aktion „Schießen“ (s. o.); „Schnellkampf“ = Standardaktion ∀ Helden (Entf. 1 → Angreifen, sonst Schießen). Ziel per Antippen.
   - Erkundung: Türen, verschlossene Türen (Schlüssel | Dieb knackt | Zauber „Öffnen“ | aufbrechen m. Kraft), Geheimtüren, Fallen, Truhen, Hebel, Treppen, Teleporter, Brunnen (zeitweise Boni), Inschriften, Dunkelzonen (Zauber „Licht“), NPCs.
   - Rast überall außerhalb Kampf: kostet Proviant, heilt LP/ZP, Zufallsbegegnung möglich.
   - Zufallsbegegnungen im Dungeon + feste Begegnungen.
@@ -51,7 +72,7 @@ Stufe 1 (dieses Spec): 1 Stadt, 1 Dungeon m. 3 Ebenen, Endgegner, Spielzeit ≈ 
 - Rätsel: Typen Auswahl, Zahl (Ziffernblock), Wort (Buchstaben-Kacheln). Je Rätsel Varianten `leicht|normal|schwer`. ⊥ Tastatur-Eingabe nötig.
 - Speichern: 3 Spielstand-Plätze (z. B. Finn, Papa). Autosave.
 - Welt Stufe 1 (Vorschlag, änderbar): Land Dämmerau, Stadt Eschenfurt. Schattenmagier Morvan hat Sonnenkristall der Stadt geraubt → Stadt in Dämmerung. Dungeon „Die Tiefen unter Eschenfurt“: E1 Alte Keller (Ratten, Schleim, Fledermäuse), E2 Zwergenmine (Kobolde, Spinnen, Fallen, Hebel), E3 Kristallhalle (Golems, Skelettkrieger, Endgegner Morvan). Karten je 16×16.
-- Nicht-Ziele Stufe 1: Außenwelt, Musik/Sound, Tageszeit/Kalender, Bank, Söldner/Gruppe umbesetzen, Fertigkeiten-Kauf (Schwimmen, Bergsteigen…), Gegenstand-Identifizieren & Zufalls-Verzauberungen, Mehrspieler, Freitext-Eingabe.
+- Nicht-Ziele Stufe 1: Außenwelt, Musik/Sound, Tageszeit/Kalender, Bank, Söldner/Gruppe umbesetzen, Gruppe erstellen/Würfeln, Völker, Fertigkeiten-Kauf (Schwimmen, Bergsteigen…), Gegenstand-Identifizieren, verfluchte Gegenstände, Munition, Mehrspieler, Freitext-Eingabe.
 
 ## §I Schnittstellen
 
@@ -63,10 +84,10 @@ cmd: `npm test` → Vitest inkl. Karten-Validator, Daten-Checks, Text-Lint, Bloc
 cmd: `npm run balance` → stdout je Begegnung × Schwierigkeit: Siegquote Referenzgruppe (Monte-Carlo, fester Seed), Ø Runden, Ø LP-Verlust; Exit ≠ 0 bei Verstoß V16
 cmd: `python3 scripts/bilder.py gen [id…]` → `bilder-roh/<id>-<seed>.png` (gitignored); `sheet [id…]` → Kontaktbogen; `export` → `public/img/<id>.webp`, Icons → `public/icons/`
 cmd: `python3 scripts/waende.py` → ∀ Kachelsatz: Texturen + `src/ansicht/slots.json` → `public/wand/<satz>/<slot>.webp` (Alpha, Abdunklung)
-cmd: `python3 scripts/freistellen.py [id…]` → Monster-Bild → `public/monster/<id>.webp` m. Alpha
+cmd: `python3 scripts/freistellen.py [id…]` → Monster-Grundbild → `public/monster/<id>.webp` m. Alpha + Farbton-Varianten aus `src/daten/monster.ts`
 
-data: `src/regeln/` → Völker, Klassen, Formeln (LP, ZP, Treffer, Schaden, EP-Tabelle, Trainingskosten), `schwierigkeit.ts`
-data: `src/daten/gegenstaende.ts` `zauber.ts` `monster.ts` `raetsel.ts` → Record<id, Def>
+data: `src/regeln/` → `helden.ts` (4 feste Helden: Startwerte, Startausrüstung), Klassen, Formeln (LP, ZP, Treffer nah/fern, Schaden, EP-Tabelle, Trainingskosten), `schwierigkeit.ts`
+data: `src/daten/gegenstaende.ts` (Grundtypen, Materialien, Zusätze) `beute.ts` (Tabellen je Ebene) `zauber.ts` `monster.ts` `raetsel.ts` → Record<id, Def>
 data: `src/welt/karten/<id>.ts` → `Karte`; `src/welt/index.ts` → `karten`, `start`
 data: `src/ansicht/slots.json` → Slot-Geometrie (einzige Quelle für Python-Prerender & Renderer)
 
@@ -76,7 +97,7 @@ type Richtung = "N" | "O" | "S" | "W";
 type Pos = { karte: string; x: number; y: number; blick: Richtung };
 type Karte = {
   id: string; name: string;
-  satz: "stadt" | "keller" | "mine" | "kristall";   // Kachelsatz
+  satz: "stadt" | "stein" | "kristall";   // Kachelsatz; E1 & E2 teilen "stein"
   raster: string[];         // (2h+1) Zeilen × (2b+1) Zeichen: Zellen auf ungeraden, Wände/Türen auf geraden Koordinaten
   ereignisse: Record<string /* "x,y" */, Ereignis[]>;
   begegnungen?: { tabelle: { monster: string; anzahl: [number, number] }[] };  // Zufall, Rate aus Schwierigkeit
@@ -85,7 +106,7 @@ type Karte = {
 type Ereignis =
   | { art: "text"; text: string[]; einmal?: boolean }
   | { art: "kampf"; gruppe: { monster: string; anzahl: number }[]; einmal: true; flag?: string }
-  | { art: "truhe"; inhalt: Beute; schloss?: number; falle?: Falle; flag: string }
+  | { art: "truhe"; inhalt: Beute[]; schloss?: number; falle?: Falle; flag: string }
   | { art: "treppe" | "teleport"; ziel: Pos }
   | { art: "tuer"; seite: Richtung; schluessel?: string; schloss?: number }
   | { art: "geheim"; seite: Richtung; flag: string }
@@ -97,20 +118,35 @@ type Ereignis =
   | { art: "inschrift"; seite: Richtung; text: string[] }
   | { art: "gespraech"; npc: string; text: string[]; wenn?: Bedingung; effekte?: Effekt[] }
   | { art: "ende" };
+type Wert = "kraft" | "klugheit" | "weisheit" | "ausdauer" | "tempo" | "geschick" | "glueck";
+type Klasse = "barbar" | "dieb" | "kleriker" | "zauberer";
+type Platz = "nah" | "fern" | "koerper" | "schild" | "helm" | "ring" | "amulett";
+type GegenstandDef = {
+  id: string; name: string; icon: string;   // icon = SVG-Symbol-id
+  art: "waffe" | "ruestung" | "schmuck" | "trank" | "rolle" | "schluessel" | "quest";
+  platz?: Platz; schaden?: [number, number]; zweihand?: boolean; ruestung?: number;
+  boni?: Partial<Record<Wert, number>>;
+  klassen: Klasse[]; braucht?: Partial<Record<Wert | "stufe", number>>;
+  preis: number; seltenheit: 1 | 2 | 3 | 4;
+};
+type Zusatz = { id: string; name: string; fuer: Platz[]; boni?: Partial<Record<Wert, number>>; schaden?: number; ruestung?: number; preisFaktor: number; seltenheit: 1 | 2 | 3 | 4 };
+type Gegenstand = { def: string; material?: string; zusatz?: string };   // Instanz im Save
+type Beute = { gegenstand: string } | { tabelle: string; anzahl: number } | { gold: [number, number] } | { edelsteine: number };
 type Raetsel = { id: string; varianten: Record<"leicht" | "normal" | "schwer",
   { frage: string[]; typ: "auswahl" | "zahl" | "wort"; loesung: string; optionen?: string[]; hilfen: string[] }> };
 ```
 
-store: `localStorage["finns-magic.save.<platz>.v1"]` (platz 1–3) → `{ v: 1, schwierigkeit, gruppe: Held[], pos, gold, edelsteine, proviant, flags[], gesehen: Record<karte, bitset>, rng, kampf?: Kampfstart, statistik: { spielzeitSek, kaempfe, siege, schritte }, beendet? }`
+store: `localStorage["finns-magic.save.<platz>.v1"]` (platz 1–3) → `{ v: 1, schwierigkeit, gruppe: Held[] /* werte, lp, zp, stufe, ep, zustaende, ausruestung: Partial<Record<Platz, Gegenstand>>, inventar: Gegenstand[], zauber[] */, pos, gold, edelsteine, proviant, flags[], gesehen: Record<karte, bitset>, rng, kampf?: Kampfstart, statistik: { spielzeitSek, kaempfe, siege, schritte, funde }, beendet? }`
 store: `localStorage["finns-magic.settings.v1"]` → `{ schriftGroesse, vorlesen, tastenhilfe }`
 
 ui: Startbildschirm → 3 Plätze (Gruppenbild, Stufe, Ort, Spielzeit) m. „Weiterspielen“ | „Neues Spiel“; Link „Für Eltern: Anleitung“ → `eltern.html`
-ui: Neues Spiel → Schwierigkeit → Gruppe: Standardgruppe | je Held Volk, Klasse, Werte würfeln, Name, Porträt → Intro
+ui: Neues Spiel → Schwierigkeit → Vorstellung der 4 Helden (Porträt, Klasse, 1 Satz) → Intro
 ui: Erkundung quer → Leiste oben; Sichtfenster links; rechts Kompass + Steuerkreuz (↶ ↑ ↷ / ← ↓ →) + Knöpfe Untersuchen ✋, Karte, Zaubern, Rast; unten 4 Porträts m. LP/ZP-Balken & Zustand. Hochkant → Sicht oben, Porträts, Steuerung unten
 ui: Tastatur → ↑/W vor, ↓/S zurück, ←/→ drehen, A/D seitlich, Leertaste untersuchen, M Karte, C zaubern, R Rast, 1–4 Held-Bogen, Esc schließen
-ui: Held-Bogen → Werte, Zustände, Ausrüstung, Inventar (antippen → anlegen/benutzen/geben/wegwerfen), Zauberbuch
+ui: Held-Bogen → Werte, Zustände, 7 Ausrüstungsplätze, Inventar (antippen → Werte-Vergleich zur aktuellen Ausrüstung, anlegen/benutzen/geben/wegwerfen; nicht erfüllte Voraussetzung rot m. Grund), Zauberbuch
+ui: Beute → Fund-Fenster nach Kampf/Truhe: Gegenstände m. Icon & Werten, je Gegenstand Held wählen (passende Helden hervorgehoben) | liegen lassen
 ui: Automap → Vollbild-Karte je Ebene, Pfeil = Gruppe, Symbole Tür/Treppe/Gebäude; Vorschau klein in Erkundung ? wenn Platz
-ui: Kampf → Monster im Sichtfenster, Meldungsleiste, aktiver Held hervorgehoben, Aktionsknöpfe, Ziel antippen; Treffer-Effekt (Blut-Spritzer, Wackeln)
+ui: Kampf → Monster im Sichtfenster, Meldungsleiste, aktiver Held hervorgehoben, Aktionsknöpfe, „Schießen“ als großer Gruppen-Knopf, Ziel antippen; Pfeil-/Geschoss-Flug kurz animiert; Treffer-Effekt (Blut-Spritzer, Wackeln)
 ui: Gebäude → Innenraum-Bild + Menü; Kaufen/Verkaufen m. Held-Auswahl
 ui: Rätsel → Frage + Auswahl-Knöpfe | Ziffernblock | Buchstaben-Kacheln; falsch → nächste Hilfe
 ui: Eltern-Menü (Zahnrad 3 s) → Schwierigkeit, Statistik, Notfall „Gruppe heilen & in die Stadt“, Spielstand löschen, Schriftgröße, Vorlesen
@@ -119,9 +155,9 @@ ui: localStorage gesperrt → Speicher im RAM + Hinweis auf Startseite
 api: Web Speech `speechSynthesis` `de-DE` → ? Textfenster vorlesen auf Knopfdruck, abschaltbar
 page: `eltern.html` (2. Vite-Eingang) → was, installieren, bedienen, Schwierigkeit, Eltern-Menü, Spielstände; ⊥ Link aufs Repo
 
-assets: `public/img/*.webp` (Titel, Intro, Porträts, Gebäude, Ende), `public/wand/<satz>/*.webp`, `public/monster/*.webp`, `public/icons/*` (App-Icon 192/512 + maskable, Gegenstand-Icons), `src/assets/fonts/Andika-*.woff2`, `public/fonts/OFL.txt`
+assets: `public/img/*.webp` (Titel, Intro, Porträts, Gebäude, Ende), `public/wand/<satz>/*.webp`, `public/monster/*.webp`, `public/icons/*` (App-Icon 192/512 + maskable), `src/ui/symbole.svg` (Gegenstand-Icons, selbst gezeichnet), `src/assets/fonts/Andika-*.woff2`, `public/fonts/OFL.txt`
 pwa: `manifest.webmanifest` → `display: "fullscreen"`, `orientation: "any"`, `lang: "de"`; Service Worker precache ∀ Assets
-data: `docs/bilder.json` → `{ stil, figuren: Record<name, text>, bilder: [{ id, art: "bild" | "textur" | "monster" | "portraet" | "icon", figuren[], szene, seeds[], gewaehlt: seed|null }] }`
+data: `docs/bilder.json` → `{ stil, figuren: Record<name, text>, bilder: [{ id, art: "bild" | "textur" | "monster" | "portraet", figuren[], szene, seeds[], gewaehlt: seed|null }] }`; App-Icon = Ausschnitt aus Titelbild
 doc: `docs/bildstil.md` → Stilentscheidung, Ablauf, Freistellung, Textur-Regeln
 
 ## §V Invarianten
@@ -141,21 +177,25 @@ V12: Save-Version ≠ v1 | kaputtes JSON → Hinweis „Spielstand unlesbar“ +
 V13: localStorage wirft → ⊥ leere Seite; Spiel läuft, Hinweis sichtbar
 V14: Laufzeit ⊥ Netzwerk-Requests außer eigene statische Assets
 V15: ⊥ Game Over: Gruppe ∀ tot|bewusstlos → Tempel Eschenfurt, LP 1 | wiederbelebt nach Schwierigkeit, Goldverlust laut Tabelle; ⊥ Verlust von Gegenständen/EP
-V16: Balance (`npm run balance`, Referenzgruppe m. erwarteter Stufe & Ausrüstung je Ebene, Rast zw. Kämpfen): Siegquote ∀ feste Begegnung leicht ≥ 95 %, normal ≥ 80 %, schwer 50–90 %; Endgegner gleiche Schwellen
+V16: Balance (`npm run balance`, Referenzgruppe = 4 feste Helden m. erwarteter Stufe je Ebene & nur garantierter Ausrüstung (Start, feste Funde, bezahlbare Ladenware), ⊥ Zufallsbeute; Rast zw. Kämpfen): Siegquote ∀ feste Begegnung leicht ≥ 95 %, normal ≥ 80 %, schwer 50–90 %; Endgegner gleiche Schwellen
 V17: Schwierigkeit wirkt nur über Faktoren aus `schwierigkeit.ts` & Rätsel-Variante; Wechsel mitten im Spiel → ab nächster Begegnung/Rätsel
-V18: Klassen-Beschränkung: Held kann nur erlaubte Waffen/Rüstung anlegen & nur Zauber seiner Schule ab Mindeststufe lernen; Zaubern prüft ZP & Edelsteine vor Abzug
+V18: Anlegen nur wenn Klasse ∈ `klassen` & ∀ `braucht` erfüllt (Werte inkl. Boni der übrigen Ausrüstung, Stufe); Zweihand ⊥ Schild; Zauber nur eigene Schule ab Mindeststufe; Zaubern prüft ZP & Edelsteine vor Abzug
 V19: Stufenaufstieg nur in Trainingshalle, nur wenn EP ≥ Schwelle & Gold ≥ Kosten
 V20: Gold/Edelsteine/Proviant ≥ 0; Verkaufspreis < Kaufpreis; Inventar ≤ 12/Held → voll → Hinweis, ⊥ Gegenstand verloren
 V21: ⊥ Namen/Begriffe aus Blockliste `tests/blockliste.txt` (Might-and-Magic-Eigennamen: Orte, Figuren, Zauber, Monster) in `src/`, `public/`, `eltern.html`, `docs/bilder.json`
 V22: Text-Lint: Satz ≤ 16 Wörter, Textfenster ≤ 60 Wörter, Knopf-Text ≤ 4 Wörter
 V23: ∀ Bild ⊥ lesbare Schrift/Ziffern; ⊥ Gore & Horror-Fratzen (Sichtprüfung vor `gewaehlt`); ∀ Prompts enthalten `stil` aus `docs/bilder.json`
-V24: ∀ `public/img|wand-Textur|monster|icons` Bild → Eintrag in `docs/bilder.json` m. Prompt & gewähltem Seed
+V24: ∀ Bild in `public/img|monster` & ∀ Textur hinter `public/wand` → Eintrag in `docs/bilder.json` m. Prompt & gewähltem Seed
 V25: Touch-Ziele ≥ 48×48 px (Steuerkreuz ≥ 64 px bei Höhe > 720 px), Abstand ≥ 8 px; ⊥ Doppeltipp-Zoom, ⊥ Pull-to-Refresh, ⊥ Textauswahl auf Knöpfen
 V26: ∀ Bildschirm (Start, Gruppe, Intro, Erkundung, Karte, Held-Bogen, Kampf, Gebäude, Rätsel, Eltern-Menü, Ende, `eltern.html`) × Geräte (Tab S5e quer/hoch, Fire 7/HD 8/HD 10, Tab A 8", iPad mini, iPhone 16 hoch/quer, Android-Handy) → ⊥ waagrechter Überlauf, ⊥ Überlappung, Steuerkreuz & Aktionsknöpfe ohne Scrollen sichtbar, Safe Areas frei
 V27: ∀ Bildschirm Leiste m. Home & Zahnrad sichtbar; Android-Zurück ⊥ schließt App aus dem Spiel; Eltern-Menü nur per 3 s Halten
 V28: Offline nach 1. Laden: Flugmodus → Spiel startet, alle Bilder da; Precache gesamt ≤ 40 MB
 V29: Kampf: Reihenfolge nach Tempo (Gleichstand → Held vor Monster, dann Seed); bewusstlos/tot/schlafend ⊥ handelt; Nahkampf nur Entfernung 1
 V30: 3 Spielstand-Plätze unabhängig; Löschen eines Platzes ⊥ berührt andere
+V31: Neues Spiel → ∀ Held Startwerte & Startausrüstung exakt laut `helden.ts`, unabhängig von Seed & Schwierigkeit
+V32: Zufallsbeute: ∀ Beutetabelle-Eintrag ∃ (Grundtyp, Material, Zusatz); Seltenheit ≤ Maximum der Ebene; ∀ Ebene ∀ Held ≥ 1 Ausrüstungs-Eintrag, den er benutzen kann; Wurf nur über Seed-RNG → gespeichert als `Gegenstand`-Instanz
+V33: Fernkampf: „Schießen“ trifft jede Entfernung 1–3; Held ohne Fernwaffe | bewusstlos | schlafend ⊥ schießt; ⊥ Munitionsverbrauch; Nahangriff bei Entfernung > 1 ⊥ möglich (Knopf deaktiviert)
+V34: Bildumfang Stufe 1: `docs/bilder.json` ≤ 30 Motive, je ≤ 3 Seeds; ⊥ FLUX-Gegenstand-Icons; Spiel ohne `public/img|wand|monster` voll spielbar (Platzhalter)
 
 ## §T Aufgaben
 
@@ -164,26 +204,28 @@ T1|.|Gerüst: Vite+TS+Vitest, Skripte, PWA, Andika, Leiste m. Home & Zahnrad (3 
 T2|.|Typen & Regeln: Völker, Klassen, Werte, Formeln, EP-Tabelle, `schwierigkeit.ts`, Seed-RNG|V1,V17,I.data
 T3|.|Karten-Parser (ASCII-Raster) + Validator-Test|V2,V3,V4,V5,I.schema
 T4|.|Engine Bewegung: vor/zurück/seitlich/drehen, Türen, Ereignis-Auslösung, Flags|V1,V7
-T5|.|`slots.json` + Renderer Canvas m. Platzhalter-Texturen (prozedural) + Testgang → früher Gerätecheck Tab S5e & Fire 7 (Flüssigkeit, Layout)|V8,V9,C
+T5|.|`slots.json` + Renderer Canvas m. Platzhalter-Texturen & -Monstern (prozedural) + Testgang → früher Gerätecheck Tab S5e & Fire 7 (Flüssigkeit, Layout)|V8,V9,V34,C
 T6|.|UI Erkundung: Layout quer/hoch/niedrig, Steuerkreuz, Tastatur, Kompass, Porträt-Leiste, Untersuchen|V25,V26,I.ui
 T7|.|Automap (gesehen-Bitset, Vollbild-Karte)|V10
 T8|.|Speichern: 3 Plätze, Autosave, Versionsprüfung, RAM-Fallback|V11,V12,V13,V30,I.store
-T9|.|Neues Spiel: Schwierigkeit, Gruppe erstellen (Volk, Klasse, würfeln, Name, Porträt), Standardgruppe|I.ui,V18
-T10|.|Gegenstände: Daten, Ausrüsten, Inventar, Held-Bogen, Beute|V18,V20
-T11|.|Kampf-Engine pur: Initiative, Treffer, Schaden, Fernkampf, Annähern, Zustände, Monster-KI, Flucht, Schnellkampf, EP & Beute + Tests|V1,V29,V15
+T9|.|Neues Spiel: Schwierigkeit, 4 feste Helden aus `helden.ts`, Helden-Vorstellung|I.ui,V31
+T10|.|Gegenstände: Grundtypen, Materialien, Zusätze, Voraussetzungen, Ausrüsten (7 Plätze), Inventar, Held-Bogen m. Vergleich, SVG-Icons|V18,V20
+T11|.|Kampf-Engine pur: Initiative, Treffer, Schaden, Annähern, Zustände, Monster-KI (inkl. Monster-Fernangriff), Flucht, Schnellkampf, EP + Tests|V1,V29,V15
+T32|.|Fernkampf: Fernwaffen, Gruppen-Aktion „Schießen“, Trefferwert fern, Geschoss-Animation + Tests|V33,V1
+T33|.|Zufallsbeute: Beutetabellen je Ebene, Wurf (Truhe, Monster), Fund-Fenster, Verteilen an Helden + Tests|V32,V20,V1
 T12|.|Kampf-UI: Monster-Slots je Entfernung, Ziel antippen, Meldungen, Treffer-Effekt|V26,I.ui
 T13|.|Zauber: 2 Schulen × ≈ 8 Zauber, ZP/Edelsteine, Lernen (Gilde, Rolle), Einsatz Kampf/Erkundung (Licht, Öffnen, Ortung …)|V18
 T14|.|Stadt-Gebäude: Schmiede, Magiergilde, Tempel, Trainingshalle, Gasthaus|V19,V20,V15
 T15|.|Ereignisse: Truhen, Schlösser, Fallen, Hebel, Geheimtüren, Treppen, Teleporter, Brunnen, Inschriften, Dunkelzonen, Gespräche, Rast|V4,V5
 T16|.|Rätsel-System: Auswahl, Ziffernblock, Buchstaben-Kacheln, Varianten je Schwierigkeit, Hilfen|V6,V17
 T17|.|Balance: Referenzgruppen je Ebene, `npm run balance`, Werte justieren|V16,I.cmd
-T18|.|Bild-Pipeline: `scripts/bilder.py` aus Finns Quest übernehmen & um `art` erweitern, `docs/bildstil.md`, `docs/bilder.json`; Stilprobe Textur/Monster/Porträt → Stephan wählt|V23,V24
+T18|.|Bild-Pipeline: `scripts/bilder.py` aus Finns Quest übernehmen & um `art`, Größen, Stapel-Lauf im Hintergrund erweitern, `docs/bildstil.md`, `docs/bilder.json`; ⊥ separate Stilprobe (Stil steht fest)|V23,V24,V34
 T19|.|`scripts/waende.py` (Perspektive-Prerender, Abdunklung) + `scripts/freistellen.py` (Alpha)|V9,C
 T20|.|Inhalt Stadt Eschenfurt: Karte, Gebäude, NPCs, Gerüchte|V3,V4,V22
 T21|.|Inhalt E1 Alte Keller: Karte, Begegnungen, Schätze, Rätsel|V3-V6,V16,V22
 T22|.|Inhalt E2 Zwergenmine|V3-V6,V16,V22
 T23|.|Inhalt E3 Kristallhalle + Endgegner Morvan + Ende|V3-V6,V16,V22
-T24|.|Bilder erzeugen & auswählen: Texturen 4 Sätze, Monster ≈ 12 + Endgegner, Porträts ≈ 16, Gebäude 5, Titel, Intro 4, Ende, Icons|V23,V24
+T24|.|Bilder als Stapel (≤ 30 Motive × 2 Seeds ≈ 1 h, Hintergrund): Texturen 3 Sätze, Monster 7, Porträts 4, Gebäude 3, Titel, Intro 2, Ende; 1 Kontaktbogen je Kategorie, Agent wählt vor|V23,V24,V34
 T25|.|Intro + Ende/Urkunde|V26,I.ui
 T26|.|Eltern-Menü: Schwierigkeit, Statistik, Notfall-Heimkehr, Löschen, Schriftgröße, Vorlesen|V17,V27,I.ui
 T27|.|Text-Lint + Blockliste als Tests|V21,V22
