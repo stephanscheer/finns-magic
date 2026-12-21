@@ -85,12 +85,15 @@ export function zeigeGeschichte(app: App, titel: string, folien: Folie[], fertig
     const markiere = (satzIndex: number) => {
       const satz = saetze[satzIndex]!;
       if (satz.folie !== aktuell) zeigeFolie(satz.folie);
-      for (const sp of satzSpans) sp.classList.toggle("laeuft", sp.dataset.satz === String(satzIndex));
+      for (const sp of satzSpans) {
+        sp.classList.remove("teil");
+        sp.classList.toggle("laeuft", sp.dataset.satz === String(satzIndex));
+      }
       text.querySelector<HTMLElement>(".gs-satz.laeuft")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
     };
 
     const vorlesenAus = () => {
-      for (const sp of satzSpans) sp.classList.remove("laeuft");
+      for (const sp of satzSpans) sp.classList.remove("laeuft", "teil");
       vorlesen.textContent = "🔊 Vorlesen";
       vorlesen.classList.remove("laeuft");
     };
@@ -120,6 +123,20 @@ export function zeigeGeschichte(app: App, titel: string, folien: Folie[], fertig
         ersterSatz[aktuell]!,
         markiere,
         vorlesenAus,
+        {
+          // eine Äußerung je Folie (V36)
+          gruppen: saetze.map((s) => s.folie),
+          // Folie blättern & ganz dezent markieren, bis `boundary`-Events den laufenden Satz zeigen
+          beiTeil: (von, bis) => {
+            const folie = saetze[von]!.folie;
+            if (folie !== aktuell) zeigeFolie(folie);
+            for (const sp of satzSpans) {
+              const i = Number(sp.dataset.satz);
+              sp.classList.remove("laeuft");
+              sp.classList.toggle("teil", i >= von && i < bis);
+            }
+          },
+        },
       );
     });
 

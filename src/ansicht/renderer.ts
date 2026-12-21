@@ -19,7 +19,10 @@ export type SlotsDatei = {
   breite: number;
   hoehe: number;
   kamera: { brennweite: number; z0: number; mitteX: number; mitteY: number; halbeHoehe: number; zNah: number };
-  abdunklung: { a: number; b: number; exponent: number; nebelAb: number; nebelBis: number };
+  /** Licht-Abfall mit der Tiefe (Fackel/Laterne) */
+  abdunklung: { a: number; b: number; exponent: number };
+  /** je Satz: Nebelfarbe (Ferne), Nebel-Beginn/-Ende (Tiefe), Lichtfarbe nah */
+  atmosphaere: Record<Kachelsatz, { nebel: Rgb; nebelAb: number; nebelBis: number; licht: Rgb }>;
   monster: { versatz: number; breite: number; hoehe: number };
   texturen: Record<SlotArt, string[]>;
   /** null = Slot liegt ganz außerhalb des Bildes */
@@ -66,12 +69,17 @@ export function slotDateien(): { slot: string; textur: string; datei: string }[]
   return liste;
 }
 
-/** Helligkeit 0–1 in Entfernung z (gleiche Formel wie scripts/waende.py) */
-export function helligkeit(z: number): number {
+/**
+ * Farbe in Tiefe z: Licht-Abfall, dann Übergang in die Nebelfarbe des Satzes
+ * (gleiche Formel wie `licht_und_nebel` in scripts/waende.py).
+ */
+export function inTiefe(farbe: Rgb, z: number, satz: Kachelsatz): Rgb {
   const d = SLOTS.abdunklung;
+  const at = SLOTS.atmosphaere[satz];
   const hell = Math.min(1, (d.a / (z + d.b)) ** d.exponent);
-  const nebel = Math.min(1, Math.max(0, (d.nebelBis - z) / (d.nebelBis - d.nebelAb)));
-  return hell * nebel;
+  const t = Math.min(1, Math.max(0, (z - at.nebelAb) / (at.nebelBis - at.nebelAb)));
+  const f = t * t * (3 - 2 * t);
+  return [0, 1, 2].map((i) => farbe[i]! * hell * (1 - f) + at.nebel[i]! * f) as Rgb;
 }
 
 /** Bildschirm-Rechteck (Canvas-Koordinaten) eines Monsters → Ziel antippen, Effekte. */
@@ -83,14 +91,14 @@ export function monsterRechteck(entfernung: 1 | 2 | 3, spalte: -1 | 0 | 1): Rech
 
 // ── Platzhalter-Farben (wenn public/wand fehlt, V34) ─────────────────────
 
-type Rgb = [number, number, number];
+export type Rgb = [number, number, number];
 const PLATZHALTER: Record<Kachelsatz, { wand: Rgb; fuge: Rgb; tuer: Rgb; boden: Rgb; decke: Rgb }> = {
   stein: { wand: [112, 100, 86], fuge: [52, 46, 40], tuer: [104, 64, 34], boden: [78, 72, 64], decke: [58, 54, 50] },
   stadt: { wand: [150, 134, 108], fuge: [70, 45, 26], tuer: [92, 56, 30], boden: [86, 84, 80], decke: [22, 24, 58] },
   kristall: { wand: [56, 62, 110], fuge: [110, 190, 240], tuer: [60, 52, 82], boden: [48, 50, 74], decke: [34, 36, 66] },
 };
-function rgb(c: Rgb, hell: number, alpha = 1): string {
-  return `rgba(${Math.round(c[0] * hell)},${Math.round(c[1] * hell)},${Math.round(c[2] * hell)},${alpha})`;
+function rgb(c: Rgb): string {
+  return `rgb(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])})`;
 }
 
 /** Größe des Monsters relativ zur Rechteck-Höhe; Breite aus dem Seitenverhältnis des Bildes */
@@ -168,7 +176,7 @@ export class Renderer {
 
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = "source-over";
-    ctx.fillStyle = "#000";
+    ctx.fillStyle = rgb(SLOTS.atmosphaere[sicht.satz].nebel);
     ctx.fillRect(0, 0, BREITE, HOEHE);
     this.flaeche(sicht.satz, "decke");
     this.flaeche(sicht.satz, "boden");
@@ -178,7 +186,7 @@ export class Renderer {
       for (const teil of teile) if (teil.slot.tiefe === t) this.wand(sicht.satz, teil);
       if (t === 0) continue;
       const hier = monster.filter((m) => m.entfernung === t).sort((a, b) => Math.abs(b.spalte) - Math.abs(a.spalte));
-      for (const m of hier) this.monster(m, sicht.dunkel && t > 1);
+      for (const m of hier) this.monster(m, sicht.satz, sicht.dunkel && t > 1);
     }
     ctx.globalAlpha = 1;
   }
@@ -238,9 +246,9 @@ export class Renderer {
     const horizont = art === "boden" ? r.y : r.y + r.h;
     const rand = art === "boden" ? r.y + r.h : r.y;
     const g = this.ctx.createLinearGradient(0, horizont, 0, rand);
-    g.addColorStop(0, "#000");
-    g.addColorStop(0.25, rgb(farbe, helligkeit(SLOTS.kamera.z0 + 3)));
-    g.addColorStop(1, rgb(farbe, satz === "stadt" && art === "decke" ? 1 : helligkeit(SLOTS.kamera.z0 - 0.5)));
+    g.addColorStop(0, rgb(SLOTS.atmosphaere[satz].nebel));
+    g.addColorStop(0.25, rgb(inTiefe(farbe, SLOTS.kamera.z0 + 3, satz)));
+    g.addColorStop(1, rgb(satz === "stadt" && art === "decke" ? farbe : inTiefe(farbe, SLOTS.kamera.z0 - 0.5, satz)));
     this.ctx.fillStyle = g;
     this.ctx.fillRect(r.x, r.y, r.w, r.h);
   }
@@ -268,8 +276,8 @@ export class Renderer {
     const ctx = this.ctx;
     const { art, tiefe, ecken } = teil.slot;
     const z = SLOTS.kamera.z0 + tiefe - (art === "front" ? 0 : 0.5);
-    const hell = helligkeit(z);
     const f = PLATZHALTER[satz];
+    const farbe = (c: Rgb) => rgb(inTiefe(c, z, satz));
     const punkt = (u: number, v: number): [number, number] => bilinear(ecken, u, v);
     const viereck = (u0: number, v0: number, u1: number, v1: number) => {
       ctx.beginPath();
@@ -281,7 +289,7 @@ export class Renderer {
     };
     ctx.lineWidth = Math.max(1, 4 / z);
     if (teil.textur === "tor") {
-      ctx.strokeStyle = rgb([90, 90, 92], hell);
+      ctx.strokeStyle = farbe([90, 90, 92]);
       ctx.lineWidth = Math.max(2, 10 / z);
       ctx.beginPath();
       for (let i = 0; i <= 6; i++) {
@@ -296,10 +304,10 @@ export class Renderer {
       return;
     }
     viereck(0, 0, 1, 1);
-    ctx.fillStyle = rgb(f.wand, hell);
+    ctx.fillStyle = farbe(f.wand);
     ctx.fill();
     // Fugen: drei Steinreihen andeuten
-    ctx.strokeStyle = rgb(f.fuge, hell);
+    ctx.strokeStyle = farbe(f.fuge);
     ctx.beginPath();
     for (const v of [1 / 3, 2 / 3]) {
       ctx.moveTo(...punkt(0, v));
@@ -310,25 +318,25 @@ export class Renderer {
     ctx.stroke();
     if (teil.textur === "tuer") {
       viereck(0.27, 0.18, 0.73, 1);
-      ctx.fillStyle = rgb(f.tuer, hell);
+      ctx.fillStyle = farbe(f.tuer);
       ctx.fill();
-      ctx.strokeStyle = rgb([30, 22, 14], hell);
+      ctx.strokeStyle = farbe([30, 22, 14]);
       ctx.stroke();
       ctx.beginPath();
       for (const v of [0.35, 0.82]) {
         ctx.moveTo(...punkt(0.27, v));
         ctx.lineTo(...punkt(0.73, v));
       }
-      ctx.strokeStyle = rgb([70, 70, 74], hell);
+      ctx.strokeStyle = farbe([70, 70, 74]);
       ctx.stroke();
     }
   }
 
-  private monster(m: MonsterImBild, imDunkeln: boolean): void {
+  private monster(m: MonsterImBild, satz: Kachelsatz, imDunkeln: boolean): void {
     const deck = Math.min(1, Math.max(0, m.deckkraft ?? 1));
     if (deck <= 0) return;
     const r = monsterRechteck(m.entfernung, m.spalte);
-    const sprite = this.sprite(m);
+    const sprite = this.sprite(m, satz);
     const h = r.h * GROESSE[m.bild];
     const w = Math.min((h * sprite.width) / sprite.height, r.w * 2.4);
     // Tod „blut“: sackt zusammen (wird flacher) & verblasst
@@ -340,8 +348,8 @@ export class Renderer {
   }
 
   /** Fertig getöntes, nach Entfernung abgedunkeltes Monster-Bild (gecacht) */
-  private sprite(m: MonsterImBild): Leinwand {
-    const key = `${m.bild}|${m.toenung ?? ""}|${m.blinkt ? 1 : 0}|${m.entfernung}`;
+  private sprite(m: MonsterImBild, satz: Kachelsatz): Leinwand {
+    const key = `${m.bild}|${m.toenung ?? ""}|${m.blinkt ? 1 : 0}|${m.entfernung}|${satz}`;
     const vorhanden = this.sprites.get(key);
     if (vorhanden) return vorhanden;
     const quelle = this.monsterQuelle(m.bild);
@@ -357,10 +365,14 @@ export class Renderer {
       ctx.fillStyle = m.toenung;
       ctx.fillRect(0, 0, c.width, c.height);
     }
-    const dunkel = 1 - helligkeit(SLOTS.kamera.z0 + m.entfernung - 0.5);
-    if (dunkel > 0) {
-      ctx.globalAlpha = dunkel * 0.85;
-      ctx.fillStyle = "#000";
+    // wie die Wände: in der Ferne dunkler bzw. im Dunst
+    const z = SLOTS.kamera.z0 + m.entfernung - 0.5;
+    const nebel = SLOTS.atmosphaere[satz].nebel;
+    const weiss = inTiefe([255, 255, 255], z, satz);
+    const anteil = 1 - (weiss[0] - nebel[0]) / (255 - nebel[0]);
+    if (anteil > 0) {
+      ctx.globalAlpha = anteil * 0.85;
+      ctx.fillStyle = rgb(nebel);
       ctx.fillRect(0, 0, c.width, c.height);
     }
     if (m.blinkt) {

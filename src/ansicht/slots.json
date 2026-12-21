@@ -12,9 +12,12 @@
  "abdunklung": {
   "a": 1.3,
   "b": 0.3,
-  "exponent": 0.85,
-  "nebelAb": 4.0,
-  "nebelBis": 4.8
+  "exponent": 0.85
+ },
+ "atmosphaere": {
+  "stadt": {"nebel": [34, 40, 72], "nebelAb": 2.0, "nebelBis": 6.5, "licht": [1.0, 0.95, 0.88]},
+  "stein": {"nebel": [0, 0, 0], "nebelAb": 2.8, "nebelBis": 6.0, "licht": [1.0, 0.88, 0.72]},
+  "kristall": {"nebel": [2, 8, 18], "nebelAb": 2.8, "nebelBis": 6.0, "licht": [0.86, 0.95, 1.08]}
  },
  "monster": {
   "versatz": 0.36,

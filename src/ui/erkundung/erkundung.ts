@@ -99,7 +99,18 @@ function textDialog(app: App, text: string[], dann: () => void): void {
     d.append(inhalt, reihe);
 
     let vorleser: Vorleser | null = null;
-    const markiere = (i: number | null) => satzEls.forEach((el, j) => el.classList.toggle("laeuft", j === i));
+    /** Laufender Satz (boundary-Events) – löscht die dezente Teil-Markierung */
+    const markiere = (i: number | null) =>
+      satzEls.forEach((el, j) => {
+        el.classList.remove("teil");
+        el.classList.toggle("laeuft", j === i);
+      });
+    /** Ohne boundary-Events: gelesener Teil (Sätze von … bis−1) dezent markiert (V36) */
+    const markiereTeil = (von: number, bis: number) =>
+      satzEls.forEach((el, j) => {
+        el.classList.remove("laeuft");
+        el.classList.toggle("teil", j >= von && j < bis);
+      });
     vorlesen.addEventListener("click", () => {
       if (!vorleser) return;
       if (vorleser.laeuft) {
@@ -115,6 +126,7 @@ function textDialog(app: App, text: string[], dann: () => void): void {
           markiere(null);
           vorlesen.textContent = "🔊 Vorlesen";
         },
+        { beiTeil: markiereTeil },
       );
     });
     if (app.einstellungen.vorlesen) {

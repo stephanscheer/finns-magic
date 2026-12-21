@@ -32,15 +32,9 @@ QUELLE = WURZEL / "assets-quelle" / "texturen"
 ZIEL = WURZEL / "public" / "wand"
 SAETZE = ("stadt", "stein", "kristall")
 TEXTUR_GROESSE = 512
-UEBERABTASTUNG = 3
+UEBERABTASTUNG = 2
 WEBP = {"quality": 64, "method": 6, "alpha_quality": 70}
 
-# Licht-Farbe je Satz (nah warm wie Fackelschein, Kristall kühl)
-LICHT = {
-    "stadt": np.array([1.0, 0.95, 0.88]),
-    "stein": np.array([1.0, 0.9, 0.76]),
-    "kristall": np.array([0.86, 0.94, 1.08]),
-}
 
 
 # ── Slot-Geometrie ───────────────────────────────────────────────────────
@@ -369,47 +363,209 @@ def ersatz(satz: str, name: str, rng: np.random.Generator, n: int) -> np.ndarray
             "decke": lambda: np.clip(kristallfels(rng, n, 10, 0.7) * 0.8, 0, 1)}[name]()
 
 
-def lade_texturen(satz: str) -> dict[str, np.ndarray]:
+# ── FLUX-Texturen vorbereiten ────────────────────────────────────────────
+
+# Ausschnitt (x0, y0, x1, y1 relativ) je Textur: manche FLUX-Bilder sind leicht perspektivisch,
+# haben dunkle Ränder oder zeigen die Tür mit viel Mauer → nur der flache, brauchbare Teil.
+AUSSCHNITT: dict[str, dict[str, tuple[float, float, float, float]]] = {
+    "stadt": {"wand": (0, 0, 1, 1), "tuer": (0.16, 0.1, 0.84, 0.92), "boden": (0.08, 0.45, 0.92, 1.0), "decke": (0, 0.18, 1, 0.92)},
+    "stein": {"wand": (0, 0, 1, 1), "tuer": (0.12, 0.12, 0.88, 0.97), "boden": (0.12, 0.4, 0.88, 0.92), "decke": (0, 0, 1, 0.5)},
+    "kristall": {"wand": (0, 0, 1, 1), "tuer": (0.32, 0.14, 0.68, 0.92), "boden": (0.1, 0.12, 0.9, 0.92), "decke": (0, 0, 1, 0.75)},
+}
+# mittlere Helligkeit nach dem Beleuchtungs-Ausgleich
+ZIEL_HELL = {
+    "stadt": {"wand": 0.3, "boden": 0.24},
+    "stein": {"wand": 0.3, "boden": 0.24, "decke": 0.2},
+    "kristall": {"wand": 0.24, "boden": 0.2, "decke": 0.18},
+}
+# Breite der Überblendung an den Kachelkanten (Anteil der Kachel)
+NAHT_BAND = 0.05
+# kürzeste erlaubte Kachel nach dem Schnitt (Anteil des Ausschnitts)
+NAHT_MIN = 0.72
+# Tür im Wandfeld (relativ): links, rechts, Oberkante; unten bis zum Boden
+TUER_FELD = (0.27, 0.73, 0.18)
+# Tür-Helligkeit an die Wand angleichen (Kristall-Tor soll leuchten)
+TUER_ANGLEICHEN = {"stadt": True, "stein": True, "kristall": False}
+
+
+def glatt(t: np.ndarray) -> np.ndarray:
+    t = np.clip(t, 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def luminanz(bild: np.ndarray) -> np.ndarray:
+    return bild[..., :3] @ np.array([0.299, 0.587, 0.114], np.float32)
+
+
+def skaliere(bild: np.ndarray, w: int, h: int) -> np.ndarray:
+    kanaele = [Image.fromarray(np.ascontiguousarray(bild[..., k])).resize((w, h), Image.LANCZOS) for k in range(bild.shape[2])]
+    return np.clip(np.stack([np.asarray(k, np.float32) for k in kanaele], axis=2), 0, 1)
+
+
+def lade_bild(satz: str, name: str) -> np.ndarray:
+    bild = Image.open(QUELLE / satz / f"{name}.png").convert("RGB")
+    w, h = bild.size
+    x0, y0, x1, y1 = AUSSCHNITT[satz][name]
+    bild = bild.crop((round(x0 * w), round(y0 * h), round(x1 * w), round(y1 * h)))
+    return np.asarray(bild, np.float32) / 255
+
+
+def beleuchtung_ausgleichen(bild: np.ndarray, ziel: float) -> np.ndarray:
+    """Großflächige Helligkeit (Lichtfleck, Vignette) herausrechnen → gleichmäßige Grundhelligkeit."""
+    lum = luminanz(bild)
+    h, w = lum.shape
+    weich = np.asarray(Image.fromarray(lum).resize((6, 6), Image.BOX).resize((w, h), Image.BICUBIC), np.float32)
+    weich = np.maximum(weich, lum.mean() * 0.2)
+    bild = bild / (weich / weich.mean())[..., None]
+    return np.clip(bild * (ziel / max(float(luminanz(bild).mean()), 1e-3)), 0, 1)
+
+
+def nahtlos(bild: np.ndarray, achsen: tuple[int, ...]) -> np.ndarray:
+    """
+    Kachelbar machen: die Stelle m suchen, an der das Bild dem Anfang am ähnlichsten ist (Fachwerk, Steinreihen
+    wiederholen sich), dort abschneiden und das Stück dahinter kurz über den Anfang blenden → Kante = Fortsetzung.
+    """
+    for achse in achsen:
+        n = bild.shape[achse]
+        band = max(4, int(n * NAHT_BAND))
+        anfang_streifen = np.take(bild, np.arange(band), axis=achse)
+        kandidaten = range(int(n * NAHT_MIN), n - band + 1)
+        m = min(kandidaten, key=lambda i: float(np.abs(np.take(bild, np.arange(i, i + band), axis=achse) - anfang_streifen).mean()))
+        rest = np.take(bild, np.arange(m, m + band), axis=achse)
+        kern = np.take(bild, np.arange(m), axis=achse).copy()
+        form = [1, 1, 1]
+        form[achse] = band
+        w = glatt(np.arange(band, dtype=np.float32) / band).reshape(form)
+        anfang = np.take(kern, np.arange(band), axis=achse)
+        gemischt = w * anfang + (1 - w) * rest
+        if achse == 0:
+            kern[:band] = gemischt
+        else:
+            kern[:, :band] = gemischt
+        bild = kern
+    return bild
+
+
+def tuer_einsetzen(wand: np.ndarray, tuer: np.ndarray, angleichen: bool) -> np.ndarray:
+    """Türblatt mittig unten in die Wand; weiche Kante & Schatten → sitzt in der Mauer statt aufgeklebt."""
+    n = wand.shape[0]
+    x0, x1, y0 = TUER_FELD
+    u, v = gitter(n)
+    abstand = np.hypot(np.maximum(np.maximum(x0 - u, u - x1), 0), np.maximum(y0 - v, 0))
+    bild = wand * (1 - 0.6 * glatt(1 - abstand / 0.05))[..., None]
+    ox, oy = round(x0 * n), round(y0 * n)
+    tw, th = round(x1 * n) - ox, n - oy
+    blatt = skaliere(tuer, tw, th)
+    if angleichen:
+        blatt = np.clip(blatt * np.clip(luminanz(wand).mean() / max(float(luminanz(blatt).mean()), 1e-3), 0.75, 1.35), 0, 1)
+    rand = 0.02 * n
+    kx = np.minimum(np.arange(tw), np.arange(tw)[::-1])[None, :] / rand
+    ky = np.arange(th)[:, None] / rand
+    alpha = glatt(np.minimum(kx, ky))[..., None]
+    feld = bild[oy:, ox:ox + tw]
+    bild[oy:, ox:ox + tw] = alpha * blatt + (1 - alpha) * feld
+    return bild
+
+
+def himmel_bild(satz: str, daten: dict) -> np.ndarray:
+    """Ein durchgehendes Himmelsbild über die ganze Breite (ohne Perspektive), unten in den Dunst."""
+    B, cy = daten["breite"], daten["kamera"]["mitteY"]
+    bild = skaliere(lade_bild(satz, "decke"), B, cy)
+    nebel = np.array(daten["atmosphaere"][satz]["nebel"], np.float32) / 255
+    w = glatt((np.linspace(0, 1, cy, dtype=np.float32)[:, None] - 0.5) / 0.5)[..., None]
+    rgb = bild * (1 - w) + nebel * w
+    return np.concatenate([rgb, np.ones((cy, B, 1), np.float32)], axis=2)
+
+
+def mip_stufen(tex: np.ndarray) -> list[np.ndarray]:
+    stufen = [tex]
+    while stufen[-1].shape[0] > 4:
+        t = stufen[-1]
+        h = t.shape[0] // 2 * 2
+        stufen.append(t[:h, :h].reshape(h // 2, 2, h // 2, 2, -1).mean(axis=(1, 3)))
+    return stufen
+
+
+def lade_texturen(satz: str, daten: dict) -> dict[str, list[np.ndarray]]:
     rng = np.random.default_rng({"stadt": 11, "stein": 22, "kristall": 33}[satz])
     n = TEXTUR_GROESSE
-    tex: dict[str, np.ndarray] = {}
+    roh: dict[str, np.ndarray] = {}
     for name in ("wand", "tuer", "boden", "decke"):
-        pfad = QUELLE / satz / f"{name}.png"
-        if pfad.exists():
-            bild = Image.open(pfad).convert("RGB").resize((n, n), Image.LANCZOS)
-            tex[name] = np.asarray(bild, np.float32) / 255
+        if (QUELLE / satz / f"{name}.png").exists():
+            bild = lade_bild(satz, name)
+            if name == "tuer":
+                roh[name] = bild
+                continue
+            if satz == "stadt" and name == "decke":
+                continue  # Himmel: eigenes Bild, siehe himmel_bild
+            bild = beleuchtung_ausgleichen(bild, ZIEL_HELL[satz][name])
+            # Wände reihen sich nur waagrecht aneinander, Boden & Decke in beide Richtungen
+            bild = nahtlos(bild, (1,) if name == "wand" else (0, 1))
+            roh[name] = skaliere(bild, n, n)
         else:
             print(f"  {satz}/{name}.png fehlt → prozeduraler Ersatz")
-            tex[name] = ersatz(satz, name, rng, n).astype(np.float32)
-    # Tür in Wand einsetzen: Türblatt mittig unten, dunkler Rahmen
-    wand = tex["wand"].copy()
-    u, v = gitter(n)
-    x0, x1, y0 = 0.27, 0.73, 0.18
-    rahmen = (u > x0 - 0.04) & (u < x1 + 0.04) & (v > y0 - 0.04)
-    wand = np.where(rahmen[..., None], wand * 0.45, wand)
-    tw, th = int((x1 - x0) * n), int((1 - y0) * n)
-    blatt = np.asarray(Image.fromarray((tex["tuer"] * 255).astype(np.uint8)).resize((tw, th), Image.LANCZOS), np.float32) / 255
-    ox, oy = int(x0 * n), n - th
-    wand[oy:oy + th, ox:ox + tw] = blatt
-    tex["tuer"] = wand
-    tex["wand"] = np.concatenate([tex["wand"], np.ones((n, n, 1), np.float32)], axis=2)
-    tex["tuer"] = np.concatenate([tex["tuer"], np.ones((n, n, 1), np.float32)], axis=2)
-    tex["tor"] = gitter_tor(n)
-    for name in ("boden", "decke"):
-        tex[name] = np.concatenate([tex[name], np.ones((n, n, 1), np.float32)], axis=2)
-    return tex
+            roh[name] = ersatz(satz, name, rng, n).astype(np.float32)
+    def voll(b: np.ndarray) -> np.ndarray:
+        return np.concatenate([b, np.ones(b.shape[:2] + (1,), np.float32)], axis=2)
+
+    tex = {
+        "wand": voll(roh["wand"]),
+        "tuer": voll(tuer_einsetzen(roh["wand"], roh["tuer"], TUER_ANGLEICHEN[satz])),
+        "tor": gitter_tor(n),
+        "boden": voll(roh["boden"]),
+    }
+    if "decke" in roh:
+        tex["decke"] = voll(roh["decke"])
+    return {k: mip_stufen(v) for k, v in tex.items()}
 
 
 # ── Perspektive ──────────────────────────────────────────────────────────
 
 
-def helligkeit(z: np.ndarray, d: dict) -> np.ndarray:
-    hell = np.minimum(1.0, (d["a"] / (z + d["b"])) ** d["exponent"])
-    nebel = np.clip((d["nebelBis"] - z) / (d["nebelBis"] - d["nebelAb"]), 0, 1)
-    return hell * nebel
+def bilinear(t: np.ndarray, u: np.ndarray, v: np.ndarray, wiederholen_v: bool) -> np.ndarray:
+    n = t.shape[0]
+    x = u * n - 0.5
+    y = v * n - 0.5
+    x0 = np.floor(x).astype(np.int64)
+    y0 = np.floor(y).astype(np.int64)
+    fx = (x - x0)[:, None]
+    fy = (y - y0)[:, None]
+    x1 = (x0 + 1) % n
+    x0 = x0 % n
+    if wiederholen_v:
+        y1, y0 = (y0 + 1) % n, y0 % n
+    else:
+        y1, y0 = np.clip(y0 + 1, 0, n - 1), np.clip(y0, 0, n - 1)
+    return (t[y0, x0] * (1 - fx) + t[y0, x1] * fx) * (1 - fy) + (t[y1, x0] * (1 - fx) + t[y1, x1] * fx) * fy
 
 
-def rendere_slot(slot: dict, tex: np.ndarray, daten: dict, satz: str, himmel: bool) -> Image.Image:
+def abtasten(stufen: list[np.ndarray], u: np.ndarray, v: np.ndarray, fuss: np.ndarray, wiederholen_v: bool) -> np.ndarray:
+    """Trilinear (Mipmaps) → keine Moiré-Muster und kein Flimmern in der Ferne."""
+    stufe = np.clip(np.log2(np.maximum(fuss, 1e-6)), 0, len(stufen) - 1)
+    l0 = np.floor(stufe).astype(np.int64)
+    t = (stufe - l0)[:, None]
+    aus = np.zeros((u.size, stufen[0].shape[2]), np.float32)
+    for k in np.unique(l0):
+        m = l0 == k
+        a = bilinear(stufen[k], u[m], v[m], wiederholen_v)
+        b = bilinear(stufen[min(k + 1, len(stufen) - 1)], u[m], v[m], wiederholen_v)
+        aus[m] = a * (1 - t[m]) + b * t[m]
+    return aus
+
+
+def licht_und_nebel(rgb: np.ndarray, z: np.ndarray, daten: dict, satz: str) -> np.ndarray:
+    """Abdunklung stetig nach echter Tiefe je Pixel, Fackellicht nah, Nebel/Dunkel in der Ferne."""
+    d = daten["abdunklung"]
+    at = daten["atmosphaere"][satz]
+    hell = np.minimum(1.0, (d["a"] / (z + d["b"])) ** d["exponent"])[:, None]
+    warm = np.clip(1.6 - z * 0.4, 0, 1)[:, None]
+    licht = np.array(at["licht"], np.float32)[None, :] * warm + (1 - warm)
+    f = glatt((z - at["nebelAb"]) / (at["nebelBis"] - at["nebelAb"]))[:, None]
+    nebel = np.array(at["nebel"], np.float32)[None, :] / 255
+    return rgb * hell * licht * (1 - f) + nebel * f
+
+
+def rendere_slot(slot: dict, stufen: list[np.ndarray], daten: dict, satz: str) -> Image.Image:
     k = daten["kamera"]
     f, z0, cx, cy, hh = k["brennweite"], k["z0"], k["mitteX"], k["mitteY"], k["halbeHoehe"]
     r = slot["rahmen"]
@@ -423,47 +579,40 @@ def rendere_slot(slot: dict, tex: np.ndarray, daten: dict, satz: str, himmel: bo
     with np.errstate(divide="ignore", invalid="ignore"):
         if art == "front":
             z = np.full_like(px, zf)
-            x = px * z / f
-            y = -py * z / f
-            u = x - (sp - 0.5)
-            v = (hh - y) / (2 * hh)
+            u = px * z / f - (sp - 0.5)
+            v = (hh + py * z / f) / (2 * hh)
             innen = (u >= 0) & (u <= 1) & (v >= 0) & (v <= 1)
         elif art in ("links", "rechts"):
             xw = sp - 0.5 if art == "links" else sp + 0.5
             z = f * xw / px
-            y = -py * z / f
+            # Textur in Weltkoordinaten: links läuft u mit der Tiefe, rechts gegen sie → Ecken passen
             u = (z - zb) if art == "links" else (zf - z)
-            v = (hh - y) / (2 * hh)
+            v = (hh + py * z / f) / (2 * hh)
             innen = (z > 0) & (z >= zb) & (z <= zf) & (v >= 0) & (v <= 1)
         else:
-            boden = art == "boden"
-            tiefe = py if boden else -py
+            tiefe = py if art == "boden" else -py
             z = f * hh / tiefe
-            x = px * z / f
-            u = np.mod(x + 0.5, 1.0)
-            v = 1 - np.mod(z, 1.0)
+            # eine Kachel = eine Zelle, durchgehende Ebene
+            u = px * z / f + 0.5
+            v = -z
             innen = tiefe > 0
-            if himmel and not boden:
-                # Himmel ohne Perspektive, zum Horizont hin dunkler
-                u = (r["x"] + (xs + 0.5) / s) / daten["breite"] * 1.6 % 1.0
-                v = (r["y"] + (ys + 0.5) / s) / cy * 0.98
-                z = np.full_like(px, 1.0)
-        u = np.nan_to_num(u)
-        v = np.nan_to_num(v)
+        u = np.nan_to_num(u, posinf=0, neginf=0)
+        v = np.nan_to_num(v, posinf=0, neginf=0)
         z = np.nan_to_num(z, nan=1e6, posinf=1e6, neginf=1e6)
-    n = tex.shape[0]
-    iu = np.clip((u * n).astype(np.int64), 0, n - 1)
-    iv = np.clip((v * n).astype(np.int64), 0, n - 1)
-    farbe_ = tex[iv, iu]
-    rgb, alpha = farbe_[..., :3], farbe_[..., 3] * innen
-    if not (himmel and art == "decke"):
-        hell = helligkeit(z, daten["abdunklung"])
-        # Fackellicht: nah wärmer, fern neutral
-        warm = np.clip(1.6 - z * 0.4, 0, 1)[..., None]
-        licht = LICHT[satz][None, None, :] * warm + (1 - warm)
-        rgb = rgb * hell[..., None] * licht
-    # Box-Verkleinerung mit Alpha-Gewichtung
-    h, w = r["h"], r["w"]
+        n = stufen[0].shape[0]
+        uy, ux = np.gradient(u)
+        vy, vx = np.gradient(v)
+        fuss = n * np.maximum(np.hypot(ux, uy), np.hypot(vx, vy))
+        fuss = np.nan_to_num(fuss, nan=1e6, posinf=1e6)
+    flach = art in ("boden", "decke")
+    farbe_ = abtasten(stufen, u.ravel(), v.ravel(), fuss.ravel(), wiederholen_v=flach)
+    rgb = licht_und_nebel(farbe_[:, :3], z.ravel(), daten, satz).reshape(u.shape + (3,))
+    alpha = farbe_[:, 3].reshape(u.shape) * innen
+    return verkleinern(rgb, alpha, r["w"], r["h"], s)
+
+
+def verkleinern(rgb: np.ndarray, alpha: np.ndarray, w: int, h: int, s: int) -> Image.Image:
+    """Box-Verkleinerung der Überabtastung mit Alpha-Gewichtung."""
     gew = alpha.reshape(h, s, w, s)
     a = gew.mean(axis=(1, 3))
     rgb_s = (rgb * alpha[..., None]).reshape(h, s, w, s, 3).sum(axis=(1, 3))
@@ -475,7 +624,8 @@ def rendere_slot(slot: dict, tex: np.ndarray, daten: dict, satz: str, himmel: bo
 
 def rendere_satz(satz: str, daten: dict) -> None:
     print(f"Satz {satz}")
-    tex = lade_texturen(satz)
+    tex = lade_texturen(satz, daten)
+    himmel = himmel_bild(satz, daten) if satz == "stadt" and (QUELLE / satz / "decke.png").exists() else None
     ordner = ZIEL / satz
     ordner.mkdir(parents=True, exist_ok=True)
     for alt in ordner.glob("*.webp"):
@@ -486,7 +636,12 @@ def rendere_satz(satz: str, daten: dict) -> None:
         if slot is None:
             continue
         for name in daten["texturen"][slot["art"]]:
-            bild = rendere_slot(slot, tex[name], daten, satz, himmel=(satz == "stadt"))
+            if name == "decke" and himmel is not None:
+                r = slot["rahmen"]
+                teil = himmel[r["y"]:r["y"] + r["h"], r["x"]:r["x"] + r["w"]]
+                bild = Image.fromarray((teil * 255 + 0.5).astype(np.uint8))
+            else:
+                bild = rendere_slot(slot, tex[name], daten, satz)
             pfad = ordner / f"{datei_name(sid, name)}.webp"
             bild.save(pfad, "WEBP", **WEBP)
             summe += pfad.stat().st_size

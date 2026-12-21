@@ -244,6 +244,7 @@
 .erk-dialog-text p:last-child { margin-bottom: 0; }
 .erk-satz { border-radius: 6px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .erk-satz.laeuft { background: var(--markierung); color: var(--tinte); box-shadow: 0 0 0 3px var(--markierung); }
+.erk-satz.teil { background: rgba(255, 224, 138, 0.18); }
 .erk-ergebnis { color: var(--markierung); font-weight: 700; }
 .erk-schloss .knopfreihe { justify-content: center; }
 

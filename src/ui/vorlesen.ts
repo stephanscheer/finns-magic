@@ -1,7 +1,7 @@
 /**
  * Vorlesen langer Texte (V35, V36) über Web Speech `speechSynthesis`.
- * Satz-Zerlegung & Wörter-Regel sind pur (testbar); `Vorleser` spricht je Satz eine eigene Äußerung,
- * damit die Satz-Markierung ohne `boundary`-Events stimmt und Chrome nicht nach ~15 s verstummt.
+ * Satz-Zerlegung, Wörter-Regel & Aufteilung in Äußerungen sind pur (testbar); `Vorleser` spricht EINE Äußerung
+ * je Folie/Textfenster (je Satz klickte die Sprachausgabe hörbar, B4) und markiert Sätze über `boundary`-Events.
  */
 
 /** Grenze „lang“: zusammenhängender Text ab so vielen Wörtern ist vorlesbar (V35). */
@@ -85,11 +85,11 @@ function synth(): SpeechSynthesis | null {
   return typeof window !== "undefined" && "speechSynthesis" in window ? window.speechSynthesis : null;
 }
 
-/** Beste deutsche Stimme aus einer Liste: de-DE vor anderen de-*, Gerät (offline) vor Netz. */
+/** Beste deutsche Stimme aus einer Liste: Gerät (`localService`, offline) vor Netz, dann de-DE vor anderen de-*. */
 export function waehleDeutscheStimme(stimmen: readonly SpeechSynthesisVoice[]): SpeechSynthesisVoice | null {
   const de = stimmen.filter((v) => v.lang.toLowerCase().replace("_", "-").startsWith("de"));
   const punkte = (v: SpeechSynthesisVoice) =>
-    (v.lang.toLowerCase().replace("_", "-") === "de-de" ? 2 : 0) + (v.localService ? 1 : 0);
+    (v.localService ? 2 : 0) + (v.lang.toLowerCase().replace("_", "-") === "de-de" ? 1 : 0);
   return de.sort((a, b) => punkte(b) - punkte(a))[0] ?? null;
 }
 
@@ -124,10 +124,73 @@ export function deutscheStimme(): Promise<SpeechSynthesisVoice | null> {
   return promise;
 }
 
+/** Ein Stück, das als EINE Äußerung gesprochen wird: Sätze `von` … `bis - 1`, `anfaenge` = Zeichen-Offsets im `text`. */
+export type Teil = { von: number; bis: number; text: string; anfaenge: number[] };
+
+/** Höchstlänge eines Teils bei Netz-Stimmen (Chrome bricht lange Netz-Äußerungen nach ~15 s ab). */
+export const NETZ_TEIL_ZEICHEN = 200;
+
+function teilAus(saetze: readonly string[], von: number, bis: number): Teil {
+  const anfaenge: number[] = [];
+  let text = "";
+  for (let i = von; i < bis; i++) {
+    if (text) text += " ";
+    anfaenge.push(text.length);
+    text += saetze[i];
+  }
+  return { von, bis, text, anfaenge };
+}
+
 /**
- * Liest Sätze nacheinander, je Satz eine `SpeechSynthesisUtterance` (de-DE).
- * `stopp()` bricht sofort ab (`speechSynthesis.cancel()`, V36); verspätete `end`-Ereignisse
- * der abgebrochenen Äußerung werden über die Durchlauf-Nummer verworfen.
+ * Sätze ab `ab` → Äußerungen: je Folie (gleiche Nummer in `gruppen`, fehlt → alles eine Gruppe) genau eine (V36).
+ * Netz-Stimme (`lokal = false`) & Folie länger als NETZ_TEIL_ZEICHEN → höchstens 2 Teile, geteilt an der Satzgrenze,
+ * die den längeren Teil am kürzesten macht.
+ */
+export function bildeTeile(saetze: readonly string[], ab: number, gruppen: readonly number[] | undefined, lokal: boolean): Teil[] {
+  const teile: Teil[] = [];
+  let von = ab;
+  while (von < saetze.length) {
+    let bis = von + 1;
+    while (bis < saetze.length && (gruppen?.[bis] ?? 0) === (gruppen?.[von] ?? 0)) bis++;
+    const ganz = teilAus(saetze, von, bis);
+    if (lokal || ganz.text.length <= NETZ_TEIL_ZEICHEN || bis - von < 2) teile.push(ganz);
+    else {
+      let best = von + 1;
+      let bestLaenge = Infinity;
+      for (let t = von + 1; t < bis; t++) {
+        const laengste = Math.max(ganz.anfaenge[t - von]! - 1, ganz.text.length - ganz.anfaenge[t - von]!);
+        if (laengste < bestLaenge) {
+          bestLaenge = laengste;
+          best = t;
+        }
+      }
+      teile.push(teilAus(saetze, von, best), teilAus(saetze, best, bis));
+    }
+    von = bis;
+  }
+  return teile;
+}
+
+/** `boundary`-charIndex → Satz-Nummer innerhalb des Teils (letzter Satzanfang ≤ charIndex). */
+export function satzBeiZeichen(anfaenge: readonly number[], charIndex: number): number {
+  let k = 0;
+  while (k + 1 < anfaenge.length && anfaenge[k + 1]! <= charIndex) k++;
+  return k;
+}
+
+/** Optionen für `Vorleser.lies`. */
+export type VorlesenOptionen = {
+  /** Folie je Satz (gleiche Nummer → eine Äußerung); fehlt → alle Sätze eine Äußerung (Textfenster) */
+  gruppen?: readonly number[];
+  /** Start einer Äußerung mit Sätzen `von` … `bis - 1` (Folie blättern, ganze Folie dezent markieren) */
+  beiTeil?: (von: number, bis: number) => void;
+};
+
+/**
+ * Liest Sätze vor: EINE `SpeechSynthesisUtterance` je Folie/Textfenster (V36; je Satz klickt die Sprachausgabe, B4).
+ * Satz-Markierung über `boundary`-Events (`beiSatz`); ohne Events bleibt es bei der Teil-Markierung (`beiTeil`).
+ * `stopp()` bricht sofort ab (`speechSynthesis.cancel()`); verspätete Ereignisse der abgebrochenen Äußerung
+ * werden über die Durchlauf-Nummer verworfen.
  */
 export class Vorleser {
   private durchlauf = 0;
@@ -144,8 +207,17 @@ export class Vorleser {
     return this.laeuftFlag;
   }
 
-  /** Liest `saetze[ab…]` bis zum Ende. `beiSatz(i)` vor jedem Satz, `fertig(abgebrochen)` am Schluss. */
-  lies(saetze: readonly string[], ab: number, beiSatz: (i: number) => void, fertig: (abgebrochen: boolean) => void): void {
+  /**
+   * Liest `saetze[ab…]` bis zum Ende. `beiSatz(i)` sobald ein `boundary`-Event Satz i erreicht,
+   * `fertig(abgebrochen)` am Schluss.
+   */
+  lies(
+    saetze: readonly string[],
+    ab: number,
+    beiSatz: (i: number) => void,
+    fertig: (abgebrochen: boolean) => void,
+    opt: VorlesenOptionen = {},
+  ): void {
     const s = synth();
     if (!s) return;
     this.stopp();
@@ -153,22 +225,32 @@ export class Vorleser {
     this.laeuftFlag = true;
     document.addEventListener("visibilitychange", this.beiVerstecken);
     this.beendet = fertig;
-    const sprich = (i: number) => {
+    const teile = bildeTeile(saetze, ab, opt.gruppen, this.stimme.localService);
+    const sprich = (t: number) => {
       if (nr !== this.durchlauf) return;
-      if (i >= saetze.length) {
+      const teil = teile[t];
+      if (!teil) {
         this.ende(false);
         return;
       }
-      beiSatz(i);
-      const u = new SpeechSynthesisUtterance(saetze[i]);
+      opt.beiTeil?.(teil.von, teil.bis);
+      const u = new SpeechSynthesisUtterance(teil.text);
       u.lang = "de-DE";
       u.voice = this.stimme;
       u.rate = 0.9;
+      let letzter = -1;
+      u.onboundary = (ev) => {
+        if (nr !== this.durchlauf) return;
+        const k = satzBeiZeichen(teil.anfaenge, ev.charIndex);
+        if (k === letzter) return;
+        letzter = k;
+        beiSatz(teil.von + k);
+      };
       const weiter = () => {
-        if (nr === this.durchlauf) sprich(i + 1);
+        if (nr === this.durchlauf) sprich(t + 1);
       };
       u.onend = weiter;
-      // Fehler eines Satzes (z. B. „interrupted“ beim Stopp) → nicht hängen bleiben, aber nach Stopp nichts mehr
+      // Fehler (z. B. „interrupted“ beim Stopp) → nach Stopp nichts mehr; sonst nicht hängen bleiben
       u.onerror = (ev) => {
         if (ev.error === "interrupted" || ev.error === "canceled") return;
         weiter();
@@ -179,7 +261,7 @@ export class Vorleser {
       s.speak(u);
     };
     // Chrome verschluckt `speak` direkt nach `cancel` gelegentlich → einen Takt warten
-    window.setTimeout(() => sprich(ab), 50);
+    window.setTimeout(() => sprich(0), 50);
   }
 
   private ende(abgebrochen: boolean): void {

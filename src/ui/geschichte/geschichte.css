@@ -51,6 +51,8 @@
 .gs-text p:last-child { margin-bottom: 0; }
 .gs-satz { border-radius: 6px; transition: background-color 0.2s; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .gs-satz.laeuft { background: var(--markierung); box-shadow: 0 0 0 3px var(--markierung); }
+/* ohne `boundary`-Events: ganze vorgelesene Folie dezent markiert */
+.gs-satz.teil { background: rgba(255, 224, 138, 0.35); }
 .gs-mehr {
   position: absolute;
   right: 12px;
