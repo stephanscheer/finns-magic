@@ -214,7 +214,7 @@ V30: 3 Spielstand-Plätze unabhängig; Löschen eines Platzes ⊥ berührt ander
 V31: Neues Spiel → ∀ Held Startwerte & Startausrüstung exakt laut `helden.ts`, unabhängig von Seed & Schwierigkeit
 V32: Zufallsbeute: ∀ Beutetabelle-Eintrag ∃ (Grundtyp, Material, Zusatz); Seltenheit ≤ Maximum der Ebene; ∀ Ebene ∀ Held ≥ 1 Ausrüstungs-Eintrag, den er benutzen kann; Wurf nur über Seed-RNG → gespeichert als `Gegenstand`-Instanz
 V33: Fernkampf: „Schießen“ nur auf die vorderste Monster-Reihe (kleinste Entfernung mit lebenden Monstern; Stephan 2026-12-21: hintere Monster sind verdeckt) & nur wenn diese in Entfernung 2–3, Ziel in Entfernung 1 ⊥ (Knopf deaktiviert, wenn kein Monster in 2–3; Monster in 1 nicht anwählbar zum Schießen); gilt auch für Monster-Fernangriffe (Entf. 1 → Nahangriff); Held ohne Fernwaffe | bewusstlos | schlafend ⊥ schießt; ⊥ Munitionsverbrauch; Nahangriff bei Entfernung > 1 ⊥ möglich (Knopf deaktiviert)
-V34: Bildumfang Stufe 1: `docs/bilder.json` ≤ 41 Motive (32 + 5 Objekte: truhe, truhe-offen, brunnen, person, sockel + 4 Ganzkörper-Figuren der Helden), je ≤ 3 Seeds; ⊥ FLUX-Gegenstand-Icons; Spiel ohne `public/img|wand|monster` voll spielbar (Platzhalter)
+V34: Bildumfang Stufe 1: `docs/bilder.json` ≤ 42 Motive (32 + 6 Objekte: truhe, truhe-offen (= offen mit Gold), truhe-leer, brunnen, person, sockel + 4 Ganzkörper-Figuren der Helden), je ≤ 3 Seeds; ⊥ FLUX-Gegenstand-Icons; Spiel ohne `public/img|wand|monster` voll spielbar (Platzhalter)
 V35: Vorlesen-Knopf ⇔ zusammenhängender Text (alle Folien einer `geschichte` | 1 Textfenster) ≥ 40 Wörter & Einstellung `vorlesen` an & ∃ Stimme `de`; Text < 40 Wörter ⊥ vorlesbar (⊥ Knopf, ⊥ Antippen-Vorlesen). Intro ≥ 40 Wörter → immer vorlesbar
 V36: Vorlesen: liest Sätze der aktuellen Folie in Text-Reihenfolge ohne Lücke & ohne Doppel, stoppt am Folienende (⊥ Auto-Blättern); 1 Äußerung je Folie/Textfenster (⊥ je Satz: Sprachausgabe klickt zw. Äußerungen); Markierung = laufender Satz über `boundary`-Events, ohne Events ganze Folie markiert; lokale Stimme (`localService`) bevorzugt; Bildschirm verlassen | Folie von Hand wechseln | „Stopp“ → `speechSynthesis.cancel()`, ⊥ Weiterreden im Hintergrund
 V37: Effekte & Ton nur Darstellung: Kampf-Ergebnis & Zustand identisch m. Effekten voll/reduziert/aus & Ton an/aus (Engine ⊥ kennt Effekte/Ton); Partikel ≤ 300; Dauer ≤ 1,5 s (Endgegner ≤ 3 s); Antippen überspringt; Blut-Partikel ≤ 40 je Effekt & ≤ 0,6 s; ⊥ Körperteile
@@ -237,6 +237,9 @@ V53: Held-Bogen zeigt Ausrüstung als Figur (Stephan 2026-12-21: „Person mit d
 V54: Rast ⊥ Zufallsbegegnung (Engine-Test)
 V55: Zufallsbegegnung nur im Dungeon, Rate aus `SCHWIERIGKEIT.zufall`, ⊥ während Schonzeit (`ruhe` > 0: nach Kampf-Ende/Flucht & Treppe/Teleport auf 25 gesetzt, −1 je Schritt); Feld schon betreten → Rate ×0,5
 V56: Heldennamen änderbar (Stephan 2026-12-21): beim neuen Spiel in der Helden-Vorstellung & später im Held-Bogen; 1–12 Zeichen (Buchstaben inkl. ÄÖÜß, Leerzeichen, Bindestrich), leer → Standardname; gespeichert in `Held.name`; Inhaltstexte nennen Helden nur über Platzhalter `{torvik}` `{lysa}` `{hagen}` `{mira}` (Test: ⊥ Literal-Namen in `src/welt`), ∀ Anzeige & Vorlesen über `app.namen()`/`app.lesetext()`; Kampf-/Spielmeldungen nutzen `Held.name`
+V57: Personen (Stephan 2026-12-21: „nur Interaktion, wenn ich sie anklicke“): Gespräch & Geschichte auf einer Personen-Zelle ⊥ automatisch beim Betreten, nur über Antippen der Person / ✋ „Ansprechen“ (Betreten → Hinweis „<Wer> ist hier. Tippe sie an.“); Inschriften ebenso nur über ✋/Antippen; Person ⊥ in Tiefe 0 gezeichnet (steht in ihrer Zelle, Gruppe auf derselben Zelle → Person nicht im Bild, Ansprechen über ✋), Füße auf Bodenlinie der Zelle, Größe ≈ 0,75 Wandhöhe der Tiefe
+V58: Truhe 3 Zustände (Stephan 2026-12-21): zu → (Öffnen/Knacken/Aufbrechen über Antippen) → offen & voll (Bild `truhe-offen` mit Gold, Dialog schließt, ⊥ Beute automatisch) → Antippen „Nehmen“ → Fund-Dialog → leer (Bild `truhe-leer`, ⊥ weitere Interaktion außer Hinweis „Die Truhe ist leer.“); Zustände über Flags `<flag>-offen` & `<flag>` (geleert), alte Stände: `<flag>` gesetzt ⇒ leer; Truhen-Bild Unterkante auf Boden, ⊥ abgeschnitten, ⊥ Freistell-Reste
+V59: Monster im Bild (Stephan 2026-12-21: „Spinnen fliegen in der Luft“): Unterkante Bildinhalt (Alpha-Begrenzung) auf Bodenlinie ihrer Entfernung (= Zellmitte-Boden wie Objekte V57); nebeneinander stehende Monster innerhalb der Bodenbreite des Gangs dieser Tiefe (⊥ in Seitenwand ragen), zu breit → gleichmäßig verkleinern/leicht überlappen; hintere Reihe zuerst gezeichnet
 
 ## §T Aufgaben
 
@@ -252,10 +255,7 @@ T8|x|Speichern: 3 Plätze, Autosave, Versionsprüfung, RAM-Fallback|V11,V12,V13,
 T9|x|Neues Spiel: Schwierigkeit, 4 feste Helden aus `helden.ts`, Helden-Vorstellung|I.ui,V31
 T10|x|Gegenstände: Grundtypen, Materialien, Zusätze, Voraussetzungen, Ausrüsten (7 Plätze), Inventar, Held-Bogen m. Vergleich, SVG-Icons|V18,V20
 T11|x|Kampf-Engine pur: Initiative, Treffer, Schaden, Annähern, Zustände, Monster-KI (inkl. Monster-Fernangriff), Flucht, Schnellkampf, EP + Tests|V1,V29,V15
-T32|x|Fernkampf: Fernwaffen, Gruppen-Aktion „Schießen“, Trefferwert fern, Geschoss-Animation + Tests|V33,V1
-T33|x|Zufallsbeute: Beutetabellen je Ebene, Wurf (Truhe, Monster), Fund-Fenster, Verteilen an Helden + Tests|V32,V20,V1
 T12|x|Kampf-UI: Monster-Slots je Entfernung, Ziel antippen, Meldungen|V26,I.ui
-T35|x|Kampf-Effekte: Partikel-System (Canvas), Treffer, Krit, Schadenszahlen, Wackeln, Tod-Effekt je `tod`-Art, Endgegner-Finale, Zauber- & Beute-Effekte, Modus reduziert; Gerätecheck Fire 7|V37,V38,C
 T13|x|Zauber: 2 Schulen × ≈ 8 Zauber, ZP/Edelsteine, Lernen (Gilde, Rolle), Einsatz Kampf/Erkundung (Licht, Öffnen, Ortung …)|V18
 T14|x|Stadt-Gebäude: Schmiede, Magiergilde, Tempel, Trainingshalle, Gasthaus|V19,V20,V15
 T15|x|Ereignisse: Truhen, Schlösser, Fallen, Hebel, Geheimtüren, Treppen, Teleporter, Brunnen, Inschriften, Dunkelzonen, Gespräche, Rast|V4,V5
@@ -267,34 +267,41 @@ T20|x|Inhalt Stadt Eschenfurt: Karte, Gebäude, NPCs, Gerüchte|V3,V4,V22
 T21|x|Inhalt E1 Alte Keller: Karte, Begegnungen, Schätze, Rätsel|V3-V6,V16,V22
 T22|x|Inhalt E2 Zwergenmine|V3-V6,V16,V22
 T23|x|Inhalt E3 Kristallhalle + Endgegner Morvan + Ende|V3-V6,V16,V22
-T39|x|Fernkampf nur Entfernung 2–3 (Helden & Monster), Schießen-Knopf/Zielwahl, Schnellkampf, Balance neu|V33,V16,V40
-T45|x|Schmiede mit zufälligem, begrenztem Sortiment: Würfeln, Kauf entfernt, Verkauf fügt hinzu, Nachschub nach 3 Kämpfen, UI, Tests|V49,V20,V32
-T46|x|Tote nicht heilbar (Zauber, Trank, Rast, Tempel-Heilen, Schnellkampf), K.O./💀/💤-Symbole|V50
-T47|x|Verbesserungs-Badge (+n/−n/=) an Helden-Marken bei Gegenständen|V51
-T50|x|Schießen nur auf vorderste Monster-Reihe, Ziel-Auswahl entsprechend, Balance|V33,V16
-T51|x|Rast ohne Zufallsbegegnung|V54
-T54|x|Eigene Heldennamen: Eingabe in Helden-Vorstellung & Held-Bogen, Platzhalter in Inhaltstexten, Ersetzung in Anzeige & Vorlesen, Tests|V56
-T53|x|Seltenere Zufallsbegegnungen: Raten 1/2/3 %, Schonzeit 25 Schritte, halbe Rate auf betretenen Feldern, Tests|V55
-T52|.|4 Ganzkörper-Figuren (FLUX, Steckbrief, freigestellt) für Held-Bogen|V53,V34,V24
-T49|x|Held-Bogen m. Figur & Slots an Körperstellen, Aufleuchten passender Plätze|V53,V51,V26
-T48|x|FLUX-Bilder für Objekte (truhe, truhe-offen, brunnen, person, sockel) → `public/objekte/<id>.webp` m. Alpha, Pausen & niedrige Priorität|V34,V46,V23,V24
-T44|x|Truhe & Brunnen erst auf ✋/Antippen: Engine (Betreten löst nicht aus), Untersuchen & Objekt-Antippen (Treffer-Rechteck aus Renderer), Hinweis, Tests|V48,V46
-T43|x|Wiederholte Meldungen: Gespräch/Text/Inschrift nur beim 1. Betreten automatisch, sonst über ✋; Test|V47
-T42|x|Objekte & Wand-Deko im Sichtfenster: `Sichtfeld` um `objekt`/`deko` erweitern (Erkundung), Renderer zeichnet Sprites je Tiefe/Spalte m. Nebel (Ansicht), Platzhalter-Formen, Tests|V46,V8
-T41|x|Vorlesen stoppt nach jeder Folie; Silbenfarben (hyphen/de, `src/ui/silben.ts`, Eltern-Schalter) in allen Lesetexten; Vorlesen-aus wirkt überall|V36,V44,V45
-T40|x|Kampf-Bewegung Vorgehen/Zurückweichen: Engine, Knöpfe ↑/↓ im Kampf (+ Tasten W/S), Pos-Schnappschuss, Schnellkampf unverändert, Tests, Balance|V43,V11,V16
-T37|x|Gemeinsamer Rucksack: Typen, Engine (Aufnehmen, Anlegen/Ablegen, Benutzen, Verkaufen, Kaufen), Held-Bogen, Fund, Läden, Kampf „Benutzen“, Balance, Lade-Übernahme alter Stände|V18,V20,V41,I.store
-T38|x|Minikarte in Erkundung (quer rechts oben, hoch/niedrig Einblendung), antippen → Automap|V42,V26
-T36|x|Ton: Web-Audio-Synthese ∀ Geräusche aus §C, Lautstärke, an/aus, Autoplay-Freigabe, suspend bei `visibilitychange`|V39,V38,I.api
 T24|x|Bilder als Stapel (≤ 32 Motive × 2 Seeds ≈ 1 h, Hintergrund): Texturen 3 Sätze, Monster 7, Porträts 4, Gebäude 3, Titel, Intro 4, Ende; 1 Kontaktbogen je Kategorie, Agent wählt vor|V23,V24,V34
 T25|x|Geschichte-Bildschirm (Folien) + langes Intro (≈ 250–350 Wörter) + Zwischentexte zw. Ebenen + Ende/Urkunde|V22,V26,I.ui
-T34|x|Vorlesen langer Texte: Satz-Zerlegung, Warteschlange je Satz, Satz-Markierung, Mitblättern, Stopp, Stimmen-Erkennung, ≥ 40-Wörter-Regel + Tests (Satz-Zerlegung, Regel)|V35,V36,I.api
 T26|x|Eltern-Menü: Schwierigkeit, Statistik, Notfall-Heimkehr, Löschen, Schriftgröße, Vorlesen, Effekte voll/reduziert, Ton an/aus + Lautstärke|V17,V27,I.ui
 T27|x|Text-Lint + Blockliste als Tests|V21,V22
 T28|x|`eltern.html`|I.page
 T29|~|Geräte-Audit (Viewports aus V26) + Gerätecheck Tablets zuerst, dann Handys|V26,V28
 T30|~|Pages-Workflow (Tests → Build → Deploy), Offline-Test installierte App|V14,V28
 T31|.|Spieltest m. Finn: Schwierigkeit, Texte, Bedienung → §B|V16,V22
+T32|x|Fernkampf: Fernwaffen, Gruppen-Aktion „Schießen“, Trefferwert fern, Geschoss-Animation + Tests|V33,V1
+T33|x|Zufallsbeute: Beutetabellen je Ebene, Wurf (Truhe, Monster), Fund-Fenster, Verteilen an Helden + Tests|V32,V20,V1
+T34|x|Vorlesen langer Texte: Satz-Zerlegung, Warteschlange je Satz, Satz-Markierung, Mitblättern, Stopp, Stimmen-Erkennung, ≥ 40-Wörter-Regel + Tests (Satz-Zerlegung, Regel)|V35,V36,I.api
+T35|x|Kampf-Effekte: Partikel-System (Canvas), Treffer, Krit, Schadenszahlen, Wackeln, Tod-Effekt je `tod`-Art, Endgegner-Finale, Zauber- & Beute-Effekte, Modus reduziert; Gerätecheck Fire 7|V37,V38,C
+T36|x|Ton: Web-Audio-Synthese ∀ Geräusche aus §C, Lautstärke, an/aus, Autoplay-Freigabe, suspend bei `visibilitychange`|V39,V38,I.api
+T37|x|Gemeinsamer Rucksack: Typen, Engine (Aufnehmen, Anlegen/Ablegen, Benutzen, Verkaufen, Kaufen), Held-Bogen, Fund, Läden, Kampf „Benutzen“, Balance, Lade-Übernahme alter Stände|V18,V20,V41,I.store
+T38|x|Minikarte in Erkundung (quer rechts oben, hoch/niedrig Einblendung), antippen → Automap|V42,V26
+T39|x|Fernkampf nur Entfernung 2–3 (Helden & Monster), Schießen-Knopf/Zielwahl, Schnellkampf, Balance neu|V33,V16,V40
+T40|x|Kampf-Bewegung Vorgehen/Zurückweichen: Engine, Knöpfe ↑/↓ im Kampf (+ Tasten W/S), Pos-Schnappschuss, Schnellkampf unverändert, Tests, Balance|V43,V11,V16
+T41|x|Vorlesen stoppt nach jeder Folie; Silbenfarben (hyphen/de, `src/ui/silben.ts`, Eltern-Schalter) in allen Lesetexten; Vorlesen-aus wirkt überall|V36,V44,V45
+T42|x|Objekte & Wand-Deko im Sichtfenster: `Sichtfeld` um `objekt`/`deko` erweitern (Erkundung), Renderer zeichnet Sprites je Tiefe/Spalte m. Nebel (Ansicht), Platzhalter-Formen, Tests|V46,V8
+T43|x|Wiederholte Meldungen: Gespräch/Text/Inschrift nur beim 1. Betreten automatisch, sonst über ✋; Test|V47
+T44|x|Truhe & Brunnen erst auf ✋/Antippen: Engine (Betreten löst nicht aus), Untersuchen & Objekt-Antippen (Treffer-Rechteck aus Renderer), Hinweis, Tests|V48,V46
+T45|x|Schmiede mit zufälligem, begrenztem Sortiment: Würfeln, Kauf entfernt, Verkauf fügt hinzu, Nachschub nach 3 Kämpfen, UI, Tests|V49,V20,V32
+T46|x|Tote nicht heilbar (Zauber, Trank, Rast, Tempel-Heilen, Schnellkampf), K.O./💀/💤-Symbole|V50
+T47|x|Verbesserungs-Badge (+n/−n/=) an Helden-Marken bei Gegenständen|V51
+T48|x|FLUX-Bilder für Objekte (truhe, truhe-offen, brunnen, person, sockel) → `public/objekte/<id>.webp` m. Alpha, Pausen & niedrige Priorität|V34,V46,V23,V24
+T49|x|Held-Bogen m. Figur & Slots an Körperstellen, Aufleuchten passender Plätze|V53,V51,V26
+T50|x|Schießen nur auf vorderste Monster-Reihe, Ziel-Auswahl entsprechend, Balance|V33,V16
+T51|x|Rast ohne Zufallsbegegnung|V54
+T52|.|4 Ganzkörper-Figuren (FLUX, Steckbrief, freigestellt) für Held-Bogen|V53,V34,V24
+T53|x|Seltenere Zufallsbegegnungen: Raten 1/2/3 %, Schonzeit 25 Schritte, halbe Rate auf betretenen Feldern, Tests|V55
+T54|x|Eigene Heldennamen: Eingabe in Helden-Vorstellung & Held-Bogen, Platzhalter in Inhaltstexten, Ersetzung in Anzeige & Vorlesen, Tests|V56
+T55|x|Personen nur auf Antippen, Personen-Darstellung (keine Tiefe 0, Füße auf Boden, Maßstab), neues Personen-Bild (erwachsene Stadtwache, saubere Freistellung)|V57,V46,V23
+T56|x|2 zusätzliche Rätsel m. Gold-Belohnung (Nebenwege), je 3 Varianten|V6,V22
+T57|x|Truhe 3 Zustände (zu/offen-voll/leer), neues Bild truhe-leer, Freistellung Objekte prüfen, Truhe in Tiefe 0/1 richtig auf Boden|V58,V34,V46
+T58|.|Monster auf Boden & innerhalb Gangbreite, Größe passend zur Tiefe, Tests + Screenshots Gang/Raum mit 1–3 Monstern je Reihe|V59,V52
 
 ## §B Bugs
 

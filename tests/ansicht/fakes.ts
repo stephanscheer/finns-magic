@@ -13,6 +13,8 @@ export function fakeCanvas(): { canvas: HTMLCanvasElement; aufrufe: Aufruf[] } {
         aufrufe.push({ name: p, args });
         if (p.startsWith("create")) return gradient;
         if (p === "measureText") return { width: 10 };
+        // voll deckendes Bild (Alpha 255) für die Bildinhalt-Ermittlung
+        if (p === "getImageData") return { data: new Uint8ClampedArray(Number(args[2]) * Number(args[3]) * 4).fill(255) };
         return undefined;
       };
     },

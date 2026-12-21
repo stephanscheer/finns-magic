@@ -75,6 +75,8 @@ export const E1: KarteDef = {
         flag: "e1-kampf-weinkeller",
       },
     ],
+    // Sprechender Stein im Weinkeller: Rätsel mit Gold
+    "3,7": [{ art: "raetsel", raetsel: "keller-stein", flag: "e1-raetsel-stein", belohnung: [{ gold: [40, 60] }] }],
     u: [
       {
         art: "truhe",

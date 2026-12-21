@@ -158,7 +158,8 @@ const truhe: StehendeForm = {
   },
 };
 
-const truheOffen: StehendeForm = {
+/** aufgeklappte Truhe: voll (Goldschimmer) oder leer (nur dunkler Innenraum) */
+const offeneTruhe = (voll: boolean): StehendeForm => ({
   flach: false,
   breite: 500,
   hoehe: 500,
@@ -175,19 +176,21 @@ const truheOffen: StehendeForm = {
       ctx.fillStyle = "#3a3834";
       ctx.fill();
     }
-    // Innenraum mit Goldschimmer
+    // Innenraum: voll mit Goldschimmer, leer nur dunkles Holz
     ctx.fillStyle = "#120a04";
     ctx.fillRect(30, 270, 440, 30);
-    leuchten(ctx, 250, 280, 210, "rgba(255,200,90,0.7)");
-    for (const [x, y] of [[180, 284], [230, 280], [280, 286], [320, 281], [210, 290]] as const) {
-      ctx.beginPath();
-      ctx.ellipse(x, y, 16, 6, 0, 0, Math.PI * 2);
-      ctx.fillStyle = "#e8b94f";
-      ctx.fill();
+    if (voll) {
+      leuchten(ctx, 250, 280, 210, "rgba(255,200,90,0.7)");
+      for (const [x, y] of [[180, 284], [230, 280], [280, 286], [320, 281], [210, 290]] as const) {
+        ctx.beginPath();
+        ctx.ellipse(x, y, 16, 6, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "#e8b94f";
+        ctx.fill();
+      }
     }
     truhenKoerper(ctx, 290, false);
   },
-};
+});
 
 const treppeAuf: StehendeForm = {
   flach: false,
@@ -488,7 +491,8 @@ const teleport: FlacheForm = {
 
 export const OBJEKT_FORMEN: Record<SichtObjekt, ObjektForm> = {
   truhe,
-  "truhe-offen": truheOffen,
+  "truhe-offen": offeneTruhe(true),
+  "truhe-leer": offeneTruhe(false),
   "treppe-ab": treppeAb,
   "treppe-auf": treppeAuf,
   brunnen,

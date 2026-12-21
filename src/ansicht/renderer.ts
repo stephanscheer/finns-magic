@@ -25,7 +25,14 @@ export type SlotsDatei = {
   /** je Satz: Nebelfarbe (Ferne), Nebel-Beginn/-Ende (Tiefe), Lichtfarbe nah */
   atmosphaere: Record<Kachelsatz, { nebel: Rgb; nebelAb: number; nebelBis: number; licht: Rgb }>;
   /** Objekte auf dem Boden (Weltmaß); Tiefe 0 steht knapp vor der Gruppe bei z = tiefe0Z */
-  objekte: { tiefe0Z: number; formen: Record<SichtObjekt, { breite: number; hoehe: number }> };
+  objekte: {
+    tiefe0Z: number;
+    /**
+     * stehend: `hoehe` = Höhe des Bildinhalts (Weltmaß, Wand = 2·halbeHoehe), Breite aus dem Seitenverhältnis;
+     * flach: `breite` × `hoehe` = Fläche auf dem Boden. `tiefe0` = auch in der eigenen Zelle zeichnen.
+     */
+    formen: Record<SichtObjekt, { hoehe: number; breite?: number; tiefe0: boolean }>;
+  };
   monster: { versatz: number; breite: number; hoehe: number };
   texturen: Record<SlotArt, string[]>;
   /** null = Slot liegt ganz außerhalb des Bildes */
@@ -96,21 +103,93 @@ function objektZ(tiefe: number): number {
   return tiefe === 0 ? SLOTS.objekte.tiefe0Z : SLOTS.kamera.z0 + tiefe - 0.5;
 }
 
-/** Ungeschnittenes Bildschirm-Rechteck eines Objekts, genau wie gezeichnet */
+/**
+ * Bildinhalt (Alpha-Begrenzung) geladener Objekt-Bilder in Bild-Pixeln; einmal beim Laden ermittelt.
+ * Modulweit, damit `objektRechteck` dieselbe Größe liefert wie das Zeichnen.
+ */
+const BILD_INHALT = new Map<SichtObjekt, Rechteck>();
+
+/** Seitenverhältnis (Breite/Höhe) eines stehenden Objekts: Bildinhalt, sonst gezeichnete Form */
+function seitenverhaeltnis(objekt: SichtObjekt): number {
+  const inhalt = BILD_INHALT.get(objekt);
+  if (inhalt) return inhalt.w / inhalt.h;
+  const form = OBJEKT_FORMEN[objekt];
+  return form.flach ? 1 : form.breite / form.hoehe;
+}
+
+/** Ungeschnittenes Bildschirm-Rechteck eines Objekts, genau wie gezeichnet (Unterkante = Boden der Zellmitte) */
 function objektBox(tiefe: number, spalte: number, objekt?: SichtObjekt): Rechteck {
   const k = SLOTS.kamera;
   const z = objektZ(tiefe);
-  // ohne Objekt: allgemeines Antipp-Feld um die Zellmitte
-  const mass = objekt ? SLOTS.objekte.formen[objekt] : { breite: 0.7, hoehe: 0.7 };
-  if (objekt && OBJEKT_FORMEN[objekt].flach) {
-    const [x0, unten] = projiziere(spalte - mass.breite / 2, -k.halbeHoehe, z - mass.hoehe / 2);
-    const [x1] = projiziere(spalte + mass.breite / 2, -k.halbeHoehe, z - mass.hoehe / 2);
-    const [, oben] = projiziere(spalte, -k.halbeHoehe, z + mass.hoehe / 2);
-    return { x: x0, y: oben, w: x1 - x0, h: unten - oben };
-  }
-  const px = k.brennweite / z;
   const [x, unten] = projiziere(spalte, -k.halbeHoehe, z);
-  return { x: x - (px * mass.breite) / 2, y: unten - px * mass.hoehe, w: px * mass.breite, h: px * mass.hoehe };
+  // ohne Objekt: allgemeines Antipp-Feld um die Zellmitte
+  if (!objekt) {
+    const feld = (0.7 * k.brennweite) / z;
+    return { x: x - feld / 2, y: unten - feld, w: feld, h: feld };
+  }
+  const mass = SLOTS.objekte.formen[objekt];
+  // hohe Objekte & Personen stehen in ihrer Zelle; ist die Gruppe dort, sind sie nicht im Bild (V57)
+  if (tiefe === 0 && !mass.tiefe0) return { x, y: unten, w: 0, h: 0 };
+  if (OBJEKT_FORMEN[objekt].flach) {
+    const breite = mass.breite ?? mass.hoehe;
+    const [x0, nah] = projiziere(spalte - breite / 2, -k.halbeHoehe, z - mass.hoehe / 2);
+    const [x1] = projiziere(spalte + breite / 2, -k.halbeHoehe, z - mass.hoehe / 2);
+    const [, fern] = projiziere(spalte, -k.halbeHoehe, z + mass.hoehe / 2);
+    return { x: x0, y: fern, w: x1 - x0, h: nah - fern };
+  }
+  const h = (k.brennweite * mass.hoehe) / z;
+  const w = h * seitenverhaeltnis(objekt);
+  return { x: x - w / 2, y: unten - h, w, h };
+}
+
+/**
+ * Bild-Sprites: Leuchtschein, der am Bildrand abgeschnitten ist, links/rechts/oben weich ausblenden
+ * (destination-in, einmal im Cache); unten bleibt hart, dort stehen die Füße.
+ */
+function randWeich(ctx: CanvasRenderingContext2D, c: Leinwand): void {
+  const rand = 0.08;
+  ctx.globalCompositeOperation = "destination-in";
+  const quer = ctx.createLinearGradient(0, 0, c.width, 0);
+  quer.addColorStop(0, "rgba(0,0,0,0)");
+  quer.addColorStop(rand, "#000");
+  quer.addColorStop(1 - rand, "#000");
+  quer.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = quer;
+  ctx.fillRect(0, 0, c.width, c.height);
+  const hoch = ctx.createLinearGradient(0, 0, 0, c.height);
+  hoch.addColorStop(0, "rgba(0,0,0,0)");
+  hoch.addColorStop(rand, "#000");
+  hoch.addColorStop(1, "#000");
+  ctx.fillStyle = hoch;
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.globalCompositeOperation = "source-over";
+}
+
+/** Alpha-Begrenzung eines Bildes (auf kleiner Kopie, einmal beim Laden) → Bildinhalt ohne leeren Rand */
+function bildInhalt(img: HTMLImageElement): Rechteck {
+  const s = Math.min(1, 128 / Math.max(img.width, img.height));
+  const c = leinwand(img.width * s, img.height * s);
+  const ctx = c.getContext("2d", { willReadFrequently: true });
+  if (!ctx) throw new Error("Canvas 2D nicht verfügbar");
+  ctx.drawImage(img, 0, 0, c.width, c.height);
+  const daten = ctx.getImageData(0, 0, c.width, c.height).data;
+  let x0 = c.width;
+  let y0 = c.height;
+  let x1 = -1;
+  let y1 = -1;
+  for (let y = 0; y < c.height; y++) {
+    for (let x = 0; x < c.width; x++) {
+      if ((daten[(y * c.width + x) * 4 + 3] ?? 0) <= 40) continue;
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
+    }
+  }
+  if (x1 < 0) return { x: 0, y: 0, w: img.width, h: img.height };
+  const bx = Math.max(0, Math.floor(x0 / s));
+  const by = Math.max(0, Math.floor(y0 / s));
+  return { x: bx, y: by, w: Math.min(img.width, Math.ceil((x1 + 1) / s)) - bx, h: Math.min(img.height, Math.ceil((y1 + 1) / s)) - by };
 }
 
 /**
@@ -310,14 +389,14 @@ export class Renderer {
     const bild = this.objektBild(teil.objekt);
     const px = SLOTS.kamera.brennweite / z;
     if (form.flach) {
-      // flach auf dem Boden: Quadrat um die Zellmitte, u quer, v von nah nach fern
+      // flach auf dem Boden: Fläche um die Zellmitte, u quer, v von nah nach fern
+      const breite = mass.breite ?? mass.hoehe;
       const boden = (u: number, v: number, y = 0): [number, number] =>
-        projiziere(teil.spalte + (u - 0.5) * mass.breite, y - SLOTS.kamera.halbeHoehe, z + (v - 0.5) * mass.hoehe);
+        projiziere(teil.spalte + (u - 0.5) * breite, y - SLOTS.kamera.halbeHoehe, z + (v - 0.5) * mass.hoehe);
       if (bild) {
-        const [xl, yn] = boden(0, 0);
-        const [xr] = boden(1, 0);
-        const [, yf] = boden(0.5, 1);
-        ctx.drawImage(bild, xl, yf, xr - xl, yn - yf);
+        const b = objektBox(teil.tiefe, teil.spalte, teil.objekt);
+        const inhalt = BILD_INHALT.get(teil.objekt) ?? { x: 0, y: 0, w: bild.width, h: bild.height };
+        ctx.drawImage(bild, inhalt.x, inhalt.y, inhalt.w, inhalt.h, b.x, b.y, b.w, b.h);
         return;
       }
       form.zeichne(ctx, boden, (c) => rgb(inTiefe(c, z, satz)), px);
@@ -336,6 +415,7 @@ export class Renderer {
       void ladeBild(`objekte/${objekt}.webp`).then((img) => {
         this.objektBilder.set(objekt, img);
         if (!img) return;
+        BILD_INHALT.set(objekt, bildInhalt(img));
         for (const key of [...this.sprites.keys()]) if (key.startsWith(`objekt|${objekt}|`)) this.sprites.delete(key);
         this.neuZeichnen();
       });
@@ -348,14 +428,16 @@ export class Renderer {
     const key = `objekt|${objekt}|${satz}|${tiefe}`;
     const vorhanden = this.sprites.get(key);
     if (vorhanden) return vorhanden;
-    const mass = SLOTS.objekte.formen[objekt];
     const h = OBJEKT_HOEHE[tiefe] ?? 150;
-    const c = leinwand((h * mass.breite) / mass.hoehe, h);
+    const c = leinwand(h * seitenverhaeltnis(objekt), h);
     const ctx = c.getContext("2d");
     if (!ctx) throw new Error("Canvas 2D nicht verfügbar");
     const form = OBJEKT_FORMEN[objekt];
-    if (bild) ctx.drawImage(bild, 0, 0, c.width, c.height);
-    else if (!form.flach) {
+    const inhalt = BILD_INHALT.get(objekt);
+    if (bild && inhalt) {
+      ctx.drawImage(bild, inhalt.x, inhalt.y, inhalt.w, inhalt.h, 0, 0, c.width, c.height);
+      randWeich(ctx, c);
+    } else if (!form.flach) {
       ctx.scale(c.width / form.breite, c.height / form.hoehe);
       form.zeichne(ctx);
       ctx.setTransform(1, 0, 0, 1, 0, 0);

@@ -1,9 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Spielstand } from "../../src/typen";
-import { neuesSpiel, setzeFlag } from "../../src/engine/spiel";
+import { aktuelleKarte, neuesSpiel, setzeFlag } from "../../src/engine/spiel";
 import { bewege, schrittZurueck } from "../../src/engine/welt/bewegung";
 import { personDa, raste, tippeObjekt, untersuche } from "../../src/engine/welt/ereignisse";
 import { kantenFlag } from "../../src/engine/welt/karte";
+import { schlossLage, versuche } from "../../src/engine/welt/schloss";
+import { sichtfeld } from "../../src/engine/welt/sicht";
 
 // vi.mock wird vor die Imports gehoben; Fixtures daher im Factory per import() (statisch ginge erst danach)
 vi.mock("../../src/welt/index", async () => {
@@ -211,13 +213,15 @@ describe("Seltenere Zufallsbegegnungen (V55)", () => {
 describe("Lesetexte nur beim ersten Betreten (V47)", () => {
   const texte = (r: { folgen: { art: string }[] }) => r.folgen.filter((f) => f.art === "text");
 
-  it("Gespräch: 1. Mal Text + Effekt, danach still; ✋ zeigt den Text erneut ohne Effekt", () => {
+  it("Gespräch (V57): Betreten nur Hinweis; ✋ zeigt Text + Effekt, später ohne Effekt", () => {
     const s = spiel(1, 0, "W", "testlesen");
     const gold = s.gold;
-    expect(bewege(s, "vor").folgen).toEqual([{ art: "text", text: ["Ole sagt:", "Hier geht es in den Keller."] }]);
+    const r = bewege(s, "vor");
+    expect(r.folgen).toEqual([]);
+    expect(r.meldungen.map((m) => m.text)).toContain("Ole ist hier. Tippe sie an.");
+    expect(s.gold).toBe(gold);
+    expect(untersuche(s).folgen).toEqual([{ art: "text", text: ["Ole sagt:", "Hier geht es in den Keller."] }]);
     expect(s.gold).toBe(gold + 5);
-    bewege(s, "zurueck");
-    expect(texte(bewege(s, "vor"))).toEqual([]);
     expect(untersuche(s).folgen).toEqual([{ art: "text", text: ["Ole sagt:", "Hier geht es in den Keller."] }]);
     expect(s.gold).toBe(gold + 5);
   });
@@ -230,9 +234,11 @@ describe("Lesetexte nur beim ersten Betreten (V47)", () => {
     expect(personDa(s)).toBe(false);
   });
 
-  it("Inschrift & Text: 2. Betreten zeigt nichts, ✋ auf der Zelle zeigt beide", () => {
+  it("Text 1. Mal automatisch, Inschrift nur über ✋ (V57); 2. Betreten still; ✋ zeigt beide", () => {
     const s = spiel(2, 0, "O", "testlesen");
-    expect(texte(bewege(s, "vor"))).toHaveLength(2);
+    const erst = bewege(s, "vor");
+    expect(texte(erst)).toEqual([{ art: "text", text: ["Es riecht nach Staub."] }]);
+    expect(erst.meldungen.map((m) => m.text)).toContain("Hier steht etwas geschrieben. Tippe ✋.");
     bewege(s, "zurueck");
     expect(texte(bewege(s, "vor"))).toEqual([]);
     s.pos.blick = "S";
@@ -289,6 +295,71 @@ describe("Truhe & Brunnen erst auf ✋ / Antippen (V48)", () => {
     // ✋ auf der eigenen Zelle: Brunnen hat Vorrang (V48) → Knopf heißt nicht „Ansprechen“
     expect(personDa(s)).toBe(false);
     expect(untersuche(s).folgen[0]).toMatchObject({ art: "text", text: ["Frisches Wasser.", "Kraft +1 für eine Weile."] });
+  });
+});
+
+describe("Personen & Rätselsteine nur auf Antippen (V57)", () => {
+  it("Hella: Betreten löst weder Auftrag noch Gruß aus; ✋ erst Auftrag, dann Gruß", () => {
+    const s = spiel(0, 0, "O", "testhella");
+    const r = bewege(s, "vor");
+    expect(r.folgen).toEqual([]);
+    expect(r.meldungen.map((m) => m.text)).toContain("Hella ist hier. Tippe sie an.");
+    expect(s.flags).not.toContain("auftrag");
+    expect(untersuche(s).folgen).toEqual([{ art: "geschichte", folien: [{ text: ["Bringt den Kristall zurück."] }] }]);
+    expect(s.flags).toContain("auftrag");
+    expect(untersuche(s).folgen).toEqual([{ art: "text", text: ["Hella sagt:", "Viel Glück!"] }]);
+  });
+
+  it("Person auch vor dem Auftrag im Bild (Geschichte zählt), Antippen davor spricht sie an", () => {
+    const s = spiel(0, 0, "O", "testhella");
+    expect(personDa(s)).toBe(true);
+    expect(tippeObjekt(s, 1, 0, "person").folgen[0]).toMatchObject({ art: "geschichte" });
+  });
+
+  it("Rätselstein: Betreten nur Hinweis, ✋ stellt das Rätsel", () => {
+    const s = spiel(1, 0, "O", "testhella");
+    s.flags.push("auftrag");
+    const r = bewege(s, "vor");
+    expect(r.folgen).toEqual([]);
+    expect(r.meldungen.map((m) => m.text)).toContain("Hier ist ein Rätsel. Tippe es an.");
+    expect(untersuche(s).folgen).toEqual([{ art: "raetsel", zelle: "2,0", index: 0 }]);
+    s.flags.push("stein-geloest");
+    expect(untersuche(s).folgen).toEqual([]);
+  });
+
+  it("Tor-Rätsel: beim Betreten wie bisher und erneut beim Versuch, durchs Tor zu gehen", () => {
+    const s = spiel(0, 0, "O", "testtor");
+    expect(bewege(s, "vor").folgen).toEqual([{ art: "raetsel", zelle: "1,0", index: 0 }]);
+    expect(bewege(s, "vor").folgen).toEqual([{ art: "raetsel", zelle: "1,0", index: 0 }]);
+    expect(wo(s)).toBe("testtor 1 0 O");
+    s.flags.push("tor:testtor:2,0,W");
+    bewege(s, "vor");
+    expect(wo(s)).toBe("testtor 2 0 O");
+  });
+});
+
+describe("Truhe: öffnen, dann Inhalt nehmen (V58)", () => {
+  const truhe = { art: "truhe", zelle: "0,0", index: 0 } as const;
+  it("zu → Öffnen (ohne Beute, Bild offen) → Nehmen (Fund) → leer", () => {
+    const s = spiel(0, 0, "N", "testsicht");
+    expect(schlossLage(s, truhe).optionen.map((o) => o.id)).toEqual(["oeffnen"]);
+    const auf = versuche(s, truhe, { id: "oeffnen", text: "Öffnen" });
+    expect(auf.offen).toBe(true);
+    expect(auf.fund).toBeUndefined();
+    expect(sichtfeld(s, aktuelleKarte(s)).zellen[0]![2]!.objekt).toBe("truhe-offen");
+    expect(untersuche(s).folgen).toEqual([truhe]);
+    expect(schlossLage(s, truhe).optionen.map((o) => o.id)).toEqual(["nehmen"]);
+    const nimm = versuche(s, truhe, { id: "nehmen", text: "Nehmen" });
+    expect(nimm.fund).toBeDefined();
+    expect(sichtfeld(s, aktuelleKarte(s)).zellen[0]![2]!.objekt).toBe("truhe-leer");
+    expect(untersuche(s).meldungen).toEqual([{ text: "Die Truhe ist leer." }]);
+  });
+
+  it("alter Spielstand mit gesetztem Truhen-Flag → leer", () => {
+    const s = spiel(0, 0, "N", "testsicht");
+    s.flags.push("truhe-t");
+    expect(sichtfeld(s, aktuelleKarte(s)).zellen[0]![2]!.objekt).toBe("truhe-leer");
+    expect(untersuche(s).folgen).toEqual([]);
   });
 });
 

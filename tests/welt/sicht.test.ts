@@ -18,11 +18,21 @@ function spiel(karte: string, x: number, y: number, blick: Richtung): Spielstand
 const zelle = (s: Spielstand, t: number, v: number) => sichtfeld(s, aktuelleKarte(s)).zellen[t]![v + 2]!;
 
 describe("Objekte im Sichtfeld (V46)", () => {
-  it("Truhe zu, nach Öffnen-Flag offen", () => {
+  it("Truhe zu → offen (Inhalt drin) → leer (V58)", () => {
     const s = spiel("testsicht", 1, 2, "N");
     expect(zelle(s, 2, -1).objekt).toBe("truhe");
-    setzeFlag(s, "truhe-t");
+    setzeFlag(s, "truhe-t-offen");
     expect(zelle(s, 2, -1).objekt).toBe("truhe-offen");
+    setzeFlag(s, "truhe-t");
+    expect(zelle(s, 2, -1).objekt).toBe("truhe-leer");
+  });
+
+  it("Person nur, solange mit ihr etwas zu reden ist; Rätselstein als Sockel bis gelöst (V57)", () => {
+    const s = spiel("testhella", 0, 0, "O");
+    expect(zelle(s, 1, 0).objekt).toBe("person");
+    expect(zelle(s, 2, 0).objekt).toBe("sockel");
+    setzeFlag(s, "stein-geloest");
+    expect(zelle(s, 2, 0).objekt).toBeUndefined();
   });
 
   it("Treppe ab (tiefere Ebene) und auf (höhere Ebene)", () => {

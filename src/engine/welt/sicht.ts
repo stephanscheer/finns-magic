@@ -1,6 +1,6 @@
 import type { Karte, Richtung, SichtObjekt, SichtWand, SichtZelle, Sichtfeld, Spielstand, WandArt, WandDeko } from "../../typen";
 import { KARTEN } from "../../welt/index";
-import { erfuellt } from "./bedingung";
+import { erfuellt, istTorRaetsel, personBei, truheOffenFlag } from "./bedingung";
 import { ereignisseBei, istBegehbar, kanteAktuell, linksVon, rechtsVon, schritt } from "./karte";
 
 /** Wie die Ansicht eine Kante zeichnet: verschlossene Tür sieht aus wie Tür, ungefundene Geheimtür wie Wand. */
@@ -31,6 +31,7 @@ function zelleRelativ(s: Spielstand, tiefe: number, versatz: number): { x: numbe
 const OBJEKT_RANG: Record<SichtObjekt, number> = {
   truhe: 0,
   "truhe-offen": 0,
+  "truhe-leer": 0,
   person: 1,
   sockel: 2,
   brunnen: 3,
@@ -45,14 +46,18 @@ function objektBei(s: Spielstand, k: Karte, x: number, y: number): SichtObjekt |
   for (const e of ereignisseBei(k, x, y)) {
     if (!erfuellt(s, e.wenn)) continue;
     let o: SichtObjekt | undefined;
-    if (e.art === "truhe") o = s.flags.includes(e.flag) ? "truhe-offen" : "truhe";
-    else if (e.art === "gespraech") o = "person";
+    // V58: zu → offen (Inhalt drin) → leer (genommen; alte Stände mit gesetztem Flag ebenso)
+    if (e.art === "truhe") o = s.flags.includes(e.flag) ? "truhe-leer" : s.flags.includes(truheOffenFlag(e)) ? "truhe-offen" : "truhe";
     else if (e.art === "ende") o = "sockel";
+    // V57: ungelöster Rätselstein (nicht an Tür/Tor) als Sockel sichtbar
+    else if (e.art === "raetsel" && !istTorRaetsel(e) && !s.flags.includes(e.flag)) o = "sockel";
     else if (e.art === "brunnen") o = "brunnen";
     else if (e.art === "treppe") o = (KARTEN[e.ziel.karte]?.ebene ?? k.def.ebene) > k.def.ebene ? "treppe-ab" : "treppe-auf";
     else if (e.art === "teleport") o = "teleport";
     if (o && (!best || OBJEKT_RANG[o] < OBJEKT_RANG[best])) best = o;
   }
+  // V57: Person, solange mit ihr etwas zu reden ist (Gespräch oder ihre Geschichte)
+  if (personBei(s, k, x, y) && (!best || OBJEKT_RANG.person < OBJEKT_RANG[best])) best = "person";
   return best;
 }
 

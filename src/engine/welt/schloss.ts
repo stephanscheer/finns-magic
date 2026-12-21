@@ -6,11 +6,12 @@ import { hatGegenstand, wuerfleBeute } from "../gegenstaende";
 import { kannZaubern, zahleZauber } from "../zauber";
 import { aktuelleKarte, hatFlag, setzeFlag } from "../spiel";
 import { besterHeld, ebeneVon, ereignisId, schadeAlle } from "./ereignisse";
+import { truheOffenFlag } from "./bedingung";
 import { kantenFlag } from "./karte";
 
 /** Truhe oder verschlossene Tür (aus Folge `truhe` / `tuerZu`). */
 export type Verschluss = { art: "truhe" | "tuer"; zelle: string; index: number };
-export type OptionId = "oeffnen" | "schluessel" | "knacken" | "aufbrechen" | "zauber" | "entschaerfen";
+export type OptionId = "oeffnen" | "nehmen" | "schluessel" | "knacken" | "aufbrechen" | "zauber" | "entschaerfen";
 export type SchlossOption = { id: OptionId; text: string; held?: number };
 export type SchlossLage = { text: string[]; optionen: SchlossOption[] };
 export type Versuch = { meldungen: Meldung[]; offen: boolean; fund?: Fund };
@@ -59,6 +60,10 @@ export function schlossLage(s: Spielstand, v: Verschluss): SchlossLage {
   const optionen: SchlossOption[] = [];
   const name = (i: number) => s.gruppe[i]!.name;
 
+  if (e.art === "truhe" && hatFlag(s, truheOffenFlag(e))) {
+    // V58: offen & voll → nur noch herausnehmen
+    return { text: ["Die Truhe ist offen.", "Darin liegt etwas!"], optionen: [{ id: "nehmen", text: "Nehmen" }] };
+  }
   if (e.art === "truhe") {
     text.push("Hier steht eine Truhe.");
     if (zu) text.push("Sie ist verschlossen.");
@@ -104,32 +109,38 @@ function schliesseAuf(s: Spielstand, k: Karte, e: Truhe | Tuer, v: Verschluss, i
   setzeFlag(s, kantenFlag("offen", k.def.id, x, y, e.seite));
 }
 
-function oeffneTruhe(s: Spielstand, k: Karte, e: Truhe, id: string, meldungen: Meldung[]): Versuch {
+/** V58: Deckel auf (Falle schnappt jetzt zu, falls noch scharf) – Inhalt bleibt drin, bis „Nehmen“. */
+function oeffneTruhe(s: Spielstand, e: Truhe, id: string, meldungen: Meldung[]): Versuch {
   if (falleAktiv(s, e, id)) meldungen.push(...falleSpringt(s, e, id));
-  setzeFlag(s, e.flag);
-  s.statistik.funde++;
+  setzeFlag(s, truheOffenFlag(e));
   meldungen.push({ text: "Die Truhe ist offen!", ton: "truhe" });
-  return { meldungen, offen: true, fund: wuerfleBeute(s, e.inhalt, ebeneVon(k)) };
+  return { meldungen, offen: true };
 }
 
 /**
  * Eine Handlung im Truhen-/Tür-Dialog ausführen (V5: Aufbrechen ist bei Schlössern immer möglich, nur der Wurf kann scheitern).
- * `offen`: Tür ist auf bzw. Truhe geöffnet (dann mit `fund`).
+ * `offen`: Tür ist auf, Truhe geöffnet (Dialog schließt) bzw. Inhalt genommen (dann mit `fund`, V58).
  */
 export function versuche(s: Spielstand, v: Verschluss, opt: SchlossOption): Versuch {
   const { k, e, id } = hole(s, v);
   const meldungen: Meldung[] = [];
   const held = opt.held !== undefined ? s.gruppe[opt.held]! : undefined;
+  /** Schloss offen: Tür ist passierbar, Truhe geht gleich auf (V58) */
   const aufgeschlossen = (text: string, ton: Meldung["ton"]): Versuch => {
     schliesseAuf(s, k, e, v, id);
     meldungen.push({ text, ton });
-    return { meldungen, offen: e.art === "tuer" };
+    return e.art === "truhe" ? oeffneTruhe(s, e, id, meldungen) : { meldungen, offen: true };
   };
 
   switch (opt.id) {
     case "oeffnen":
       if (e.art !== "truhe" || istVerschlossen(s, k, e, v, id)) return { meldungen, offen: false };
-      return oeffneTruhe(s, k, e, id, meldungen);
+      return oeffneTruhe(s, e, id, meldungen);
+    case "nehmen":
+      if (e.art !== "truhe" || !hatFlag(s, truheOffenFlag(e)) || hatFlag(s, e.flag)) return { meldungen, offen: false };
+      setzeFlag(s, e.flag);
+      s.statistik.funde++;
+      return { meldungen, offen: true, fund: wuerfleBeute(s, e.inhalt, ebeneVon(k)) };
     case "schluessel":
       return aufgeschlossen("Der Schlüssel passt!", "tuer");
     case "knacken": {
@@ -146,7 +157,7 @@ export function versuche(s: Spielstand, v: Verschluss, opt: SchlossOption): Vers
       schliesseAuf(s, k, e, v, id);
       if (e.art === "truhe") {
         meldungen.push({ text: `Krach! ${held!.name} bricht das Schloss auf.`, ton: "hieb" });
-        return oeffneTruhe(s, k, e, id, meldungen);
+        return oeffneTruhe(s, e, id, meldungen);
       }
       meldungen.push({ text: `Krach! ${held!.name} bricht die Tür auf.`, ton: "tuer" });
       return { meldungen, offen: true };

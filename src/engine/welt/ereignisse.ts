@@ -7,7 +7,7 @@ import { aktuelleKarte, hatFlag, istAusser, karte, setzeFlag } from "../spiel";
 import { ereignisseBei, gegenueber, kante, kanteAktuell, kantenFlag, schritt, zellSchluessel } from "./karte";
 import { markiereBesucht, markiereGesehen } from "./sicht";
 import type { Schrittergebnis } from "./bewegung";
-import { erfuellt } from "./bedingung";
+import { erfuellt, istTorRaetsel, personBei, truheOffenFlag } from "./bedingung";
 
 export const RAST_PROVIANT = 1;
 /** V55: Schonzeit (Schritte ohne Zufallsbegegnung) nach Kampf-Ende/Flucht und Treppe/Teleport */
@@ -141,9 +141,15 @@ export function betrete(s: Spielstand, k: Karte): Schrittergebnis {
   const folgen: Folge[] = [];
   const zelle = zellSchluessel(s.pos.x, s.pos.y);
   const liste = ereignisseBei(k, s.pos.x, s.pos.y);
+  // V57: Person (Gespräch & Geschichte ihrer Zelle) und Inschriften nur über Antippen/✋ – beim Betreten nur ein Hinweis
+  const personenZelle = liste.some((e) => e.art === "gespraech");
+  const person = personBei(s, k, s.pos.x, s.pos.y);
+  if (person) meldungen.push({ text: `${person} ist hier. Tippe sie an.` });
+  if (liste.some((e) => e.art === "inschrift" && erfuellt(s, e.wenn))) meldungen.push({ text: "Hier steht etwas geschrieben. Tippe ✋." });
   for (let i = 0; i < liste.length; i++) {
     const e = liste[i]!;
     if (!erfuellt(s, e.wenn)) continue;
+    if (personenZelle && (e.art === "gespraech" || e.art === "geschichte")) continue;
     const id = ereignisId(k, zelle, i);
     switch (e.art) {
       case "text":
@@ -158,7 +164,8 @@ export function betrete(s: Spielstand, k: Karte): Schrittergebnis {
         break;
       case "truhe":
         // V48: erst auf ✋/Antippen; beim Betreten nur ein Hinweis
-        if (!hatFlag(s, e.flag)) meldungen.push({ text: "Eine Truhe. Tippe ✋." });
+        if (hatFlag(s, e.flag)) break;
+        meldungen.push({ text: hatFlag(s, truheOffenFlag(e)) ? "Die Truhe ist offen. Tippe ✋." : "Eine Truhe. Tippe ✋." });
         break;
       case "treppe":
       case "teleport": {
@@ -178,7 +185,10 @@ export function betrete(s: Spielstand, k: Karte): Schrittergebnis {
         return { meldungen, folgen };
       }
       case "raetsel":
-        if (!hatFlag(s, e.flag)) folgen.push({ art: "raetsel", zelle, index: i });
+        if (hatFlag(s, e.flag)) break;
+        // Tor-Rätsel wie bisher beim Betreten; Rätselstein nur über ✋/Antippen (V57)
+        if (istTorRaetsel(e)) folgen.push({ art: "raetsel", zelle, index: i });
+        else meldungen.push({ text: "Hier ist ein Rätsel. Tippe es an." });
         break;
       case "laden":
         folgen.push({ art: "laden", gebaeude: e.gebaeude });
@@ -198,29 +208,16 @@ export function betrete(s: Spielstand, k: Karte): Schrittergebnis {
         }
         break;
       }
-      case "gespraech": {
-        if (erstmals(s, id)) folgen.push({ art: "text", text: gespraechText(e) });
-        if (e.effekte?.length && !hatFlag(s, `gespraech:${id}`)) {
-          setzeFlag(s, `gespraech:${id}`);
-          const r = wendeEffekteAn(s, k, e.effekte);
-          meldungen.push(...r.meldungen);
-          folgen.push(...r.folgen);
-        }
-        break;
-      }
       case "geschichte":
+        // Geschichte ohne Person (z. B. vor der Treppe) läuft beim Betreten, einmalig über ihr Flag
         if (e.flag && hatFlag(s, e.flag)) break;
         if (e.flag) setzeFlag(s, e.flag);
         folgen.push({ art: "geschichte", folien: e.folien });
         break;
-      case "inschrift":
-        // beim ersten Betreten lesen (z. B. vor einem Rätsel); später erneut per Untersuchen
-        if (erstmals(s, id)) folgen.push({ art: "text", text: e.text });
-        break;
       case "ende":
         folgen.push({ art: "ende" });
         break;
-      // tuer, geheim, hebel wirken über Bewegung bzw. Untersuchen
+      // gespraech (nur auf Personen-Zellen, s. o.), inschrift, tuer, geheim, hebel → über Antippen/✋/Bewegung
       default:
         break;
     }
@@ -285,73 +282,107 @@ function gespraechText(e: Extract<Ereignis, { art: "gespraech" }>): string[] {
   return [`${e.npc} sagt:`, ...e.text];
 }
 
-/**
- * Gesprächspartner auf der Zelle oder direkt davor (offene Kante) – UI zeigt dann „Ansprechen“.
- * Nicht, wenn auf der eigenen Zelle eine Truhe/ein Brunnen wartet (die haben bei ✋ Vorrang, V48).
- */
-export function personDa(s: Spielstand): boolean {
-  const k = aktuelleKarte(s);
+/** Wartet dieses Ereignis auf ✋/Antippen? Ungeöffnete Truhe, benutzbarer Brunnen, ungelöster Rätselstein (V48, V57). */
+function wartetAufAntippen(s: Spielstand, e: Ereignis): boolean {
+  if (!erfuellt(s, e.wenn)) return false;
+  if (e.art === "truhe") return !hatFlag(s, e.flag);
+  if (e.art === "brunnen") return !(e.flag && hatFlag(s, e.flag));
+  if (e.art === "raetsel") return !istTorRaetsel(e) && !hatFlag(s, e.flag);
+  return false;
+}
+
+/** Truhe, Brunnen oder Rätselstein auf der eigenen Zelle → hat bei ✋ Vorrang. Liefert die Folgen/Meldungen dafür. */
+function objektAktion(s: Spielstand, k: Karte): Schrittergebnis {
+  const { x, y } = s.pos;
+  const aus: Schrittergebnis = { meldungen: [], folgen: [] };
+  const zelle = zellSchluessel(x, y);
+  ereignisseBei(k, x, y).forEach((e, index) => {
+    if (!wartetAufAntippen(s, e)) return;
+    if (e.art === "truhe") aus.folgen.push({ art: "truhe", zelle, index });
+    if (e.art === "brunnen") trinke(s, e, ereignisId(k, zelle, index), aus);
+    if (e.art === "raetsel") aus.folgen.push({ art: "raetsel", zelle, index });
+  });
+  return aus;
+}
+
+/** Zelle der Person, die ✋ anspricht: eigene Zelle, sonst direkt davor (offene Kante); null = keine. */
+function personZiel(s: Spielstand, k: Karte): { x: number; y: number } | null {
   const { x, y, blick } = s.pos;
-  const hier = ereignisseBei(k, x, y);
-  const objektHier = hier.some(
-    (e) =>
-      erfuellt(s, e.wenn) &&
-      ((e.art === "truhe" && !hatFlag(s, e.flag)) || (e.art === "brunnen" && !(e.flag && hatFlag(s, e.flag)))),
-  );
-  if (objektHier) return false;
+  if (personBei(s, k, x, y)) return { x, y };
   const n = schritt(x, y, blick);
-  const davor = kanteAktuell(s, k, x, y, blick) === "offen" ? ereignisseBei(k, n.x, n.y) : [];
-  return [...hier, ...davor].some((e) => e.art === "gespraech" && erfuellt(s, e.wenn));
+  return kanteAktuell(s, k, x, y, blick) === "offen" && personBei(s, k, n.x, n.y) ? n : null;
 }
 
 /**
- * V47: Lesetexte erneut zeigen – auf der Zelle (Text, Gespräch, Brunnen, Inschriften), an der Wand davor (Inschrift)
- * und bei einer Person direkt davor. `einmal`-Texte bleiben einmalig; Effekte wirken nicht erneut.
+ * V57: Person ansprechen – Gespräche & Geschichten ihrer Zelle in Reihenfolge (wenn-Bedingungen, z. B. erst Auftrag,
+ * später Gruß); Gesprächs-Effekte nur beim ersten Mal, Geschichten einmalig über ihr Flag.
+ */
+function sprich(s: Spielstand, k: Karte, x: number, y: number): Schrittergebnis {
+  const aus: Schrittergebnis = { meldungen: [], folgen: [] };
+  const zelle = zellSchluessel(x, y);
+  ereignisseBei(k, x, y).forEach((e, i) => {
+    if (!erfuellt(s, e.wenn)) return;
+    const id = ereignisId(k, zelle, i);
+    if (e.art === "gespraech") {
+      setzeFlag(s, `gelesen:${id}`);
+      aus.folgen.push({ art: "text", text: gespraechText(e) });
+      if (e.effekte?.length && !hatFlag(s, `gespraech:${id}`)) {
+        setzeFlag(s, `gespraech:${id}`);
+        const r = wendeEffekteAn(s, k, e.effekte);
+        aus.meldungen.push(...r.meldungen);
+        aus.folgen.push(...r.folgen);
+      }
+    } else if (e.art === "geschichte" && !(e.flag && hatFlag(s, e.flag))) {
+      if (e.flag) setzeFlag(s, e.flag);
+      aus.folgen.push({ art: "geschichte", folien: e.folien });
+    }
+  });
+  return aus;
+}
+
+/** ✋ spricht eine Person an (UI-Knopf „Ansprechen“) – nicht, wenn auf der eigenen Zelle ein Objekt Vorrang hat. */
+export function personDa(s: Spielstand): boolean {
+  const k = aktuelleKarte(s);
+  const vorrang = ereignisseBei(k, s.pos.x, s.pos.y).some((e) => wartetAufAntippen(s, e));
+  return !vorrang && personZiel(s, k) !== null;
+}
+
+/**
+ * V47/V57: Lesetexte erneut zeigen – auf der Zelle (Text, Inschriften, benutzter Brunnen) und an der Wand davor (Inschrift).
+ * `einmal`-Texte bleiben einmalig.
  */
 function lesetexte(s: Spielstand, k: Karte, wand: WandEreignis[]): string[][] {
-  const { x, y, blick } = s.pos;
+  const { x, y } = s.pos;
   const texte: string[][] = [];
   const schon = new Set<string>();
-  const lies = (zelle: string, index: number, e: Ereignis, nurPerson: boolean) => {
+  const lies = (zelle: string, index: number, e: Ereignis) => {
     const id = ereignisId(k, zelle, index);
     if (schon.has(id) || !erfuellt(s, e.wenn)) return;
-    let text: string[] | null = null;
-    if (e.art === "gespraech") text = gespraechText(e);
-    else if (nurPerson) return;
-    else if (e.art === "inschrift" || e.art === "brunnen" || (e.art === "text" && !e.einmal)) text = e.text;
-    if (!text) return;
+    if (e.art !== "inschrift" && e.art !== "brunnen" && !(e.art === "text" && !e.einmal)) return;
     schon.add(id);
     setzeFlag(s, `gelesen:${id}`);
-    texte.push(text);
+    texte.push(e.text);
   };
   const hier = zellSchluessel(x, y);
-  ereignisseBei(k, x, y).forEach((e, i) => lies(hier, i, e, false));
-  for (const w of wand) if (w.e.art === "inschrift") lies(w.zelle, w.index, w.e, false);
-  if (kanteAktuell(s, k, x, y, blick) === "offen") {
-    const n = schritt(x, y, blick);
-    const davor = zellSchluessel(n.x, n.y);
-    ereignisseBei(k, n.x, n.y).forEach((e, i) => lies(davor, i, e, true));
-  }
+  ereignisseBei(k, x, y).forEach((e, i) => lies(hier, i, e));
+  for (const w of wand) if (w.e.art === "inschrift") lies(w.zelle, w.index, w.e);
   return texte;
 }
 
 /**
- * Knopf „Untersuchen ✋“: Truhe/Brunnen auf der Zelle zuerst (V48), sonst Lesetexte erneut (V47)
- * und Wand vor der Gruppe (Hebel, Geheimtür, verschlossene Tür).
+ * Knopf „Untersuchen ✋“: Truhe/Brunnen/Rätselstein auf der Zelle zuerst (V48, V57), dann Person ansprechen (V57),
+ * sonst Lesetexte erneut (V47) und Wand vor der Gruppe (Hebel, Geheimtür, verschlossene Tür).
  */
 export function untersuche(s: Spielstand): Schrittergebnis {
   const k = aktuelleKarte(s);
   const { x, y, blick } = s.pos;
+  const objekt = objektAktion(s, k);
+  if (objekt.meldungen.length || objekt.folgen.length) return objekt;
+  const person = personZiel(s, k);
+  if (person) return sprich(s, k, person.x, person.y);
+
   const meldungen: Meldung[] = [];
   const folgen: Folge[] = [];
-  const zelle = zellSchluessel(x, y);
-  ereignisseBei(k, x, y).forEach((e, index) => {
-    if (!erfuellt(s, e.wenn)) return;
-    if (e.art === "truhe" && !hatFlag(s, e.flag)) folgen.push({ art: "truhe", zelle, index });
-    if (e.art === "brunnen" && !(e.flag && hatFlag(s, e.flag))) trinke(s, e, ereignisId(k, zelle, index), { meldungen, folgen });
-  });
-  if (meldungen.length || folgen.length) return { meldungen, folgen };
-
   const wand = wandEreignisse(s, k, x, y, blick);
   const vorne = kanteAktuell(s, k, x, y, blick);
 
@@ -372,29 +403,25 @@ export function untersuche(s: Spielstand): Schrittergebnis {
     const t = wand.find((w) => w.e.art === "tuer");
     if (t) folgen.push({ art: "tuerZu", zelle: t.zelle, index: t.index });
   }
-  if (!meldungen.length && !folgen.length) meldungen.push({ text: "Ihr sucht. Hier ist nichts zu finden." });
+  if (!meldungen.length && !folgen.length) {
+    const leer = ereignisseBei(k, x, y).some((e) => e.art === "truhe" && hatFlag(s, e.flag) && erfuellt(s, e.wenn));
+    meldungen.push({ text: leer ? "Die Truhe ist leer." : "Ihr sucht. Hier ist nichts zu finden." });
+  }
   return { meldungen, folgen };
 }
 
 /**
- * V48: Objekt im Sichtfenster angetippt (`tiefe`/`spalte` wie `Sichtfeld`, spalte −2..+2).
- * Eigene Zelle → wie ✋; Person direkt vor der Gruppe → Gespräch; alles Weitere → „Geht näher heran.“
+ * V48/V57: Objekt im Sichtfenster angetippt (`tiefe`/`spalte` wie `Sichtfeld`, spalte −2..+2).
+ * Eigene Zelle → wie ✋; Person direkt vor der Gruppe → ansprechen (auch wenn auf der eigenen Zelle etwas steht);
+ * alles Weitere → „Geht näher heran.“
  */
 export function tippeObjekt(s: Spielstand, tiefe: number, spalte: number, objekt: SichtObjekt): Schrittergebnis {
   if (tiefe === 0 && spalte === 0) return untersuche(s);
   const k = aktuelleKarte(s);
   const { x, y, blick } = s.pos;
-  if (tiefe === 1 && spalte === 0 && objekt === "person" && kanteAktuell(s, k, x, y, blick) === "offen") {
-    // Person direkt davor: nur ihr Gespräch (nicht Truhe/Brunnen der eigenen Zelle)
-    const n = schritt(x, y, blick);
-    const zelle = zellSchluessel(n.x, n.y);
-    const folgen: Folge[] = [];
-    ereignisseBei(k, n.x, n.y).forEach((e, i) => {
-      if (e.art !== "gespraech" || !erfuellt(s, e.wenn)) return;
-      setzeFlag(s, `gelesen:${ereignisId(k, zelle, i)}`);
-      folgen.push({ art: "text", text: gespraechText(e) });
-    });
-    if (folgen.length) return { meldungen: [], folgen };
+  const n = schritt(x, y, blick);
+  if (tiefe === 1 && spalte === 0 && objekt === "person" && kanteAktuell(s, k, x, y, blick) === "offen" && personBei(s, k, n.x, n.y)) {
+    return sprich(s, k, n.x, n.y);
   }
   return { meldungen: [{ text: "Geht näher heran." }], folgen: [] };
 }

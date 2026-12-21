@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEKO_FORMEN, OBJEKT_FORMEN } from "../../src/ansicht/objekte";
-import { BREITE, HOEHE, MAX_DRAWIMAGE, objektRechteck, Renderer, type MonsterImBild } from "../../src/ansicht/renderer";
+import { BREITE, HOEHE, MAX_DRAWIMAGE, objektRechteck, Renderer, SLOTS, type MonsterImBild } from "../../src/ansicht/renderer";
 import type { Kachelsatz, SichtObjekt, SichtWand, SichtZelle, Sichtfeld, WandDeko } from "../../src/typen";
 import { FakeBild, fakeCanvas, type Aufruf } from "./fakes";
 
@@ -16,7 +16,7 @@ function gang(): Sichtfeld {
   return s;
 }
 
-const OBJEKTE: SichtObjekt[] = ["truhe", "truhe-offen", "treppe-ab", "treppe-auf", "brunnen", "person", "sockel", "teleport"];
+const OBJEKTE: SichtObjekt[] = ["truhe", "truhe-offen", "truhe-leer", "treppe-ab", "treppe-auf", "brunnen", "person", "sockel", "teleport"];
 const DEKO: WandDeko[] = ["hebel", "hebel-unten", "inschrift"];
 
 const ALLE_MONSTER: MonsterImBild[] = ([1, 2, 3] as const).flatMap((entfernung) =>
@@ -77,7 +77,7 @@ describe("Renderer", () => {
     };
     const leer = zaehle(gang());
     for (const objekt of OBJEKTE) {
-      for (const tiefe of [0, 1, 3]) {
+      for (const tiefe of SLOTS.objekte.formen[objekt].tiefe0 ? [0, 1, 3] : [1, 3]) {
         const s = gang();
         s.zellen[tiefe]![2]!.objekt = objekt;
         expect(zaehle(s), `${objekt} in Tiefe ${tiefe}`).toBeGreaterThan(leer);
@@ -109,19 +109,55 @@ describe("Renderer", () => {
     expect(sprites(dunkel)).toBe(0);
   });
 
-  it("objektRechteck liegt im Bild; die eigene Zelle ist groß, unten in der Mitte (V48)", () => {
+  it("objektRechteck liegt im Bild; kleine Objekte in der eigenen Zelle groß unten in der Mitte (V48)", () => {
+    const inTiefe0 = ["truhe", "truhe-offen", "truhe-leer", "treppe-ab", "teleport", undefined] as const;
     for (const objekt of [...OBJEKTE, undefined]) {
-      for (let t = 0; t <= 3; t++) {
+      for (let t = 1; t <= 3; t++) {
         const r = objektRechteck(t, 0, objekt);
         expect(r.x >= 0 && r.y >= 0 && r.x + r.w <= BREITE && r.y + r.h <= HOEHE, `${objekt} ${t}`).toBe(true);
         expect(r.w * r.h).toBeGreaterThan(0);
       }
+    }
+    for (const objekt of inTiefe0) {
       const nah = objektRechteck(0, 0, objekt);
       const fern = objektRechteck(1, 0, objekt);
       expect(nah.w * nah.h, String(objekt)).toBeGreaterThan(fern.w * fern.h);
-      expect(nah.y + nah.h).toBe(HOEHE);
       expect(Math.abs(nah.x + nah.w / 2 - BREITE / 2)).toBeLessThan(2);
       expect(nah.w).toBeGreaterThan(200);
+    }
+  });
+
+  it("Truhe in der eigenen Zelle ganz im Bild, Unterkante auf dem Boden knapp über dem Rand (V58)", () => {
+    for (const objekt of ["truhe", "truhe-offen", "truhe-leer"] as const) {
+      const r = objektRechteck(0, 0, objekt);
+      const boden = SLOTS.kamera.mitteY + (SLOTS.kamera.brennweite * SLOTS.kamera.halbeHoehe) / SLOTS.objekte.tiefe0Z;
+      expect(r.y + r.h).toBeCloseTo(boden, 3);
+      expect(r.y + r.h).toBeLessThan(HOEHE);
+      expect(r.y).toBeGreaterThan(HOEHE / 2);
+    }
+  });
+
+  it("Person: nie in der eigenen Zelle, sonst Füße auf dem Boden der Zellmitte, ≈ 0,75 Wandhöhe (V57)", () => {
+    vi.stubGlobal("Image", undefined);
+    for (const objekt of ["person", "brunnen", "sockel", "treppe-auf"] as const) {
+      expect(objektRechteck(0, 0, objekt).w * objektRechteck(0, 0, objekt).h, objekt).toBe(0);
+    }
+    const { canvas, aufrufe } = fakeCanvas();
+    const r = new Renderer(canvas);
+    const s = gang();
+    s.zellen[0]![2]!.objekt = "person";
+    r.zeichne(s);
+    expect(gezeichneteBilder(aufrufe).filter((b) => b === "sprite")).toEqual([]);
+    for (const t of [1, 2, 3]) {
+      const p = objektRechteck(t, 0, "person");
+      const vorne = SLOTS.slots[`front-${t}-0`]!.rahmen;
+      // Wand der Tiefe t steht am fernen Zellrand: Boden der Zellmitte liegt tiefer, Wandhöhe dort größer
+      const z = SLOTS.kamera.z0 + t - 0.5;
+      const boden = SLOTS.kamera.mitteY + (SLOTS.kamera.brennweite * SLOTS.kamera.halbeHoehe) / z;
+      const wand = (2 * SLOTS.kamera.brennweite * SLOTS.kamera.halbeHoehe) / z;
+      expect(p.y + p.h).toBeCloseTo(Math.min(HOEHE, boden), 3);
+      expect(p.h / wand).toBeCloseTo(0.75, 2);
+      expect(p.y + p.h).toBeGreaterThan(vorne.y + vorne.h);
     }
   });
 

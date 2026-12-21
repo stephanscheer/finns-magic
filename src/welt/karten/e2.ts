@@ -157,6 +157,8 @@ export const E2: KarteDef = {
         flag: "e2-kampf-lager",
       },
     ],
+    // Rechenstein der Zwerge im Lager: Rätsel mit Gold
+    "12,0": [{ art: "raetsel", raetsel: "mine-stein", flag: "e2-raetsel-stein", belohnung: [{ gold: [80, 120] }] }],
     v: [
       {
         art: "truhe",

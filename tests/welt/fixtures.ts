@@ -114,7 +114,35 @@ export const TEST_PLATZ: KarteDef = {
   },
 };
 
+/** V57: Hella (Auftrag vor Gruß) neben einem Rätselstein */
+export const TEST_HELLA: KarteDef = {
+  id: "testhella",
+  name: "Marktplatz",
+  satz: "stadt",
+  ebene: 0,
+  raster: ["+-+-+-+", "|. h r|", "+-+-+-+"],
+  ereignisse: {
+    h: [
+      { art: "gespraech", npc: "Hella", text: ["Viel Glück!"], wenn: { flag: "auftrag" } },
+      { art: "geschichte", flag: "auftrag", wenn: { nicht: { flag: "auftrag" } }, folien: [{ text: ["Bringt den Kristall zurück."] }] },
+    ],
+    r: [{ art: "raetsel", raetsel: "stein", flag: "stein-geloest" }],
+  },
+};
+
+/** V57: Tor-Rätsel – Rätsel auf a (1,0) öffnet das Tor zwischen a und b */
+export const TEST_TOR: KarteDef = {
+  id: "testtor",
+  name: "Torgang",
+  satz: "stein",
+  ebene: 1,
+  raster: ["+-+-+-+", "|. aTb|", "+-+-+-+"],
+  ereignisse: { a: [{ art: "raetsel", raetsel: "tor", flag: "tor:testtor:2,0,W" }] },
+};
+
 export const KARTEN_TEST: Record<string, KarteDef> = {
+  testhella: TEST_HELLA,
+  testtor: TEST_TOR,
   testplatz: TEST_PLATZ,
   testlesen: TEST_LESEN,
   test: TEST,

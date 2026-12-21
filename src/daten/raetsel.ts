@@ -70,6 +70,70 @@ export const RAETSEL: Record<string, Raetsel> = {
       },
     },
   },
+  // E1, Nebenweg: der sprechende Stein im Weinkeller (Gold)
+  "keller-stein": {
+    id: "keller-stein",
+    varianten: {
+      leicht: {
+        frage: ["Ein alter Stein spricht: „Löst mein Rätsel. Dann gibt es Gold!“", "Wie viele Räder hat ein Fahrrad?"],
+        typ: "auswahl",
+        loesung: "2",
+        optionen: ["1", "2", "4"],
+        hilfen: ["Eins vorne, eins hinten.", "Die Lösung ist 2."],
+      },
+      normal: {
+        frage: [
+          "Ein alter Stein spricht: „Löst mein Rätsel. Dann gibt es Gold!“",
+          "Im Keller liegen 9 Flaschen. Ihr findet noch 8 dazu. Wie viele sind es?",
+        ],
+        typ: "zahl",
+        loesung: "17",
+        hilfen: ["Rechne 9 plus 8.", "Erst 9 plus 1 ist 10, dann noch 7 dazu.", "Die Lösung ist 17."],
+      },
+      schwer: {
+        frage: [
+          "Ein alter Stein spricht: „Löst mein Rätsel. Dann gibt es Gold!“",
+          "Ich bin ein Tier mit langem Hals. Ich fresse Blätter von hohen Bäumen. Wer bin ich?",
+        ],
+        typ: "wort",
+        loesung: "GIRAFFE",
+        optionen: ["L", "O"],
+        hilfen: ["Ich habe braune Flecken.", "Das Wort fängt mit G an.", "Die Lösung ist GIRAFFE."],
+      },
+    },
+  },
+  // E2, Nebenweg: der Rechenstein der Zwerge im Lager (Gold)
+  "mine-stein": {
+    id: "mine-stein",
+    varianten: {
+      leicht: {
+        frage: ["Auf einem Zwergenstein steht: „Wer das weiß, bekommt Gold.“", "Was setzt ein Zwerg in der Mine auf den Kopf?"],
+        typ: "auswahl",
+        loesung: "Helm",
+        optionen: ["Topf", "Helm", "Hut aus Papier"],
+        hilfen: ["Er schützt den Kopf vor Steinen.", "Die Lösung ist Helm."],
+      },
+      normal: {
+        frage: [
+          "Auf einem Zwergenstein steht: „Wer das weiß, bekommt Gold.“",
+          "Ein Zwerg trägt 4 Säcke. In jedem Sack sind 10 Goldstücke. Wie viele sind es?",
+        ],
+        typ: "zahl",
+        loesung: "40",
+        hilfen: ["Rechne 10 plus 10 plus 10 plus 10.", "Die Lösung ist 40."],
+      },
+      schwer: {
+        frage: [
+          "Auf einem Zwergenstein steht: „Wer das weiß, bekommt Gold.“",
+          "Ich bin das Werkzeug der Zwerge. Ich habe einen Stiel und eine Spitze aus Eisen.",
+        ],
+        typ: "wort",
+        loesung: "SPITZHACKE",
+        optionen: ["M", "U"],
+        hilfen: ["Damit schlägt man Steine aus dem Berg.", "Das Wort fängt mit SP an.", "Die Lösung ist SPITZHACKE."],
+      },
+    },
+  },
   // E2, Pflichtweg: das Zwergentor
   "mine-tor": {
     id: "mine-tor",

@@ -278,7 +278,7 @@ export type Karte = {
 /** Was die Ansicht zeichnet. Dynamische Zustände (Tür offen, Tor offen, Geheimtür gefunden) sind schon eingerechnet. */
 export type SichtWand = "offen" | "wand" | "tuer" | "tor";
 /** Gegenstände auf dem Boden einer Zelle, im Sichtfenster gezeichnet (V46). */
-export type SichtObjekt = "truhe" | "truhe-offen" | "treppe-ab" | "treppe-auf" | "brunnen" | "person" | "sockel" | "teleport";
+export type SichtObjekt = "truhe" | "truhe-offen" | "truhe-leer" | "treppe-ab" | "treppe-auf" | "brunnen" | "person" | "sockel" | "teleport";
 /** Schmuck an einer Wand der Zelle (V46). */
 export type WandDeko = "hebel" | "hebel-unten" | "inschrift";
 export type SichtZelle = {

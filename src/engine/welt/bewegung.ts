@@ -1,7 +1,8 @@
 import type { Folge, Meldung, Pos, Richtung, Spielstand } from "../../typen";
 import { aktuelleKarte } from "../spiel";
 import { betrete, tuerEreignis, zufallsBegegnung } from "./ereignisse";
-import { gegenueber, istBegehbar, kanteAktuell, linksVon, rechtsVon, schritt } from "./karte";
+import { erfuellt } from "./bedingung";
+import { ereignisseBei, gegenueber, istBegehbar, kanteAktuell, kantenFlag, linksVon, rechtsVon, schritt, zellSchluessel } from "./karte";
 import { istBesucht, markiereBesucht, markiereGesehen } from "./sicht";
 
 export type Bewegung = "vor" | "zurueck" | "links" | "rechts" | "seitLinks" | "seitRechts";
@@ -28,6 +29,18 @@ function richtung(b: Exclude<Bewegung, "links" | "rechts">, blick: Richtung): Ri
 }
 
 const stoss = (text: string, folgen: Folge[] = []): Schrittergebnis => ({ meldungen: [{ text, ton: "stoss" }], folgen });
+
+/** V57: Rätsel, das dieses Tor öffnet (auf dieser oder der Nachbarzelle) → beim Versuch durchzugehen erneut stellen. */
+function torRaetsel(s: Spielstand, x: number, y: number, r: Richtung): Folge[] {
+  const k = aktuelleKarte(s);
+  const flag = kantenFlag("tor", k.def.id, x, y, r);
+  const n = schritt(x, y, r);
+  for (const [cx, cy] of [[x, y], [n.x, n.y]] as const) {
+    const i = ereignisseBei(k, cx, cy).findIndex((e) => e.art === "raetsel" && e.flag === flag && erfuellt(s, e.wenn));
+    if (i >= 0) return [{ art: "raetsel", zelle: zellSchluessel(cx, cy), index: i }];
+  }
+  return [];
+}
 
 /** Zeit vergeht: Licht & zeitweise Boni zählen herunter, Gift kostet 1 LP je Schritt (nie unter 1 LP). */
 function schrittZeit(s: Spielstand): void {
@@ -58,7 +71,7 @@ export function bewege(s: Spielstand, b: Bewegung): Schrittergebnis {
   }
   // Türen öffnen sich nur, wenn die Gruppe auf sie zugeht
   if (art === "tuer" && b !== "vor") return stoss("Dreht euch zur Tür, um sie zu öffnen.");
-  if (art === "tor") return stoss("Ein Gitter versperrt den Weg.");
+  if (art === "tor") return stoss("Ein Gitter versperrt den Weg.", torRaetsel(s, x, y, r));
   if ((art !== "offen" && art !== "tuer") || !istBegehbar(k, ziel.x, ziel.y)) return stoss("Hier ist eine Wand.");
 
   const meldungen: Meldung[] = [{ text: "", ton: art === "tuer" ? "tuer" : "schritt" }];

@@ -20,16 +20,17 @@
   "kristall": {"nebel": [2, 8, 18], "nebelAb": 2.8, "nebelBis": 6.0, "licht": [0.86, 0.95, 1.08]}
  },
  "objekte": {
-  "tiefe0Z": 0.8,
+  "tiefe0Z": 0.95,
   "formen": {
-   "truhe": {"breite": 0.5, "hoehe": 0.36},
-   "truhe-offen": {"breite": 0.5, "hoehe": 0.5},
-   "treppe-ab": {"breite": 0.74, "hoehe": 0.74},
-   "treppe-auf": {"breite": 0.84, "hoehe": 0.72},
-   "brunnen": {"breite": 0.66, "hoehe": 0.66},
-   "person": {"breite": 0.34, "hoehe": 0.68},
-   "sockel": {"breite": 0.32, "hoehe": 0.6},
-   "teleport": {"breite": 0.7, "hoehe": 0.7}
+   "truhe": {"hoehe": 0.3, "tiefe0": true},
+   "truhe-offen": {"hoehe": 0.38, "tiefe0": true},
+   "truhe-leer": {"hoehe": 0.38, "tiefe0": true},
+   "treppe-ab": {"breite": 0.74, "hoehe": 0.74, "tiefe0": true},
+   "treppe-auf": {"hoehe": 0.72, "tiefe0": false},
+   "brunnen": {"hoehe": 0.6, "tiefe0": false},
+   "person": {"hoehe": 0.6, "tiefe0": false},
+   "sockel": {"hoehe": 0.56, "tiefe0": false},
+   "teleport": {"breite": 0.7, "hoehe": 0.7, "tiefe0": true}
   }
  },
  "monster": {

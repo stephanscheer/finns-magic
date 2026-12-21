@@ -347,11 +347,10 @@ export function zeigeErkundung(app: App): void {
           if (e.art !== "raetsel") throw new Error(`kein Rätsel bei ${f.zelle}#${f.index}`);
           extern((fertig) =>
             zeigeRaetsel(app, e.raetsel, (geloest) => {
+              // ungelöst: Gruppe bleibt stehen – Rätselstein per ✋/Antippen, Tor-Rätsel am Tor erneut (V57)
               if (geloest) {
                 const fund = raetselGeloest(s, f.zelle, f.index);
                 if (fund) warteschlange.unshift({ art: "fund", fund });
-              } else {
-                zurueckSchritt(app);
               }
               app.speichern();
               fertig();
@@ -515,9 +514,14 @@ export function zeigeErkundung(app: App): void {
                 zeigeMeldungen(texte);
                 warteschlange.unshift({ art: "fund", fund: r.fund });
                 weiter();
-              } else {
+              } else if (v.art === "tuer") {
                 // Tür ist offen → gleich hindurchgehen
                 gehe("vor", texte);
+              } else {
+                // V58: Truhe offen – Bild zeigt sie voll, Inhalt erst auf erneutes Antippen „Nehmen“
+                zeigeMeldungen(texte);
+                aktualisiere();
+                weiter();
               }
             });
             reihe.append(k);
