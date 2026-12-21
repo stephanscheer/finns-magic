@@ -246,3 +246,17 @@
 .erk-satz.laeuft { background: var(--markierung); color: var(--tinte); box-shadow: 0 0 0 3px var(--markierung); }
 .erk-ergebnis { color: var(--markierung); font-weight: 700; }
 .erk-schloss .knopfreihe { justify-content: center; }
+
+/* Tablet hoch mit genug Höhe: Minikarte in den Steuerbereich über Kompass & Steuerkreuz statt Einblendung.
+   Reicht die Höhe knapp nicht, schrumpft die Sicht (Zeile minmax(0, auto)) – nie Scrollen. */
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) and (min-height: 1100px) {
+  .erk-steuer {
+    grid-template-areas:
+      "mini mini"
+      "kopf kopf"
+      "kreuz aktionen";
+    row-gap: var(--abstand);
+  }
+  .erk-mini-steuer { display: block; grid-area: mini; justify-self: center; width: 224px; }
+  .erk-mini-sicht { display: none; }
+}
