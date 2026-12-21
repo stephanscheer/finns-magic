@@ -74,6 +74,10 @@ Stufe 1 (dieses Spec): 1 Stadt, 1 Dungeon m. 3 Ebenen, Endgegner, Spielzeit ≈ 
 - Rätsel: Typen Auswahl, Zahl (Ziffernblock), Wort (Buchstaben-Kacheln). Je Rätsel Varianten `leicht|normal|schwer`. ⊥ Tastatur-Eingabe nötig.
 - Speichern: 3 Spielstand-Plätze (z. B. Finn, Papa). Autosave.
 - Welt Stufe 1 (Vorschlag, änderbar): Land Dämmerau, Stadt Eschenfurt. Schattenmagier Morvan hat Sonnenkristall der Stadt geraubt → Stadt in Dämmerung. Dungeon „Die Tiefen unter Eschenfurt“: E1 Alte Keller (Ratten, Schleim, Fledermäuse), E2 Zwergenmine (Kobolde, Spinnen, Fallen, Hebel), E3 Kristallhalle (Golems, Skelettkrieger, Endgegner Morvan). Karten je 16×16.
+- Lesen lernen + Spaß (Stephan 2026-12-21): Finn liest kurze Texte selbst (Meldungen, Knöpfe, Inschriften, Gespräche, Kampf-Meldungen) → ⊥ Vorlesen. Lange Texte (Intro, Geschichte zw. Ebenen, lange Aufträge, Ende) → Knopf „Vorlesen“ liest am Stück alle Absätze/Folien; laufender Satz farbig markiert → Mitlesen. Grenze „lang“: zusammenhängender Text ≥ 40 Wörter. Intro bewusst lang (≈ 250–350 Wörter, 5–7 Folien).
+- Vorlesen: Web Speech `de-DE`, Stimme ! offline auf Gerät (Android: Google-Sprachausgabe Deutsch offline laden; iOS: deutsche Stimme vorhanden; Fire: ? Amazon-Stimme, ungetestet). Je Satz eigene Äußerung → Satz-Markierung zuverlässig auch ohne `boundary`-Events. ∄ deutsche Stimme → Knopf weg, Hinweis im Eltern-Menü.
+- Kampf-Effekte (Stephan 2026-12-21: „geile Effekte“, wenn Monster fällt): Canvas-Partikel über Sichtfenster. Treffer: Blut-Spritzer, Monster blinkt rot, Schadenszahl fliegt hoch, kurzes Wackeln. Kritischer Treffer: Mini-Zeitlupe + größerer Spritzer + Blitz. Monster besiegt → Tod-Effekt je Monster-Art (`blut` Spritzer-Fontäne & Zusammensacken, `knochen` Skelett zerfällt in Knochen-Splitter, `stein` Golem zerbricht in Brocken & Staub, `schleim` platzt in grüne Tropfen, `rauch` löst sich in Rauch & Funken auf, `kristall` zerspringt glitzernd). Endgegner: großer Lichtblitz, Bildschirm-Beben, Sonnenkristall leuchtet auf. Zauber-Effekte: Funken, Feuerball-Explosion, Eis, Heil-Licht. Beute: Münzen & Edelsteine funkeln. Blut ok, ⊥ Körperteile.
+- Effekte flüssig auf Fire 7: Partikel ≤ 300 gleichzeitig, `requestAnimationFrame`, Dauer ≤ 1,5 s (Endgegner ≤ 3 s), Antippen überspringt. Eltern-Menü „Effekte: voll | reduziert“; `prefers-reduced-motion` → reduziert.
 - Nicht-Ziele Stufe 1: Außenwelt, Musik/Sound, Tageszeit/Kalender, Bank, Söldner/Gruppe umbesetzen, Gruppe erstellen/Würfeln, Völker, Fertigkeiten-Kauf (Schwimmen, Bergsteigen…), Gegenstand-Identifizieren, verfluchte Gegenstände, Munition, Mehrspieler, Freitext-Eingabe.
 
 ## §I Schnittstellen
@@ -119,7 +123,11 @@ type Ereignis =
   | { art: "falle"; schaden: number; entdecken: number }
   | { art: "inschrift"; seite: Richtung; text: string[] }
   | { art: "gespraech"; npc: string; text: string[]; wenn?: Bedingung; effekte?: Effekt[] }
+  | { art: "geschichte"; folien: { bild?: string; text: string[] }[]; flag?: string }   // lange Story-Texte, vorlesbar
   | { art: "ende" };
+type MonsterDef = { id: string; name: string; bild: string; farbton?: number; lp: number; ruestung: number;
+  angriff: { schaden: [number, number]; fern?: boolean; zustand?: "gift" | "schlaf" };
+  tempo: number; ep: number; beute: string; tod: "blut" | "knochen" | "stein" | "schleim" | "rauch" | "kristall" };
 type Wert = "kraft" | "klugheit" | "weisheit" | "ausdauer" | "tempo" | "geschick" | "glueck";
 type Klasse = "barbar" | "dieb" | "kleriker" | "zauberer";
 type Platz = "nah" | "fern" | "koerper" | "schild" | "helm" | "ring" | "amulett";
@@ -139,7 +147,7 @@ type Raetsel = { id: string; varianten: Record<"leicht" | "normal" | "schwer",
 ```
 
 store: `localStorage["finns-magic.save.<platz>.v1"]` (platz 1–3) → `{ v: 1, schwierigkeit, gruppe: Held[] /* werte, lp, zp, stufe, ep, zustaende, ausruestung: Partial<Record<Platz, Gegenstand>>, inventar: Gegenstand[], zauber[] */, pos, gold, edelsteine, proviant, flags[], gesehen: Record<karte, bitset>, rng, kampf?: Kampfstart, statistik: { spielzeitSek, kaempfe, siege, schritte, funde }, beendet? }`
-store: `localStorage["finns-magic.settings.v1"]` → `{ schriftGroesse, vorlesen, tastenhilfe }`
+store: `localStorage["finns-magic.settings.v1"]` → `{ schriftGroesse, vorlesen: boolean, effekte: "voll" | "reduziert", tastenhilfe }`
 
 ui: Startbildschirm → 3 Plätze (Gruppenbild, Stufe, Ort, Spielzeit) m. „Weiterspielen“ | „Neues Spiel“; Link „Für Eltern: Anleitung“ → `eltern.html`
 ui: Neues Spiel → Schwierigkeit → Vorstellung der 4 Helden (Porträt, Klasse, 1 Satz) → Intro
@@ -148,13 +156,14 @@ ui: Tastatur → ↑/W vor, ↓/S zurück, ←/→ drehen, A/D seitlich, Leertas
 ui: Held-Bogen → Werte, Zustände, 7 Ausrüstungsplätze, Inventar (antippen → Werte-Vergleich zur aktuellen Ausrüstung, anlegen/benutzen/geben/wegwerfen; nicht erfüllte Voraussetzung rot m. Grund), Zauberbuch
 ui: Beute → Fund-Fenster nach Kampf/Truhe: Gegenstände m. Icon & Werten, je Gegenstand Held wählen (passende Helden hervorgehoben) | liegen lassen
 ui: Automap → Vollbild-Karte je Ebene, Pfeil = Gruppe, Symbole Tür/Treppe/Gebäude; Vorschau klein in Erkundung ? wenn Platz
-ui: Kampf → Monster im Sichtfenster, Meldungsleiste, aktiver Held hervorgehoben, Aktionsknöpfe, „Schießen“ als großer Gruppen-Knopf, Ziel antippen; Pfeil-/Geschoss-Flug kurz animiert; Treffer-Effekt (Blut-Spritzer, Wackeln)
+ui: Kampf → Monster im Sichtfenster, Meldungsleiste, aktiver Held hervorgehoben, Aktionsknöpfe, „Schießen“ als großer Gruppen-Knopf, Ziel antippen; Pfeil-/Geschoss-Flug animiert; Treffer-, Krit-, Tod-, Zauber- & Beute-Effekte laut §C
+ui: Geschichte (Intro, Zwischentexte, lange Aufträge, Ende) → Folien m. Bild (opt.) + Text, „Weiter“/„Zurück“; Knopf „Vorlesen“ nur bei ≥ 40 Wörtern → liest ab aktueller Folie bis Ende, blättert mit, markiert laufenden Satz; „Stopp“; Folie wechseln von Hand → Vorlesen stoppt
 ui: Gebäude → Innenraum-Bild + Menü; Kaufen/Verkaufen m. Held-Auswahl
 ui: Rätsel → Frage + Auswahl-Knöpfe | Ziffernblock | Buchstaben-Kacheln; falsch → nächste Hilfe
 ui: Eltern-Menü (Zahnrad 3 s) → Schwierigkeit, Statistik, Notfall „Gruppe heilen & in die Stadt“, Spielstand löschen, Schriftgröße, Vorlesen
 ui: Ende → Abschlussbild + Urkunde (Gruppe, Stufe, Spielzeit, Siege), Knöpfe ohne Scrollen sichtbar
 ui: localStorage gesperrt → Speicher im RAM + Hinweis auf Startseite
-api: Web Speech `speechSynthesis` `de-DE` → ? Textfenster vorlesen auf Knopfdruck, abschaltbar
+api: Web Speech `speechSynthesis` `de-DE` → lange Texte am Stück vorlesen (1 `SpeechSynthesisUtterance` je Satz), abschaltbar
 page: `eltern.html` (2. Vite-Eingang) → was, installieren, bedienen, Schwierigkeit, Eltern-Menü, Spielstände; ⊥ Link aufs Repo
 
 assets: `public/img/*.webp` (Titel, Intro, Porträts, Gebäude, Ende), `public/wand/<satz>/*.webp`, `public/monster/*.webp`, `public/icons/*` (App-Icon 192/512 + maskable), `src/ui/symbole.svg` (Gegenstand-Icons, selbst gezeichnet), `src/assets/fonts/Andika-*.woff2`, `public/fonts/OFL.txt`
@@ -185,7 +194,7 @@ V18: Anlegen nur wenn Klasse ∈ `klassen` & ∀ `braucht` erfüllt (Werte inkl.
 V19: Stufenaufstieg nur in Trainingshalle, nur wenn EP ≥ Schwelle & Gold ≥ Kosten
 V20: Gold/Edelsteine/Proviant ≥ 0; Verkaufspreis < Kaufpreis; Inventar ≤ 12/Held → voll → Hinweis, ⊥ Gegenstand verloren
 V21: ⊥ Namen/Begriffe aus Blockliste `tests/blockliste.txt` (Might-and-Magic-Eigennamen: Orte, Figuren, Zauber, Monster) in `src/`, `public/`, `eltern.html`, `docs/bilder.json`
-V22: Text-Lint: Satz ≤ 16 Wörter, Textfenster ≤ 60 Wörter, Knopf-Text ≤ 4 Wörter
+V22: Text-Lint: Satz ≤ 16 Wörter, Textfenster/Folie ≤ 60 Wörter, Knopf-Text ≤ 4 Wörter; lange Story → mehrere Folien, ⊥ längere Folie
 V23: ∀ Bild ⊥ lesbare Schrift/Ziffern; ⊥ Gore & Horror-Fratzen (Sichtprüfung vor `gewaehlt`); ∀ Prompts enthalten `stil` aus `docs/bilder.json`
 V24: ∀ Bild in `public/img|monster` & ∀ Textur hinter `public/wand` → Eintrag in `docs/bilder.json` m. Prompt & gewähltem Seed
 V25: Touch-Ziele ≥ 48×48 px (Steuerkreuz ≥ 64 px bei Höhe > 720 px), Abstand ≥ 8 px; ⊥ Doppeltipp-Zoom, ⊥ Pull-to-Refresh, ⊥ Textauswahl auf Knöpfen
@@ -198,6 +207,10 @@ V31: Neues Spiel → ∀ Held Startwerte & Startausrüstung exakt laut `helden.t
 V32: Zufallsbeute: ∀ Beutetabelle-Eintrag ∃ (Grundtyp, Material, Zusatz); Seltenheit ≤ Maximum der Ebene; ∀ Ebene ∀ Held ≥ 1 Ausrüstungs-Eintrag, den er benutzen kann; Wurf nur über Seed-RNG → gespeichert als `Gegenstand`-Instanz
 V33: Fernkampf: „Schießen“ trifft jede Entfernung 1–3; Held ohne Fernwaffe | bewusstlos | schlafend ⊥ schießt; ⊥ Munitionsverbrauch; Nahangriff bei Entfernung > 1 ⊥ möglich (Knopf deaktiviert)
 V34: Bildumfang Stufe 1: `docs/bilder.json` ≤ 30 Motive, je ≤ 3 Seeds; ⊥ FLUX-Gegenstand-Icons; Spiel ohne `public/img|wand|monster` voll spielbar (Platzhalter)
+V35: Vorlesen-Knopf ⇔ zusammenhängender Text (alle Folien einer `geschichte` | 1 Textfenster) ≥ 40 Wörter & Einstellung `vorlesen` an & ∃ Stimme `de`; Text < 40 Wörter ⊥ vorlesbar (⊥ Knopf, ⊥ Antippen-Vorlesen). Intro ≥ 40 Wörter → immer vorlesbar
+V36: Vorlesen: liest Sätze in Text-Reihenfolge ohne Lücke & ohne Doppel; Markierung = laufender Satz; Bildschirm verlassen | Folie von Hand wechseln | „Stopp“ → `speechSynthesis.cancel()`, ⊥ Weiterreden im Hintergrund
+V37: Effekte nur Darstellung: Kampf-Ergebnis & Zustand identisch m. Effekten voll/reduziert/aus (Engine ⊥ kennt Effekte); Partikel ≤ 300; Dauer ≤ 1,5 s (Endgegner ≤ 3 s); Antippen überspringt; ⊥ Körperteile
+V38: ∀ `MonsterDef.tod` ∈ Effekt-Liste; ∀ Effekt-Art ∃ Umsetzung
 
 ## §T Aufgaben
 
@@ -215,7 +228,8 @@ T10|.|Gegenstände: Grundtypen, Materialien, Zusätze, Voraussetzungen, Ausrüst
 T11|.|Kampf-Engine pur: Initiative, Treffer, Schaden, Annähern, Zustände, Monster-KI (inkl. Monster-Fernangriff), Flucht, Schnellkampf, EP + Tests|V1,V29,V15
 T32|.|Fernkampf: Fernwaffen, Gruppen-Aktion „Schießen“, Trefferwert fern, Geschoss-Animation + Tests|V33,V1
 T33|.|Zufallsbeute: Beutetabellen je Ebene, Wurf (Truhe, Monster), Fund-Fenster, Verteilen an Helden + Tests|V32,V20,V1
-T12|.|Kampf-UI: Monster-Slots je Entfernung, Ziel antippen, Meldungen, Treffer-Effekt|V26,I.ui
+T12|.|Kampf-UI: Monster-Slots je Entfernung, Ziel antippen, Meldungen|V26,I.ui
+T35|.|Kampf-Effekte: Partikel-System (Canvas), Treffer, Krit, Schadenszahlen, Wackeln, Tod-Effekt je `tod`-Art, Endgegner-Finale, Zauber- & Beute-Effekte, Modus reduziert; Gerätecheck Fire 7|V37,V38,C
 T13|.|Zauber: 2 Schulen × ≈ 8 Zauber, ZP/Edelsteine, Lernen (Gilde, Rolle), Einsatz Kampf/Erkundung (Licht, Öffnen, Ortung …)|V18
 T14|.|Stadt-Gebäude: Schmiede, Magiergilde, Tempel, Trainingshalle, Gasthaus|V19,V20,V15
 T15|.|Ereignisse: Truhen, Schlösser, Fallen, Hebel, Geheimtüren, Treppen, Teleporter, Brunnen, Inschriften, Dunkelzonen, Gespräche, Rast|V4,V5
@@ -228,8 +242,9 @@ T21|.|Inhalt E1 Alte Keller: Karte, Begegnungen, Schätze, Rätsel|V3-V6,V16,V22
 T22|.|Inhalt E2 Zwergenmine|V3-V6,V16,V22
 T23|.|Inhalt E3 Kristallhalle + Endgegner Morvan + Ende|V3-V6,V16,V22
 T24|.|Bilder als Stapel (≤ 30 Motive × 2 Seeds ≈ 1 h, Hintergrund): Texturen 3 Sätze, Monster 7, Porträts 4, Gebäude 3, Titel, Intro 2, Ende; 1 Kontaktbogen je Kategorie, Agent wählt vor|V23,V24,V34
-T25|.|Intro + Ende/Urkunde|V26,I.ui
-T26|.|Eltern-Menü: Schwierigkeit, Statistik, Notfall-Heimkehr, Löschen, Schriftgröße, Vorlesen|V17,V27,I.ui
+T25|.|Geschichte-Bildschirm (Folien) + langes Intro (≈ 250–350 Wörter) + Zwischentexte zw. Ebenen + Ende/Urkunde|V22,V26,I.ui
+T34|.|Vorlesen langer Texte: Satz-Zerlegung, Warteschlange je Satz, Satz-Markierung, Mitblättern, Stopp, Stimmen-Erkennung, ≥ 40-Wörter-Regel + Tests (Satz-Zerlegung, Regel)|V35,V36,I.api
+T26|.|Eltern-Menü: Schwierigkeit, Statistik, Notfall-Heimkehr, Löschen, Schriftgröße, Vorlesen, Effekte voll/reduziert|V17,V27,I.ui
 T27|.|Text-Lint + Blockliste als Tests|V21,V22
 T28|.|`eltern.html`|I.page
 T29|.|Geräte-Audit (Viewports aus V26) + Gerätecheck Tablets zuerst, dann Handys|V26,V28
