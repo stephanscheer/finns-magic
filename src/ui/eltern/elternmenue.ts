@@ -184,6 +184,13 @@ function einstellungenTeil(app: App): HTMLElement {
 
   teil.append(
     wahl<Einstellungen["effekte"]>("Effekte", [["voll", "Voll"], ["reduziert", "Reduziert"]], e.effekte, (v) => setze("effekte", v)),
+    // V62: Faktor 1 | 0,5 | 0,25 auf Kampf-Animationen & Pausen
+    wahl<Einstellungen["kampfTempo"]>(
+      "Kampf-Tempo",
+      [["normal", "Normal"], ["schnell", "Schnell"], ["blitz", "Blitz"]],
+      e.kampfTempo,
+      (v) => setze("kampfTempo", v),
+    ),
     wahl("Ton", [[true, "An"], [false, "Aus"]], e.ton, (v) => setze("ton", v)),
   );
 

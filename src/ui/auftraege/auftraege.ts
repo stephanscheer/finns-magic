@@ -1,7 +1,8 @@
 import type { Auftrag } from "../../typen";
 import { AUFTRAEGE } from "../../welt/auftraege";
 import type { App } from "../app";
-import { auftragsStatus } from "./status";
+import { geberOrt } from "../../engine/welt/auftraege";
+import { auftragsStatus, geberHinweis } from "./status";
 import "./auftraege.css";
 
 /** Auftragsliste 📜 (V60): offene (Finde … | Bring es zu …) & erledigte Nebenaufträge. */
@@ -45,7 +46,10 @@ export function zeigeAuftraege(app: App): void {
         const status = gefunden
           ? zeile("af-status af-gefunden", app.lesetext(`Bring es zu ${a.geber}!`))
           : zeile("af-status", app.lesetext(`Finde: ${a.ziel}`));
-        eintrag.append(status, zeile("af-belohnung", app.lesetext(`Belohnung: ${a.belohnung}`)));
+        eintrag.append(status);
+        // V65: keine Belohnung bei offenen Aufträgen, stattdessen wo der Geber steht
+        const wo = geberHinweis(a, geberOrt(a));
+        if (wo) eintrag.append(zeile("af-wo", app.lesetext(wo)));
         el.append(eintrag);
       }
     }
@@ -56,7 +60,11 @@ export function zeigeAuftraege(app: App): void {
         eintrag.className = "af-auftrag af-erledigt";
         const titel = zeile("af-titel", app.lesetext(a.titel));
         titel.prepend("✓ ");
-        eintrag.append(titel, zeile("af-geber", app.lesetext(`von ${a.geber}`)));
+        eintrag.append(
+          titel,
+          zeile("af-geber", app.lesetext(`von ${a.geber}`)),
+          zeile("af-belohnung", app.lesetext(`Belohnung: ${a.belohnung}`)),
+        );
         el.append(eintrag);
       }
     }

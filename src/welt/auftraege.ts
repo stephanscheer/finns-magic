@@ -69,15 +69,23 @@ export type AuftragsTexte = { geben: string[]; erinnerung: string[]; abgabe: str
 /**
  * Gespräche eines Auftrags-Gebers. Reihenfolge so, dass je Antippen genau ein Zustand passt,
  * auch wenn Effekte sofort wirken: Dank → Abgabe (`hat` hat Vorrang vor Annehmen) → Erinnerung → Auftrag geben.
+ * `bild` = Personenbild-id (V66).
  */
-export function auftragsGespraeche(a: Auftrag, texte: AuftragsTexte, lohn: Effekt[], extraGeben: Effekt[] = []): Ereignis[] {
+export function auftragsGespraeche(
+  a: Auftrag,
+  bild: string,
+  texte: AuftragsTexte,
+  lohn: Effekt[],
+  extraGeben: Effekt[] = [],
+): Ereignis[] {
   const ding = a.gegenstand ?? "";
   const offen = { nicht: { flag: a.erledigt } };
   return [
-    { art: "gespraech", npc: a.geber, text: texte.dank, wenn: { flag: a.erledigt } },
+    { art: "gespraech", npc: a.geber, bild, text: texte.dank, wenn: { flag: a.erledigt } },
     {
       art: "gespraech",
       npc: a.geber,
+      bild,
       text: texte.abgabe,
       wenn: { alle: [{ hat: ding }, offen] },
       effekte: [{ nimm: ding }, ...lohn, { setze: a.angenommen }, { setze: a.erledigt }],
@@ -85,12 +93,14 @@ export function auftragsGespraeche(a: Auftrag, texte: AuftragsTexte, lohn: Effek
     {
       art: "gespraech",
       npc: a.geber,
+      bild,
       text: texte.erinnerung,
       wenn: { alle: [{ flag: a.angenommen }, { nicht: { hat: ding } }, offen] },
     },
     {
       art: "gespraech",
       npc: a.geber,
+      bild,
       text: texte.geben,
       wenn: { alle: [{ nicht: { flag: a.angenommen } }, { nicht: { hat: ding } }, offen] },
       effekte: [{ setze: a.angenommen }, ...extraGeben],

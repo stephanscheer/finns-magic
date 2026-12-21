@@ -137,7 +137,7 @@ describe("Renderer", () => {
     }
   });
 
-  it("Person: nie in der eigenen Zelle, sonst Füße auf dem Boden der Zellmitte, ≈ 0,75 Wandhöhe (V57)", () => {
+  it("Person & Brunnen: nie in der eigenen Zelle, sonst Füße an der Vorderkante ihrer Zelle, ≈ 0,8 Wandhöhe (V57, V66)", () => {
     vi.stubGlobal("Image", undefined);
     for (const objekt of ["person", "brunnen", "sockel", "treppe-auf"] as const) {
       expect(objektRechteck(0, 0, objekt).w * objektRechteck(0, 0, objekt).h, objekt).toBe(0);
@@ -148,17 +148,58 @@ describe("Renderer", () => {
     s.zellen[0]![2]!.objekt = "person";
     r.zeichne(s);
     expect(gezeichneteBilder(aufrufe).filter((b) => b === "sprite")).toEqual([]);
-    for (const t of [1, 2, 3]) {
-      const p = objektRechteck(t, 0, "person");
-      const vorne = SLOTS.slots[`front-${t}-0`]!.rahmen;
-      // Wand der Tiefe t steht am fernen Zellrand: Boden der Zellmitte liegt tiefer, Wandhöhe dort größer
-      const z = SLOTS.kamera.z0 + t - 0.5;
-      const boden = SLOTS.kamera.mitteY + (SLOTS.kamera.brennweite * SLOTS.kamera.halbeHoehe) / z;
-      const wand = (2 * SLOTS.kamera.brennweite * SLOTS.kamera.halbeHoehe) / z;
-      expect(p.y + p.h).toBeCloseTo(Math.min(HOEHE, boden), 3);
-      expect(p.h / wand).toBeCloseTo(0.75, 2);
-      expect(p.y + p.h).toBeGreaterThan(vorne.y + vorne.h);
+    for (const objekt of ["person", "brunnen"] as const) {
+      for (const t of [1, 2, 3]) {
+        const p = objektRechteck(t, 0, objekt);
+        // Vorderkante der Zelle t liegt bei z = z0 + t − 1, die Figur steht knapp dahinter
+        const z = SLOTS.kamera.z0 + t - 1 + SLOTS.objekte.vorderkante;
+        const boden = SLOTS.kamera.mitteY + (SLOTS.kamera.brennweite * SLOTS.kamera.halbeHoehe) / z;
+        const wand = (2 * SLOTS.kamera.brennweite * SLOTS.kamera.halbeHoehe) / z;
+        expect(p.y + p.h, `${objekt} ${t}`).toBeCloseTo(boden, 3);
+        expect(p.h / wand).toBeCloseTo(0.8, 2);
+        // steht vor der Zellmitte: tiefer im Bild als ein Objekt in der Zellmitte
+        const mitte = objektRechteck(t, 0, "sockel");
+        expect(p.y + p.h).toBeGreaterThan(mitte.y + mitte.h);
+      }
     }
+  });
+
+  it("Personenbild je NPC (person-<id>), sonst Rückfall auf person.webp (V66)", async () => {
+    const quellen = (aufrufe: Aufruf[]) =>
+      aufrufe.filter((a) => a.name === "drawImage" && a.args[0] instanceof FakeBild).map((a) => (a.args[0] as FakeBild).src);
+    const zeichnePerson = async (id: string) => {
+      const { canvas } = fakeCanvas();
+      const leinwaende: Aufruf[][] = [];
+      vi.stubGlobal("document", {
+        createElement: () => {
+          const f = fakeCanvas();
+          leinwaende.push(f.aufrufe);
+          return f.canvas;
+        },
+      });
+      const r = new Renderer(canvas);
+      const s = gang();
+      s.zellen[1]![2]!.objekt = "person";
+      s.zellen[1]![2]!.person = id;
+      r.zeichne(s);
+      for (let i = 0; i < 4; i++) await Promise.resolve();
+      r.zeichne(s);
+      return leinwaende.flatMap(quellen);
+    };
+    expect(await zeichnePerson("hella")).toContain("objekte/person-hella.webp");
+    class FehltPerson extends FakeBild {
+      override set src(v: string) {
+        if (v.includes("person-")) queueMicrotask(() => this.onerror?.());
+        else super.src = v;
+      }
+      override get src(): string {
+        return super.src;
+      }
+    }
+    vi.stubGlobal("Image", FehltPerson);
+    const rueckfall = await zeichnePerson("niemand");
+    expect(rueckfall).toContain("objekte/person.webp");
+    expect(rueckfall.some((q) => q.includes("person-niemand"))).toBe(false);
   });
 
   it("Monster stehen auf dem Boden ihrer Entfernung und bleiben in der Bodenbreite (V59)", async () => {
@@ -228,17 +269,18 @@ describe("Renderer", () => {
     expect(nah).toEqual(["wand/stein/front-0-0-tuer.webp", "wand/stein/links-0-0-wand.webp", "wand/stein/rechts-0-0-wand.webp"]);
   });
 
-  it("zeigt im Dunkeln nur Tiefe 0–1", async () => {
+  it("im Dunkeln ohne Licht: keine Wände, Objekte, Deko – nur schwacher Boden-Schimmer; Monster bleiben sichtbar (V63)", async () => {
     const { canvas, aufrufe } = fakeCanvas();
     const r = new Renderer(canvas);
-    await r.lade("kristall");
+    await r.lade("stein");
+    const s = sicht({ vorne: "wand", links: "wand", rechts: "wand", deko: { links: "hebel" } }, "stein", true);
+    s.zellen[1]![2]!.objekt = "truhe";
     aufrufe.length = 0;
-    r.zeichne(sicht({ vorne: "offen" }, "kristall", true));
-    const tiefen = gezeichneteBilder(aufrufe)
-      .slice(2)
-      .map((b) => Number(/-(\d)-/.exec(b)?.[1]));
-    expect(tiefen.length).toBeGreaterThan(0);
-    expect(Math.max(...tiefen)).toBeLessThanOrEqual(1);
+    r.zeichne(s, [{ bild: "spinne", entfernung: 2, spalte: 0 }]);
+    const bilder = gezeichneteBilder(aufrufe);
+    expect(bilder.filter((b) => b !== "sprite")).toEqual(["wand/stein/boden.webp"]);
+    expect(bilder.filter((b) => b === "sprite")).toHaveLength(1);
+    expect(aufrufe.filter((a) => a.name === "fill" || a.name === "stroke")).toEqual([]);
   });
 
   it("zeichnet ohne Wandbilder Platzhalter-Polygone statt Bilder (V34)", () => {

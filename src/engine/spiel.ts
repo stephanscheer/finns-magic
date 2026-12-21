@@ -1,8 +1,9 @@
-import type { Held, Karte, Meldung, Schwierigkeit, Spielstand } from "../typen";
+import type { Held, Karte, Meldung, Pos, Schwierigkeit, Spielstand } from "../typen";
 import { START_GOLD, START_PROVIANT, startHelden } from "../regeln/helden";
 import { SCHWIERIGKEIT } from "../regeln/schwierigkeit";
 import { KARTEN, START, TEMPEL } from "../welt/index";
-import { parseKarte } from "./welt/karte";
+import { startRucksack } from "./gegenstaende";
+import { istBegehbar, parseKarte } from "./welt/karte";
 import { markiereGesehen } from "./welt/sicht";
 
 const cache = new Map<string, Karte>();
@@ -14,7 +15,7 @@ export function neuesSpiel(platz: 1 | 2 | 3, schwierigkeit: Schwierigkeit, seed:
     platz,
     schwierigkeit,
     gruppe: startHelden(),
-    rucksack: [],
+    rucksack: startRucksack(),
     pos: { ...START },
     gold: START_GOLD,
     edelsteine: 0,
@@ -44,6 +45,30 @@ export function karte(id: string): Karte {
     cache.set(id, k);
   }
   return k;
+}
+
+/**
+ * V68: Position eines geladenen Stands nicht (mehr) begehbar (Karte umgebaut) → Startfeld der Karte:
+ * Stadt → START, Dungeon → Ankunftsfeld einer Treppe/eines Teleporters in diese Karte, sonst START. Rückgabe: verschoben?
+ */
+export function rettePosition(s: Spielstand): boolean {
+  const def = KARTEN[s.pos.karte];
+  if (def && istBegehbar(karte(def.id), s.pos.x, s.pos.y)) return false;
+  const ziel = def && def.id !== START.karte ? eingang(def.id) : undefined;
+  s.pos = { ...(ziel ?? START) };
+  return true;
+}
+
+/** Erstes begehbares Ziel einer Treppe/eines Teleporters, das in Karte `id` führt. */
+function eingang(id: string): Pos | undefined {
+  for (const k of Object.keys(KARTEN)) {
+    for (const liste of Object.values(karte(k).ereignisse)) {
+      for (const e of liste) {
+        if ((e.art === "treppe" || e.art === "teleport") && e.ziel.karte === id && istBegehbar(karte(id), e.ziel.x, e.ziel.y)) return e.ziel;
+      }
+    }
+  }
+  return undefined;
 }
 
 export function istAusser(h: Held): boolean {

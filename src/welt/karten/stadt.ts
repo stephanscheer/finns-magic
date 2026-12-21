@@ -2,8 +2,9 @@ import type { KarteDef } from "../../typen";
 import { auftrag, auftragsGespraeche } from "../auftraege";
 
 /**
- * Eschenfurt: Ringstraße, Querstraßen, Marktplatz in der Mitte.
- * Gebäude: Eingangstür D, dahinter eine Zelle mit `laden`. Keller-Eingang im Südosten → e1.
+ * Eschenfurt (V68): verwinkelte Gassen, kleine Plätze (Marktplatz, Tempelplatz, Gasthof, Schmiedeplatz),
+ * Sackgassen; kein gerader Gang länger als 5 Felder. Gebäude: Tür D, dahinter eine Zelle mit `laden`.
+ * Keller-Eingang im Südosten → e1. Ereignisse über Koordinaten "x,y".
  */
 export const STADT: KarteDef = {
   id: "stadt",
@@ -11,60 +12,61 @@ export const STADT: KarteDef = {
   satz: "stadt",
   ebene: 0,
   raster: [
-    "#################################",
-    "#################################",
-    "##+-+-+-+-+-+-+-+-+-+-+-+-+-+-+##",
-    "##|. . . . . . i . . . . . . j|##",
-    "##+ +-+-+-+-+-+ +-+-+-+-+-+-+ +##",
-    "##|.|#########|.|###########|.|##",
-    "##+ +#########+ +###########+ +##",
-    "##|.|#########|.|###########|.|##",
-    "##+ +#########+ +###########+ +##",
-    "##|f|#########|.|###########|.|##",
-    "##+ +#######+-+ +###########+ +##",
-    "##|.|#######|t|.|###########|.|##",
-    "##+ +#####+-+D+ +-+-+#######+ +##",
-    "##|.|#####|sD. b .Dg|#######|.|##",
-    "##+ +-+-+-+-+ + + +-+-+-+-+-+ +##",
-    "##|. . . . . . . w . n . . . .|##",
-    "##+ +-+-+-+-+ + + +-+-+-+-+-+ +##",
-    "##|.|#####|mD. . .Dh|#######|.|##",
-    "##+ +#####+-+-+ +-+-+#######+ +##",
-    "##|.|#########|.|###########|.|##",
-    "##+ +#########+ +###########+ +##",
-    "##|.|#########|.|###########|.|##",
-    "##+ +#########+ +###########+ +##",
-    "##|.|#########|.|###########|.|##",
-    "##+ +#########+ +###########+ +##",
-    "##|.|#########|z|###########|x|##",
-    "##+ +#########+ +#########+-+ +##",
-    "##|.|#########|.|#########|kD.|##",
-    "##+ +-+-+-+-+-+ +-+-+-+-+-+-+ +##",
-    "##|y . . . . . . . . . . . . .|##",
-    "##+-+-+-+-+-+-+-+-+-+-+-+-+-+-+##",
+    "############+-+###+-+############",
+    "############|.|###|.|############",
+    "####+-+-+-+-+ +###+ +-+-+########",
+    "####|.|. . . .|###|. . .|########",
+    "####+D+ +-+-+-+###+-+-+ +-+-+####",
+    "####|. .|#############|. .D.|####",
+    "##+-+ + +-+-+#########+ + +-+-+##",
+    "##|. . . . .|#########|. . . .|##",
+    "##+ +-+-+-+ +-+-+#####+-+ +-+ +-+",
+    "##|.|#####|. . .|#######|.|#|.|.|",
+    "##+ +-+###+D+-+ +###+-+-+ +#+ + +",
+    "##|. .|###|.|#|.|###|. . .|#|. .|",
+    "##+-+ +#+-+-+-+ +-+#+ +-+-+#+ +-+",
+    "####|.|#|. . . . .|#|.|#####|.|##",
+    "####+ +#+ +-+ + + +-+ +###+-+ +##",
+    "####|.|#|.|#|. . . . .|###|. .|##",
+    "####+ +-+ +#+ + + +-+-+###+ +-+##",
+    "####|. . .|#|. . .|#######|.|####",
+    "##+-+ +-+-+#+-+-+ +-+-+###+ +####",
+    "##|. .|#########|. .D.|###|.|####",
+    "##+ +-+#########+-+ +-+###+ +-+##",
+    "##|.|#############|.|#####|. .|##",
+    "##+ +-+-+#########+ +-+-+#+-+ +##",
+    "##|. . .|#########|. . .|###|.|##",
+    "##+-+-+ +-+-+#+-+-+ +-+ +-+#+ +##",
+    "######|. .D.|#|. . .|#|. .|#|.|##",
+    "######+ + +-+#+ +-+-+#+-+ +-+ +-+",
+    "######|. . .|#|.|#######|. . .D.|",
+    "##+-+-+ +-+ +-+ +#######+-+-+-+-+",
+    "##|. . .|#|. . .|################",
+    "##+-+-+-+#+-+-+-+################",
     "#################################",
     "#################################",
   ],
   ereignisse: {
     // Gebäude
-    t: [{ art: "laden", gebaeude: "tempel" }],
-    s: [{ art: "laden", gebaeude: "schmiede" }],
-    g: [{ art: "laden", gebaeude: "gasthaus" }],
-    m: [{ art: "laden", gebaeude: "gilde" }],
-    h: [{ art: "laden", gebaeude: "training" }],
-    // Keller-Eingang
-    k: [
+    "2,1": [{ art: "laden", gebaeude: "tempel" }],
+    "13,2": [{ art: "laden", gebaeude: "gasthaus" }],
+    "5,12": [{ art: "laden", gebaeude: "schmiede" }],
+    "10,9": [{ art: "laden", gebaeude: "gilde" }],
+    "5,5": [{ art: "laden", gebaeude: "training" }],
+    // Keller-Eingang im Südosten
+    "15,13": [
       {
         art: "treppe",
         ziel: { karte: "e1", x: 1, y: 1, blick: "O" },
         text: "Ihr steigt die Treppe in den Keller hinab.",
       },
     ],
-    // Bürgermeisterin Hella auf dem Marktplatz: erst der Auftrag, danach ein kurzer Gruß
-    b: [
+    // Marktplatz: Bürgermeisterin Hella – erst der Auftrag, danach ein kurzer Gruß
+    "7,6": [
       {
         art: "gespraech",
         npc: "Bürgermeisterin Hella",
+        bild: "hella",
         text: ["Der Keller ist im Südosten der Stadt.", "Bringt uns den Sonnenkristall zurück. Viel Glück!"],
         wenn: { flag: "auftrag" },
       },
@@ -103,7 +105,7 @@ export const STADT: KarteDef = {
         ],
       },
     ],
-    w: [
+    "6,8": [
       {
         art: "brunnen",
         wert: "glueck",
@@ -112,9 +114,11 @@ export const STADT: KarteDef = {
         text: ["Der Stadtbrunnen plätschert leise.", "Ihr trinkt einen Schluck. Ihr fühlt euch glücklich."],
       },
     ],
-    // Auftrags-Geber (V60)
-    f: auftragsGespraeche(
+    "7,8": [{ art: "inschrift", seite: "S", text: ["Eschenfurt", "Die Stadt der Sonne"] }],
+    // Auftrags-Geber (V60), über die Stadt verteilt
+    "1,5": auftragsGespraeche(
       auftrag("moos-ilse"),
+      "ilse",
       {
         geben: [
           "Ihr wollt in den Keller? Nehmt meine Heiltränke mit!",
@@ -127,8 +131,9 @@ export const STADT: KarteDef = {
       [{ gold: 80 }, { ep: 60 }, { gib: [{ gegenstand: "grosser-heiltrank" }, { gegenstand: "grosser-heiltrank" }] }],
       [{ gib: [{ gegenstand: "heiltrank" }, { gegenstand: "heiltrank" }] }],
     ),
-    "4,1": auftragsGespraeche(
+    "4,8": auftragsGespraeche(
       auftrag("ring-baecker"),
+      "paul",
       {
         geben: [
           "Ich bin Paul, der Bäcker. Ich habe meinen Ring im Keller verloren!",
@@ -140,8 +145,9 @@ export const STADT: KarteDef = {
       },
       [{ gold: 80 }, { ep: 60 }],
     ),
-    "1,10": auftragsGespraeche(
+    "13,9": auftragsGespraeche(
       auftrag("amulett-greta"),
+      "greta",
       {
         geben: [
           "Ich bin Greta. Kobolde haben mein Amulett gestohlen!",
@@ -153,8 +159,9 @@ export const STADT: KarteDef = {
       },
       [{ gold: 150 }, { ep: 150 }, { gib: [{ gegenstand: "goldring" }] }],
     ),
-    "6,7": auftragsGespraeche(
+    "3,13": auftragsGespraeche(
       auftrag("hammer-bodo"),
+      "bodo",
       {
         geben: [
           "Ich bin Bodo, der Schmied. Mein bester Hammer liegt noch in der Zwergenmine.",
@@ -166,8 +173,9 @@ export const STADT: KarteDef = {
       },
       [{ gold: 150 }, { ep: 150 }, { gib: [{ gegenstand: "kriegshammer" }] }],
     ),
-    "7,9": auftragsGespraeche(
+    "9,10": auftragsGespraeche(
       auftrag("splitter-albrecht"),
+      "albrecht",
       {
         geben: [
           "Ich bin Albrecht von der Magiergilde.",
@@ -179,8 +187,61 @@ export const STADT: KarteDef = {
       },
       [{ gold: 250 }, { ep: 300 }, { gib: [{ gegenstand: "sonnenamulett" }] }],
     ),
+    // Weitere Leute
+    "7,14": [
+      {
+        art: "gespraech",
+        npc: "Zwerg Brom",
+        bild: "brom",
+        text: [
+          "Ich habe früher in der Mine gearbeitet.",
+          "Dort gibt es Hebel. Zieht daran, dann gehen Gitter auf.",
+        ],
+      },
+    ],
+    "9,0": [
+      {
+        art: "gespraech",
+        npc: "Kind Pia",
+        bild: "pia",
+        text: ["Hier ist mein Versteck! Holt ihr die Sonne zurück?", "Ich will endlich wieder draußen spielen!"],
+      },
+    ],
+    "14,12": [
+      {
+        art: "gespraech",
+        npc: "Wache Ole",
+        bild: "ole",
+        text: ["Hier geht es in den alten Keller.", "Unten quieken Ratten. Seid vorsichtig!"],
+      },
+    ],
+    "10,6": [
+      {
+        art: "gespraech",
+        npc: "Nachtwächter Jost",
+        bild: "jost",
+        text: [
+          "Seit Morvan hier war, wird es nie richtig hell.",
+          "Im Gasthaus erzählen die Leute viel. Hört gut zu!",
+        ],
+      },
+    ],
+    // Sackgassen
+    "6,0": [
+      {
+        art: "truhe",
+        inhalt: [{ gold: [5, 15] }, { gegenstand: "heiltrank" }],
+        flag: "stadt-kiste-nord",
+      },
+    ],
+    "15,4": [
+      {
+        art: "text",
+        text: ["Hier ist die Stadtmauer.", "Das Tor ist zu. Draußen ist alles dunkel und grau."],
+      },
+    ],
     // Alter Wegstein mit Rätsel (Gegenstand + Gold)
-    "1,1": [
+    "1,14": [
       {
         art: "raetsel",
         raetsel: "stadt-wegstein",
@@ -188,46 +249,5 @@ export const STADT: KarteDef = {
         belohnung: [{ gegenstand: "silberring" }, { gold: [20, 30] }],
       },
     ],
-    z: [
-      {
-        art: "gespraech",
-        npc: "Zwerg Brom",
-        text: [
-          "Ich habe früher in der Mine gearbeitet.",
-          "Dort gibt es Hebel. Zieht daran, dann gehen Gitter auf.",
-        ],
-      },
-    ],
-    y: [
-      {
-        art: "text",
-        text: ["Hier ist die Stadtmauer.", "Das Tor ist zu. Draußen ist alles dunkel und grau."],
-      },
-    ],
-    j: [
-      {
-        art: "gespraech",
-        npc: "Kind Pia",
-        text: ["Holt ihr die Sonne zurück?", "Ich will endlich wieder draußen spielen!"],
-      },
-    ],
-    x: [
-      {
-        art: "gespraech",
-        npc: "Wache Ole",
-        text: ["Hier geht es in den alten Keller.", "Unten quieken Ratten. Seid vorsichtig!"],
-      },
-    ],
-    n: [
-      {
-        art: "gespraech",
-        npc: "Nachtwächter Jost",
-        text: [
-          "Seit Morvan hier war, wird es nie richtig hell.",
-          "Im Gasthaus erzählen die Leute viel. Hört gut zu!",
-        ],
-      },
-    ],
-    i: [{ art: "inschrift", seite: "N", text: ["Eschenfurt", "Die Stadt der Sonne"] }],
   },
 };

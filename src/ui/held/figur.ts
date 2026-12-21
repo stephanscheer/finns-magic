@@ -1,4 +1,5 @@
 import type { HeldId, Platz } from "../../typen";
+import { BILD_DA } from "./gegenstand";
 
 /**
  * Rückfall-Silhouette (V53/V34), falls `img/figur-<id>.webp` fehlt: heroische Gestalt mit Umhang, dunkel mit warmem Randlicht.
@@ -73,10 +74,11 @@ export const PLATZ_SYMBOL: Record<Platz, string> = {
 };
 
 /**
- * Figur des Helden: Ganzkörperbild `img/figur-<id>.webp` (freigestellt) über warmem Lichtschein.
- * Fehlt das Bild → Silhouette mit kleinem Porträt. Die Plätze legt der Aufrufer darüber (absolut, Prozent).
+ * Figur des Helden über warmem Lichtschein: `img/figur-<id>-<koerper>.webp` (in seiner Körperrüstung, V67),
+ * sonst Grundfigur `img/figur-<id>.webp`, sonst Silhouette mit kleinem Porträt. Plätze legt der Aufrufer darüber;
+ * alle Varianten haben dieselbe Pose, daher gleiche `BILD_ORT`.
  */
-export function figurEl(id: HeldId, name: string): HTMLElement {
+export function figurEl(id: HeldId, name: string, koerper?: string): HTMLElement {
   const figur = document.createElement("div");
   figur.className = "hb-figur";
   figur.innerHTML = FIGUR_SVG;
@@ -90,19 +92,30 @@ export function figurEl(id: HeldId, name: string): HTMLElement {
   kopf.addEventListener("error", () => kopf.remove());
   portraet.append(kopf);
 
+  // V67: zuerst Figur in der angelegten Körperrüstung, dann Grundfigur, dann Silhouette (fehlende Bilder merkt sich BILD_DA)
+  const quellen = [...(koerper ? [`img/figur-${id}-${koerper}.webp`] : []), `img/figur-${id}.webp`].filter((q) => BILD_DA.get(q) !== false);
   const bild = document.createElement("img");
   bild.className = "hb-figur-bild";
   bild.alt = "";
-  bild.src = `img/figur-${id}.webp`;
   // Bild im 3:4-Rahmen (object-fit: contain, volle Höhe): --k = Bildbreite / Rahmenbreite
   const mitBild = () => {
+    BILD_DA.set(bild.getAttribute("src")!, true);
     figur.style.setProperty("--k", String(bild.naturalWidth / bild.naturalHeight / (3 / 4)));
     figur.classList.add("mit-bild");
   };
+  const naechste = () => {
+    const q = quellen.shift();
+    if (q) bild.src = q;
+    else bild.remove();
+  };
   bild.addEventListener("load", mitBild);
-  bild.addEventListener("error", () => bild.remove());
-  // aus dem Cache sofort da → kein Aufblitzen der Silhouette
-  if (bild.complete && bild.naturalWidth) mitBild();
+  bild.addEventListener("error", () => {
+    BILD_DA.set(bild.getAttribute("src")!, false);
+    naechste();
+  });
   figur.append(bild, portraet);
+  naechste();
+  // aus dem Cache sofort da → kein Aufblitzen der Silhouette
+  if (bild.parentNode && bild.complete && bild.naturalWidth) mitBild();
   return figur;
 }

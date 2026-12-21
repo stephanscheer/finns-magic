@@ -1,5 +1,7 @@
 import type { Einstellungen, Spielstand } from "../typen";
 import { KARTEN } from "../welt/index";
+import { rettePosition } from "./spiel";
+import { stapeleRucksack } from "./gegenstaende";
 
 /** Teilmenge von Storage; im RAM-Fallback eine Map (V13). */
 export type Ablage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
@@ -12,6 +14,7 @@ export const STANDARD_EINSTELLUNGEN: Einstellungen = {
   schriftGroesse: "normal",
   vorlesen: true,
   effekte: "voll",
+  kampfTempo: "schnell",
   ton: true,
   lautstaerke: 0.7,
   tastenhilfe: true,
@@ -73,6 +76,9 @@ export function ladeSpiel(a: Ablage, platz: Platz): Ladeergebnis {
   if (istObjekt(daten)) uebernimmInventare(daten);
   if (!istSpielstand(daten)) return { fehler: "unlesbar" };
   daten.platz = platz;
+  rettePosition(daten);
+  // V61: alte Stände ohne Stapel → Tränke/Rollen/Fackeln zusammenführen
+  stapeleRucksack(daten);
   return { stand: daten };
 }
 
@@ -114,6 +120,7 @@ export function ladeEinstellungen(a: Ablage): Einstellungen {
   if (!istObjekt(daten)) return e;
   if (daten.schriftGroesse === "normal" || daten.schriftGroesse === "gross" || daten.schriftGroesse === "riesig") e.schriftGroesse = daten.schriftGroesse;
   if (daten.effekte === "voll" || daten.effekte === "reduziert") e.effekte = daten.effekte;
+  if (daten.kampfTempo === "normal" || daten.kampfTempo === "schnell" || daten.kampfTempo === "blitz") e.kampfTempo = daten.kampfTempo;
   if (typeof daten.vorlesen === "boolean") e.vorlesen = daten.vorlesen;
   if (typeof daten.ton === "boolean") e.ton = daten.ton;
   if (typeof daten.tastenhilfe === "boolean") e.tastenhilfe = daten.tastenhilfe;

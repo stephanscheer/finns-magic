@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ZAUBER } from "../../src/daten/zauber";
 import { GEGENSTAENDE } from "../../src/daten/gegenstaende";
-import { gegenstandWerte, passtZu, RUCKSACK_PLAETZE, seltenheitVon } from "../../src/engine/gegenstaende";
+import { gegenstandWerte, passtZu, RUCKSACK_PLAETZE, seltenheitVon, verkaufsPreis } from "../../src/engine/gegenstaende";
 import {
   AUFTRAG_GEHOERT, betreteSchmiede, gildeBeitreten, heilenPreis, kaufen, kaufeProviant, kaufeWare, kaufeZauber, schmiedeTraenke, spenden,
   tempelEntgiften, tempelHeilen, tempelWiederbeleben, trainiere, verkaufen, wuerfleSchmiede,
@@ -61,7 +61,12 @@ describe("Schmiede (V20)", () => {
     const trank = schmiedeTraenke(s).find((g) => g.def === "heiltrank")!;
     expect(kaufen(s, trank).ok).toBe(true);
     expect(kaufen(s, trank).ok).toBe(true);
+    // V61: beide auf einem Stapel, Verkauf nimmt einen herunter
+    expect(s.rucksack).toEqual([{ def: "heiltrank", anzahl: 2 }]);
+    const gold = s.gold;
     expect(verkaufen(s, 0).ok).toBe(true);
+    expect(s.rucksack).toEqual([{ def: "heiltrank" }]);
+    expect(s.gold).toBe(gold + verkaufsPreis({ def: "heiltrank" }));
     expect(s.schmiede!.waren).toEqual(waren);
     expect(schmiedeTraenke(s)).toContainEqual({ def: "heiltrank" });
   });

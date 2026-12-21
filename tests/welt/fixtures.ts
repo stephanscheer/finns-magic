@@ -159,7 +159,7 @@ export const TEST_MIA: KarteDef = {
   raster: ["+-+-+", "|. m|", "+-+-+"],
   ereignisse: {
     m: [
-      { art: "gespraech", npc: "Mia", text: ["Findest du meinen Kristall?"], wenn: { nicht: { flag: "mia-an" } }, effekte: [{ setze: "mia-an" }] },
+      { art: "gespraech", npc: "Mia", bild: "mia", text: ["Findest du meinen Kristall?"], wenn: { nicht: { flag: "mia-an" } }, effekte: [{ setze: "mia-an" }] },
       {
         art: "gespraech",
         npc: "Mia",
@@ -171,7 +171,18 @@ export const TEST_MIA: KarteDef = {
   },
 };
 
+/** V63: hell, dann Dunkelzone */
+export const TEST_DAEMMER: KarteDef = {
+  id: "testdaemmer",
+  name: "Dämmergang",
+  satz: "stein",
+  ebene: 2,
+  raster: ["+-+-+-+", "|. ~ ~|", "+-+-+-+"],
+  ereignisse: {},
+};
+
 export const KARTEN_TEST: Record<string, KarteDef> = {
+  testdaemmer: TEST_DAEMMER,
   testmia: TEST_MIA,
   testhella: TEST_HELLA,
   testtor: TEST_TOR,

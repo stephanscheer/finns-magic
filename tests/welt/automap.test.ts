@@ -6,8 +6,11 @@ import { kantenFlag } from "../../src/engine/welt/karte";
 import { markiereGesehen } from "../../src/engine/welt/sicht";
 import { automapDaten } from "../../src/ui/karte/automap-daten";
 import { karteSvg } from "../../src/ui/karte/karte-svg";
+import { geberOrt } from "../../src/engine/welt/auftraege";
+import { TEST_AUFTRAG } from "./fixtures";
 
 // vi.mock wird vor die Imports gehoben; Fixtures daher im Factory per import()
+vi.mock("../../src/welt/auftraege", async () => ({ AUFTRAEGE: [(await import("./fixtures")).TEST_AUFTRAG] }));
 vi.mock("../../src/welt/index", async () => {
   const f = await import("./fixtures");
   return { KARTEN: f.KARTEN_TEST, START: f.START_TEST, TEMPEL: f.START_TEST, INTRO: [], ENDE: [], GERUECHTE: [] };
@@ -41,8 +44,8 @@ describe("Automap (V10)", () => {
     expect(gesehen(schaue("test", 3, 0, "S"))).toEqual(["3,0", "1,1", "2,1", "3,1"]);
   });
 
-  it("Dunkelheit: nur Tiefe 0–1, mit Licht bis Tiefe 3", () => {
-    expect(gesehen(schaue("testdunkel", 0, 0, "O"))).toEqual(["0,0", "1,0"]);
+  it("V63: Dunkelheit ohne Licht – nichts wird gesehen; mit Licht bis Tiefe 3", () => {
+    expect(gesehen(schaue("testdunkel", 0, 0, "O"))).toEqual([]);
     expect(gesehen(schaue("testdunkel", 0, 0, "O", 10))).toEqual(["0,0", "1,0", "2,0", "3,0"]);
   });
 
@@ -54,6 +57,32 @@ describe("Automap (V10)", () => {
     expect(zellen(mini)).toEqual(zellen(karteSvg(s, k)));
     expect(zellen(mini)).toEqual(gesehen(s));
     expect(mini).toContain(`viewBox="${(1 - 3) * 32} ${(2 - 3) * 32} ${7 * 32} ${7 * 32}"`);
+  });
+
+  it("V64: Auftraggeber eines offenen Auftrags auf der Karte (auch ungesehen), Gegenstand dabei → gefunden", () => {
+    const s = schaue("testmia", 0, 0, "W");
+    const k = aktuelleKarte(s);
+    expect(automapDaten(s, k).auftraggeber).toEqual([]);
+    s.flags.push("mia-an");
+    expect(automapDaten(s, k).auftraggeber).toEqual([{ x: 1, y: 0, geber: "Mia", gefunden: false }]);
+    expect(gesehen(s)).not.toContain("1,0");
+    s.rucksack.push({ def: "sonnenkristall" });
+    expect(automapDaten(s, k).auftraggeber[0]?.gefunden).toBe(true);
+    expect(karteSvg(s, k, 3)).toContain('class="map-auftrag gefunden"');
+    s.flags.push("mia-fertig");
+    expect(automapDaten(s, k).auftraggeber).toEqual([]);
+  });
+
+  it("V64/V65: geberOrt findet die Zelle des Auftraggebers", () => {
+    expect(geberOrt(TEST_AUFTRAG)).toEqual({ karte: "testmia", x: 1, y: 0 });
+    expect(geberOrt({ ...TEST_AUFTRAG, geber: "Niemand" })).toBeUndefined();
+  });
+
+  it("V65: große Karte beschriftet Spalten A… und Zeilen 1…, Minikarte nicht", () => {
+    const s = schaue("test", 0, 2, "O");
+    const gross = karteSvg(s, aktuelleKarte(s));
+    for (const t of [">A<", ">D<", ">1<", ">3<"]) expect(gross).toContain(t);
+    expect(karteSvg(s, aktuelleKarte(s), 3)).not.toContain("map-koord");
   });
 
   it("Pfeil = Blick", () => {

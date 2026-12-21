@@ -35,6 +35,13 @@ describe("Objekte im Sichtfeld (V46)", () => {
     expect(zelle(s, 2, 0).objekt).toBeUndefined();
   });
 
+  it("V66: Person trägt die Bild-id aus ihrem Gespräch", () => {
+    const z = zelle(spiel("testmia", 0, 0, "O"), 1, 0);
+    expect(z.objekt).toBe("person");
+    expect(z.person).toBe("mia");
+    expect(zelle(spiel("testhella", 0, 0, "O"), 1, 0).person).toBeUndefined();
+  });
+
   it("Treppe ab (tiefere Ebene) und auf (höhere Ebene)", () => {
     expect(zelle(spiel("test", 2, 2, "O"), 1, 0).objekt).toBe("treppe-ab");
     expect(zelle(spiel("testsicht", 2, 0, "S"), 2, 0).objekt).toBe("treppe-auf");

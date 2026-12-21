@@ -633,6 +633,8 @@ export const ZAUBER_EFFEKTE: Record<ZauberEffekt, ZauberUmsetzung> = {
  */
 export class Effekte {
   modus: "voll" | "reduziert" = "voll";
+  /** Faktor auf die Effekt-Dauer (Kampftempo): 1 normal, 0,5 doppelt so schnell, 0,25 viermal so schnell */
+  tempo = 1;
   /** @internal Effekt-Uhr in s (läuft in Zeitlupe langsamer) */
   uhr = 0;
   /** @internal */
@@ -875,7 +877,8 @@ export class Effekte {
   /** Ein Bild: Uhr weiter, Pläne ausführen, Partikel bewegen, zeichnen, fertige Aufträge auflösen. */
   schritt(zeit: number): void {
     this.bild = 0;
-    const dtEcht = this.letzteZeit === null ? 0 : Math.min(0.05, (zeit - this.letzteZeit) / 1000);
+    // Kampftempo: alles (inkl. Zeitlupe, Wackeln, Blut-Echtzeit) läuft mit 1/tempo
+    const dtEcht = this.letzteZeit === null ? 0 : Math.min(0.05, (zeit - this.letzteZeit) / 1000) / this.tempo;
     this.letzteZeit = zeit;
     this.echtZeit += dtEcht;
     const dt = dtEcht * (this.echtZeit < this.zeitlupeBis ? 0.3 : 1);

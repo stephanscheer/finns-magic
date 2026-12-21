@@ -25,6 +25,13 @@ const GRUNDTYPEN: GegenstandDef[] = [
   { id: "kriegshammer", name: "Kriegshammer", icon: "hammer", art: "waffe", platz: "nah", schaden: [3, 10], klassen: [B, K], braucht: { kraft: 14 }, preis: 140, seltenheit: 3 },
   { id: "zweihaender", name: "Zweihänder", icon: "schwert", art: "waffe", platz: "nah", schaden: [5, 14], zweihand: true, klassen: [B], braucht: { kraft: 16 }, preis: 220, seltenheit: 3 },
   { id: "kampfdolch", name: "Kampfdolch", icon: "dolch", art: "waffe", platz: "nah", schaden: [3, 7], boni: { tempo: 1 }, klassen: [B, D, Z], braucht: { geschick: 13 }, preis: 130, seltenheit: 3 },
+  // V69: bessere Waffen für E3 & Endgegner
+  { id: "runenaxt", name: "Runenaxt", icon: "axt", art: "waffe", platz: "nah", schaden: [4, 12], boni: { kraft: 1 }, klassen: [B], braucht: { kraft: 15 }, preis: 280, seltenheit: 3 },
+  { id: "flammenschwert", name: "Flammenschwert", icon: "schwert", art: "waffe", platz: "nah", schaden: [5, 11], boni: { glueck: 1 }, klassen: [B, D], braucht: { geschick: 13 }, preis: 320, seltenheit: 3 },
+  { id: "schattendolch", name: "Schattendolch", icon: "dolch", art: "waffe", platz: "nah", schaden: [3, 9], boni: { tempo: 2 }, klassen: [B, D, Z], braucht: { geschick: 14 }, preis: 280, seltenheit: 3 },
+  { id: "lichtkolben", name: "Lichtkolben", icon: "keule", art: "waffe", platz: "nah", schaden: [4, 10], boni: { weisheit: 1 }, klassen: [B, K], braucht: { kraft: 13 }, preis: 290, seltenheit: 3 },
+  { id: "kristallstab", name: "Kristallstab", icon: "stab", art: "waffe", platz: "nah", schaden: [3, 9], zweihand: true, boni: { klugheit: 2, weisheit: 2 }, klassen: [K, Z], braucht: { stufe: 3 }, preis: 320, seltenheit: 3 },
+  { id: "drachenklinge", name: "Drachenklinge", icon: "schwert", art: "waffe", platz: "nah", schaden: [7, 16], zweihand: true, boni: { kraft: 2 }, klassen: [B], braucht: { kraft: 17, stufe: 5 }, preis: 650, seltenheit: 4 },
 
   // ── Fernwaffen (⊥ Munition) ───────────────────────────────────────────
   { id: "schleuder", name: "Schleuder", icon: "schleuder", art: "waffe", platz: "fern", geschoss: "stein", schaden: [1, 4], klassen: [D, K, Z], preis: 6, seltenheit: 1 },
@@ -34,6 +41,9 @@ const GRUNDTYPEN: GegenstandDef[] = [
   { id: "jagdschleuder", name: "Jagdschleuder", icon: "schleuder", art: "waffe", platz: "fern", geschoss: "stein", schaden: [2, 6], klassen: [D, K, Z], preis: 50, seltenheit: 2 },
   { id: "langbogen", name: "Langbogen", icon: "bogen", art: "waffe", platz: "fern", geschoss: "pfeil", schaden: [2, 9], klassen: [B, D], braucht: { geschick: 14 }, preis: 100, seltenheit: 2 },
   { id: "armbrust", name: "Armbrust", icon: "armbrust", art: "waffe", platz: "fern", geschoss: "bolzen", schaden: [4, 10], klassen: [B, D], braucht: { kraft: 12 }, preis: 160, seltenheit: 3 },
+  { id: "elfenbogen", name: "Elfenbogen", icon: "bogen", art: "waffe", platz: "fern", geschoss: "pfeil", schaden: [3, 11], boni: { geschick: 1 }, klassen: [B, D], braucht: { geschick: 15 }, preis: 300, seltenheit: 3 },
+  { id: "sturmschleuder", name: "Sturmschleuder", icon: "schleuder", art: "waffe", platz: "fern", geschoss: "stein", schaden: [3, 8], boni: { geschick: 1 }, klassen: [D, K, Z], preis: 220, seltenheit: 3 },
+  { id: "zwergenarmbrust", name: "Zwergenarmbrust", icon: "armbrust", art: "waffe", platz: "fern", geschoss: "bolzen", schaden: [5, 13], klassen: [B, D], braucht: { kraft: 13, stufe: 4 }, preis: 420, seltenheit: 4 },
 
   // ── Körper ────────────────────────────────────────────────────────────
   { id: "robe", name: "Robe", icon: "robe", art: "ruestung", platz: "koerper", ruestung: 1, klassen: ALLE, preis: 10, seltenheit: 1 },
@@ -43,17 +53,22 @@ const GRUNDTYPEN: GegenstandDef[] = [
   { id: "kettenhemd", name: "Kettenhemd", icon: "ruestung", art: "ruestung", platz: "koerper", ruestung: 6, klassen: [B, K], braucht: { kraft: 12 }, preis: 130, seltenheit: 2 },
   { id: "plattenpanzer", name: "Plattenpanzer", icon: "ruestung", art: "ruestung", platz: "koerper", ruestung: 9, klassen: [B, K], braucht: { kraft: 15 }, preis: 350, seltenheit: 3 },
   { id: "sternenrobe", name: "Sternenrobe", icon: "robe", art: "ruestung", platz: "koerper", ruestung: 4, boni: { klugheit: 2 }, klassen: [K, Z], braucht: { stufe: 4 }, preis: 260, seltenheit: 3 },
+  { id: "mithrilhemd", name: "Mithrilhemd", icon: "ruestung", art: "ruestung", platz: "koerper", ruestung: 7, boni: { tempo: 1 }, klassen: [B, D, K], preis: 380, seltenheit: 3 },
+  { id: "drachenschuppen", name: "Drachenschuppen", icon: "ruestung", art: "ruestung", platz: "koerper", ruestung: 11, boni: { ausdauer: 2 }, klassen: [B, K], braucht: { kraft: 15, stufe: 5 }, preis: 700, seltenheit: 4 },
+  { id: "runenrobe", name: "Runenrobe", icon: "robe", art: "ruestung", platz: "koerper", ruestung: 6, boni: { klugheit: 2, weisheit: 2 }, klassen: [K, Z], braucht: { stufe: 5 }, preis: 520, seltenheit: 4 },
 
   // ── Schilde ───────────────────────────────────────────────────────────
   { id: "holzschild", name: "Holzschild", icon: "schild", art: "ruestung", platz: "schild", ruestung: 1, klassen: [B, K], preis: 15, seltenheit: 1 },
   { id: "eisenschild", name: "Eisenschild", icon: "schild", art: "ruestung", platz: "schild", ruestung: 2, klassen: [B, K], braucht: { kraft: 12 }, preis: 70, seltenheit: 2 },
   { id: "turmschild", name: "Turmschild", icon: "schild", art: "ruestung", platz: "schild", ruestung: 4, klassen: [B, K], braucht: { kraft: 15 }, preis: 180, seltenheit: 3 },
+  { id: "spiegelschild", name: "Spiegelschild", icon: "schild", art: "ruestung", platz: "schild", ruestung: 4, boni: { weisheit: 1 }, klassen: [B, K], braucht: { kraft: 13 }, preis: 260, seltenheit: 3 },
 
   // ── Helme ─────────────────────────────────────────────────────────────
   { id: "lederkappe", name: "Lederkappe", icon: "helm", art: "ruestung", platz: "helm", ruestung: 1, klassen: ALLE, preis: 12, seltenheit: 1 },
   { id: "eisenhelm", name: "Eisenhelm", icon: "helm", art: "ruestung", platz: "helm", ruestung: 2, klassen: [B, D, K], preis: 55, seltenheit: 2 },
   { id: "zauberhut", name: "Zauberhut", icon: "hut", art: "ruestung", platz: "helm", ruestung: 1, boni: { klugheit: 1, weisheit: 1 }, klassen: [K, Z], preis: 70, seltenheit: 2 },
   { id: "hoernerhelm", name: "Hörnerhelm", icon: "helm", art: "ruestung", platz: "helm", ruestung: 3, boni: { kraft: 1 }, klassen: [B], braucht: { kraft: 14 }, preis: 140, seltenheit: 3 },
+  { id: "zwergenhelm", name: "Zwergenhelm", icon: "helm", art: "ruestung", platz: "helm", ruestung: 3, boni: { ausdauer: 1 }, klassen: [B, D, K], preis: 130, seltenheit: 2 },
 
   // ── Schmuck ───────────────────────────────────────────────────────────
   { id: "kupferring", name: "Kupferring", icon: "ring", art: "schmuck", platz: "ring", boni: { glueck: 1 }, klassen: ALLE, preis: 25, seltenheit: 1 },
@@ -62,6 +77,11 @@ const GRUNDTYPEN: GegenstandDef[] = [
   { id: "holzamulett", name: "Holzamulett", icon: "amulett", art: "schmuck", platz: "amulett", boni: { weisheit: 1 }, klassen: ALLE, preis: 25, seltenheit: 1 },
   { id: "silberamulett", name: "Silberamulett", icon: "amulett", art: "schmuck", platz: "amulett", boni: { ausdauer: 1 }, ruestung: 1, klassen: ALLE, preis: 85, seltenheit: 2 },
   { id: "sonnenamulett", name: "Sonnenamulett", icon: "amulett", art: "schmuck", platz: "amulett", boni: { ausdauer: 2, glueck: 1 }, ruestung: 2, klassen: ALLE, preis: 200, seltenheit: 3 },
+  { id: "runenring", name: "Runenring", icon: "ring", art: "schmuck", platz: "ring", boni: { kraft: 1, geschick: 1 }, ruestung: 1, klassen: ALLE, preis: 230, seltenheit: 3 },
+  { id: "kristallamulett", name: "Kristallamulett", icon: "amulett", art: "schmuck", platz: "amulett", boni: { klugheit: 2, weisheit: 2 }, klassen: ALLE, preis: 250, seltenheit: 3 },
+
+  // ── Licht (V63) ───────────────────────────────────────────────────────
+  { id: "fackel", name: "Fackel", icon: "fackel", art: "licht", klassen: ALLE, preis: 10, seltenheit: 1, beschreibung: "Brennt 60 Schritte lang." },
 
   // ── Tränke ────────────────────────────────────────────────────────────
   { id: "heiltrank", name: "Heiltrank", icon: "trank", art: "trank", trank: { lp: 25 }, klassen: ALLE, preis: 20, seltenheit: 1, beschreibung: "Heilt 25 Lebenspunkte." },
@@ -129,13 +149,19 @@ export const MATERIALIEN: Record<string, Material> = {
   eisen: { id: "eisen", name: "Eisen", fuer: METALL, schaden: 1, ruestung: 1, preisFaktor: 1.3, seltenheit: 1 },
   stahl: { id: "stahl", name: "Stahl", fuer: METALL, schaden: 2, ruestung: 2, preisFaktor: 1.8, seltenheit: 2 },
   silber: { id: "silber", name: "Silber", fuer: METALL, schaden: 3, ruestung: 3, preisFaktor: 2.6, seltenheit: 3 },
+  mithril: { id: "mithril", name: "Mithril", fuer: METALL, schaden: 3, ruestung: 4, preisFaktor: 3.2, seltenheit: 4 },
   sternenstahl: { id: "sternenstahl", name: "Sternenstahl", fuer: METALL, schaden: 4, ruestung: 4, preisFaktor: 4, seltenheit: 4 },
+  // nur Rüstung: Schuppen eines Drachen
+  drache: { id: "drache", name: "Drachen", fuer: ["koerper", "schild", "helm"], ruestung: 5, preisFaktor: 5, seltenheit: 4 },
 };
 /** Grundtypen aus Holz, Leder oder Stoff (oder schon mit Metall im Namen) → bekommen kein Material. */
 export const OHNE_MATERIAL: Readonly<Record<string, true>> = {
   keule: true, stab: true, zauberstab: true, schleuder: true, jagdschleuder: true, kurzbogen: true, langbogen: true,
   robe: true, magierrobe: true, sternenrobe: true, lederruestung: true, lederkappe: true, zauberhut: true, holzschild: true,
   eisenhelm: true, eisenschild: true,
+  // Material steckt schon im Namen bzw. ist magisch gewachsen
+  mithrilhemd: true, drachenschuppen: true, drachenklinge: true, kristallstab: true, runenrobe: true, elfenbogen: true, sturmschleuder: true,
+  zwergenhelm: true, spiegelschild: true,
 };
 
 const WAFFE: Platz[] = ["nah", "fern"];
@@ -145,7 +171,8 @@ export const ZUSAETZE: Record<string, Zusatz> = {
   flammen: { id: "flammen", name: "Flammen", stellung: "vor", fuer: WAFFE, schaden: 2, preisFaktor: 2, seltenheit: 2 },
   blitz: { id: "blitz", name: "Blitz", stellung: "vor", fuer: WAFFE, schaden: 3, preisFaktor: 2.5, seltenheit: 3 },
   sonnen: { id: "sonnen", name: "Sonnen", stellung: "vor", fuer: WAFFE, schaden: 5, preisFaktor: 3.5, seltenheit: 4 },
-  drachen: { id: "drachen", name: "Drachen", stellung: "vor", fuer: ["koerper", "schild"], ruestung: 3, preisFaktor: 2.5, seltenheit: 3 },
+  // id bleibt „drachen“ (alte Spielstände); Anzeige „Festungs-“, damit es sich nicht mit dem Material „Drachen“ doppelt
+  drachen: { id: "drachen", name: "Festungs", stellung: "vor", fuer: ["koerper", "schild"], ruestung: 3, preisFaktor: 2.5, seltenheit: 3 },
   schutz: { id: "schutz", name: "des Schutzes", stellung: "nach", fuer: ["koerper", "schild", "helm", ...SCHMUCK], ruestung: 1, preisFaktor: 1.5, seltenheit: 1 },
   glueck: { id: "glueck", name: "des Glücks", stellung: "nach", fuer: ["fern", "helm", ...SCHMUCK], boni: { glueck: 2 }, preisFaktor: 1.4, seltenheit: 1 },
   staerke: { id: "staerke", name: "der Stärke", stellung: "nach", fuer: ["nah", "helm", ...SCHMUCK], boni: { kraft: 2 }, preisFaktor: 2, seltenheit: 2 },
@@ -157,4 +184,9 @@ export const ZUSAETZE: Record<string, Zusatz> = {
   helden: { id: "helden", name: "der Helden", stellung: "nach", fuer: ["nah", "koerper", ...SCHMUCK], boni: { kraft: 2, ausdauer: 2 }, preisFaktor: 3, seltenheit: 3 },
   zauberei: { id: "zauberei", name: "der Zauberei", stellung: "nach", fuer: ["nah", ...SCHMUCK], boni: { klugheit: 3, weisheit: 3 }, preisFaktor: 3, seltenheit: 3 },
   macht: { id: "macht", name: "der Macht", stellung: "nach", fuer: ["nah"], boni: { kraft: 3 }, schaden: 2, preisFaktor: 4, seltenheit: 4 },
+  // V69: neue Zusätze
+  wachsamkeit: { id: "wachsamkeit", name: "der Wachsamkeit", stellung: "nach", fuer: ["helm", ...SCHMUCK], boni: { geschick: 1, tempo: 1 }, preisFaktor: 1.8, seltenheit: 2 },
+  leben: { id: "leben", name: "des Lebens", stellung: "nach", fuer: ["koerper", ...SCHMUCK], boni: { ausdauer: 3 }, preisFaktor: 2.5, seltenheit: 3 },
+  sternen: { id: "sternen", name: "Sternen", stellung: "vor", fuer: WAFFE, schaden: 4, boni: { glueck: 1 }, preisFaktor: 3.5, seltenheit: 4 },
+  riesen: { id: "riesen", name: "der Riesen", stellung: "nach", fuer: ["nah", "helm", "ring"], boni: { kraft: 4 }, preisFaktor: 3.5, seltenheit: 4 },
 };

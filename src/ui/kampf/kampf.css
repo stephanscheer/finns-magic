@@ -62,6 +62,18 @@
   animation: kampf-ziel-wippen 1s ease-in-out infinite;
 }
 .kampf-ziel[hidden] { display: none; }
+/* V62: Kampftempo-Umschalter oben rechts im Kampfbild */
+.knopf.kampf-tempo {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 10px;
+  font-size: 1.2em;
+  line-height: 1;
+  background: rgba(30, 24, 18, 0.8);
+}
 @keyframes kampf-ziel-wippen {
   50% { transform: translate(-50%, -80%); }
 }

@@ -1,5 +1,5 @@
 import type { Fund, Gegenstand } from "../../typen";
-import { istWichtig, nimmAuf, RUCKSACK_PLAETZE } from "../../engine/gegenstaende";
+import { anzahlVon, entferneGegenstand, istWichtig, nimmAuf, RUCKSACK_PLAETZE, stapelbar, stapele } from "../../engine/gegenstaende";
 import { ton } from "../../ton/ton";
 import type { App } from "../app";
 import { zeigeHeldBogen } from "../held/heldbogen";
@@ -24,7 +24,8 @@ export function zeigeFund(app: App, fund: Fund, fertig: () => void): void {
   if (fund.gold || fund.edelsteine) ton.spiele("muenzen");
 
   // Wichtiges zuerst einpacken, dann in Fund-Reihenfolge, solange Platz ist
-  let posten: Posten[] = fund.gegenstaende.map((g) => ({ g: { ...g }, drin: false, liegt: false }));
+  // V61: gleiche Tränke/Rollen/Fackeln als Stapel („×n“)
+  let posten: Posten[] = stapele(fund.gegenstaende.map((g) => ({ ...g }))).map((g) => ({ g, drin: false, liegt: false }));
   /** schon angelegt/weggeworfen, während der Held-Bogen offen war */
   let erledigt = 0;
   const einpacken = () => {
@@ -67,7 +68,8 @@ export function zeigeFund(app: App, fund: Fund, fertig: () => void): void {
         reihe.append(knopf("Rucksack öffnen", "", () => zeigeHeldBogen(app, 0, () => {
           // Fund-Stücke, die inzwischen angelegt oder weggeworfen wurden, sind erledigt
           const vorher = posten.length;
-          posten = posten.filter((p) => !p.drin || s.rucksack.includes(p.g));
+          // (Stapel landen auf vorhandenen Stapeln, ihr Objekt liegt nicht selbst im Rucksack)
+          posten = posten.filter((p) => !p.drin || stapelbar(p.g) || s.rucksack.includes(p.g));
           erledigt += vorher - posten.length;
           einpacken();
           app.speichern();
@@ -95,7 +97,8 @@ export function zeigeFund(app: App, fund: Fund, fertig: () => void): void {
       fuss.append(el("span", "fund-status", p.drin ? "Im Rucksack." : "Bleibt liegen."));
       if (p.drin && !istWichtig(p.g)) {
         fuss.append(knopf("Liegen lassen", "fund-wahl", () => {
-          s.rucksack.splice(s.rucksack.indexOf(p.g), 1);
+          if (stapelbar(p.g)) for (let i = 0; i < anzahlVon(p.g); i++) entferneGegenstand(s, p.g.def);
+          else s.rucksack.splice(s.rucksack.indexOf(p.g), 1);
           p.drin = false;
           p.liegt = true;
           app.speichern();
@@ -119,7 +122,7 @@ export function zeigeFund(app: App, fund: Fund, fertig: () => void): void {
 
     zeichne();
     return () => {
-      s.statistik.funde += erledigt + posten.filter((p) => p.drin).length;
+      s.statistik.funde += erledigt + posten.filter((p) => p.drin).reduce((a, p) => a + anzahlVon(p.g), 0);
       app.speichern();
     };
   });

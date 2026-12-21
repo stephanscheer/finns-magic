@@ -1,9 +1,9 @@
-import type { Beute, KampfErgebnis, KampfStart, MonsterBild } from "../../typen";
+import type { Beute, Einstellungen, KampfErgebnis, KampfStart, MonsterBild } from "../../typen";
 import { erzeugeSichtfenster } from "../../ansicht/sichtfenster";
 import { BREITE, HOEHE, monsterRechteck, type MonsterImBild, type Rechteck } from "../../ansicht/renderer";
 import { MONSTER } from "../../daten/monster";
 import { ZAUBER } from "../../daten/zauber";
-import { gegenstandName, wuerfleBeute } from "../../engine/gegenstaende";
+import { anzahlVon, gegenstandName, wuerfleBeute } from "../../engine/gegenstaende";
 import {
   aktiverHeld, benutzbarImKampf, benutzenGrund, handle, kannAktion, schnellkampf, starteKampf, waehleZiel, weiter, zauberGrund,
   type Drehung, type HeldAktion, type KampfEreignis,
@@ -25,6 +25,13 @@ const TEXT_MS = 650;
 const SCHRITT_MS = 160;
 const ENDE_MS = 1400;
 const ENDGEGNER_BLENDE_MS = 600;
+type KampfTempo = Einstellungen["kampfTempo"];
+/** V62: Faktor auf alle Kampf-Pausen & Effekte */
+const TEMPO: Record<KampfTempo, { faktor: number; zeichen: string; name: string }> = {
+  normal: { faktor: 1, zeichen: "▶", name: "normal" },
+  schnell: { faktor: 0.5, zeichen: "⏩", name: "schnell" },
+  blitz: { faktor: 0.25, zeichen: "⚡", name: "blitz" },
+};
 const DREHUNG_TEXT: Record<Drehung, string> = {
   links: "Die Monster kommen von links!",
   rechts: "Die Monster kommen von rechts!",
@@ -47,12 +54,36 @@ export function zeigeKampf(app: App, kampf: KampfStart, fertig: (e: KampfErgebni
     // ── Aufbau ──────────────────────────────────────────────────────
     const sf = erzeugeSichtfenster();
     sf.effekte.modus = app.einstellungen.effekte;
+    sf.effekte.tempo = TEMPO[app.einstellungen.kampfTempo].faktor;
     const sichtBox = document.createElement("div");
     sichtBox.className = "kampf-sicht";
     const zielMarke = document.createElement("div");
     zielMarke.className = "kampf-ziel";
     zielMarke.setAttribute("aria-hidden", "true");
-    sichtBox.append(sf.el, zielMarke);
+    // V62: Kampftempo umschalten (reihum normal → schnell → blitz), gespeichert in den Einstellungen
+    const tempoKnopf = document.createElement("button");
+    tempoKnopf.type = "button";
+    tempoKnopf.className = "knopf kampf-tempo";
+    const zeigeTempo = () => {
+      const t = TEMPO[app.einstellungen.kampfTempo];
+      tempoKnopf.textContent = t.zeichen;
+      tempoKnopf.setAttribute("aria-label", `Kampftempo: ${t.name}`);
+      tempoKnopf.title = `Kampftempo: ${t.name}`;
+    };
+    zeigeTempo();
+    tempoKnopf.addEventListener("pointerdown", (ev) => ev.stopPropagation());
+    tempoKnopf.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      tempoKnopf.blur();
+      const reihe: KampfTempo[] = ["normal", "schnell", "blitz"];
+      const neu = reihe[(reihe.indexOf(app.einstellungen.kampfTempo) + 1) % reihe.length]!;
+      app.einstellungen.kampfTempo = neu;
+      app.einstellungenGeaendert();
+      sf.effekte.tempo = TEMPO[neu].faktor;
+      zeigeTempo();
+      app.hinweis(`Kampftempo: ${TEMPO[neu].name}`);
+    });
+    sichtBox.append(sf.el, zielMarke, tempoKnopf);
 
     const leiste = document.createElement("div");
     leiste.className = "kampf-meldung";
@@ -177,7 +208,7 @@ export function zeigeKampf(app: App, kampf: KampfStart, fertig: (e: KampfErgebni
               wecken = null;
               fertigWarten();
             };
-            const t = window.setTimeout(los, ms);
+            const t = window.setTimeout(los, ms * TEMPO[app.einstellungen.kampfTempo].faktor);
             wecken = los;
           });
     const effekt = (p: () => Promise<void>) => (eilig || !aktiv ? Promise.resolve() : p());
@@ -394,7 +425,7 @@ export function zeigeKampf(app: App, kampf: KampfStart, fertig: (e: KampfErgebni
           if (!benutzbarImKampf(g.def)) return;
           const schluessel = `${g.def}|${g.material ?? ""}|${g.zusatz ?? ""}`;
           if (!anzahl.has(schluessel)) erster.push(nr);
-          anzahl.set(schluessel, (anzahl.get(schluessel) ?? 0) + 1);
+          anzahl.set(schluessel, (anzahl.get(schluessel) ?? 0) + anzahlVon(g));
         });
         for (const nr of erster) {
           const g = s.rucksack[nr]!;

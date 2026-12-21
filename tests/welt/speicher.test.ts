@@ -14,6 +14,7 @@ import {
 import { bewege } from "../../src/engine/welt/bewegung";
 
 // vi.mock wird vor die Imports gehoben; Fixtures daher im Factory per import()
+vi.mock("../../src/welt/auftraege", async () => ({ AUFTRAEGE: [(await import("./fixtures")).TEST_AUFTRAG] }));
 vi.mock("../../src/welt/index", async () => {
   const f = await import("./fixtures");
   return { KARTEN: f.KARTEN_TEST, START: f.START_TEST, TEMPEL: f.START_TEST, INTRO: [], ENDE: [], GERUECHTE: [] };
@@ -55,6 +56,23 @@ describe("Spielstände (V11, V12, V30)", () => {
     expect(l.stand.rucksack).toEqual([{ def: "heiltrank" }, { def: "schluessel-keller" }, { def: "dolch", material: "stahl" }]);
     expect(l.stand.gruppe.some((h) => "inventar" in h)).toBe(false);
     expect(l.stand.gruppe).toEqual(s.gruppe);
+  });
+
+  it("V68: Position in nicht (mehr) begehbarer Zelle → Startfeld der Karte bzw. Start", () => {
+    const a = ablage();
+    const s = neuesSpiel(1, "normal", 3);
+    s.pos = { karte: "test", x: 9, y: 9, blick: "N" };
+    speichereSpiel(a, s);
+    const l = ladeSpiel(a, 1);
+    expect(l && "stand" in l && l.stand.pos).toEqual({ karte: "test", x: 1, y: 0, blick: "O" });
+    s.pos = { karte: "test2", x: 0, y: 7, blick: "N" };
+    speichereSpiel(a, s);
+    const d = ladeSpiel(a, 1);
+    expect(d && "stand" in d && d.stand.pos).toEqual({ karte: "test2", x: 0, y: 0, blick: "S" });
+    s.pos = { karte: "gibtsnicht", x: 0, y: 0, blick: "N" };
+    speichereSpiel(a, s);
+    const g = ladeSpiel(a, 1);
+    expect(g && "stand" in g && g.stand.pos).toEqual({ karte: "test", x: 1, y: 0, blick: "O" });
   });
 
   it("leerer Platz → null", () => {

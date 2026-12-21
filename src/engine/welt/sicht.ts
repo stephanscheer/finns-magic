@@ -14,8 +14,6 @@ const SICHT: Record<WandArt, SichtWand> = {
 };
 
 export const MAX_TIEFE = 3;
-/** Dunkelzone ohne Licht → nur Tiefe 0–1 sichtbar */
-export const DUNKEL_TIEFE = 1;
 
 /** Welt-Zelle zu (tiefe, versatz) relativ zur Gruppe; versatz > 0 = rechts. */
 function zelleRelativ(s: Spielstand, tiefe: number, versatz: number): { x: number; y: number } {
@@ -80,7 +78,7 @@ function dekoBei(s: Spielstand, k: Karte, x: number, y: number, blick: Richtung)
   return deko;
 }
 
-/** Dunkel & kein Licht-Zauber aktiv (Zelle der Gruppe zählt). */
+/** V63: dunkel = Dunkelzone/-karte ohne Licht → Sichtfenster schwarz, nichts zu sehen, kein Antippen. */
 export function istDunkel(s: Spielstand, k: Karte): boolean {
   return s.licht <= 0 && !!k.dunkel[s.pos.y * k.breite + s.pos.x];
 }
@@ -105,6 +103,11 @@ export function sichtfeld(s: Spielstand, k: Karte): Sichtfeld {
       };
       const objekt = objektBei(s, k, x, y);
       if (objekt) zelle.objekt = objekt;
+      // V66: eigenes Personenbild aus dem Gespräch der Zelle
+      if (objekt === "person") {
+        const bild = ereignisseBei(k, x, y).find((e) => e.art === "gespraech" && e.bild);
+        if (bild?.art === "gespraech" && bild.bild) zelle.person = bild.bild;
+      }
       const deko = dekoBei(s, k, x, y, blick);
       if (deko) zelle.deko = deko;
       reihe.push(zelle);
@@ -139,14 +142,14 @@ export function istBesucht(s: Spielstand, k: Karte, x: number, y: number): boole
 /**
  * Zellen im Sichtfeld mit freier Sichtlinie (Automap V10, Objekt antippen V48): `t` Tiefe, `v` Spalte −2..+2.
  * Sichtlinie = von der Gruppe aus nur vorwärts oder seitlich nach außen durch offene Kanten
- * (Wände, geschlossene Türen, Tore und Geheimtüren verdecken), Tiefe 0–3, dunkel nur Tiefe 0–1.
+ * (Wände, geschlossene Türen, Tore und Geheimtüren verdecken), Tiefe 0–3; dunkel (V63) → gar nichts.
  * Sichtkegel: Spalte |v| ≤ Tiefe + 1 (neben der Gruppe nur die direkten Nachbarn), höchstens ±2.
  */
 export function sichtbareZellen(s: Spielstand, k: Karte): { x: number; y: number; t: number; v: number }[] {
+  if (istDunkel(s, k)) return [];
   const blick = s.pos.blick;
   const links = linksVon(blick);
   const rechts = rechtsVon(blick);
-  const maxTiefe = istDunkel(s, k) ? DUNKEL_TIEFE : MAX_TIEFE;
   const offen: { x: number; y: number; t: number; v: number }[] = [{ x: s.pos.x, y: s.pos.y, t: 0, v: 0 }];
   const besucht = new Set<string>();
   const aus: { x: number; y: number; t: number; v: number }[] = [];
@@ -160,7 +163,7 @@ export function sichtbareZellen(s: Spielstand, k: Karte): { x: number; y: number
       const n = schritt(c.x, c.y, r);
       if (kanteAktuell(s, k, c.x, c.y, r) === "offen" && istBegehbar(k, n.x, n.y)) offen.push({ ...n, t, v });
     };
-    if (c.t < maxTiefe) weiter(blick, c.t + 1, c.v);
+    if (c.t < MAX_TIEFE) weiter(blick, c.t + 1, c.v);
     const breite = Math.min(2, c.t + 1);
     if (c.v <= 0 && c.v > -breite) weiter(links, c.t, c.v - 1);
     if (c.v >= 0 && c.v < breite) weiter(rechts, c.t, c.v + 1);

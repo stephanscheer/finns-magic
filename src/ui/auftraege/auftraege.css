@@ -29,7 +29,7 @@
 }
 .af-auftrag p { margin: 0; }
 .af-titel { font-weight: 700; }
-.af-geber, .af-belohnung { font-size: 0.85em; color: var(--pergament-dunkel); }
+.af-geber, .af-belohnung, .af-wo { font-size: 0.85em; color: var(--pergament-dunkel); }
 .af-status { margin: 4px 0 !important; }
 /* Gegenstand gefunden → zurückbringen: hervorgehoben */
 .af-gefunden {

@@ -5,7 +5,7 @@ import { epFuerStufe, maxLp, maxZp, trainingsKosten } from "../regeln/formeln";
 import { SCHWIERIGKEIT } from "../regeln/schwierigkeit";
 import { GERUECHTE, KARTEN } from "../welt/index";
 import { zauberSchule } from "../regeln/klassen";
-import { gegenstandWerte, gewichtet, grundtyp, nimmAuf, passtZu, PLAETZE, veredle, verkaufsPreis } from "./gegenstaende";
+import { gegenstandWerte, gewichtet, grundtyp, nimmAuf, passtZu, PLAETZE, veredle, verbrauche, verkaufsPreis } from "./gegenstaende";
 import { waehle, wurf } from "./rng";
 
 /** Ergebnis einer Stadt-Aktion: `text` für die Anzeige, bei Fehlschlag ein kindgerechter Grund. */
@@ -101,12 +101,12 @@ export function verkaufen(s: Spielstand, rucksackIndex: number): Ergebnis {
   if (grundtyp(g).art === "quest") return { ok: false, grund: AUFTRAG_GEHOERT };
   const preis = verkaufsPreis(g);
   if (preis <= 0) return { ok: false, grund: "Das kauft hier niemand." };
-  s.rucksack.splice(rucksackIndex, 1);
+  verbrauche(s, rucksackIndex);
   s.gold += preis;
   // verkaufte Ausrüstung steht danach im Sortiment (zum vollen Kaufpreis); Tränke sind ohnehin unbegrenzt
   if (grundtyp(g).platz) {
     if (!s.schmiede) wuerfleSchmiede(s);
-    s.schmiede!.waren.push(g);
+    s.schmiede!.waren.push({ ...g });
     sortiere(s.schmiede!.waren);
   }
   return { ok: true, text: `Verkauft für ${preis} Gold.` };
@@ -256,6 +256,9 @@ export function trainiere(s: Spielstand, held: number): Ergebnis {
 export const PROVIANT_PAKET = 5;
 export const PROVIANT_PREIS = 10;
 export const PROVIANT_MAX = 40;
+
+/** V63: Fackeln gibt es im Gasthaus, unbegrenzt */
+export const GASTHAUS_FACKEL: Gegenstand = { def: "fackel" };
 
 export function kaufeProviant(s: Spielstand): Ergebnis {
   if (s.proviant + PROVIANT_PAKET > PROVIANT_MAX) return { ok: false, grund: "Mehr könnt ihr nicht tragen." };

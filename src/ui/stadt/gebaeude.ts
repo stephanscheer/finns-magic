@@ -2,7 +2,7 @@ import type { Gebaeude, Gegenstand, Geraeusch } from "../../typen";
 import { gegenstandWerte, RUCKSACK_PLAETZE, verkaufsPreis } from "../../engine/gegenstaende";
 import { zauberSchule } from "../../regeln/klassen";
 import {
-  AUFTRAG_GEHOERT, betreteSchmiede, entgiftenPreis, gildeBeitreten, GILDE_BEITRAG, gildeZauber, heilenPreis, hoereGeruecht, istTot, kannZauberKaufen,
+  AUFTRAG_GEHOERT, betreteSchmiede, GASTHAUS_FACKEL, entgiftenPreis, gildeBeitreten, GILDE_BEITRAG, gildeZauber, heilenPreis, hoereGeruecht, istTot, kannZauberKaufen,
   kaufen, kaufeProviant, kaufeWare, kaufeZauber, PROVIANT_PAKET, PROVIANT_PREIS, schmiedeTraenke, SPENDE, spenden, tempelEntgiften,
   tempelHeilen, tempelWiederbeleben, trainiere, trainingsStand, verkaufen, wiederbelebenPreis, type Ergebnis,
 } from "../../engine/stadt";
@@ -257,6 +257,12 @@ export function zeigeGebaeude(app: App, g: Gebaeude, fertig: () => void): void {
       rechts.append(el("span", "geb-preis", `${PROVIANT_PREIS} Gold`), k);
       proviant.append(text, rechts);
       liste.append(proviant);
+
+      // V63: Fackeln (stapeln im Rucksack)
+      const fackelPreis = gegenstandWerte(GASTHAUS_FACKEL).preis;
+      const fk = knopf("Kaufen", "", () => tu(kaufen(s, GASTHAUS_FACKEL)));
+      fk.disabled = s.gold < fackelPreis;
+      liste.append(zeile(ware(GASTHAUS_FACKEL), [`${fackelPreis} Gold`, fk]));
 
       const gerueche = el("div", "geb-geruecht");
       gerueche.append(knopf("Gerücht hören", "haupt", () => {

@@ -22,7 +22,7 @@ export type Seltenheit = 1 | 2 | 3 | 4;
 
 // ── Gegenstände ──────────────────────────────────────────────────────────
 
-export type GegenstandArt = "waffe" | "ruestung" | "schmuck" | "trank" | "rolle" | "schluessel" | "quest";
+export type GegenstandArt = "waffe" | "ruestung" | "schmuck" | "trank" | "rolle" | "licht" | "schluessel" | "quest";
 /** Fernwaffen-Geschoss für Animation & Ton. */
 export type Geschoss = "pfeil" | "bolzen" | "stein" | "dolch" | "axt";
 
@@ -62,8 +62,8 @@ export type Zusatz = {
   preisFaktor: number;
   seltenheit: Seltenheit;
 };
-/** Instanz im Spielstand */
-export type Gegenstand = { def: string; material?: string; zusatz?: string };
+/** Instanz im Spielstand; `anzahl` nur bei stapelbaren Gegenständen (Tränke, Rollen, Fackeln; V61), fehlt = 1 */
+export type Gegenstand = { def: string; material?: string; zusatz?: string; anzahl?: number };
 
 export type Beute =
   | { gegenstand: string }
@@ -193,6 +193,8 @@ export type Einstellungen = {
   /** Sprechsilben abwechselnd blau/rot (V44) */
   silbenFarben: boolean;
   effekte: "voll" | "reduziert";
+  /** Tempo der Kampf-Animationen & Pausen (V62); fehlt in alten Einstellungen → "schnell" */
+  kampfTempo: "normal" | "schnell" | "blitz";
   ton: boolean;
   lautstaerke: number;
   tastenhilfe: boolean;
@@ -250,7 +252,7 @@ type EreignisArt =
   | { art: "brunnen"; wert: Wert | "ruestung" | "treffer"; bonus: number; schritte: number; text: string[]; flag?: string }
   | { art: "falle"; schaden: number; entdecken: number; text: string; flag?: string }
   | { art: "inschrift"; seite: Richtung; text: string[] }
-  | { art: "gespraech"; npc: string; text: string[]; effekte?: Effekt[] }
+  | { art: "gespraech"; npc: string; text: string[]; effekte?: Effekt[]; /** Personenbild `objekte/person-<bild>.webp` (V66); fehlt → `person` */ bild?: string }
   | { art: "geschichte"; folien: Folie[]; flag?: string }
   | { art: "ende" };
 export type Ereignis = EreignisArt & { wenn?: Bedingung };
@@ -305,6 +307,8 @@ export type SichtZelle = {
   links: SichtWand;
   rechts: SichtWand;
   objekt?: SichtObjekt;
+  /** bei objekt "person": Bild-id (V66) */
+  person?: string;
   deko?: Partial<Record<"vorne" | "links" | "rechts", WandDeko>>;
 };
 export type Sichtfeld = {

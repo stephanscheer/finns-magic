@@ -3,7 +3,7 @@ import { aktuelleKarte } from "../spiel";
 import { betrete, tuerEreignis, zufallsBegegnung } from "./ereignisse";
 import { erfuellt } from "./bedingung";
 import { ereignisseBei, gegenueber, istBegehbar, kanteAktuell, kantenFlag, linksVon, rechtsVon, schritt, zellSchluessel } from "./karte";
-import { istBesucht, markiereBesucht, markiereGesehen } from "./sicht";
+import { istBesucht, istDunkel, markiereBesucht, markiereGesehen } from "./sicht";
 
 export type Bewegung = "vor" | "zurueck" | "links" | "rechts" | "seitLinks" | "seitRechts";
 /** Ergebnis eines Schritts/einer Handlung: Meldungen (Text + Geräusch; leerer Text = nur Geräusch) und Folgen für die UI. */
@@ -61,6 +61,8 @@ export function bewege(s: Spielstand, b: Bewegung): Schrittergebnis {
     return { meldungen: [{ text: "", ton: "drehen" }], folgen: [] };
   }
   const { x, y } = s.pos;
+  const lichtVorher = s.licht;
+  const dunkelVorher = istDunkel(s, k);
   const r = richtung(b, s.pos.blick);
   const art = kanteAktuell(s, k, x, y, r);
   const ziel = schritt(x, y, r);
@@ -95,6 +97,11 @@ export function bewege(s: Spielstand, b: Bewegung): Schrittergebnis {
       meldungen.push({ text: "Monster greifen an!" });
       folgen.push(zufall);
     }
+  }
+  // V63: Licht geht aus bzw. Gruppe kommt ins Dunkle (auch über Treppe/Teleport)
+  if (istDunkel(s, aktuelleKarte(s))) {
+    if (lichtVorher > 0 && s.licht === 0) meldungen.push({ text: "Das Licht ist aus!" });
+    else if (!dunkelVorher) meldungen.push({ text: "Es ist stockdunkel. Zaubere Licht oder nimm eine Fackel." });
   }
   return { meldungen, folgen };
 }

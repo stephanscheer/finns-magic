@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Auftrag, Spielstand } from "../../src/typen";
-import { auftragsStatus } from "../../src/ui/auftraege/status";
+import { auftragsStatus, geberHinweis } from "../../src/ui/auftraege/status";
+import { KARTEN } from "../../src/welt/index";
 
 const auftrag: Auftrag = {
   id: "ring",
@@ -41,5 +42,17 @@ describe("Auftrags-Status (V60)", () => {
   it("Auftrag ohne Gegenstand bleibt offen bis zur Abgabe", () => {
     const ohne: Auftrag = { ...auftrag, gegenstand: undefined };
     expect(auftragsStatus(stand(["auftrag-ring"]), ohne)).toBe("offen");
+  });
+});
+
+describe("Wo steht der Auftraggeber? (V65)", () => {
+  it("Ort aus dem Kartennamen, Feld wie bei Schiffe versenken (x=1 → B, y=10 → 11)", () => {
+    const name = KARTEN.stadt!.name;
+    expect(geberHinweis(auftrag, { karte: "stadt", x: 1, y: 10 })).toBe(`Wirtin Hella ist in ${name} auf Feld B11.`);
+    expect(geberHinweis(auftrag, { karte: "stadt", x: 0, y: 0 })).toBe(`Wirtin Hella ist in ${name} auf Feld A1.`);
+  });
+
+  it("unbekannter Ort → kein Hinweis", () => {
+    expect(geberHinweis(auftrag, undefined)).toBeNull();
   });
 });

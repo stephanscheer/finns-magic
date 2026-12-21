@@ -21,14 +21,15 @@
  },
  "objekte": {
   "tiefe0Z": 0.95,
+  "vorderkante": 0.15,
   "formen": {
    "truhe": {"hoehe": 0.3, "tiefe0": true},
    "truhe-offen": {"hoehe": 0.38, "tiefe0": true},
    "truhe-leer": {"hoehe": 0.38, "tiefe0": true},
    "treppe-ab": {"breite": 0.74, "hoehe": 0.74, "tiefe0": true},
    "treppe-auf": {"hoehe": 0.72, "tiefe0": false},
-   "brunnen": {"hoehe": 0.6, "tiefe0": false},
-   "person": {"hoehe": 0.6, "tiefe0": false},
+   "brunnen": {"hoehe": 0.64, "tiefe0": false, "vorne": true},
+   "person": {"hoehe": 0.64, "tiefe0": false, "vorne": true},
    "sockel": {"hoehe": 0.56, "tiefe0": false},
    "teleport": {"breite": 0.7, "hoehe": 0.7, "tiefe0": true}
   }
@@ -1118,11 +1119,5 @@
     "h": 400
    }
   }
- },
- "dunkelBand": {
-  "x": 0,
-  "y": 240,
-  "w": 1280,
-  "h": 320
  }
 }

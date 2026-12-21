@@ -1,4 +1,5 @@
 import type { Karte, Spielstand } from "../../typen";
+import { spaltenName } from "../../regeln/feld";
 import { automapDaten, type MapSymbol } from "./automap-daten";
 import "./karte.css";
 
@@ -17,6 +18,8 @@ const SYMBOL: Record<MapSymbol, { zeichen: string; name: string }> = {
   gasthaus: { zeichen: "♨", name: "Gasthaus" },
 };
 const DREHUNG = { N: 0, O: 90, S: 180, W: 270 } as const;
+/** Platz links/oben für die Koordinaten-Beschriftung der großen Karte */
+const RAND_KOORD = 26;
 
 /**
  * Karte als SVG (gemeinsam für Automap & Minikarte, V10/V42): nur gesehene Zellen & Wände, Türen, Symbole, Pfeil = Blick.
@@ -52,6 +55,17 @@ export function karteSvg(s: Spielstand, k: Karte, umkreis?: number): string {
       );
     }
   }
+  // V64: Auftraggeber offener Aufträge – auch auf ungesehenen Zellen; Gegenstand dabei → leuchtet
+  for (const g of d.auftraggeber) {
+    teile.push(
+      `<text class="map-auftrag${g.gefunden ? " gefunden" : ""}" x="${g.x * Z + Z / 2}" y="${g.y * Z + Z / 2}"><title>${g.geber}</title>📜</text>`,
+    );
+  }
+  // V65: große Karte mit Spalten A, B, C … oben und Zeilen 1, 2, 3 … links
+  if (umkreis === undefined) {
+    for (let x = 0; x < d.breite; x++) teile.push(`<text class="map-koord" x="${x * Z + Z / 2}" y="${-RAND_KOORD / 2}">${spaltenName(x)}</text>`);
+    for (let y = 0; y < d.hoehe; y++) teile.push(`<text class="map-koord" x="${-RAND_KOORD / 2}" y="${y * Z + Z / 2}">${y + 1}</text>`);
+  }
   const p = d.pfeil;
   teile.push(
     `<g transform="translate(${p.x * Z + Z / 2} ${p.y * Z + Z / 2}) rotate(${DREHUNG[p.blick]})"><polygon class="map-pfeil" points="0,-12 10,10 0,4 -10,10"/></g>`,
@@ -59,7 +73,7 @@ export function karteSvg(s: Spielstand, k: Karte, umkreis?: number): string {
   const rand = 6;
   const box =
     umkreis === undefined
-      ? [-rand, -rand, d.breite * Z + 2 * rand, d.hoehe * Z + 2 * rand]
+      ? [-RAND_KOORD, -RAND_KOORD, d.breite * Z + RAND_KOORD + rand, d.hoehe * Z + RAND_KOORD + rand]
       : [(p.x - umkreis) * Z, (p.y - umkreis) * Z, (2 * umkreis + 1) * Z, (2 * umkreis + 1) * Z];
   return `<svg class="map-svg" viewBox="${box.join(" ")}" role="img" aria-label="Karte">${teile.join("")}</svg>`;
 }

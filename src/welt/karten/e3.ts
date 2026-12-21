@@ -59,7 +59,7 @@ export const E3: KarteDef = {
         art: "kampf",
         gruppe: [
           { monster: "steingolem", anzahl: 1 },
-          { monster: "skelettschuetze", anzahl: 1 },
+          { monster: "skelettschuetze", anzahl: 3 },
         ],
         flag: "e3-kampf-gang",
       },
@@ -105,7 +105,7 @@ export const E3: KarteDef = {
         art: "kampf",
         gruppe: [
           { monster: "steingolem", anzahl: 1 },
-          { monster: "skelettschuetze", anzahl: 2 },
+          { monster: "skelettschuetze", anzahl: 3 },
         ],
         flag: "e3-kampf-halle",
       },
@@ -226,7 +226,7 @@ export const E3: KarteDef = {
   begegnungen: [
     { monster: "skelettkrieger", anzahl: [1, 2] },
     { monster: "skelettschuetze", anzahl: [3, 5] },
-    { monster: "steingolem", anzahl: [1, 1] },
+    { monster: "steingolem", anzahl: [1, 2] },
     { monster: "schattenspinne", anzahl: [3, 5] },
   ],
 };

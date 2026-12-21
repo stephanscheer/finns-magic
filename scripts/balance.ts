@@ -111,8 +111,8 @@ export function referenzStufe(b: Begegnung): number {
   return b.endgegner ? STUFE_ENDGEGNER : STUFE[b.ebene] ?? 1;
 }
 
-function stand(b: Begegnung, pos: Pos, sw: Schwierigkeit, seed: number): Spielstand {
-  const stufe = referenzStufe(b);
+function stand(b: Begegnung, pos: Pos, sw: Schwierigkeit, seed: number, versatz: number): Spielstand {
+  const stufe = Math.max(1, referenzStufe(b) + versatz);
   return {
     v: 1, platz: 1, schwierigkeit: sw, gruppe: HELDEN_VORLAGEN.map((v) => erzeugeHeld(v, stufe)),
     pos: { ...pos }, gold: 0, edelsteine: 0, proviant: 0, rucksack: [], flags: [], gesehen: {}, rng: seed,
@@ -122,15 +122,15 @@ function stand(b: Begegnung, pos: Pos, sw: Schwierigkeit, seed: number): Spielst
 
 export type Messung = { siege: number; runden: number; lpVerlust: number; ort: Pos };
 
-/** Schlechteste Stelle (niedrigste Siegquote) der Begegnung */
-export function simuliere(b: Begegnung, sw: Schwierigkeit, laeufe = LAEUFE): Messung {
-  return b.orte.map((pos) => simuliereAn(b, pos, sw, laeufe)).reduce((a, m) => (m.siege < a.siege ? m : a));
+/** Schlechteste Stelle (niedrigste Siegquote) der Begegnung; `versatz` verschiebt die Referenz-Stufe (z. B. −1). */
+export function simuliere(b: Begegnung, sw: Schwierigkeit, laeufe = LAEUFE, versatz = 0): Messung {
+  return b.orte.map((pos) => simuliereAn(b, pos, sw, laeufe, versatz)).reduce((a, m) => (m.siege < a.siege ? m : a));
 }
 
-function simuliereAn(b: Begegnung, pos: Pos, sw: Schwierigkeit, laeufe: number): Messung {
+function simuliereAn(b: Begegnung, pos: Pos, sw: Schwierigkeit, laeufe: number, versatz: number): Messung {
   const m: Messung = { siege: 0, runden: 0, lpVerlust: 0, ort: pos };
   for (let n = 0; n < laeufe; n++) {
-    const s = stand(b, pos, sw, 1000 + n);
+    const s = stand(b, pos, sw, 1000 + n, versatz);
     const vorher = s.gruppe.reduce((a, h) => a + h.lp, 0);
     const start: KampfStart = { gruppe: b.gruppe, ebene: b.ebene, endgegner: b.endgegner, rng: 77_000 + n * 13 };
     const k = starteKampf(s, start);

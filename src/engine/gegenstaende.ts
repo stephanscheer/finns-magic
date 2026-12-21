@@ -178,11 +178,91 @@ export function legeAb(s: Spielstand, held: number, platz: Platz): boolean {
   return true;
 }
 
-/** V20: Rucksack ≤ RUCKSACK_PLAETZE → false wenn voll */
+// ── Stapel (V61) ─────────────────────────────────────────────────────────
+
+/** Höchstens so viele gleiche Tränke/Rollen/Fackeln auf einem Rucksack-Platz */
+export const STAPEL_MAX = 20;
+
+/** Tränke, Rollen & Fackeln ohne Material/Zusatz stapeln */
+export function stapelbar(g: Gegenstand): boolean {
+  const art = grundtyp(g).art;
+  return (art === "trank" || art === "rolle" || art === "licht") && !g.material && !g.zusatz;
+}
+
+/** Stückzahl eines Rucksack-Eintrags (fehlt `anzahl` → 1) */
+export function anzahlVon(g: Gegenstand): number {
+  return g.anzahl ?? 1;
+}
+
+/**
+ * V20/V61: In den Rucksack legen. Stapelbares kommt auf passende Stapel (≤ 20), Rest auf freie Plätze.
+ * Alles oder nichts: passt nicht die ganze Menge → false, Rucksack unverändert.
+ */
 export function nimmAuf(s: Spielstand, g: Gegenstand): boolean {
-  if (s.rucksack.length >= RUCKSACK_PLAETZE) return false;
-  s.rucksack.push(g);
+  if (!stapelbar(g)) {
+    if (s.rucksack.length >= RUCKSACK_PLAETZE) return false;
+    s.rucksack.push(g);
+    return true;
+  }
+  let rest = anzahlVon(g);
+  const stapel = s.rucksack.filter((x) => x.def === g.def && stapelbar(x));
+  const platz = stapel.reduce((a, x) => a + STAPEL_MAX - anzahlVon(x), 0) + (RUCKSACK_PLAETZE - s.rucksack.length) * STAPEL_MAX;
+  if (platz < rest) return false;
+  for (const x of stapel) {
+    const dazu = Math.min(rest, STAPEL_MAX - anzahlVon(x));
+    if (dazu > 0) x.anzahl = anzahlVon(x) + dazu;
+    rest -= dazu;
+  }
+  while (rest > 0) {
+    const n = Math.min(rest, STAPEL_MAX);
+    s.rucksack.push(n > 1 ? { def: g.def, anzahl: n } : { def: g.def });
+    rest -= n;
+  }
   return true;
+}
+
+/** Ein Stück vom Rucksack-Platz nehmen (Stapel −1, letztes Stück → Platz frei). Für Benutzen, Verkaufen, Wegwerfen. */
+export function verbrauche(s: Spielstand, rucksackIndex: number): void {
+  const g = s.rucksack[rucksackIndex]!;
+  const n = anzahlVon(g);
+  if (n > 2) g.anzahl = n - 1;
+  else if (n === 2) delete g.anzahl;
+  else s.rucksack.splice(rucksackIndex, 1);
+}
+
+/** Liste zu Stapeln zusammenführen (alte Spielstände, Fund-Listen). Nicht stapelbare bleiben einzeln, Reihenfolge bleibt. */
+export function stapele(liste: Gegenstand[]): Gegenstand[] {
+  const aus: Gegenstand[] = [];
+  for (const g of liste) {
+    if (!stapelbar(g)) {
+      aus.push(g);
+      continue;
+    }
+    let rest = anzahlVon(g);
+    for (const x of aus) {
+      if (rest === 0) break;
+      if (x.def !== g.def || !stapelbar(x)) continue;
+      const dazu = Math.min(rest, STAPEL_MAX - anzahlVon(x));
+      if (dazu > 0) x.anzahl = anzahlVon(x) + dazu;
+      rest -= dazu;
+    }
+    while (rest > 0) {
+      const n = Math.min(rest, STAPEL_MAX);
+      aus.push(n > 1 ? { def: g.def, anzahl: n } : { def: g.def });
+      rest -= n;
+    }
+  }
+  return aus;
+}
+
+/** V61: beim Laden alter Stände den Rucksack zu Stapeln zusammenführen. */
+export function stapeleRucksack(s: Spielstand): void {
+  s.rucksack = stapele(s.rucksack);
+}
+
+/** Startausrüstung im gemeinsamen Rucksack (V63: 2 Fackeln) */
+export function startRucksack(): Gegenstand[] {
+  return [{ def: "fackel", anzahl: 2 }];
 }
 
 /** Liegt der Grundtyp im Rucksack oder ist er bei einem Helden angelegt? (Schlüssel, Quest) */
@@ -190,11 +270,11 @@ export function hatGegenstand(s: Spielstand, defId: string): boolean {
   return s.rucksack.some((g) => g.def === defId) || s.gruppe.some((h) => Object.values(h.ausruestung).some((g) => g?.def === defId));
 }
 
-/** Entfernt ein Stück dieses Grundtyps (zuerst aus dem Rucksack, sonst von der Ausrüstung). false = nicht vorhanden. */
+/** Entfernt ein Stück dieses Grundtyps (zuerst aus dem Rucksack, Stapel −1; sonst von der Ausrüstung). false = nicht vorhanden. */
 export function entferneGegenstand(s: Spielstand, defId: string): boolean {
   const i = s.rucksack.findIndex((g) => g.def === defId);
   if (i >= 0) {
-    s.rucksack.splice(i, 1);
+    verbrauche(s, i);
     return true;
   }
   for (const h of s.gruppe) {
@@ -212,9 +292,12 @@ export function wegwerfen(s: Spielstand, rucksackIndex: number): Pruefung {
   const g = s.rucksack[rucksackIndex];
   if (!g) return { ok: false, grund: "Nichts da." };
   if (istWichtig(g)) return { ok: false, grund: "Das brauchst du noch!" };
-  s.rucksack.splice(rucksackIndex, 1);
+  verbrauche(s, rucksackIndex);
   return { ok: true };
 }
+
+/** V63: so viele Schritte leuchtet eine Fackel */
+export const FACKEL_SCHRITTE = 60;
 
 export type Benutzung = { ok: true; meldungen: Meldung[] } | { ok: false; grund: string };
 
@@ -235,7 +318,7 @@ export function benutzeGegenstand(s: Spielstand, rucksackIndex: number, zielHeld
     const zpPlus = t.zp ? Math.min(t.zp, maxZp(z) - z.zp) : 0;
     const heilt = (t.heilt ?? []).filter((zu) => z.zustaende.includes(zu));
     if (lpPlus <= 0 && zpPlus <= 0 && !heilt.length) return { ok: false, grund: "Das hilft gerade nicht." };
-    s.rucksack.splice(rucksackIndex, 1);
+    verbrauche(s, rucksackIndex);
     const meldungen: Meldung[] = [];
     if (lpPlus > 0) {
       z.lp += lpPlus;
@@ -259,18 +342,25 @@ export function benutzeGegenstand(s: Spielstand, rucksackIndex: number, zielHeld
     }
     if (z.zauber.includes(zauber.id)) return { ok: false, grund: `${z.name} kennt ${zauber.name} schon.` };
     if (z.stufe < zauber.stufe) return { ok: false, grund: `Stufe ${zauber.stufe} nötig` };
-    s.rucksack.splice(rucksackIndex, 1);
+    verbrauche(s, rucksackIndex);
     z.zauber.push(zauber.id);
     return { ok: true, meldungen: [{ text: `${z.name} lernt ${zauber.name}!`, ton: "richtig" }] };
+  }
+  if (def.art === "licht") {
+    // V63: Fackel nur beim Erkunden; Licht reicht mindestens 60 Schritte
+    if (s.kampf) return { ok: false, grund: "Im Kampf geht das nicht." };
+    verbrauche(s, rucksackIndex);
+    s.licht = Math.max(s.licht, FACKEL_SCHRITTE);
+    return { ok: true, meldungen: [{ text: "Die Fackel brennt.", ton: "zauber-licht" }] };
   }
   return { ok: false, grund: "Das kann man nicht benutzen." };
 }
 
 // ── Zufallsbeute (V32) ───────────────────────────────────────────────────
 
-/** Höchste Seltenheit, die auf einer Ebene gewürfelt werden darf (Stadt = 1). */
+/** Höchste Seltenheit, die auf einer Ebene gewürfelt werden darf (Stadt = 1; E3 = 4, das Beste nahe am Endgegner). */
 export function maxSeltenheitEbene(ebene: number): Seltenheit {
-  return Math.min(4, Math.max(1, ebene)) as Seltenheit;
+  return (ebene >= 3 ? 4 : Math.max(1, ebene)) as Seltenheit;
 }
 
 /** Gewichtete Auswahl über Seed-RNG (Liste darf nicht leer sein). */
@@ -308,7 +398,8 @@ export function veredle(s: Spielstand, g: Gegenstand, material: number, zusatz: 
     if (mats.length) g.material = gewichtet(s, mats, (m) => 5 - m.seltenheit).id;
   }
   if (chance(s, zusatz)) {
-    const zus = Object.values(ZUSAETZE).filter((z) => z.fuer.includes(platz) && z.seltenheit <= grenze);
+    // „Flammen-Flammenschwert“ vermeiden
+    const zus = Object.values(ZUSAETZE).filter((z) => z.fuer.includes(platz) && z.seltenheit <= grenze && !def.name.includes(z.name));
     if (zus.length) g.zusatz = gewichtet(s, zus, (z) => 5 - z.seltenheit).id;
   }
 }

@@ -6,7 +6,7 @@ import { SCHWIERIGKEIT } from "../../regeln/schwierigkeit";
 import { entferneGegenstand, gegenstandName, wuerfleBeute } from "../gegenstaende";
 import { aktuelleKarte, hatFlag, istAusser, karte, setzeFlag } from "../spiel";
 import { ereignisseBei, gegenueber, kante, kanteAktuell, kantenFlag, schritt, zellSchluessel } from "./karte";
-import { markiereBesucht, markiereGesehen } from "./sicht";
+import { istDunkel, markiereBesucht, markiereGesehen } from "./sicht";
 import type { Schrittergebnis } from "./bewegung";
 import { erfuellt, istTorRaetsel, personBei, truheOffenFlag } from "./bedingung";
 
@@ -466,8 +466,10 @@ export function raste(s: Spielstand): Schrittergebnis {
     h.zp = maxZp(h);
     h.boni = [];
   }
+  const hatteLicht = s.licht > 0;
   s.licht = 0;
   const meldungen: Meldung[] = [{ text: "Ihr rastet und schlaft. Alle sind erholt.", ton: "heilen" }];
+  if (hatteLicht && istDunkel(s, aktuelleKarte(s))) meldungen.push({ text: "Das Licht ist aus!" });
   if (gift) meldungen.push({ text: "Gift verhindert die volle Heilung." });
   if (s.gruppe.some((h) => h.zustaende.includes("tot"))) meldungen.push({ text: "Tote Helden kann nur der Tempel retten." });
   return { meldungen, folgen: [] };

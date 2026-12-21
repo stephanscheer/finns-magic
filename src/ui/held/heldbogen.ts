@@ -192,7 +192,7 @@ export function zeigeHeldBogen(app: App, index: number, fertig: () => void): voi
     /** Figur mit 7 Plätzen an den Körperstellen (V53) */
     function spalteFigur(h: Held): HTMLElement {
       const sp = el("section", "hb-spalte hb-ausr");
-      const figur = figurEl(h.id, h.name);
+      const figur = figurEl(h.id, h.name, h.ausruestung.koerper?.def);
 
       const zielPlatz = auswahl ? gegenstandWerte(auswahl).def.platz : undefined;
       const anlegbar = auswahl && zielPlatz ? kannAnlegen(h, auswahl).ok : false;
@@ -317,6 +317,7 @@ export function zeigeHeldBogen(app: App, index: number, fertig: () => void): voi
         }
       }
       if (w.def.rolle) reihe.append(knopf(`${h.name} liest`, "haupt", () => benutze(aktiv)));
+      if (w.def.art === "licht") reihe.append(knopf("Anzünden", "haupt", () => benutze(aktiv)));
       if (!istWichtig(g)) {
         reihe.append(knopf("Wegwerfen", "gefahr", () => {
           bestaetigeWeg = true;

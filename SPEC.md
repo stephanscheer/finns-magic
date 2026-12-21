@@ -214,7 +214,7 @@ V30: 3 Spielstand-Plätze unabhängig; Löschen eines Platzes ⊥ berührt ander
 V31: Neues Spiel → ∀ Held Startwerte & Startausrüstung exakt laut `helden.ts`, unabhängig von Seed & Schwierigkeit
 V32: Zufallsbeute: ∀ Beutetabelle-Eintrag ∃ (Grundtyp, Material, Zusatz); Seltenheit ≤ Maximum der Ebene; ∀ Ebene ∀ Held ≥ 1 Ausrüstungs-Eintrag, den er benutzen kann; Wurf nur über Seed-RNG → gespeichert als `Gegenstand`-Instanz
 V33: Fernkampf: „Schießen“ nur auf die vorderste Monster-Reihe (kleinste Entfernung mit lebenden Monstern; Stephan 2026-12-21: hintere Monster sind verdeckt) & nur wenn diese in Entfernung 2–3, Ziel in Entfernung 1 ⊥ (Knopf deaktiviert, wenn kein Monster in 2–3; Monster in 1 nicht anwählbar zum Schießen); gilt auch für Monster-Fernangriffe (Entf. 1 → Nahangriff); Held ohne Fernwaffe | bewusstlos | schlafend ⊥ schießt; ⊥ Munitionsverbrauch; Nahangriff bei Entfernung > 1 ⊥ möglich (Knopf deaktiviert)
-V34: Bildumfang Stufe 1: `docs/bilder.json` ≤ 42 Motive (32 + 6 Objekte: truhe, truhe-offen (= offen mit Gold), truhe-leer, brunnen, person, sockel + 4 Ganzkörper-Figuren der Helden), je ≤ 3 Seeds; ⊥ FLUX-Gegenstand-Icons; Spiel ohne `public/img|wand|monster` voll spielbar (Platzhalter)
+V34: Bildumfang Stufe 1: `docs/bilder.json` ≤ 240 Motive (Texturen, Monster, Porträts, Gebäude, Story, Objekte, Personen je NPC, Helden-Figuren je Körperrüstung, Gegenstand-Bilder je Grundtyp; Stephan 2026-12-21: „reichlich Bilder, die Nacht durch generieren“), je ≤ 3 Seeds je Prompt-Version; FLUX-Gegenstand-Bilder erlaubt (SVG bleibt Rückfall); Spiel ohne `public/img|wand|monster` voll spielbar (Platzhalter)
 V35: Vorlesen-Knopf ⇔ zusammenhängender Text (alle Folien einer `geschichte` | 1 Textfenster) ≥ 40 Wörter & Einstellung `vorlesen` an & ∃ Stimme `de`; Text < 40 Wörter ⊥ vorlesbar (⊥ Knopf, ⊥ Antippen-Vorlesen). Intro ≥ 40 Wörter → immer vorlesbar
 V36: Vorlesen: liest Sätze der aktuellen Folie in Text-Reihenfolge ohne Lücke & ohne Doppel, stoppt am Folienende (⊥ Auto-Blättern); 1 Äußerung je Folie/Textfenster (⊥ je Satz: Sprachausgabe klickt zw. Äußerungen); Markierung = laufender Satz über `boundary`-Events, ohne Events ganze Folie markiert; lokale Stimme (`localService`) bevorzugt; Bildschirm verlassen | Folie von Hand wechseln | „Stopp“ → `speechSynthesis.cancel()`, ⊥ Weiterreden im Hintergrund
 V37: Effekte & Ton nur Darstellung: Kampf-Ergebnis & Zustand identisch m. Effekten voll/reduziert/aus & Ton an/aus (Engine ⊥ kennt Effekte/Ton); Partikel ≤ 300; Dauer ≤ 1,5 s (Endgegner ≤ 3 s); Antippen überspringt; Blut-Partikel ≤ 40 je Effekt & ≤ 0,6 s; ⊥ Körperteile
@@ -241,6 +241,15 @@ V57: Personen (Stephan 2026-12-21: „nur Interaktion, wenn ich sie anklicke“)
 V58: Truhe 3 Zustände (Stephan 2026-12-21): zu → (Öffnen/Knacken/Aufbrechen über Antippen) → offen & voll (Bild `truhe-offen` mit Gold, Dialog schließt, ⊥ Beute automatisch) → Antippen „Nehmen“ → Fund-Dialog → leer (Bild `truhe-leer`, ⊥ weitere Interaktion außer Hinweis „Die Truhe ist leer.“); Zustände über Flags `<flag>-offen` & `<flag>` (geleert), alte Stände: `<flag>` gesetzt ⇒ leer; Truhen-Bild Unterkante auf Boden, ⊥ abgeschnitten, ⊥ Freistell-Reste
 V59: Monster im Bild (Stephan 2026-12-21: „Spinnen fliegen in der Luft“): Unterkante Bildinhalt (Alpha-Begrenzung) auf Bodenlinie ihrer Entfernung (= Zellmitte-Boden wie Objekte V57); nebeneinander stehende Monster innerhalb der Bodenbreite des Gangs dieser Tiefe (⊥ in Seitenwand ragen), zu breit → gleichmäßig verkleinern/leicht überlappen; hintere Reihe zuerst gezeichnet
 V60: Nebenaufträge (Stephan 2026-12-21: „zu wenig Rätsel/Aufgaben, auf mittel nur am Kämpfen“): ≥ 4 Aufträge von Stadt-Personen (`AUFTRAEGE` in `src/welt/auftraege.ts`, Typ `Auftrag`), Ziele in E1–E3 (gestohlene/verlorene Gegenstände art "quest", in Truhen/Verstecken, teils bewacht); Annehmen & Abgeben über Gespräch (Antippen, V57) mit `wenn`/`effekte`; Abgabe: `nimm` Gegenstand, Belohnung Gold + EP (+ teils besonderer Gegenstand), Meldung „Auftrag erledigt!“; Auftragsliste (📜) zeigt offene („Finde …“, „Bring es zu <Geber>“) & erledigte; quest-Gegenstände ⊥ verkaufen/ablegen/anlegen; Validator: ∀ Auftrag Gegenstand erreichbar, Geber-Gespräch existiert, Flags konsistent; ≥ 2 weitere Rätsel (E3 & Stadt/E1), Dungeon-Pfad je Ebene ≥ 2 Nicht-Kampf-Aufgaben (Rätsel, Auftrag, Hebel)
+V61: Stapel: Gegenstände art trank | rolle | licht (Fackel) ohne Material/Zusatz stapeln (gleiche def → 1 Rucksack-Platz, `anzahl` ≤ 20, Anzeige „×n“); Fund/Kauf legt auf Stapel, Benutzen/Verkaufen −1, Stapel 0 → weg; alte Stände beim Laden zusammengeführt; Rucksack-Limit zählt Plätze
+V62: Kampftempo einstellbar (Stephan: „Kampfanimation zu langsam“): `Einstellungen.kampfTempo` normal | schnell | blitz = Faktor 1 | 0,5 | 0,25 auf alle Kampf-Animationen & Pausen, Standard schnell; Umschalter ⏩ im Kampf (wechselt reihum, gespeichert) & im Eltern-Menü
+V63: E2 ganz dunkel (Stephan): Karte E2 `dunkel` überall; ohne Licht Sichtfenster schwarz (⊥ Wände/Objekte), ⊥ neue `gesehen`-Felder, Minikarte zeigt nur Bekanntes; Licht (Zauber „Licht“ | Fackel) → normale Sicht; Licht endet → sofort schwarz + Meldung „Das Licht ist aus!“; Fackel (art licht, stapelbar, 60 Schritte) im Gasthaus kaufbar & 2 in Startausrüstung; Kampf im Dunkeln: Monster sichtbar (V52); E2 ohne Licht weiter lösbar (Validator ⊥ Licht nötig)
+V64: Auftraggeber auf Karte: Auftrag angenommen ∧ ¬erledigt → Symbol 📜 an Geber-Zelle auf großer Karte & Minikarte (sichtbar auch wenn Zelle noch ungesehen); Gegenstand dabei → Symbol hervorgehoben
+V65: Koordinaten wie „Schiffe versenken“: große Karte mit Spalten A, B, C … oben & Zeilen 1, 2, 3 … links (`feldName`/`spaltenName` aus `src/regeln/feld.ts`), eigene Position „Du bist auf C5.“; Auftragsliste: ⊥ Belohnung bei offenen Aufträgen (erst nach Abgabe), zeigt „<Geber> ist in <Ort> auf Feld B11.“ (Ort & Feld aus Karte abgeleitet, Test)
+V66: Personen: je NPC eigenes FLUX-Bild `objekte/person-<bild>.webp` (gespraech.bild, Rückfall `person`); Person & Brunnen in Tiefe 1 stehen an der Vorderkante der Zelle (wirkt direkt davor, Stephan: „zu weit weg, obwohl direkt davor“), Höhe ≈ 0,8 Wandhöhe dieser Ebene, Füße auf Boden
+V67: Ausrüstung am Helden sichtbar (Stephan: „Kettenhemd soll auch so aussehen“): Figurbild je (Held, Körperrüstung, die er tragen darf) `img/figur-<held>-<ruestungDef>.webp`, fehlt → Grundbild; Waffen/Schild/Helm/Schmuck/Tränke als FLUX-Gegenstandsbild `img/gegenstand/<def>.webp` (freigestellt) in Plätzen, Listen, Fund, Schmiede; fehlt → SVG
+V68: Stadt verwinkelt (Stephan): Gassen mit Ecken, Sackgassen, kleine Plätze, ⊥ gerader Gang > 5 Felder; Größe 16×16 bleibt; alle Gebäude, NPCs, Rätsel, Keller erreichbar (Validator); alter Stand mit Position in Fels/Wand → Startfeld
+V69: Bessere Gegenstände (Stephan): ≥ 12 neue Grundtypen (u. a. Runenaxt, Flammenschwert, Elfenbogen, Mithrilhemd, Drachenschuppen, Spiegelschild, Zwergenhelm, Kristallstab), neue Materialien (Mithril, Drachen) & Zusätze; Verteilung nach Ebene (E3 & Endgegner-nah beste), Schmiede-Sortiment je Fortschritt; V16/V32 bleiben grün
 
 ## §T Aufgaben
 
@@ -306,6 +315,15 @@ T58|x|Monster auf Boden & innerhalb Gangbreite, Größe passend zur Tiefe, Tests
 T59|x|Nebenaufträge: Typ, Daten (≥ 4), Stadt-NPCs, Gegenstände in E1–E3, Belohnungen, Validator|V60
 T60|x|Auftragsliste 📜 (offen/gefunden/erledigt), Knopf in Erkundung, „Auftrag erledigt!“-Meldung|V60
 T61|x|≥ 2 weitere Rätsel (E3, Stadt/E1), Belohnung Gold/Gegenstand|V60,V6
+T62|x|Stapel für Tränke/Rollen/Fackeln (Rucksack, Kauf, Fund, Benutzen, Laden-Migration)|V61
+T63|x|Kampftempo normal/schnell/blitz, ⏩ im Kampf, Eltern-Menü|V62
+T64|x|E2 ganz dunkel ohne Licht, Fackeln, „Das Licht ist aus!“|V63
+T65|x|Auftraggeber 📜 auf Karte/Minikarte, Koordinaten A1 auf großer Karte, Auftragsliste ohne Belohnung & mit Feld|V64,V65
+T66|x|Personen-Bilder je NPC, Person/Brunnen näher in Tiefe 1|V66
+T67|.|Helden-Figuren je Körperrüstung, FLUX-Gegenstandsbilder für alle Grundtypen|V67,V34
+T68|x|Stadtkarte verwinkelt, Positions-Rettung alter Stände|V68
+T69|x|Neue & bessere Gegenstände, Materialien, Zusätze, Verteilung|V69,V16,V32
+T70|x|Steingolem entschärfen, Balance-Referenz prüfen|V16,V40
 
 ## §B Bugs
 
@@ -315,3 +333,4 @@ B2|2026-12-21|Repo privat angelegt → Pages 422 „plan does not support“; fi
 B3|2026-12-21|Sichtprüfung: frische Gruppe (Stufe 1, Schnellkampf, normal) verliert 1. Kampf E1 (4 Riesenratten) → Tempel. Balance rechnete E1 m. Stufe 2 & kluger KI|V40
 B4|2026-12-21|Vorlesen: je Satz eigene `SpeechSynthesisUtterance` → hörbarer Klick bei jedem Punkt (Start/Stopp des Audio-Streams der Sprachausgabe)|V36
 B5|2026-12-21|Kampf vor Wand (Zufallsbegegnung/Feldkampf m. Blick auf Wand) → Ziel-Pfeil sichtbar, Ratten unsichtbar: Renderer verdeckt Monster hinter Front-Wand (V46-Verdeckung), Kampf stellt Monster in nicht begehbare Felder|V52
+B6|2026-12-21|Steingolem fühlt sich zu schwer an, obwohl Simulation 99 % (Stufe 3): Spitzen-Schaden 6–13 (Krit 20) bei 52 LP; Sim-KI heilt besser als Kind → Golem 40 LP / 5–9, Gruppen m. Schützen; Prüfung normal auch m. Stufe −2 ≥ 85 % (`simuliere(…, versatz)`)|V16,V40

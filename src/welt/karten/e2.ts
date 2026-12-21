@@ -10,6 +10,8 @@ export const E2: KarteDef = {
   name: "Zwergenmine",
   satz: "stein",
   ebene: 2,
+  /** V63: die ganze Mine ist dunkel → Licht-Zauber oder Fackel */
+  dunkel: true,
   raster: [
     "############+-+-+-+-+-+-+-+-+-+-+",
     "############|v . . . . . .|o . d|",
@@ -97,10 +99,7 @@ export const E2: KarteDef = {
         text: "Ihr zieht am Hebel. Weit weg rasselt ein Gitter.",
       },
     ],
-    // Dunkler Stollen im Westen (Dunkelzone) mit dem Minenschlüssel
-    "7,11": [
-      { art: "text", text: ["Hier ist es stockdunkel.", "{mira} kann Licht zaubern."], einmal: true },
-    ],
+    // Stollen im Westen mit dem Minenschlüssel
     "1,8": [{ art: "kampf", gruppe: [{ monster: "hoehlenspinne", anzahl: 3 }], flag: "e2-kampf-dunkel" }],
     "1,2": [
       {

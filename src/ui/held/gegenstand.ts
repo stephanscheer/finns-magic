@@ -1,5 +1,5 @@
 import type { Gegenstand, Held } from "../../typen";
-import { gegenstandWerte, passtZu, verbesserung, WERT_NAME, WERTE_REIHE, type GegenstandWerte } from "../../engine/gegenstaende";
+import { anzahlVon, gegenstandWerte, passtZu, verbesserung, WERT_NAME, WERTE_REIHE, type GegenstandWerte } from "../../engine/gegenstaende";
 import { symbol } from "../symbole";
 import "./gegenstand.css";
 
@@ -18,11 +18,37 @@ export function knopf(text: string, klasse: string, beiTipp: () => void): HTMLBu
   return k;
 }
 
-/** Icon-Kachel mit Rahmenfarbe nach Seltenheit */
+/** Bild-Status je Pfad: true = da, false = fehlt (nicht noch einmal laden). Spart wiederholte 404 beim Neuzeichnen. */
+export const BILD_DA = new Map<string, boolean>();
+
+/**
+ * V67: Bild `src` über das SVG-Symbol legen; geladen → Klasse `mit-bild` (SVG ausgeblendet),
+ * Ladefehler → still beim SVG bleiben. Merkt sich, welche Bilder fehlen.
+ */
+export function bildMitRueckfall(huelle: HTMLElement, src: string, klasse: string): void {
+  if (BILD_DA.get(src) === false) return;
+  const img = el("img", klasse);
+  img.alt = "";
+  img.decoding = "async";
+  img.addEventListener("load", () => {
+    BILD_DA.set(src, true);
+    huelle.classList.add("mit-bild");
+  });
+  img.addEventListener("error", () => {
+    BILD_DA.set(src, false);
+    img.remove();
+  });
+  img.src = src;
+  if (BILD_DA.get(src)) huelle.classList.add("mit-bild");
+  huelle.append(img);
+}
+
+/** Icon-Kachel mit Rahmenfarbe nach Seltenheit; FLUX-Bild `img/gegenstand/<def>.webp`, sonst SVG (V67) */
 export function iconEl(g: Gegenstand, gross = false): HTMLElement {
   const w = gegenstandWerte(g);
   const e = el("span", `gg-icon selten-${w.def.seltenheit}${gross ? " gross" : ""}`);
   e.innerHTML = symbol(w.def.icon);
+  bildMitRueckfall(e, `img/gegenstand/${w.def.id}.webp`, "gg-bild");
   return e;
 }
 
@@ -56,6 +82,8 @@ export function gegenstandZeile(g: Gegenstand, h?: Held): HTMLElement {
   const zeile = el("div", "gg-zeile");
   const text = el("div", "gg-text");
   const name = el("div", "gg-name", gegenstandWerte(g).name);
+  // V61: Stapel
+  if (anzahlVon(g) > 1) name.append(el("span", "gg-anzahl", ` ×${anzahlVon(g)}`));
   // V60: Auftrags-Gegenstände tragen die 📜-Marke
   if (gegenstandWerte(g).def.art === "quest") name.append(el("span", "gg-auftrag", "📜 Auftrag"));
   text.append(name, el("div", "gg-werte", kurzWerte(g)));

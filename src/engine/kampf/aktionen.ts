@@ -1,5 +1,6 @@
 import type { Spielstand, ZauberDef } from "../../typen";
 import { GEGENSTAENDE } from "../../daten/gegenstaende";
+import { verbrauche } from "../gegenstaende";
 import { MONSTER, schlafFest } from "../../daten/monster";
 import { ZAUBER, ZAUBER_WIRKUNG } from "../../daten/zauber";
 import {
@@ -172,7 +173,9 @@ export function benutzenGrund(k: Kampf, s: Spielstand, i: number, rucksack: numb
 export function benutzen(k: Kampf, s: Spielstand, i: number, a: Extract<HeldAktion, { art: "benutzen" }>, ev: KampfEreignis[]): boolean {
   if (benutzenGrund(k, s, i, a.rucksack, a.zielHeld)) return false;
   const h = s.gruppe[i]!;
-  const g = s.rucksack.splice(a.rucksack, 1)[0]!;
+  // V61: Stapel → nur eins abziehen, letztes Stück → Platz frei
+  const g = s.rucksack[a.rucksack]!;
+  verbrauche(s, a.rucksack);
   const def = GEGENSTAENDE[g.def]!;
   if (def.rolle) {
     const z = ZAUBER[def.rolle.zauber]!;

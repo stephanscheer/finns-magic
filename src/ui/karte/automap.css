@@ -28,6 +28,7 @@
   min-width: 0;
 }
 .automap-legende b { color: var(--gold); }
+.automap-ort { flex-basis: 100%; font-size: 1.15em; font-weight: 700; }
 .automap-legende b.pfeil { color: #ff6a3d; }
 .automap-legende b.tuer { color: #a0703a; }
 @media (max-height: 560px) {

@@ -99,6 +99,11 @@ const ZEICHNUNG: Record<string, string> = {
   kristall: `<circle cx="24" cy="24" r="21" fill="#ffe08a" opacity="0.18"/>
 <path d="M24 3L35 16L24 45L13 16Z" fill="#ffe08a" stroke="#b9860f" stroke-width="1.5" stroke-linejoin="round"/>
 <path d="M13 16H35M24 3L20 16L24 45L28 16Z" ${LINIE} stroke="#fff6d0" stroke-width="1.2"/>`,
+  fackel: `<circle cx="24" cy="13" r="11" fill="#ffb347" opacity="0.22"/>
+<path d="M21 22L27 22L25.5 45H22.5Z" ${HOLZ}/>
+<path d="M19.5 19H28.5L27 24H21Z" fill="#6e4520" stroke="#3a220c" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M24 3C29 9 31 13 28.5 18C27.5 20 20.5 20 19.5 18C17 13 20 10 22 7C22.5 10 24 11 25 11C25.5 8 25 6 24 3Z" fill="#ff8c2a" stroke="#c4421a" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M24 9C26.5 12 26.5 15 25 17.5C24 18.5 22.5 18 22 16.5C21.5 14 23 12 24 9Z" fill="#ffe08a"/>`,
   kraut: `<path d="M24 44V14" ${LINIE} stroke="#3d6b2a" stroke-width="3"/>
 <path d="M24 36C14 36 9 29 8 22C16 22 22 27 24 34Z" fill="#5fae3c" stroke="#2c5419" stroke-width="1.5" stroke-linejoin="round"/>
 <path d="M24 30C34 30 39 23 40 16C32 16 26 21 24 28Z" fill="#6cbf5a" stroke="#2c5419" stroke-width="1.5" stroke-linejoin="round"/>

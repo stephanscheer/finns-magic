@@ -143,6 +143,13 @@ describe("Effekte (V37, V38)", () => {
     expect(max).toBeLessThanOrEqual(MAX_PARTIKEL);
   });
 
+  it("Kampftempo 0,25 lässt Effekte viermal so schnell enden", async () => {
+    const normal = await dauerVon(() => fx.tod(ZIEL, "stein"));
+    fx.tempo = 0.25;
+    const blitz = await dauerVon(() => fx.tod(ZIEL, "stein"));
+    expect(blitz).toBeLessThan(normal / 3);
+  });
+
   it("reduziert erzeugt deutlich weniger Partikel", () => {
     void fx.tod(ZIEL, "stein");
     const voll = fx.partikelAnzahl;

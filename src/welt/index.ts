@@ -14,7 +14,7 @@ export const KARTEN: Record<string, KarteDef> = {
 /** Start eines neuen Spiels: Marktplatz, Blick zur Bürgermeisterin */
 export const START: Pos = { karte: "stadt", x: 7, y: 7, blick: "N" };
 /** Hier erwacht die Gruppe nach K.O. (V15): vor der Tempeltür */
-export const TEMPEL: Pos = { karte: "stadt", x: 6, y: 6, blick: "N" };
+export const TEMPEL: Pos = { karte: "stadt", x: 2, y: 2, blick: "N" };
 
 export const INTRO: Folie[] = [
   {
@@ -106,11 +106,11 @@ export const GERUECHTE: string[] = [
   "Die sprechende Tür im Keller liebt Rätsel. Sie lässt nur Kluge durch.",
   "Pestratten sind giftig. Ein Gegengift oder {hagen}s Zauber hilft.",
   "In der Mine öffnet ein Hebel im Osten ein großes Gitter.",
-  "Der Schlüssel der Mine liegt im dunklen Stollen. Nehmt Licht mit!",
+  "Die Mine ist stockdunkel. Nehmt Fackeln mit oder zaubert Licht!",
+  "Der Schlüssel der Mine liegt in einem Stollen ganz im Westen.",
   "Kobold-Schützen schießen von weitem. Schießt zurück, bevor sie näher kommen!",
   "Hinter einer Wand in der Mine soll eine Schatzkammer der Zwerge sein.",
   "In der Kristallhalle ist ein Schlüssel hinter einem Gitter. Den Hebel findet ihr in der großen Halle.",
   "Neben dem Hebel in der Kristallhalle gibt es einen geheimen Raum.",
-  "Brunnen im Dungeon machen stärker. Aber nur für eine Weile.",
   "Morvan zaubert aus der Ferne. Bringt viele Heiltränke mit!",
 ];

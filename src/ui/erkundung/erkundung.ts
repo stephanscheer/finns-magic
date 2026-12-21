@@ -422,9 +422,11 @@ export function zeigeErkundung(app: App): void {
       // nur Objekte mit freier Sichtlinie (hinter Wänden verdeckte zählen nicht), nahe zuerst
       const sichtbar = sichtbareZellen(s, k).sort((a, b) => a.t - b.t);
       for (const { t, v } of sichtbar) {
-        const objekt = sicht.zellen[t]![v + 2]!.objekt;
+        const zelle = sicht.zellen[t]![v + 2]!;
+        const objekt = zelle.objekt;
         if (!objekt) continue;
-        const r = objektRechteck(t, v, objekt);
+        // V66: eigenes Personenbild → Antipp-Feld passt zum gezeichneten Bild
+        const r = objektRechteck(t, v, objekt, zelle.person);
         if (p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h) {
           verarbeite(tippeObjekt(s, t, v, objekt));
           return;

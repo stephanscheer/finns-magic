@@ -6,7 +6,7 @@ import { bewege, schrittZurueck } from "../../src/engine/welt/bewegung";
 import { personDa, raste, tippeObjekt, untersuche } from "../../src/engine/welt/ereignisse";
 import { kantenFlag } from "../../src/engine/welt/karte";
 import { schlossLage, versuche } from "../../src/engine/welt/schloss";
-import { sichtfeld } from "../../src/engine/welt/sicht";
+import { sichtbareZellen, sichtfeld } from "../../src/engine/welt/sicht";
 
 // vi.mock wird vor die Imports gehoben; Fixtures daher im Factory per import() (statisch ginge erst danach)
 vi.mock("../../src/welt/auftraege", async () => ({ AUFTRAEGE: [(await import("./fixtures")).TEST_AUFTRAG] }));
@@ -394,6 +394,35 @@ describe("Nebenaufträge über Gespräche (V60)", () => {
     const h = s.gruppe[0]!;
     h.ep = epFuerStufe(h.stufe) - 10;
     expect(untersuche(s).meldungen.map((m) => m.text)).toContain(`${h.name} kann jetzt trainieren!`);
+  });
+});
+
+describe("Dunkelheit (V63)", () => {
+  it("ins Dunkle ohne Licht → „stockdunkel“, nichts antippbar; ✋ geht weiter", () => {
+    const s = spiel(0, 0, "O", "testdaemmer");
+    const r = bewege(s, "vor");
+    expect(r.meldungen.map((m) => m.text)).toContain("Es ist stockdunkel. Zaubere Licht oder nimm eine Fackel.");
+    expect(sichtfeld(s, aktuelleKarte(s)).dunkel).toBe(true);
+    expect(sichtbareZellen(s, aktuelleKarte(s))).toEqual([]);
+    expect(bewege(s, "vor").meldungen.map((m) => m.text)).not.toContain("Es ist stockdunkel. Zaubere Licht oder nimm eine Fackel.");
+    expect(untersuche(s).meldungen.length).toBeGreaterThan(0);
+  });
+
+  it("Licht endet im Dunkeln → „Das Licht ist aus!“", () => {
+    const s = spiel(0, 0, "O", "testdaemmer");
+    s.licht = 2;
+    expect(bewege(s, "vor").meldungen.map((m) => m.text)).not.toContain("Das Licht ist aus!");
+    expect(sichtfeld(s, aktuelleKarte(s)).dunkel).toBe(false);
+    expect(bewege(s, "vor").meldungen.map((m) => m.text)).toContain("Das Licht ist aus!");
+    expect(sichtfeld(s, aktuelleKarte(s)).dunkel).toBe(true);
+  });
+
+  it("Gruppe sieht im Dunkeln keine neuen Felder", () => {
+    const s = spiel(0, 0, "O", "testdaemmer");
+    bewege(s, "vor");
+    bewege(s, "vor");
+    // nur das helle Startfeld (0,0) darf als gesehen gelten
+    expect((s.gesehen.testdaemmer ?? "").slice(1)).not.toContain("1");
   });
 });
 

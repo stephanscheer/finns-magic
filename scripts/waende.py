@@ -109,13 +109,8 @@ def berechne_slots(daten: dict) -> dict:
     slots["boden"] = {"art": "boden", "tiefe": 0, "spalte": 0,
                       "ecken": [[0, cy], [B, cy], [B, H], [0, H]], "rahmen": {"x": 0, "y": cy, "w": B, "h": H - cy}}
 
-    # Dunkelzone: alles hinter Tiefe 1 liegt im Band der Ebene z0+1
-    zd = z0 + 1
-    band = {"x": 0, "y": math.floor(py(hh, zd)), "w": B, "h": math.ceil(py(-hh, zd)) - math.floor(py(hh, zd))}
-
     daten = dict(daten)
     daten["slots"] = slots
-    daten["dunkelBand"] = band
     return daten
 
 

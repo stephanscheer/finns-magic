@@ -23,6 +23,7 @@ const E1: Eintrag[] = [
   { def: "heiltrank", gewicht: 10 },
   { def: "gegengift", gewicht: 5 },
   { def: "zaubertrank", gewicht: 5 },
+  { def: "fackel", gewicht: 3 },
   { def: "rolle-schlaf", gewicht: 1 },
   { def: "rolle-entgiften", gewicht: 1 },
   { def: "dolch", gewicht: 3 },
@@ -45,6 +46,9 @@ const E1: Eintrag[] = [
 const E2: Eintrag[] = [
   ...E1.filter((e) => !["robe", "stab", "dolch", "keule"].includes(e.def)),
   { def: "grosser-heiltrank", gewicht: 3 },
+  // E2 ist dunkel (V63): Fackeln öfter
+  { def: "fackel", gewicht: 3 },
+  { def: "zwergenhelm", gewicht: 2 },
   { def: "rolle-schutzschild", gewicht: 1 },
   { def: "rolle-eispfeil", gewicht: 1 },
   { def: "rolle-oeffnen", gewicht: 1 },
@@ -83,6 +87,26 @@ const E3: Eintrag[] = [
   { def: "hoernerhelm", gewicht: 2 },
   { def: "goldring", gewicht: 2 },
   { def: "sonnenamulett", gewicht: 2 },
+  // V69: bessere Gegenstände
+  { def: "runenaxt", gewicht: 2 },
+  { def: "flammenschwert", gewicht: 2 },
+  { def: "schattendolch", gewicht: 2 },
+  { def: "lichtkolben", gewicht: 2 },
+  { def: "kristallstab", gewicht: 2 },
+  { def: "elfenbogen", gewicht: 2 },
+  { def: "sturmschleuder", gewicht: 2 },
+  { def: "mithrilhemd", gewicht: 2 },
+  { def: "spiegelschild", gewicht: 2 },
+  { def: "runenring", gewicht: 2 },
+  { def: "kristallamulett", gewicht: 2 },
+];
+// Seltenheit 4 – Truhen der Kristallhalle & Endgegner (das Beste im Spiel)
+const E3_SCHATZ: Eintrag[] = [
+  ...E3,
+  { def: "drachenklinge", gewicht: 2 },
+  { def: "zwergenarmbrust", gewicht: 2 },
+  { def: "drachenschuppen", gewicht: 2 },
+  { def: "runenrobe", gewicht: 2 },
 ];
 
 export const BEUTETABELLEN: Record<string, BeuteTabelle> = {
@@ -90,9 +114,9 @@ export const BEUTETABELLEN: Record<string, BeuteTabelle> = {
   e1: { maxSeltenheit: 1, gold: [2, 10], edelstein: 0.05, gegenstand: 0.3, eintraege: E1, material: 0.2, zusatz: 0.1 },
   e2: { maxSeltenheit: 2, gold: [5, 20], edelstein: 0.1, gegenstand: 0.35, eintraege: E2, material: 0.3, zusatz: 0.2 },
   e3: { maxSeltenheit: 3, gold: [10, 35], edelstein: 0.15, gegenstand: 0.4, eintraege: E3, material: 0.4, zusatz: 0.3 },
-  endgegner: { maxSeltenheit: 3, gold: [200, 300], edelstein: 1, gegenstand: 1, eintraege: E3, material: 0.6, zusatz: 0.6, immer: ["sonnenkristall"] },
+  endgegner: { maxSeltenheit: 4, gold: [200, 300], edelstein: 1, gegenstand: 1, eintraege: E3_SCHATZ, material: 0.6, zusatz: 0.6, immer: ["sonnenkristall"] },
   // Truhen je Ebene: immer ein Gegenstand, mehr Gold
   "truhe-e1": { maxSeltenheit: 1, gold: [10, 30], edelstein: 0.2, gegenstand: 1, eintraege: E1, material: 0.3, zusatz: 0.2 },
   "truhe-e2": { maxSeltenheit: 2, gold: [20, 50], edelstein: 0.3, gegenstand: 1, eintraege: E2, material: 0.4, zusatz: 0.3 },
-  "truhe-e3": { maxSeltenheit: 3, gold: [40, 90], edelstein: 0.4, gegenstand: 1, eintraege: E3, material: 0.5, zusatz: 0.4 },
+  "truhe-e3": { maxSeltenheit: 4, gold: [40, 90], edelstein: 0.4, gegenstand: 1, eintraege: E3_SCHATZ, material: 0.5, zusatz: 0.4 },
 };

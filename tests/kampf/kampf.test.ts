@@ -289,6 +289,20 @@ describe("Tote im Kampf (V50)", () => {
 });
 
 describe("Benutzen aus dem Rucksack", () => {
+  it("Stapel (V61): Benutzen nimmt nur einen Trank, der letzte macht den Platz frei", () => {
+    const s = testStand();
+    s.rucksack = [{ def: "heiltrank", anzahl: 2 }];
+    s.gruppe[0]!.lp = 1;
+    s.gruppe[3]!.lp = 1;
+    const k = starteKampf(s, kampfStart([{ monster: "steingolem", anzahl: 1 }]));
+    weiter(k, s);
+    handle(k, s, { art: "benutzen", rucksack: 0, zielHeld: 0 });
+    expect(s.rucksack).toEqual([{ def: "heiltrank" }]);
+    const i = aktiverHeld(k, s)!;
+    handle(k, s, { art: "benutzen", rucksack: 0, zielHeld: i === 3 ? 0 : 3 });
+    expect(s.rucksack).toEqual([]);
+  });
+
   it("Trank für einen anderen Helden: heilt ihn und verschwindet aus dem Rucksack", () => {
     const s = testStand();
     s.rucksack = [{ def: "schluessel-keller" }, { def: "heiltrank" }];

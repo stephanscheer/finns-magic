@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { GEGENSTAENDE, MATERIALIEN, OHNE_MATERIAL, ZUSAETZE } from "../../src/daten/gegenstaende";
 import {
-  benutzeGegenstand, entferneGegenstand, gegenstandName, gegenstandWerte, hatGegenstand, kannAnlegen, lege, legeAb, nimmAuf,
-  RUCKSACK_PLAETZE, verbesserung, verkaufsPreis, wegwerfen,
+  anzahlVon, benutzeGegenstand, entferneGegenstand, FACKEL_SCHRITTE, gegenstandName, gegenstandWerte, hatGegenstand, kannAnlegen, lege,
+  legeAb, nimmAuf, RUCKSACK_PLAETZE, stapele, stapeleRucksack, startRucksack, verbesserung, verkaufsPreis, wegwerfen,
 } from "../../src/engine/gegenstaende";
 import { ZAUBER } from "../../src/daten/zauber";
 import { SYMBOL_IDS } from "../../src/ui/symbole";
@@ -17,6 +17,16 @@ describe("Gegenstand-Daten", () => {
     for (const id of fest) expect(GEGENSTAENDE[id], id).toBeDefined();
     for (const z of Object.keys(ZAUBER)) expect(GEGENSTAENDE[`rolle-${z}`]?.rolle?.zauber, z).toBe(z);
     expect(GEGENSTAENDE.sonnenkristall!.art).toBe("quest");
+  });
+
+  it("V69: ≥ 12 neue Grundtypen, Materialien Mithril & Drachen", () => {
+    const neu = [
+      "runenaxt", "flammenschwert", "schattendolch", "lichtkolben", "kristallstab", "drachenklinge", "elfenbogen", "sturmschleuder",
+      "zwergenarmbrust", "mithrilhemd", "drachenschuppen", "runenrobe", "spiegelschild", "zwergenhelm", "runenring", "kristallamulett",
+    ];
+    for (const id of neu) expect(GEGENSTAENDE[id]?.platz, id).toBeDefined();
+    expect(MATERIALIEN.mithril).toBeDefined();
+    expect(MATERIALIEN.drache).toBeDefined();
   });
 
   it("jede Fernwaffe hat ein Geschoss, jedes Icon ein Symbol", () => {
@@ -115,8 +125,9 @@ describe("kannAnlegen (V18)", () => {
 describe("Gemeinsamer Rucksack (V20)", () => {
   it("höchstens 40 Plätze, nichts geht verloren (Aufnehmen, Ablegen, Tausch)", () => {
     const s = stand();
-    for (let i = 0; i < RUCKSACK_PLAETZE; i++) expect(nimmAuf(s, { def: "heiltrank" })).toBe(true);
+    for (let i = 0; i < RUCKSACK_PLAETZE; i++) expect(nimmAuf(s, { def: "keule" })).toBe(true);
     expect(nimmAuf(s, { def: "dolch" })).toBe(false);
+    expect(nimmAuf(s, { def: "heiltrank" })).toBe(false);
     expect(s.rucksack).toHaveLength(RUCKSACK_PLAETZE);
     // Ablegen in vollen Rucksack → bleibt angelegt
     expect(legeAb(s, LYSA, "nah")).toBe(false);
@@ -127,6 +138,65 @@ describe("Gemeinsamer Rucksack (V20)", () => {
     expect(s.rucksack).toHaveLength(RUCKSACK_PLAETZE);
     expect(s.rucksack[RUCKSACK_PLAETZE - 1]).toEqual({ def: "dolch" });
     expect(s.gruppe[LYSA]!.ausruestung.nah).toEqual({ def: "kurzschwert" });
+  });
+
+  it("V61: Tränke stapeln bis 20 je Platz, Rest auf neuen Platz", () => {
+    const s = stand();
+    for (let i = 0; i < 25; i++) expect(nimmAuf(s, { def: "heiltrank" })).toBe(true);
+    expect(s.rucksack).toEqual([{ def: "heiltrank", anzahl: 20 }, { def: "heiltrank", anzahl: 5 }]);
+    expect(nimmAuf(s, { def: "zaubertrank", anzahl: 3 })).toBe(true);
+    expect(s.rucksack).toHaveLength(3);
+    // Ausrüstung & veredelte Dinge stapeln nicht
+    expect(nimmAuf(s, { def: "dolch" })).toBe(true);
+    expect(nimmAuf(s, { def: "dolch" })).toBe(true);
+    expect(s.rucksack).toHaveLength(5);
+  });
+
+  it("V61: voller Rucksack – Stapel mit Platz nimmt noch auf, sonst nichts (alles oder nichts)", () => {
+    const s = stand();
+    s.rucksack.push({ def: "heiltrank", anzahl: 18 });
+    for (let i = 1; i < RUCKSACK_PLAETZE; i++) s.rucksack.push({ def: "keule" });
+    expect(nimmAuf(s, { def: "heiltrank", anzahl: 2 })).toBe(true);
+    expect(s.rucksack[0]).toEqual({ def: "heiltrank", anzahl: 20 });
+    expect(nimmAuf(s, { def: "heiltrank" })).toBe(false);
+    expect(nimmAuf(s, { def: "gegengift" })).toBe(false);
+    expect(s.rucksack).toHaveLength(RUCKSACK_PLAETZE);
+  });
+
+  it("V61: Benutzen & Wegwerfen nehmen 1 vom Stapel, das letzte Stück macht den Platz frei", () => {
+    const s = stand();
+    s.rucksack.push({ def: "gegengift", anzahl: 2 }, { def: "keule" });
+    s.gruppe[TORVIK]!.zustaende = ["vergiftet"];
+    expect(benutzeGegenstand(s, 0, TORVIK).ok).toBe(true);
+    expect(s.rucksack[0]).toEqual({ def: "gegengift" });
+    expect(wegwerfen(s, 0).ok).toBe(true);
+    expect(s.rucksack).toEqual([{ def: "keule" }]);
+  });
+
+  it("V61: alte Stände werden zu Stapeln zusammengeführt (Reihenfolge bleibt, nichts geht verloren)", () => {
+    const alt = [{ def: "heiltrank" }, { def: "heiltrank" }, { def: "dolch" }, { def: "heiltrank", anzahl: 19 }, { def: "rolle-schlaf" }];
+    expect(stapele(alt)).toEqual([{ def: "heiltrank", anzahl: 20 }, { def: "dolch" }, { def: "heiltrank" }, { def: "rolle-schlaf" }]);
+    const s = stand();
+    s.rucksack = alt;
+    stapeleRucksack(s);
+    expect(s.rucksack.reduce((a, g) => a + anzahlVon(g), 0)).toBe(23);
+  });
+
+  it("V63: Fackel brennt 60 Schritte (verlängert nur), im Kampf nicht; Start mit 2 Fackeln", () => {
+    expect(startRucksack()).toEqual([{ def: "fackel", anzahl: 2 }]);
+    const s = stand();
+    s.rucksack = startRucksack();
+    expect(benutzeGegenstand(s, 0, TORVIK)).toEqual({ ok: true, meldungen: [{ text: "Die Fackel brennt.", ton: "zauber-licht" }] });
+    expect(s.licht).toBe(FACKEL_SCHRITTE);
+    expect(s.rucksack).toEqual([{ def: "fackel" }]);
+    s.licht = 90;
+    expect(benutzeGegenstand(s, 0, TORVIK).ok).toBe(true);
+    expect(s.licht).toBe(90);
+    expect(s.rucksack).toEqual([]);
+    s.rucksack = [{ def: "fackel" }];
+    s.kampf = { gruppe: [], ebene: 1, rng: 1 };
+    expect(benutzeGegenstand(s, 0, TORVIK).ok).toBe(false);
+    expect(s.rucksack).toHaveLength(1);
   });
 
   it("Schlüssel: nicht wegwerfbar, finden & entfernen", () => {

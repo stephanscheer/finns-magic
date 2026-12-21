@@ -15,3 +15,21 @@
 .map-symbol.truhe { fill: #d9a54a; }
 .map-symbol.teleport { fill: #8fc8ff; }
 .map-pfeil { fill: #ff6a3d; stroke: #fff; stroke-width: 1.5; }
+.map-koord {
+  fill: var(--pergament-dunkel);
+  font-size: 15px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.map-auftrag {
+  font-size: 20px;
+  text-anchor: middle;
+  dominant-baseline: central;
+  opacity: 0.85;
+}
+.map-auftrag.gefunden {
+  opacity: 1;
+  font-size: 26px;
+  filter: drop-shadow(0 0 4px var(--gold)) drop-shadow(0 0 8px var(--gold));
+}

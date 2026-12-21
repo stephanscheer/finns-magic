@@ -12,7 +12,12 @@
   background: radial-gradient(circle at 50% 40%, #3a332c, #191512);
 }
 .gg-icon.gross { width: 88px; height: 88px; padding: 6px; }
+.gg-icon { position: relative; overflow: hidden; }
 .gg-icon .symbol { width: 100%; height: 100%; display: block; }
+/* V67: FLUX-Bild statt SVG, sobald geladen */
+.gg-icon .gg-bild { position: absolute; inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px); object-fit: contain; }
+.gg-icon.mit-bild .symbol { visibility: hidden; }
+.gg-anzahl { color: var(--gold); font-weight: 700; white-space: nowrap; }
 .gg-icon.selten-2 { border-color: #5fae3c; }
 .gg-icon.selten-3 { border-color: #3b7dd8; }
 .gg-icon.selten-4 { border-color: #b07ce8; box-shadow: 0 0 8px rgba(176, 124, 232, 0.6); }

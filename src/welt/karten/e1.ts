@@ -209,6 +209,7 @@ export const E1: KarteDef = {
             text: [
               "{mira} flüstert: „Ich spüre Morvans Zauber. Er ist noch weit unten.“",
               "{torvik} packt seine Axt fester. „Dann los!“",
+              "Unten ist es stockdunkel. Zündet eine Fackel an, oder {mira} zaubert Licht.",
             ],
           },
         ],

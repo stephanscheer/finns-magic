@@ -40,7 +40,7 @@ export const MONSTER: Record<string, MonsterDef> = {
   },
   steingolem: {
     id: "steingolem", name: "Steingolem", bild: "golem", toenung: "#7c7366",
-    lp: 52, ruestung: 7, angriff: { schaden: [6, 13], treffer: 9 }, tempo: 6, ep: 90, beute: "e3", tod: "stein",
+    lp: 40, ruestung: 7, angriff: { schaden: [5, 9], treffer: 9 }, tempo: 6, ep: 90, beute: "e3", tod: "stein",
   },
   kristallgolem: {
     id: "kristallgolem", name: "Kristallgolem", bild: "golem",

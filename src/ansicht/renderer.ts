@@ -31,7 +31,9 @@ export type SlotsDatei = {
      * stehend: `hoehe` = Höhe des Bildinhalts (Weltmaß, Wand = 2·halbeHoehe), Breite aus dem Seitenverhältnis;
      * flach: `breite` × `hoehe` = Fläche auf dem Boden. `tiefe0` = auch in der eigenen Zelle zeichnen.
      */
-    formen: Record<SichtObjekt, { hoehe: number; breite?: number; tiefe0: boolean }>;
+    formen: Record<SichtObjekt, { hoehe: number; breite?: number; tiefe0: boolean; vorne?: boolean }>;
+    /** `vorne`-Objekte (Person, Brunnen) stehen so weit hinter der Vorderkante ihrer Zelle (V66) */
+    vorderkante: number;
   };
   /**
    * Monster stehen auf dem Boden der Zellmitte ihrer Entfernung: `groesse` = Höhe des Bildinhalts (Weltmaß),
@@ -42,7 +44,6 @@ export type SlotsDatei = {
   texturen: Record<SlotArt, string[]>;
   /** null = Slot liegt ganz außerhalb des Bildes */
   slots: Record<string, Slot | null>;
-  dunkelBand: Rechteck;
 };
 export const SLOTS = slotsJson as unknown as SlotsDatei;
 
@@ -102,16 +103,32 @@ function projiziere(x: number, y: number, z: number): [number, number] {
   return [k.mitteX + (k.brennweite * x) / z, k.mitteY - (k.brennweite * y) / z];
 }
 
-/** Tiefe der Zellmitte; Tiefe 0 (eigene Zelle) knapp vor der Gruppe */
-function objektZ(tiefe: number): number {
-  return tiefe === 0 ? SLOTS.objekte.tiefe0Z : SLOTS.kamera.z0 + tiefe - 0.5;
+/**
+ * Standtiefe: Zellmitte; Tiefe 0 (eigene Zelle) knapp vor der Gruppe;
+ * `vorne`-Objekte (Person, Brunnen) an der Vorderkante ihrer Zelle → wirken direkt davor (V66).
+ */
+function objektZ(tiefe: number, objekt?: SichtObjekt): number {
+  if (tiefe === 0) return SLOTS.objekte.tiefe0Z;
+  if (objekt && SLOTS.objekte.formen[objekt].vorne) return SLOTS.kamera.z0 + tiefe - 1 + SLOTS.objekte.vorderkante;
+  return SLOTS.kamera.z0 + tiefe - 0.5;
+}
+
+/** Bild-Schlüssel: Person mit eigener Bild-id → `person-<id>` (V66), sonst die Objekt-id */
+function bildSchluessel(objekt: SichtObjekt, person?: string): string {
+  return objekt === "person" && person ? `person-${person}` : objekt;
 }
 
 /**
- * Bildinhalt (Alpha-Begrenzung) geladener Objekt-Bilder in Bild-Pixeln; einmal beim Laden ermittelt.
+ * Bildinhalt (Alpha-Begrenzung) geladener Objekt-Bilder je Bild-Schlüssel in Bild-Pixeln; einmal beim Laden ermittelt.
  * Modulweit, damit `objektRechteck` dieselbe Größe liefert wie das Zeichnen.
  */
-const BILD_INHALT = new Map<SichtObjekt, Inhalt>();
+const BILD_INHALT = new Map<string, Inhalt>();
+
+/** Schlüssel des Bildes, das tatsächlich gezeichnet wird: eigenes Personenbild, sonst Grundbild */
+function wirksamerSchluessel(objekt: SichtObjekt, person?: string): string {
+  const eigen = bildSchluessel(objekt, person);
+  return BILD_INHALT.has(eigen) ? eigen : objekt;
+}
 
 /**
  * Bildinhalt in Bild-Pixeln + Standlinie `fuss` (y): unterste Zeile mit nennenswert deckender Breite.
@@ -121,17 +138,17 @@ const BILD_INHALT = new Map<SichtObjekt, Inhalt>();
 type Inhalt = Rechteck & { fuss: number };
 
 /** Seitenverhältnis (Breite / Höhe bis zur Standlinie) eines stehenden Objekts: Bildinhalt, sonst gezeichnete Form */
-function seitenverhaeltnis(objekt: SichtObjekt): number {
-  const inhalt = BILD_INHALT.get(objekt);
+function seitenverhaeltnis(objekt: SichtObjekt, person?: string): number {
+  const inhalt = BILD_INHALT.get(wirksamerSchluessel(objekt, person));
   if (inhalt) return inhalt.w / (inhalt.fuss - inhalt.y);
   const form = OBJEKT_FORMEN[objekt];
   return form.flach ? 1 : form.breite / form.hoehe;
 }
 
-/** Ungeschnittenes Bildschirm-Rechteck eines Objekts, genau wie gezeichnet (Unterkante = Boden der Zellmitte) */
-function objektBox(tiefe: number, spalte: number, objekt?: SichtObjekt): Rechteck {
+/** Ungeschnittenes Bildschirm-Rechteck eines Objekts, genau wie gezeichnet (Unterkante = Boden der Standtiefe) */
+function objektBox(tiefe: number, spalte: number, objekt?: SichtObjekt, person?: string): Rechteck {
   const k = SLOTS.kamera;
-  const z = objektZ(tiefe);
+  const z = objektZ(tiefe, objekt);
   const [x, unten] = projiziere(spalte, -k.halbeHoehe, z);
   // ohne Objekt: allgemeines Antipp-Feld um die Zellmitte
   if (!objekt) {
@@ -149,7 +166,7 @@ function objektBox(tiefe: number, spalte: number, objekt?: SichtObjekt): Rechtec
     return { x: x0, y: fern, w: x1 - x0, h: nah - fern };
   }
   const h = (k.brennweite * mass.hoehe) / z;
-  const w = h * seitenverhaeltnis(objekt);
+  const w = h * seitenverhaeltnis(objekt, person);
   return { x: x - w / 2, y: unten - h, w, h };
 }
 
@@ -224,8 +241,8 @@ function bildInhalt(img: HTMLImageElement): Inhalt {
  * Bildschirm-Rechteck (Canvas-Koordinaten, aufs Bild geschnitten) eines Objekts in Zelle (tiefe 0–3, spalte −2..+2)
  * → Objekt antippen (V48). Mit `objekt` genau die gezeichnete Fläche, sonst ein allgemeines Feld um die Zellmitte.
  */
-export function objektRechteck(tiefe: number, spalte: number, objekt?: SichtObjekt): Rechteck {
-  const b = objektBox(tiefe, spalte, objekt);
+export function objektRechteck(tiefe: number, spalte: number, objekt?: SichtObjekt, person?: string): Rechteck {
+  const b = objektBox(tiefe, spalte, objekt, person);
   const x0 = Math.max(0, b.x);
   const y0 = Math.max(0, b.y);
   const x1 = Math.min(BREITE, b.x + b.w);
@@ -318,7 +335,7 @@ const SPRITE_HOEHE: Record<1 | 2 | 3, number> = { 1: 460, 2: 280, 3: 200 };
 
 type Leinwand = HTMLCanvasElement;
 type WandTeil = { art: "wand"; id: string; slot: Slot; textur: SichtWand; deko?: WandDeko };
-type ObjektTeil = { art: "objekt"; objekt: SichtObjekt; tiefe: number; spalte: number };
+type ObjektTeil = { art: "objekt"; objekt: SichtObjekt; tiefe: number; spalte: number; person?: string };
 /** Sprite-Höhe im Cache je Tiefe */
 const OBJEKT_HOEHE = [420, 300, 200, 150];
 
@@ -347,7 +364,8 @@ export class Renderer {
   private readonly wandBilder = new Map<string, HTMLImageElement | null>();
   private readonly ladend = new Map<Kachelsatz, Promise<void>>();
   private readonly monsterBilder = new Map<MonsterBild, HTMLImageElement | null | "laedt">();
-  private readonly objektBilder = new Map<SichtObjekt, HTMLImageElement | null | "laedt">();
+  /** Bild-Schlüssel (Objekt-id bzw. `person-<id>`) → Bild | null (fehlt) */
+  private readonly objektBilder = new Map<string, HTMLImageElement | null | "laedt">();
   private readonly sprites = new Map<string, Leinwand>();
   private letzte: { sicht: Sichtfeld; monster: MonsterImBild[] } | null = null;
 
@@ -388,11 +406,17 @@ export class Renderer {
 
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = "source-over";
-    ctx.fillStyle = rgb(SLOTS.atmosphaere[sicht.satz].nebel);
-    ctx.fillRect(0, 0, BREITE, HOEHE);
-    this.flaeche(sicht.satz, "decke");
-    this.flaeche(sicht.satz, "boden");
-    if (sicht.dunkel) this.dunkelBand();
+    if (sicht.dunkel) {
+      // Dunkelheit ohne Licht (V63): schwarz, nur ganz schwacher Boden-Schimmer direkt vor der Gruppe
+      ctx.fillStyle = "#000";
+      ctx.fillRect(0, 0, BREITE, HOEHE);
+      this.bodenSchimmer(sicht.satz);
+    } else {
+      ctx.fillStyle = rgb(SLOTS.atmosphaere[sicht.satz].nebel);
+      ctx.fillRect(0, 0, BREITE, HOEHE);
+      this.flaeche(sicht.satz, "decke");
+      this.flaeche(sicht.satz, "boden");
+    }
 
     MONSTER_LAGE.clear();
     for (const e of [1, 2, 3]) {
@@ -408,7 +432,7 @@ export class Renderer {
       }
       if (t === 0) continue;
       const hier = monster.filter((m) => m.entfernung === t).sort((a, b) => Math.abs(b.spalte) - Math.abs(a.spalte));
-      for (const m of hier) this.monster(m, sicht.satz, sicht.dunkel && t > 1);
+      for (const m of hier) this.monster(m, sicht.satz, sicht.dunkel);
     }
     ctx.globalAlpha = 1;
   }
@@ -420,10 +444,11 @@ export class Renderer {
    */
   private sichtbareTeile(sicht: Sichtfeld, monsterAnzahl: number): (WandTeil | ObjektTeil)[] {
     const teile: (WandTeil | ObjektTeil)[] = [];
+    // im Dunkeln ohne Licht ist nichts zu sehen (V63)
+    if (sicht.dunkel) return teile;
     let bedeckt: [number, number][] = [];
     const istBedeckt = (x0: number, x1: number) => bedeckt.some(([a, b]) => a <= x0 && b >= x1);
-    const maxTiefe = sicht.dunkel ? 1 : 3;
-    for (let t = 0; t <= maxTiefe; t++) {
+    for (let t = 0; t <= 3; t++) {
       const neu: [number, number][] = [];
       for (let s = -2; s <= 2; s++) {
         const zelle = sicht.zellen[t]?.[s + 2];
@@ -444,9 +469,9 @@ export class Renderer {
           if (wand !== "tor") neu.push([x0, x1]);
         }
         if (zelle.objekt) {
-          const r = objektRechteck(t, s, zelle.objekt);
+          const r = objektRechteck(t, s, zelle.objekt, zelle.person);
           if (r.w > 0 && r.h > 0 && !istBedeckt(r.x, r.x + r.w)) {
-            teile.push({ art: "objekt", objekt: zelle.objekt, tiefe: t, spalte: s });
+            teile.push({ art: "objekt", objekt: zelle.objekt, tiefe: t, spalte: s, person: zelle.person });
           }
         }
       }
@@ -475,10 +500,10 @@ export class Renderer {
 
   private objekt(satz: Kachelsatz, teil: ObjektTeil): void {
     const ctx = this.ctx;
-    const z = objektZ(teil.tiefe);
+    const z = objektZ(teil.tiefe, teil.objekt);
     const mass = SLOTS.objekte.formen[teil.objekt];
     const form = OBJEKT_FORMEN[teil.objekt];
-    const bild = this.objektBild(teil.objekt);
+    const { bild, schluessel } = this.objektBild(teil.objekt, teil.person);
     const px = SLOTS.kamera.brennweite / z;
     if (form.flach) {
       // flach auf dem Boden: Fläche um die Zellmitte, u quer, v von nah nach fern
@@ -487,7 +512,7 @@ export class Renderer {
         projiziere(teil.spalte + (u - 0.5) * breite, y - SLOTS.kamera.halbeHoehe, z + (v - 0.5) * mass.hoehe);
       if (bild) {
         const b = objektBox(teil.tiefe, teil.spalte, teil.objekt);
-        const inhalt = BILD_INHALT.get(teil.objekt) ?? { x: 0, y: 0, w: bild.width, h: bild.height };
+        const inhalt = BILD_INHALT.get(schluessel) ?? { x: 0, y: 0, w: bild.width, h: bild.height };
         ctx.drawImage(bild, inhalt.x, inhalt.y, inhalt.w, inhalt.h, b.x, b.y, b.w, b.h);
         return;
       }
@@ -495,34 +520,44 @@ export class Renderer {
       ctx.globalCompositeOperation = "source-over";
       return;
     }
-    const b = mitUnterhang(objektBox(teil.tiefe, teil.spalte, teil.objekt), bild ? BILD_INHALT.get(teil.objekt) : undefined);
-    ctx.drawImage(this.objektSprite(teil.objekt, satz, teil.tiefe, bild), b.x, b.y, b.w, b.h);
+    const b = mitUnterhang(objektBox(teil.tiefe, teil.spalte, teil.objekt, teil.person), bild ? BILD_INHALT.get(schluessel) : undefined);
+    ctx.drawImage(this.objektSprite(teil.objekt, schluessel, satz, teil.tiefe, bild), b.x, b.y, b.w, b.h);
   }
 
-  /** Bild aus public/objekte/<id>.webp (falls vorhanden), lädt beim ersten Bedarf */
-  private objektBild(objekt: SichtObjekt): HTMLImageElement | null {
-    const geladen = this.objektBilder.get(objekt);
+  /**
+   * Bild eines Objekts: Person mit eigener Bild-id → `objekte/person-<id>.webp`, Rückfall `objekte/person.webp`,
+   * sonst `objekte/<id>.webp`; fehlt alles → null (gezeichnete Form). Lädt beim ersten Bedarf.
+   */
+  private objektBild(objekt: SichtObjekt, person?: string): { bild: HTMLImageElement | null; schluessel: string } {
+    const eigen = bildSchluessel(objekt, person);
+    const bild = this.ladeObjektBild(eigen);
+    if (bild || eigen === objekt) return { bild, schluessel: eigen };
+    return { bild: this.ladeObjektBild(objekt), schluessel: objekt };
+  }
+
+  private ladeObjektBild(schluessel: string): HTMLImageElement | null {
+    const geladen = this.objektBilder.get(schluessel);
     if (geladen === undefined) {
-      this.objektBilder.set(objekt, "laedt");
-      void ladeBild(`objekte/${objekt}.webp`).then((img) => {
-        this.objektBilder.set(objekt, img);
+      this.objektBilder.set(schluessel, "laedt");
+      void ladeBild(`objekte/${schluessel}.webp`).then((img) => {
+        this.objektBilder.set(schluessel, img);
         if (!img) return;
-        BILD_INHALT.set(objekt, bildInhalt(img));
-        for (const key of [...this.sprites.keys()]) if (key.startsWith(`objekt|${objekt}|`)) this.sprites.delete(key);
+        BILD_INHALT.set(schluessel, bildInhalt(img));
+        for (const key of [...this.sprites.keys()]) if (key.startsWith(`objekt|${schluessel}|`)) this.sprites.delete(key);
         this.neuZeichnen();
       });
     }
     return geladen && geladen !== "laedt" ? geladen : null;
   }
 
-  /** Stehendes Objekt als Sprite, nach Tiefe abgedunkelt bzw. im Dunst (gecacht) */
-  private objektSprite(objekt: SichtObjekt, satz: Kachelsatz, tiefe: number, bild: HTMLImageElement | null): Leinwand {
-    const key = `objekt|${objekt}|${satz}|${tiefe}`;
+  /** Stehendes Objekt als Sprite, nach Tiefe abgedunkelt bzw. im Dunst (gecacht je Bild-Schlüssel) */
+  private objektSprite(objekt: SichtObjekt, schluessel: string, satz: Kachelsatz, tiefe: number, bild: HTMLImageElement | null): Leinwand {
+    const key = `objekt|${schluessel}|${satz}|${tiefe}`;
     const vorhanden = this.sprites.get(key);
     if (vorhanden) return vorhanden;
     const h = OBJEKT_HOEHE[tiefe] ?? 150;
     const form = OBJEKT_FORMEN[objekt];
-    const inhalt = BILD_INHALT.get(objekt);
+    const inhalt = BILD_INHALT.get(schluessel);
     const c = leinwand(h * (bild && inhalt ? inhalt.w / inhalt.h : seitenverhaeltnis(objekt)), h);
     const ctx = c.getContext("2d");
     if (!ctx) throw new Error("Canvas 2D nicht verfügbar");
@@ -535,7 +570,7 @@ export class Renderer {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       schattieren(ctx, c.width, c.height);
     }
-    this.nebeln(ctx, c, objektZ(tiefe), satz);
+    this.nebeln(ctx, c, objektZ(tiefe, objekt), satz);
     this.sprites.set(key, c);
     return c;
   }
@@ -574,16 +609,21 @@ export class Renderer {
     this.ctx.fillRect(r.x, r.y, r.w, r.h);
   }
 
-  /** Dunkelzone: alles hinter Tiefe 1 schwarz, weich auslaufend */
-  private dunkelBand(): void {
-    const b = SLOTS.dunkelBand;
-    const g = this.ctx.createLinearGradient(0, b.y, 0, b.y + b.h);
-    g.addColorStop(0, "rgba(0,0,0,0)");
-    g.addColorStop(0.12, "#000");
-    g.addColorStop(0.88, "#000");
+  /** Ganz schwacher Schimmer des Bodens direkt vor der Gruppe, nach oben ins Schwarze */
+  private bodenSchimmer(satz: Kachelsatz): void {
+    const ctx = this.ctx;
+    const slot = SLOTS.slots.boden;
+    const bild = this.wandBilder.get(`${satz}/${dateiName("boden", "boden")}.webp`);
+    if (!slot || !bild) return;
+    const r = slot.rahmen;
+    ctx.globalAlpha = 0.12;
+    ctx.drawImage(bild, r.x, r.y, r.w, r.h);
+    ctx.globalAlpha = 1;
+    const g = ctx.createLinearGradient(0, HOEHE * 0.72, 0, HOEHE);
+    g.addColorStop(0, "#000");
     g.addColorStop(1, "rgba(0,0,0,0)");
-    this.ctx.fillStyle = g;
-    this.ctx.fillRect(b.x, b.y, b.w, b.h);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, r.y, BREITE, r.h);
   }
 
   private wand(satz: Kachelsatz, teil: WandTeil): void {
@@ -679,7 +719,8 @@ export class Renderer {
     // Tod „blut“: sackt zusammen (wird flacher, Standlinie bleibt am Boden) & verblasst
     const f = 0.45 + 0.55 * deck;
     const ctx = this.ctx;
-    ctx.globalAlpha = deck * (imDunkeln ? 0.45 : 1);
+    // im Dunkeln (V63) sichtbar, aber leicht abgedunkelt
+    ctx.globalAlpha = deck * (imDunkeln ? 0.75 : 1);
     ctx.drawImage(sprite, voll.x, r.y + r.h * (1 - f), voll.w, voll.h * f);
     ctx.globalAlpha = 1;
   }
