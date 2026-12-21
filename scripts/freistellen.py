@@ -3,6 +3,7 @@
 
   python3 scripts/freistellen.py <quelle.png>=<name>[:schwelle[:kalt[:leuchten]]] ...  → public/monster/<name>.webp (Alpha, ~600 px hoch, ≤ 300 KB)
   python3 scripts/freistellen.py --objekte <quelle.png>=<id>[:schwelle[:kalt[:leuchten]]] ...  → public/objekte/<id>.webp (längste Seite 512 px)
+  python3 scripts/freistellen.py --figuren <quelle.png>=<id>[:schwelle[:kalt[:leuchten]]] ...  → public/img/<id>.webp (~900 px hoch)
   python3 scripts/freistellen.py --pruefen <name> ...      → bilder-roh/_pruef-<name>.jpg (vor dunkelgrauem Grund)
 
 Verfahren: rembg, falls installiert; sonst Helligkeitsschlüssel mit weicher Kante.
@@ -25,8 +26,12 @@ ROOT = Path(__file__).resolve().parent.parent
 ZIEL = ROOT / "public" / "monster"
 ROH = ROOT / "bilder-roh"
 OBJEKTE = ROOT / "public" / "objekte"
+FIGUREN = ROOT / "public" / "img"
 HOEHE = 600
 OBJEKT_KANTE = 512
+FIGUR_HOEHE = 900
+# Ziel je Modus: (Ordner, Größe in px, Größe gilt für längste Seite statt Höhe)
+MODI = {"": (ZIEL, HOEHE, False), "--objekte": (OBJEKTE, OBJEKT_KANTE, True), "--figuren": (FIGUREN, FIGUR_HOEHE, False)}
 MAX_BYTES = 300_000
 SCHWARZ = 12  # Standard-Schwelle: darunter Hintergrund (je Motiv änderbar, `schwelle` in bilder.json)
 VOLL_ABSTAND = 45  # ab Schwelle + Abstand ganz deckend
@@ -68,7 +73,8 @@ def maske(bild: Image.Image, schwelle: int, kalt: int, leuchten: int) -> np.ndar
     return np.asarray(remove(bild).getchannel("A"), dtype=np.float32) / 255
 
 
-def freistellen(quelle: Path, name: str, schwelle: int = SCHWARZ, ordner: Path = ZIEL, objekt: bool = False,
+def freistellen(quelle: Path, name: str, schwelle: int = SCHWARZ, ordner: Path = ZIEL,
+                groesse: int = HOEHE, laengste: bool = False,
                 kalt: int = 0, leuchten: int = 0) -> Path:
     bild = Image.open(quelle).convert("RGB")
     alpha = maske(bild, schwelle, kalt, leuchten)
@@ -82,8 +88,8 @@ def freistellen(quelle: Path, name: str, schwelle: int = SCHWARZ, ordner: Path =
     rgba = np.dstack([rgb, alpha * 255]).astype(np.uint8)
     frei = Image.fromarray(rgba)
     frei = frei.crop(frei.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox())
-    # Monster: feste Höhe; Objekte: längste Seite OBJEKT_KANTE (breite Truhen bleiben im Rahmen)
-    faktor = OBJEKT_KANTE / max(frei.size) if objekt else HOEHE / frei.height
+    # Monster & Figuren: feste Höhe; Objekte: längste Seite (breite Truhen bleiben im Rahmen)
+    faktor = groesse / (max(frei.size) if laengste else frei.height)
     frei = frei.resize((round(frei.width * faktor), round(frei.height * faktor)), Image.LANCZOS)
     ordner.mkdir(parents=True, exist_ok=True)
     ziel = ordner / f"{name}.webp"
@@ -110,11 +116,11 @@ if __name__ == "__main__":
         for n in args[1:]:
             pruefen(n)
     else:
-        objekt = args[0] == "--objekte"
-        ordner = OBJEKTE if objekt else ZIEL
-        for paar in args[1:] if objekt else args:
+        modus = args[0] if args[0] in MODI else ""
+        ordner, groesse, laengste = MODI[modus]
+        for paar in args[1:] if modus else args:
             quelle, name = paar.split("=")
             name, *werte = name.split(":")
             schwelle, kalt, leuchten = (int(w) if w else 0 for w in (werte + ["", "", ""])[:3])
-            freistellen(Path(quelle), name, schwelle or SCHWARZ, ordner, objekt, kalt, leuchten)
+            freistellen(Path(quelle), name, schwelle or SCHWARZ, ordner, groesse, laengste, kalt, leuchten)
             pruefen(name, ordner)

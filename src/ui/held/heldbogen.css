@@ -60,13 +60,24 @@
 .hb-figur {
   position: relative;
   flex: none;
-  aspect-ratio: 5 / 6;
+  aspect-ratio: 3 / 4;
   /* so groß wie möglich, ohne aus der Spalte zu ragen */
-  width: min(100cqw, calc((100cqh - 2.2em) * 5 / 6));
+  width: min(100cqw, calc((100cqh - 2.2em) * 3 / 4));
   /* Platz-Kachel: ≥ 48 px (V25), wächst mit der Figur */
   container-type: inline-size;
 }
-.hb-figur-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* dezenter warmer Lichtschein hinter der Figur */
+.hb-figur::before {
+  content: "";
+  position: absolute;
+  inset: 4% 2% 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 38%, rgba(232, 185, 79, 0.24), rgba(232, 185, 79, 0.08) 45%, transparent 70%);
+}
+.hb-figur-svg, .hb-figur-bild { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hb-figur-bild { object-fit: contain; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.7)); }
+/* Bild geladen → Silhouette & Porträt weg */
+.hb-figur.mit-bild .hb-figur-svg, .hb-figur.mit-bild .hb-figur-portraet { display: none; }
 .hb-figur-portraet {
   position: absolute;
   left: 2%;
@@ -95,14 +106,21 @@
   background: none;
   cursor: pointer;
 }
-.hb-slot > .gg-icon { width: 100%; height: 100%; border-radius: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6); }
+/* halbtransparente Kacheln: Figur scheint durch, Icon bleibt kräftig */
+.hb-slot > .gg-icon {
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  background: rgba(18, 14, 11, 0.6);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+}
 .hb-slot.leer {
   padding: 10px;
-  border: 2px dashed var(--rand);
-  background: rgba(20, 16, 12, 0.75);
+  border: 2px dashed rgba(216, 190, 140, 0.75);
+  background: rgba(18, 14, 11, 0.4);
   cursor: default;
 }
-.hb-slot.leer .symbol { width: 100%; height: 100%; display: block; opacity: 0.35; filter: grayscale(1); }
+.hb-slot.leer .symbol { width: 100%; height: 100%; display: block; opacity: 0.5; filter: grayscale(1); }
 .hb-slot.leuchtet, .hb-slot.gesperrt { overflow: visible; }
 .hb-slot:active { filter: brightness(1.25); }
 /* gewähltes Rucksack-Stück passt hierher: Platz leuchtet; antippen = anlegen */
@@ -165,7 +183,7 @@
   }
   .hb-spalte { overflow: visible; min-height: auto; }
   .hb-ausr { container-type: normal; }
-  .hb-figur { width: min(100%, 420px); }
+  .hb-figur { width: min(100%, 380px); }
 }
 /* Handy hoch: alles untereinander – Figur, Rucksack, Werte */
 @media (max-width: 600px) {
@@ -174,7 +192,7 @@
   .hb-kopf, .hb-reiter { gap: 4px; }
   .hb-reiter .knopf { padding: 2px; font-size: 0.85em; }
   .hb-kopf .hb-fertig { padding: 2px 8px; font-size: 0.85em; }
-  .hb-figur { width: min(100%, 360px); }
+  .hb-figur { width: min(100%, 340px); }
 }
 /* niedrige Höhe (Fire 7, Handy quer): kompakter */
 @media (max-height: 560px) {

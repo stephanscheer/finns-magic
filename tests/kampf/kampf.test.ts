@@ -76,20 +76,27 @@ describe("Nah- & Fernkampf (V29, V33)", () => {
     expect(s.rucksack).toEqual([{ def: "heiltrank" }]); // ⊥ Munition
   });
 
-  it("Schießen nur auf Entfernung 2–3: Ziel in Entfernung 1 abgelehnt bzw. gewechselt", () => {
+  it("vorderste Reihe auf Entfernung 1 → kein Schuss, auch nicht auf hintere Monster", () => {
     const s = testStand();
     const k = starteKampf(s, kampfStart([{ monster: "steingolem", anzahl: 2 }]));
     weiter(k, s);
-    for (const m of k.monster) m.entfernung = 1;
+    k.monster[0]!.entfernung = 1;
+    k.monster[1]!.entfernung = 3;
     expect(kannAktion(k, s, "schiessen")).toEqual({ ok: false, grund: "Zu nah zum Schießen." });
-    expect(handle(k, s, { art: "schiessen", ziel: 0 })).toEqual([]);
+    expect(handle(k, s, { art: "schiessen", ziel: 1 })).toEqual([]);
+  });
 
-    k.monster[1]!.entfernung = 2;
+  it("Schuss auf hintere Reihe → Ziel wechselt in die vorderste Reihe", () => {
+    const s = testStand();
+    const k = starteKampf(s, kampfStart([{ monster: "steingolem", anzahl: 2 }]));
+    weiter(k, s);
+    k.monster[0]!.entfernung = 2;
+    k.monster[1]!.entfernung = 3;
     expect(kannAktion(k, s, "schiessen").ok).toBe(true);
-    const ev = handle(k, s, { art: "schiessen", ziel: 0 });
+    const ev = handle(k, s, { art: "schiessen", ziel: 1 });
     const ziele = ev.flatMap((e) => (e.art === "schuss" ? [e.ziel] : []));
     expect(ziele.length).toBeGreaterThan(0);
-    expect(new Set(ziele)).toEqual(new Set([1]));
+    expect(new Set(ziele)).toEqual(new Set([0]));
   });
 
   it("Monster-Schütze auf Entfernung 1 greift im Nahkampf an", () => {

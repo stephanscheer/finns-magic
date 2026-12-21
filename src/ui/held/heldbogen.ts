@@ -9,7 +9,7 @@ import { effektiveWerte, epFuerStufe, maxLp, maxZp, ruestungsklasse } from "../.
 import { ton } from "../../ton/ton";
 import { symbol } from "../symbole";
 import type { App } from "../app";
-import { FIGUR_SVG, PLATZ_ORT, PLATZ_SYMBOL } from "./figur";
+import { figurEl, PLATZ_ORT, PLATZ_SYMBOL } from "./figur";
 import { badgeEl, el, gegenstandZeile, heldMarken, iconEl, knopf, kurzWerte, passtFuer, vergleichTabelle } from "./gegenstand";
 import "./heldbogen.css";
 
@@ -139,15 +139,7 @@ export function zeigeHeldBogen(app: App, index: number, fertig: () => void): voi
     /** Figur mit 7 Plätzen an den Körperstellen (V53) */
     function spalteFigur(h: Held): HTMLElement {
       const sp = el("section", "hb-spalte hb-ausr");
-      const figur = el("div", "hb-figur");
-      figur.innerHTML = FIGUR_SVG;
-      const bild = el("span", "hb-figur-portraet", h.name[0]);
-      const img = el("img");
-      img.alt = "";
-      img.src = `img/portraet-${h.id}.webp`;
-      img.addEventListener("error", () => img.remove());
-      bild.append(img);
-      figur.append(bild);
+      const figur = figurEl(h.id, h.name);
 
       const zielPlatz = auswahl ? gegenstandWerte(auswahl).def.platz : undefined;
       const anlegbar = auswahl && zielPlatz ? kannAnlegen(h, auswahl).ok : false;

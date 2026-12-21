@@ -79,11 +79,12 @@ export function zeigeKampf(app: App, kampf: KampfStart, fertig: (e: KampfErgebni
       aktionen.append(b);
     };
     knopf("schiessen", "🏹", "Schießen", "F", () => {
-      // V33: Ziel direkt vor der Gruppe → auf ein Ziel in Entfernung 2–3 wechseln
+      // V33: Schüsse treffen nur die vorderste Reihe (auf Entfernung 2–3); Ziel weiter hinten → nach vorn wechseln
       const fern = waehleZiel(k, ziel, "fern");
       if (!fern) return app.hinweis("Zu nah zum Schießen.");
       if (fern.nr !== ziel) {
-        if (ziel !== undefined && k.monster[ziel]?.entfernung === 1) app.hinweis("Zu nah zum Schießen. Neues Ziel.");
+        const alt = ziel === undefined ? undefined : k.monster[ziel];
+        if (alt && !alt.tot) app.hinweis("Die vorderen Monster sind im Weg.");
         ziel = fern.nr;
         zeigeZiel();
       }

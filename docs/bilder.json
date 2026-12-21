@@ -454,6 +454,62 @@
    "gewaehlt": 42,
    "schwelle": 4,
    "leuchten": 40
+  },
+  {
+   "id": "figur-torvik",
+   "art": "figur",
+   "figuren": [
+    "torvik"
+   ],
+   "szene": "full body standing, front view, neutral relaxed pose, arms held slightly away from the body so hands, neck and head are clearly visible, whole figure from head to feet visible with space around it, isolated on plain pure black background, soft warm front light",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 4
+  },
+  {
+   "id": "figur-lysa",
+   "art": "figur",
+   "figuren": [
+    "lysa"
+   ],
+   "szene": "full body standing, front view, neutral relaxed pose, arms held slightly away from the body so hands, neck and head are clearly visible, whole figure from head to feet visible with space around it, isolated on plain pure black background, soft warm front light",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 4
+  },
+  {
+   "id": "figur-hagen",
+   "art": "figur",
+   "figuren": [
+    "hagen"
+   ],
+   "szene": "full body standing, front view, neutral relaxed pose, arms held slightly away from the body so hands, neck and head are clearly visible, whole figure from head to feet visible with space around it, isolated on plain pure black background, soft warm front light",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 4
+  },
+  {
+   "id": "figur-mira",
+   "art": "figur",
+   "figuren": [
+    "mira"
+   ],
+   "szene": "full body standing, front view, neutral relaxed pose, arms held slightly away from the body so hands, neck and head are clearly visible, whole figure from head to feet visible with space around it, isolated on plain pure black background, soft warm front light",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 4
   }
  ]
 }

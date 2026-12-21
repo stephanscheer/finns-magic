@@ -61,7 +61,7 @@ Stufe 1 (dieses Spec): 1 Stadt, 1 Dungeon m. 3 Ebenen, Endgegner, Spielzeit ≈ 
   - Stadt-Gebäude: Schmiede (kaufen/verkaufen), Magiergilde (Zauber), Tempel (heilen, wiederbeleben, entgiften, Spende → Segen), Trainingshalle (Stufe), Gasthaus (Proviant, Gerüchte/Hinweise).
   - Kampf rundenbasiert, Reihenfolge nach Tempo (Helden & Monster gemischt). Monster in Entfernung 1–3, bis 3 nebeneinander, kommen pro Runde näher. Aktionen je Held: Angreifen (Entf. 1), Zaubern, Benutzen, Abwehren, Fliehen; Gruppen-Aktion „Schießen“ (s. o.); Gruppen-Aktionen „Vorgehen“ / „Zurückweichen“ (Stephan 2026-12-21: im Kampf gehen, um näher ranzukommen oder Abstand zu gewinnen; Gruppe bewegt sich 1 Feld auf der Karte, Monster-Entfernung −1 / +1); „Schnellkampf“ = Standardaktion ∀ Helden (Entf. 1 → Angreifen, sonst Schießen). Ziel per Antippen.
   - Erkundung: Türen, verschlossene Türen (Schlüssel | Dieb knackt | Zauber „Öffnen“ | aufbrechen m. Kraft), Geheimtüren, Fallen, Truhen, Hebel, Treppen, Teleporter, Brunnen (zeitweise Boni), Inschriften, Dunkelzonen (Zauber „Licht“), NPCs.
-  - Rast überall außerhalb Kampf: kostet Proviant, heilt LP/ZP, Zufallsbegegnung möglich.
+  - Rast überall außerhalb Kampf: kostet Proviant, heilt LP/ZP; ⊥ Zufallsbegegnung beim Rasten (Stephan 2026-12-21).
   - Zufallsbegegnungen im Dungeon + feste Begegnungen.
 - Schwierigkeit (bei neuem Spiel wählen, im Eltern-Menü änderbar), Werte zentral `src/regeln/schwierigkeit.ts`:
 
@@ -211,8 +211,8 @@ V29: Kampf: Reihenfolge nach Tempo (Gleichstand → Held vor Monster, dann Seed)
 V30: 3 Spielstand-Plätze unabhängig; Löschen eines Platzes ⊥ berührt andere
 V31: Neues Spiel → ∀ Held Startwerte & Startausrüstung exakt laut `helden.ts`, unabhängig von Seed & Schwierigkeit
 V32: Zufallsbeute: ∀ Beutetabelle-Eintrag ∃ (Grundtyp, Material, Zusatz); Seltenheit ≤ Maximum der Ebene; ∀ Ebene ∀ Held ≥ 1 Ausrüstungs-Eintrag, den er benutzen kann; Wurf nur über Seed-RNG → gespeichert als `Gegenstand`-Instanz
-V33: Fernkampf: „Schießen“ nur auf Ziel in Entfernung 2–3, Ziel in Entfernung 1 ⊥ (Knopf deaktiviert, wenn kein Monster in 2–3; Monster in 1 nicht anwählbar zum Schießen); gilt auch für Monster-Fernangriffe (Entf. 1 → Nahangriff); Held ohne Fernwaffe | bewusstlos | schlafend ⊥ schießt; ⊥ Munitionsverbrauch; Nahangriff bei Entfernung > 1 ⊥ möglich (Knopf deaktiviert)
-V34: Bildumfang Stufe 1: `docs/bilder.json` ≤ 37 Motive (32 + 5 Objekte: truhe, truhe-offen, brunnen, person, sockel), je ≤ 3 Seeds; ⊥ FLUX-Gegenstand-Icons; Spiel ohne `public/img|wand|monster` voll spielbar (Platzhalter)
+V33: Fernkampf: „Schießen“ nur auf die vorderste Monster-Reihe (kleinste Entfernung mit lebenden Monstern; Stephan 2026-12-21: hintere Monster sind verdeckt) & nur wenn diese in Entfernung 2–3, Ziel in Entfernung 1 ⊥ (Knopf deaktiviert, wenn kein Monster in 2–3; Monster in 1 nicht anwählbar zum Schießen); gilt auch für Monster-Fernangriffe (Entf. 1 → Nahangriff); Held ohne Fernwaffe | bewusstlos | schlafend ⊥ schießt; ⊥ Munitionsverbrauch; Nahangriff bei Entfernung > 1 ⊥ möglich (Knopf deaktiviert)
+V34: Bildumfang Stufe 1: `docs/bilder.json` ≤ 41 Motive (32 + 5 Objekte: truhe, truhe-offen, brunnen, person, sockel + 4 Ganzkörper-Figuren der Helden), je ≤ 3 Seeds; ⊥ FLUX-Gegenstand-Icons; Spiel ohne `public/img|wand|monster` voll spielbar (Platzhalter)
 V35: Vorlesen-Knopf ⇔ zusammenhängender Text (alle Folien einer `geschichte` | 1 Textfenster) ≥ 40 Wörter & Einstellung `vorlesen` an & ∃ Stimme `de`; Text < 40 Wörter ⊥ vorlesbar (⊥ Knopf, ⊥ Antippen-Vorlesen). Intro ≥ 40 Wörter → immer vorlesbar
 V36: Vorlesen: liest Sätze der aktuellen Folie in Text-Reihenfolge ohne Lücke & ohne Doppel, stoppt am Folienende (⊥ Auto-Blättern); 1 Äußerung je Folie/Textfenster (⊥ je Satz: Sprachausgabe klickt zw. Äußerungen); Markierung = laufender Satz über `boundary`-Events, ohne Events ganze Folie markiert; lokale Stimme (`localService`) bevorzugt; Bildschirm verlassen | Folie von Hand wechseln | „Stopp“ → `speechSynthesis.cancel()`, ⊥ Weiterreden im Hintergrund
 V37: Effekte & Ton nur Darstellung: Kampf-Ergebnis & Zustand identisch m. Effekten voll/reduziert/aus & Ton an/aus (Engine ⊥ kennt Effekte/Ton); Partikel ≤ 300; Dauer ≤ 1,5 s (Endgegner ≤ 3 s); Antippen überspringt; Blut-Partikel ≤ 40 je Effekt & ≤ 0,6 s; ⊥ Körperteile
@@ -231,7 +231,8 @@ V49: Schmiede-Sortiment zufällig (Stephan 2026-12-21): beim 1. Besuch per Seed-
 V50: Held tot → ⊥ LP/ZP-Heilung durch Heil-Zauber, Gruppenheilung, Trank, Rast, Tempel-„Heilen“, Notfall bleibt (Eltern); nur „Erwecken“/Tempel-„Wiederbeleben“ machen lebendig; tot ⊥ handelt/schießt/zaubert; Schnellkampf heilt ⊥ Tote; Zauber/Trank-Ziel tot → Grund „Torvik ist tot. Nur Erwecken hilft.“
 V51: Gegenstand-Marken je Held (Rucksack, Fund, Schmiede) zeigen kleines Badge mit Verbesserung ggü. aktueller Ausrüstung dieses Helden am selben Platz: Waffe Ø-Schaden-Differenz, Rüstung/Schild/Helm Rüstungs-Differenz, Schmuck Summe Boni-Differenz; „+n“ grün, „−n“ rot, „=“ grau; nur wenn Held den Gegenstand benutzen darf
 V52: Kampf ⇒ Monster immer sichtbar: Kampfbeginn (fest | zufällig | Reload) & Gruppe blickt auf Wand/geschlossene Tür/Tor → Gruppe dreht sich zur freien Seite (Reihenfolge: links, rechts, hinten); Monster-Entfernung ≤ Länge des freien Gangs voraus (Sichtlinie); nach Vor/Zurück gleiche Regel; ⊥ Monster hinter Wand
-V53: Held-Bogen zeigt Ausrüstung als Figur (Stephan 2026-12-21: „Person mit den Slots“): Silhouette mit 7 Plätzen an Körperstellen (Helm Kopf, Amulett Hals, Körper Brust, Nahwaffe rechte Hand, Schild linke Hand, Fernwaffe Rücken/Schulter, Ring Hand); leerer Platz = Umriss; Gegenstand im Rucksack antippen → passende Plätze leuchten auf, Badge (V51) auch in der Detailansicht neben Werte-Vergleich; Platz antippen → Details/Ablegen; quer & hoch & Handy ohne Überlauf
+V53: Held-Bogen zeigt Ausrüstung als Figur (Stephan 2026-12-21: „Person mit den Slots“): Ganzkörperbild des Helden `img/figur-<id>.webp` (FLUX, freigestellt; fehlt → SVG-Silhouette) mit 7 Plätzen an Körperstellen (Helm Kopf, Amulett Hals, Körper Brust, Nahwaffe rechte Hand, Schild linke Hand, Fernwaffe Rücken/Schulter, Ring Hand); leerer Platz = Umriss; Gegenstand im Rucksack antippen → passende Plätze leuchten auf, Badge (V51) auch in der Detailansicht neben Werte-Vergleich; Platz antippen → Details/Ablegen; quer & hoch & Handy ohne Überlauf
+V54: Rast ⊥ Zufallsbegegnung (Engine-Test)
 
 ## §T Aufgaben
 
@@ -266,6 +267,9 @@ T39|x|Fernkampf nur Entfernung 2–3 (Helden & Monster), Schießen-Knopf/Zielwah
 T45|x|Schmiede mit zufälligem, begrenztem Sortiment: Würfeln, Kauf entfernt, Verkauf fügt hinzu, Nachschub nach 3 Kämpfen, UI, Tests|V49,V20,V32
 T46|x|Tote nicht heilbar (Zauber, Trank, Rast, Tempel-Heilen, Schnellkampf), K.O./💀/💤-Symbole|V50
 T47|x|Verbesserungs-Badge (+n/−n/=) an Helden-Marken bei Gegenständen|V51
+T50|x|Schießen nur auf vorderste Monster-Reihe, Ziel-Auswahl entsprechend, Balance|V33,V16
+T51|x|Rast ohne Zufallsbegegnung|V54
+T52|.|4 Ganzkörper-Figuren (FLUX, Steckbrief, freigestellt) für Held-Bogen|V53,V34,V24
 T49|x|Held-Bogen m. Figur & Slots an Körperstellen, Aufleuchten passender Plätze|V53,V51,V26
 T48|x|FLUX-Bilder für Objekte (truhe, truhe-offen, brunnen, person, sockel) → `public/objekte/<id>.webp` m. Alpha, Pausen & niedrige Priorität|V34,V46,V23,V24
 T44|x|Truhe & Brunnen erst auf ✋/Antippen: Engine (Betreten löst nicht aus), Untersuchen & Objekt-Antippen (Treffer-Rechteck aus Renderer), Hinweis, Tests|V48,V46

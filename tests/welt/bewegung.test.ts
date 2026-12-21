@@ -270,6 +270,20 @@ describe("Rast (V50)", () => {
     expect(lysa.lp).toBeGreaterThan(0);
   });
 
+  it("V54: Rast im Dungeon ruft nie Monster, heilt immer (solange Proviant da ist)", () => {
+    const s = spiel(0, 0, "S", "test2");
+    s.schwierigkeit = "schwer";
+    s.proviant = 200;
+    for (let i = 0; i < 200; i++) {
+      s.gruppe[0]!.lp = 1;
+      const r = raste(s);
+      expect(r.folgen).toEqual([]);
+      expect(s.gruppe[0]!.lp).toBeGreaterThan(1);
+    }
+    expect(s.proviant).toBe(0);
+    expect(raste(s).meldungen[0]?.text).toContain("keinen Proviant");
+  });
+
   it("Gift-Schritte ändern Tote nicht", () => {
     const s = spiel(0, 0, "O", "teststadt");
     const h = s.gruppe[0]!;

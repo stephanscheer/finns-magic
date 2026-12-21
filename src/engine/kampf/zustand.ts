@@ -134,10 +134,15 @@ export function sichtbareMonster(k: Kampf): KampfMonster[] {
 
 /**
  * Ziel-Monster: Wunsch, falls lebend & sichtbar & im Bereich, sonst das nächste im Bereich.
- * "nah" = Entfernung 1 (Nahkampf), "fern" = Entfernung 2–3 (Schießen, V33); ohne Bereich jede Entfernung (Zauber).
+ * "nah" = Entfernung 1 (Nahkampf); "fern" = Schießen (V33): nur die vorderste Reihe (hintere sind verdeckt)
+ * und nur, wenn sie auf Entfernung 2–3 steht; ohne Bereich jede Entfernung (Zauber).
  */
 export function waehleZiel(k: Kampf, wunsch: number | undefined, bereich?: "nah" | "fern"): KampfMonster | undefined {
-  const passend = sichtbareMonster(k).filter((m) => !bereich || (bereich === "nah") === (m.entfernung === 1));
+  const sichtbar = sichtbareMonster(k);
+  const vorne = Math.min(...sichtbar.map((m) => m.entfernung));
+  const passend = sichtbar.filter((m) =>
+    bereich === "nah" ? m.entfernung === 1 : bereich === "fern" ? vorne >= 2 && m.entfernung === vorne : true,
+  );
   return passend.find((m) => m.nr === wunsch) ?? [...passend].sort((a, b) => a.entfernung - b.entfernung || Math.abs(a.spalte) - Math.abs(b.spalte))[0];
 }
 

@@ -9,8 +9,6 @@ import { markiereGesehen } from "./sicht";
 import type { Schrittergebnis } from "./bewegung";
 import { erfuellt } from "./bedingung";
 
-/** Rast im Dungeon: Zufallsbegegnung wahrscheinlicher als bei einem Schritt */
-export const RAST_BEGEGNUNG_FAKTOR = 3;
 export const RAST_PROVIANT = 1;
 
 const WERT_NAMEN: Record<Wert | "ruestung" | "treffer", string> = {
@@ -73,11 +71,11 @@ function kampfStart(s: Spielstand, k: Karte, gruppe: MonsterGruppe, flag?: strin
   return kampf;
 }
 
-/** Zufallsbegegnung nur im Dungeon, Rate aus SCHWIERIGKEIT (× faktor). */
-export function zufallsBegegnung(s: Spielstand, k: Karte, faktor = 1): Folge | null {
+/** Zufallsbegegnung je Schritt nur im Dungeon, Rate aus SCHWIERIGKEIT. */
+export function zufallsBegegnung(s: Spielstand, k: Karte): Folge | null {
   const tabelle = k.def.begegnungen;
   if (k.def.ebene < 1 || !tabelle?.length) return null;
-  if (!chance(s, SCHWIERIGKEIT[s.schwierigkeit].zufall * faktor)) return null;
+  if (!chance(s, SCHWIERIGKEIT[s.schwierigkeit].zufall)) return null;
   const e = waehle(s, tabelle);
   const anzahl = wurf(s, e.anzahl[0], e.anzahl[1]);
   return { art: "kampf", kampf: kampfStart(s, k, [{ monster: e.monster, anzahl }]) };
@@ -392,14 +390,11 @@ export function tippeObjekt(s: Spielstand, tiefe: number, spalte: number, objekt
 
 // ── Rast & Rätsel ────────────────────────────────────────────────────────
 
-/** Rast: kostet Proviant, heilt LP/ZP, weckt auf; Gift halbiert die Heilung. Dungeon → Zufallsbegegnung möglich. */
+/** Rast: kostet Proviant, heilt LP/ZP, weckt auf; Gift halbiert die Heilung. ⊥ Zufallsbegegnung (V54). */
 export function raste(s: Spielstand): Schrittergebnis {
   if (s.proviant < RAST_PROVIANT) {
     return { meldungen: [{ text: "Ihr habt keinen Proviant. Im Gasthaus gibt es welchen." }], folgen: [] };
   }
-  const k = aktuelleKarte(s);
-  const ueberfall = zufallsBegegnung(s, k, RAST_BEGEGNUNG_FAKTOR);
-  if (ueberfall) return { meldungen: [{ text: "Beim Rasten kommen Monster!" }], folgen: [ueberfall] };
   s.proviant -= RAST_PROVIANT;
   let gift = false;
   for (const h of s.gruppe) {
