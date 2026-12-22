@@ -1925,11 +1925,12 @@
    "id": "karte-zaun",
    "art": "karte",
    "figuren": [],
-   "szene": "a sturdy wooden plank fence in a green meadow, sunny, single clear subject in the center, no text, no letters",
+   "szene": "a sturdy medieval palisade fence of sharpened wooden logs on a misty meadow at dusk, single clear subject in the center, no text, no letters",
    "seeds": [
-    7
+    7,
+    8
    ],
-   "gewaehlt": 7
+   "gewaehlt": 8
   },
   {
    "id": "karte-steinmauer",
@@ -1965,11 +1966,12 @@
    "id": "karte-steinbruch",
    "art": "karte",
    "figuren": [],
-   "szene": "a stone quarry with cut stone blocks, pickaxes and a wooden crane, single clear subject in the center, no text, no letters",
+   "szene": "a medieval stone quarry with cut stone blocks, iron pickaxes and a wooden treadwheel crane, no machines, no vehicles, single clear subject in the center, no text, no letters",
    "seeds": [
-    7
+    7,
+    8
    ],
-   "gewaehlt": 7
+   "gewaehlt": 8
   },
   {
    "id": "karte-maurer",
