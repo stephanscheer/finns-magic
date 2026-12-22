@@ -1,4 +1,5 @@
 import type { Geraeusch } from "../typen";
+import { Musik, type Stimmung } from "./musik";
 
 /**
  * Synthetisierte Geräusche (Web Audio, ⊥ Dateien, V39).
@@ -28,7 +29,18 @@ const r = (typ: BiquadFilterType, f: number, d: number, l: number, extra: Partia
 const folge = (typ: OscillatorType, freq: number[], abstand: number, d: number, l: number, start = 0): Stimme[] =>
   freq.map((f, i) => o(typ, f, d, l, { t: start + i * abstand }));
 
-const TREFFER: Stimme[] = [o("sine", 180, 0.16, 0.6, { f2: 55 }), r("lowpass", 1800, 0.08, 0.4)];
+/**
+ * V98 (Stephan: „Kampfsound zu simpel“): Treffer = dumpfer Schlag + kurzes metallisches Klirren
+ * (unharmonische Teiltöne) + Knack; leicht gehallt, je Abspielen etwas andere Tonhöhe.
+ */
+const TREFFER: Stimme[] = [
+  o("sine", 170, 0.2, 0.55, { f2: 48 }),
+  r("lowpass", 1500, 0.08, 0.4),
+  r("bandpass", 3400, 0.05, 0.14, { q: 3 }),
+  o("triangle", 1240, 0.12, 0.05, { f2: 1190 }),
+  o("sine", 1730, 0.22, 0.05),
+  o("sine", 2660, 0.14, 0.03),
+];
 
 export const GERAEUSCHE: Record<Geraeusch, Stimme[]> = {
   schritt: [r("lowpass", 350, 0.09, 0.35), o("sine", 90, 0.08, 0.25, { f2: 55 })],
@@ -45,17 +57,33 @@ export const GERAEUSCHE: Record<Geraeusch, Stimme[]> = {
     o("sine", 1568, 0.4, 0.08, { t: 0.32 }),
     o("sine", 2093, 0.45, 0.07, { t: 0.4 }),
   ],
-  hieb: [r("bandpass", 2500, 0.16, 0.35, { f2: 600, q: 1.5, a: 0.02 })],
-  schuss: [o("triangle", 330, 0.12, 0.25, { f2: 180 }), r("bandpass", 3000, 0.18, 0.2, { f2: 1500, q: 1, t: 0.02 })],
+  // Schwung: anschwellendes Sausen mit hellem Rand
+  hieb: [
+    r("bandpass", 700, 0.24, 0.32, { f2: 3000, q: 2.2, a: 0.09 }),
+    r("highpass", 4200, 0.1, 0.07, { t: 0.1, a: 0.03 }),
+  ],
+  // Bogen: Sehne schnalzt, Pfeil saust, landet mit „Tock“
+  schuss: [
+    o("triangle", 200, 0.2, 0.28, { f2: 186 }),
+    o("sine", 400, 0.12, 0.08, { f2: 372 }),
+    r("bandpass", 2800, 0.26, 0.16, { f2: 1100, q: 1.8, t: 0.03, a: 0.04 }),
+    o("sine", 150, 0.09, 0.28, { f2: 70, t: 0.28 }),
+    r("lowpass", 1000, 0.05, 0.22, { t: 0.28 }),
+  ],
   treffer: TREFFER,
   krit: [
     ...TREFFER,
-    o("sine", 70, 0.4, 0.5, { f2: 35 }),
-    o("sine", 1320, 0.35, 0.1, { t: 0.03 }),
-    o("sine", 1980, 0.3, 0.07, { t: 0.03 }),
-    r("bandpass", 4000, 0.12, 0.15),
+    o("sine", 72, 0.5, 0.55, { f2: 30 }),
+    o("sine", 1320, 0.6, 0.09, { t: 0.03 }),
+    o("sine", 1985, 0.5, 0.06, { t: 0.03 }),
+    o("sine", 2780, 0.4, 0.04, { t: 0.03 }),
+    r("highpass", 6000, 0.25, 0.1, { t: 0.05, a: 0.02 }),
   ],
-  daneben: [r("bandpass", 1600, 0.25, 0.2, { f2: 400, q: 2, a: 0.04 })],
+  // vorbei: Sausen kommt näher und entfernt sich
+  daneben: [
+    r("bandpass", 600, 0.28, 0.22, { f2: 2400, q: 3, a: 0.14 }),
+    r("bandpass", 2400, 0.22, 0.12, { f2: 800, q: 3, t: 0.24 }),
+  ],
   "tod-blut": [
     o("sine", 160, 0.3, 0.5, { f2: 45 }),
     r("lowpass", 600, 0.25, 0.3),
@@ -168,11 +196,19 @@ declare global {
 let ctx: AudioContext | null = null;
 let ausgang: GainNode | null = null;
 let rauschen: AudioBuffer | null = null;
+/** V98: Hall-Anteil der Geräusche (Gewölbe hallt mehr als die Gasse) */
+let hallSend: GainNode | null = null;
+let musikAusgang: GainNode | null = null;
+let musik: Musik | null = null;
 let an = true;
 let lautstaerke = 0.8;
+let musikAn = true;
+let stimmung: Stimmung | null = null;
 const zuletzt = new Map<Geraeusch, number>();
+/** Musik leiser als Geräusche: „leises Geplänkel“ */
+const MUSIK_ANTEIL = 0.55;
 
-function stimmeSpielen(c: AudioContext, ziel: AudioNode, s: Stimme, jetzt: number): void {
+function stimmeSpielen(c: AudioContext, ziel: AudioNode, s: Stimme, jetzt: number, hoehe = 1): void {
   const start = jetzt + (s.t ?? 0);
   const ende = start + s.d;
   const huelle = c.createGain();
@@ -184,16 +220,16 @@ function stimmeSpielen(c: AudioContext, ziel: AudioNode, s: Stimme, jetzt: numbe
   if ("o" in s) {
     const osz = c.createOscillator();
     osz.type = s.o;
-    osz.frequency.setValueAtTime(s.f, start);
-    if (s.f2) osz.frequency.exponentialRampToValueAtTime(s.f2, ende);
+    osz.frequency.setValueAtTime(s.f * hoehe, start);
+    if (s.f2) osz.frequency.exponentialRampToValueAtTime(s.f2 * hoehe, ende);
     osz.connect(huelle);
     quelle = osz;
   } else {
     const filter = c.createBiquadFilter();
     filter.type = s.r;
     filter.Q.value = s.q ?? 0.7;
-    filter.frequency.setValueAtTime(s.f, start);
-    if (s.f2) filter.frequency.exponentialRampToValueAtTime(s.f2, ende);
+    filter.frequency.setValueAtTime(s.f * hoehe, start);
+    if (s.f2) filter.frequency.exponentialRampToValueAtTime(s.f2 * hoehe, ende);
     filter.connect(huelle);
     const rq = c.createBufferSource();
     rq.buffer = rauschen;
@@ -221,6 +257,33 @@ function aufbauen(c: AudioContext): void {
   rauschen = c.createBuffer(1, laenge, c.sampleRate);
   const daten = rauschen.getChannelData(0);
   for (let i = 0; i < laenge; i++) daten[i] = Math.random() * 2 - 1;
+  // V98: Hall aus abklingendem Rauschen (≈ 2,4 s, Stereo) – für Musik und, leiser, für Geräusche
+  const hall = c.createConvolver();
+  const hallLaenge = Math.floor(c.sampleRate * 2.4);
+  const antwort = c.createBuffer(2, hallLaenge, c.sampleRate);
+  for (let k = 0; k < 2; k++) {
+    const d = antwort.getChannelData(k);
+    for (let i = 0; i < hallLaenge; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / hallLaenge) ** 3;
+  }
+  hall.buffer = antwort;
+  const hallPegel = c.createGain();
+  hallPegel.gain.value = 0.6;
+  hall.connect(hallPegel);
+  hallPegel.connect(tiefpass);
+  hallSend = c.createGain();
+  hallSend.gain.value = hallFuer(stimmung);
+  ausgang.connect(hallSend);
+  hallSend.connect(hall);
+  musikAusgang = c.createGain();
+  musikAusgang.gain.value = musikAn ? lautstaerke * MUSIK_ANTEIL : 0;
+  musikAusgang.connect(tiefpass);
+  musik = new Musik(c, musikAusgang, hall, rauschen);
+  if (musikAn) musik.spiele(stimmung);
+}
+
+/** Hall der Geräusche je Stimmung */
+function hallFuer(s: Stimmung | null): number {
+  return s === "dungeon" || s === "tief" ? 0.3 : s === "kampf" ? 0.2 : 0.1;
 }
 
 export const ton = {
@@ -247,12 +310,22 @@ export const ton = {
       else if (an) void ctx.resume();
     });
   },
-  setze(e: { an: boolean; lautstaerke: number }): void {
+  setze(e: { an: boolean; lautstaerke: number; musik?: boolean }): void {
     an = e.an;
     lautstaerke = Math.min(1, Math.max(0, e.lautstaerke));
+    musikAn = e.musik ?? musikAn;
     if (!ctx || !ausgang) return;
     ausgang.gain.setValueAtTime(lautstaerke * 0.9, ctx.currentTime);
+    musikAusgang?.gain.setValueAtTime(musikAn ? lautstaerke * MUSIK_ANTEIL : 0, ctx.currentTime);
+    musik?.spiele(musikAn ? stimmung : null);
     if (!an) void ctx.suspend();
+  },
+  /** V98: Hintergrundmusik je Ort (Stadt/Nacht/Dungeon/Kristallhalle/Kampf); gleiche Stimmung → nichts */
+  stimmung(s: Stimmung | null): void {
+    stimmung = s;
+    if (!ctx) return;
+    hallSend?.gain.setValueAtTime(hallFuer(s), ctx.currentTime);
+    if (musikAn && an) musik?.spiele(s);
   },
   spiele(g: Geraeusch): void {
     if (!ctx || !ausgang || !an || lautstaerke <= 0 || document.visibilityState === "hidden") return;
@@ -260,6 +333,8 @@ export const ton = {
     const jetzt = ctx.currentTime;
     if (jetzt - (zuletzt.get(g) ?? -1) < SPERRE_S) return;
     zuletzt.set(g, jetzt);
-    for (const s of GERAEUSCHE[g]) stimmeSpielen(ctx, ausgang, s, jetzt + 0.01);
+    // V98: jedes Mal etwas andere Tonhöhe (±6 %), damit Kämpfe nicht eintönig klingen
+    const hoehe = 0.94 + Math.random() * 0.12;
+    for (const s of GERAEUSCHE[g]) stimmeSpielen(ctx, ausgang, s, jetzt + 0.01, hoehe);
   },
 };

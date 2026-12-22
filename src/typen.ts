@@ -224,6 +224,8 @@ export type Einstellungen = {
   vorlesePreis: number;
   ton: boolean;
   lautstaerke: number;
+  /** V98: leise Hintergrundmusik (Stadt/Dungeon/Kampf); fehlt in alten Einstellungen → an */
+  musik: boolean;
   tastenhilfe: boolean;
 };
 

@@ -178,7 +178,7 @@ export class App {
     document.documentElement.dataset.effekte = e.effekte;
     // V45: Vorlesen aus → alle `.vorlesen-knopf` ausgeblendet (CSS in geschichte.css)
     document.documentElement.dataset.vorlesen = e.vorlesen ? "an" : "aus";
-    ton.setze({ an: e.ton, lautstaerke: e.lautstaerke });
+    ton.setze({ an: e.ton, lautstaerke: e.lautstaerke, musik: e.musik });
   }
 
   /** Zahnrad: 3 s gedrückt halten → Eltern-Menü; kurzes Tippen → Hinweis. */

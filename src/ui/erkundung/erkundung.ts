@@ -293,6 +293,8 @@ export function zeigeErkundung(app: App): void {
     const aktualisiere = () => {
       const k = aktuelleKarte(s);
       markiereGesehen(s, k);
+      // V98: Musik je Ort – Stadt (nachts ruhiger), Keller & Mine, Kristallhalle tiefer
+      ton.stimmung(k.def.ebene === 0 ? (istNacht(s) ? "nacht" : "stadt") : k.def.ebene >= 3 ? "tief" : "dungeon");
       sf.renderer.zeichne(sichtfeld(s, k));
       app.setzeTitel(k.def.name);
       kompass.innerHTML = `<span class="erk-kompass-pfeil" aria-hidden="true">▲</span><b>${s.pos.blick}</b>`;

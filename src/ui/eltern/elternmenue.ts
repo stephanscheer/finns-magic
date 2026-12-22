@@ -251,6 +251,8 @@ function einstellungenTeil(app: App): HTMLElement {
       (v) => setze("kampfTempo", v),
     ),
     wahl("Ton", [[true, "An"], [false, "Aus"]], e.ton, (v) => setze("ton", v)),
+    // V98: leise Hintergrundmusik
+    wahl("Musik", [[true, "An"], [false, "Aus"]], e.musik, (v) => setze("musik", v)),
   );
 
   const regler = document.createElement("label");

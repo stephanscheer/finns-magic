@@ -13,7 +13,7 @@ class FakeAudio {
     FakeAudio.letzter = this;
   }
   private knoten(art: string) {
-    const param = () => ({ value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} });
+    const param = () => ({ value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {}, cancelScheduledValues() {} });
     return {
       art, type: "", buffer: null, loop: false,
       gain: param(), frequency: param(), Q: param(), threshold: param(), ratio: param(),
@@ -27,6 +27,7 @@ class FakeAudio {
   createBiquadFilter() { return this.knoten("filter"); }
   createBufferSource() { return this.knoten("rauschen"); }
   createDynamicsCompressor() { return this.knoten("kompressor"); }
+  createConvolver() { return this.knoten("hall"); }
   createBuffer(_k: number, laenge: number) { const d = new Float32Array(laenge); return { getChannelData: () => d }; }
   suspend() { this.state = "suspended"; return Promise.resolve(); }
   resume() { this.state = "running"; return Promise.resolve(); }
@@ -80,6 +81,35 @@ describe("Ton (V38, V39)", () => {
     ton.spiele("treffer");
     expect(ctx.quellen).toEqual([]);
     expect(ctx.state).toBe("suspended");
+  });
+
+  it("Musik (V98): je Stimmung nur synthetisierte Klänge; Musik aus → still; vor der Freigabe gemerkt", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("AudioContext", FakeAudio);
+    let ton = await frischerTon();
+    ton.stimmung("dungeon");
+    expect(FakeAudio.letzter).toBeNull();
+    ton.freigeben();
+    let ctx = FakeAudio.letzter!;
+    expect(ctx.quellen.length).toBeGreaterThan(0);
+    expect(ctx.quellen.every((q) => q === "oszillator" || q === "rauschen")).toBe(true);
+    for (const s of ["stadt", "nacht", "tief", "kampf"] as const) {
+      ctx.quellen = [];
+      ton.stimmung(s);
+      ctx.currentTime += 4;
+      vi.advanceTimersByTime(400);
+      expect(ctx.quellen.length, s).toBeGreaterThan(0);
+    }
+
+    ton = await frischerTon();
+    ton.setze({ an: true, lautstaerke: 0.8, musik: false });
+    ton.stimmung("stadt");
+    ton.freigeben();
+    ctx = FakeAudio.letzter!;
+    ctx.currentTime += 4;
+    vi.advanceTimersByTime(400);
+    expect(ctx.quellen).toEqual([]);
+    vi.useRealTimers();
   });
 
   it("App versteckt → AudioContext pausiert, wieder sichtbar → läuft", async () => {

@@ -19,6 +19,7 @@ export const STANDARD_EINSTELLUNGEN: Einstellungen = {
   vorlesePreis: 2,
   ton: true,
   lautstaerke: 0.7,
+  musik: true,
   tastenhilfe: true,
   silbenFarben: true,
 };
@@ -146,6 +147,7 @@ export function ladeEinstellungen(a: Ablage): Einstellungen {
   if (typeof daten.vorlesePreis === "number" && Number.isInteger(daten.vorlesePreis) && daten.vorlesePreis >= 0 && daten.vorlesePreis <= 50) e.vorlesePreis = daten.vorlesePreis;
   if (typeof daten.vorlesen === "boolean") e.vorlesen = daten.vorlesen;
   if (typeof daten.ton === "boolean") e.ton = daten.ton;
+  if (typeof daten.musik === "boolean") e.musik = daten.musik;
   if (typeof daten.tastenhilfe === "boolean") e.tastenhilfe = daten.tastenhilfe;
   if (typeof daten.silbenFarben === "boolean") e.silbenFarben = daten.silbenFarben;
   if (typeof daten.lautstaerke === "number" && daten.lautstaerke >= 0 && daten.lautstaerke <= 1) e.lautstaerke = daten.lautstaerke;

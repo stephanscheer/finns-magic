@@ -48,6 +48,7 @@ export function zeigeKampf(app: App, kampf: KampfStart, fertig: (e: KampfErgebni
   const s = app.spiel!;
   const k = starteKampf(s, kampf);
   app.speichern();
+  ton.stimmung("kampf");
 
   app.zeige(kampf.endgegner ? "Endkampf" : kampf.arena !== undefined ? "Arena" : "Kampf", (el) => {
     el.classList.add("kampf");

@@ -1,6 +1,7 @@
 import { neuesSpiel } from "../../engine/spiel";
 import { ladeSpiel, PLAETZE, platzInfo, type Platz } from "../../engine/speicher";
 import { ausGebaeude } from "../../engine/welt/bewegung";
+import { ton } from "../../ton/ton";
 import type { HeldId, Schwierigkeit } from "../../typen";
 import { INTRO } from "../../welt/index";
 import type { App } from "../app";
@@ -14,6 +15,8 @@ import "./start.css";
 /** Startbildschirm: 3 Plätze, Weiterspielen | Neues Spiel (Schwierigkeit → Helden-Vorstellung → Intro → Erkundung), Eltern-Link, Speicher-Hinweis. */
 export function zeigeStart(app: App): void {
   app.spiel = null;
+  // V98: freundliche Stadtmusik auf dem Startbildschirm
+  ton.stimmung("stadt");
   app.zeige(
     "Finns Magic",
     (el) => {
