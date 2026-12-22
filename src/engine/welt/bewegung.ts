@@ -2,7 +2,7 @@ import type { Folge, Meldung, Pos, Richtung, Spielstand } from "../../typen";
 import { aktuelleKarte } from "../spiel";
 import { betrete, tuerEreignis, zufallsBegegnung } from "./ereignisse";
 import { erfuellt } from "./bedingung";
-import { ereignisseBei, gegenueber, istBegehbar, istRandTor, kanteAktuell, kantenFlag, linksVon, rechtsVon, schritt, zellSchluessel } from "./karte";
+import { ereignisseBei, gegenueber, istBegehbar, istRandTor, kanteAktuell, kantenFlag, linksVon, rechtsVon, RICHTUNGEN, schritt, zellSchluessel } from "./karte";
 import { istBesucht, istDunkel, markiereBesucht, markiereGesehen } from "./sicht";
 import { MINUTEN_JE_SCHRITT, vergehe } from "../zeit";
 
@@ -23,6 +23,25 @@ export function schrittZurueck(s: Spielstand, letzter: LetzterSchritt | null): b
   if (s.pos.karte !== nach.karte || s.pos.x !== nach.x || s.pos.y !== nach.y || von.karte !== nach.karte) return false;
   s.pos = { ...von };
   return true;
+}
+
+/**
+ * V94: Aus einem Gebäude hinaus (Stephan: „muss mich erst drehen, das nervt“): steht die Gruppe auf einer
+ * Laden-Zelle (auch nach dem Laden eines Spielstands), tritt sie durch die Tür vor das Haus und schaut auf die Straße.
+ * Sonst nichts. true = hinausgegangen.
+ */
+export function ausGebaeude(s: Spielstand): boolean {
+  const k = aktuelleKarte(s);
+  const { x, y } = s.pos;
+  if (!ereignisseBei(k, x, y).some((e) => e.art === "laden")) return false;
+  for (const r of RICHTUNGEN) {
+    if (kanteAktuell(s, k, x, y, r) === "wand") continue;
+    const n = schritt(x, y, r);
+    if (!istBegehbar(k, n.x, n.y)) continue;
+    s.pos = { karte: k.def.id, x: n.x, y: n.y, blick: r };
+    return true;
+  }
+  return false;
 }
 
 function richtung(b: Exclude<Bewegung, "links" | "rechts">, blick: Richtung): Richtung {

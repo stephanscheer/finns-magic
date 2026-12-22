@@ -5,7 +5,7 @@ import { erzeugeSichtfenster } from "../../ansicht/sichtfenster";
 import { arenaKampf } from "../../engine/arena";
 import { istNacht, tagVon, uhrzeit } from "../../engine/zeit";
 import { aktuelleKarte, gruppeBesiegt, gruppeImTempel } from "../../engine/spiel";
-import { bewege, schrittZurueck, type Bewegung, type LetzterSchritt, type Schrittergebnis } from "../../engine/welt/bewegung";
+import { ausGebaeude, bewege, schrittZurueck, type Bewegung, type LetzterSchritt, type Schrittergebnis } from "../../engine/welt/bewegung";
 import {
   beantworte, beginneSchonzeit, hinweisVorne, personDa, raetselFalsch, raetselGeloest, raetselHinfort, raste, RAST_PROVIANT, tippeObjekt, untersuche,
 } from "../../engine/welt/ereignisse";
@@ -366,7 +366,9 @@ export function zeigeErkundung(app: App): void {
         case "laden":
           extern((fertig) =>
             zeigeGebaeude(app, f.gebaeude, () => {
-              zurueckSchritt(app);
+              // V94: vor die Tür, Blick auf die Straße
+              ausGebaeude(s);
+              letzterSchritt = null;
               app.speichern();
               fertig();
             }),

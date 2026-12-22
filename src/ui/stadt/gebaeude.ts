@@ -30,6 +30,9 @@ const GRUSS: Record<Gebaeude, string> = {
   gasthaus: "Setzt euch! Hier gibt es Essen und Neuigkeiten.",
 };
 
+/** Drei Kartenbilder als Fächer in der Turmduell-Ankündigung (V95) */
+const DUELL_VORSCHAU = ["drache", "burgmauer", "eule"] as const;
+
 /** Schmiede, Magiergilde, Tempel, Trainingshalle, Gasthaus. */
 export function zeigeGebaeude(app: App, g: Gebaeude, fertig: () => void): void {
   const s = app.spiel!;
@@ -258,6 +261,31 @@ export function zeigeGebaeude(app: App, g: Gebaeude, fertig: () => void): void {
     }
 
     function gasthaus(liste: HTMLElement): void {
+      // V85/V86/V95: Turmduell mit Wirtin Rosi – groß oben angekündigt, einmal je Spieltag
+      const frei = kartenFrei(s);
+      const duell = el("div", `geb-duell${frei ? "" : " gespielt"}`);
+      const faecher = el("div", "geb-duell-karten");
+      for (const id of DUELL_VORSCHAU) {
+        const img = el("img");
+        img.alt = "";
+        img.src = `img/karte/${id}.webp`;
+        img.addEventListener("error", () => img.remove());
+        faecher.append(img);
+      }
+      const dt = el("div", "geb-duell-text");
+      dt.append(el("div", "geb-duell-titel", `🏰 Turmduell mit ${GEGNERIN}`));
+      if (frei) {
+        dt.append(
+          lese("geb-duell-satz", "Baut euren Turm höher als Rosi!"),
+          lese("geb-duell-satz", `Wer gewinnt, bekommt ${KARTEN_GOLD} Gold.`),
+          knopf("Spielen ▶", "haupt gross", () => zeigeKartenspiel(app, () => zeigeGebaeude(app, g, fertig))),
+        );
+      } else {
+        dt.append(lese("geb-duell-satz", "Ihr habt gerade gespielt. Kommt morgen wieder!"));
+      }
+      duell.append(faecher, dt);
+      liste.append(duell);
+
       const proviant = el("div", "geb-zeile");
       const text = el("div", "gg-text");
       text.append(el("div", "gg-name", `${PROVIANT_PAKET} Proviant`), el("div", "gg-werte", "Für eine Rast braucht ihr Proviant."));
@@ -273,19 +301,6 @@ export function zeigeGebaeude(app: App, g: Gebaeude, fertig: () => void): void {
       const fk = knopf("Kaufen", "", () => tu(kaufen(s, GASTHAUS_FACKEL)));
       fk.disabled = s.gold < fackelPreis;
       liste.append(zeile(ware(GASTHAUS_FACKEL), [`${fackelPreis} Gold`, fk]));
-
-      // V85/V86: Turmduell mit Wirtin Rosi – einmal je Spieltag
-      const duell = el("div", "geb-duell");
-      const dt = el("div", "gg-text");
-      dt.append(el("div", "gg-name", `Turmduell mit ${GEGNERIN}`));
-      if (kartenFrei(s)) {
-        dt.append(lese("gg-werte", `Ein Kartenspiel. Wer gewinnt, bekommt ${KARTEN_GOLD} Gold.`));
-        duell.append(dt, knopf("Spielen", "haupt", () => zeigeKartenspiel(app, () => zeigeGebaeude(app, g, fertig))));
-      } else {
-        dt.append(lese("gg-werte", "Ihr habt gerade gespielt. Kommt morgen wieder!"));
-        duell.append(dt);
-      }
-      liste.append(duell);
 
       const gerueche = el("div", "geb-geruecht");
       gerueche.append(knopf("Gerücht hören", "haupt", () => {

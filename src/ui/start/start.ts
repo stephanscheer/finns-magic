@@ -1,5 +1,6 @@
 import { neuesSpiel } from "../../engine/spiel";
 import { ladeSpiel, PLAETZE, platzInfo, type Platz } from "../../engine/speicher";
+import { ausGebaeude } from "../../engine/welt/bewegung";
 import type { HeldId, Schwierigkeit } from "../../typen";
 import { INTRO } from "../../welt/index";
 import type { App } from "../app";
@@ -123,6 +124,8 @@ function weiterspielen(app: App, platz: Platz): void {
     return;
   }
   app.spiel = l.stand;
+  // V94: im Gebäude gespeichert (Laden, Gasthaus, Turmduell) → vor der Tür weiter, Blick auf die Straße
+  if (!l.stand.kampf) ausGebaeude(l.stand);
   // V11: läuft `spiel.kampf`, startet zeigeErkundung den Kampf ab Kampfstart neu (inkl. Nach-Kampf-Logik)
   zeigeErkundung(app);
 }
