@@ -47,7 +47,7 @@ function objektBei(s: Spielstand, k: Karte, x: number, y: number): SichtObjekt |
     let o: SichtObjekt | undefined;
     // V58: zu → offen (Inhalt drin) → leer (genommen; alte Stände mit gesetztem Flag ebenso)
     if (e.art === "truhe") o = s.flags.includes(e.flag) ? "truhe-leer" : s.flags.includes(truheOffenFlag(e)) ? "truhe-offen" : "truhe";
-    else if (e.art === "ende") o = "sockel";
+    else if (e.art === "ende" && !e.heimkehr) o = "sockel";
     // V57: ungelöster Rätselstein (nicht an Tür/Tor) als Sockel sichtbar
     else if (e.art === "raetsel" && !istTorRaetsel(e) && !s.flags.includes(e.flag)) o = "sockel";
     else if (e.art === "brunnen") o = "brunnen";

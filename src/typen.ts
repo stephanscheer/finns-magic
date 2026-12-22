@@ -291,7 +291,8 @@ type EreignisArt =
       arena?: true;
     }
   | { art: "geschichte"; folien: Folie[]; flag?: string }
-  | { art: "ende" };
+  /** V89: `heimkehr` = Ende beim Ansprechen der Person (Stadt), ⊥ Sockel; Geschichte ab der Heimkehr */
+  | { art: "ende"; heimkehr?: true };
 export type Ereignis = EreignisArt & { wenn?: Bedingung };
 export type Gebaeude = "schmiede" | "gilde" | "tempel" | "training" | "gasthaus";
 /** Nebenauftrag (V60): Zustand nur über Flags & Rucksack, Daten in `src/welt/auftraege.ts`. */
@@ -377,7 +378,7 @@ export type Folge =
   | { art: "frage"; text: string[]; zelle: string; index: number }
   /** V83: Arena-Auswahl mit dem Gruß der Kampfmeisterin */
   | { art: "arena"; text: string[] }
-  | { art: "ende" };
+  | { art: "ende"; heimkehr?: true };
 
 export type Geraeusch =
   | "schritt" | "stoss" | "drehen" | "tuer" | "truhe" | "hieb" | "schuss" | "treffer" | "krit" | "daneben"

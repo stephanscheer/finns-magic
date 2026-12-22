@@ -168,7 +168,7 @@ export function betrete(s: Spielstand, k: Karte): Schrittergebnis {
   for (let i = 0; i < liste.length; i++) {
     const e = liste[i]!;
     if (!erfuellt(s, e.wenn)) continue;
-    if (personenZelle && (e.art === "gespraech" || e.art === "geschichte")) continue;
+    if (personenZelle && (e.art === "gespraech" || e.art === "geschichte" || e.art === "ende")) continue;
     const id = ereignisId(k, zelle, i);
     switch (e.art) {
       case "text":
@@ -234,7 +234,7 @@ export function betrete(s: Spielstand, k: Karte): Schrittergebnis {
         folgen.push({ art: "geschichte", folien: e.folien });
         break;
       case "ende":
-        folgen.push({ art: "ende" });
+        folgen.push(e.heimkehr ? { art: "ende", heimkehr: true } : { art: "ende" });
         break;
       // gespraech (nur auf Personen-Zellen, s. o.), inschrift, tuer, geheim, hebel → über Antippen/✋/Bewegung
       default:
@@ -364,6 +364,9 @@ function sprich(s: Spielstand, k: Karte, x: number, y: number): Schrittergebnis 
     } else if (e.art === "geschichte" && !(e.flag && hatFlag(s, e.flag))) {
       if (e.flag) setzeFlag(s, e.flag);
       aus.folgen.push({ art: "geschichte", folien: e.folien });
+    } else if (e.art === "ende") {
+      // V89: Heimkehr – nach dem Gruß der Person das Ende
+      aus.folgen.push({ art: "ende", heimkehr: true });
     }
   });
   return aus;

@@ -8,6 +8,9 @@ import { auftrag, auftragsGespraeche } from "../auftraege";
  * Keller-Eingang im Südosten → e1. Stadttor `T` im Ostrand (15,4) bleibt in Stufe 1 zu.
  * Ereignisse über Koordinaten "x,y".
  */
+/** V89: Flag des Endgegner-Kampfs (e3) – danach reden die Leute vom Sieg, Hella führt zum Ende */
+const SIEG = "morvan-besiegt";
+
 export const STADT: KarteDef = {
   id: "stadt",
   name: "Sonnendorf",
@@ -72,8 +75,18 @@ export const STADT: KarteDef = {
         bild: "hella",
         wand: "S",
         text: ["Der Keller ist im Südosten der Stadt.", "Bringt uns den Sonnenkristall zurück. Viel Glück!"],
-        wenn: { flag: "auftrag" },
+        wenn: { alle: [{ flag: "auftrag" }, { nicht: { flag: SIEG } }] },
       },
+      // V89: Morvan besiegt → Hella nimmt den Sonnenkristall, dann das Ende
+      {
+        art: "gespraech",
+        npc: "Bürgermeisterin Hella",
+        bild: "hella",
+        wand: "S",
+        text: ["Ist das der Sonnenkristall? Ihr habt es geschafft!", "Kommt, wir bringen ihn auf den Turm."],
+        wenn: { flag: SIEG },
+      },
+      { art: "ende", heimkehr: true, wenn: { flag: SIEG } },
       {
         art: "geschichte",
         flag: "auftrag",
@@ -209,6 +222,14 @@ export const STADT: KarteDef = {
         npc: "Kind Pia",
         bild: "pia",
         text: ["Hier ist mein Versteck! Holt ihr die Sonne zurück?", "Ich will endlich wieder draußen spielen!"],
+        wenn: { nicht: { flag: SIEG } },
+      },
+      {
+        art: "gespraech",
+        npc: "Kind Pia",
+        bild: "pia",
+        text: ["Ihr habt den Sonnenkristall? Juhu!", "Bringt ihn schnell zu Hella auf den Marktplatz!"],
+        wenn: { flag: SIEG },
       },
     ],
     "15,12": [
@@ -239,6 +260,14 @@ export const STADT: KarteDef = {
           "Seit Morvan hier war, wird es nie richtig hell.",
           "Im Gasthaus erzählen die Leute viel. Hört gut zu!",
         ],
+        wenn: { nicht: { flag: SIEG } },
+      },
+      {
+        art: "gespraech",
+        npc: "Nachtwächter Jost",
+        bild: "jost",
+        text: ["Ihr habt Morvan besiegt? Unglaublich!", "Bringt den Kristall zu Hella auf den Marktplatz. Dann wird es hell."],
+        wenn: { flag: SIEG },
       },
     ],
     // Sackgassen
@@ -261,6 +290,15 @@ export const STADT: KarteDef = {
           "Halt! Solange der Sonnenkristall fehlt, ist es draußen zu gefährlich.",
           "Im Wald heulen Wölfe, und Schatten schleichen umher.",
         ],
+        wenn: { nicht: { flag: SIEG } },
+      },
+      {
+        art: "gespraech",
+        npc: "Torwache Kai",
+        bild: "kai",
+        wand: "O",
+        text: ["Ihr habt den Sonnenkristall! Toll gemacht!", "Bringt ihn erst zu Hella auf den Marktplatz."],
+        wenn: { flag: SIEG },
       },
     ],
     // Alter Wegstein mit Rätsel (Gegenstand + Gold)

@@ -68,6 +68,9 @@ export const INTRO: Folie[] = [
   },
 ];
 
+/** V89: Index der ersten Folie in Sonnendorf (Ende bei Hella statt am Sockel) */
+export const ENDE_HEIMKEHR = 2;
+
 export const ENDE: Folie[] = [
   {
     bild: "ende",

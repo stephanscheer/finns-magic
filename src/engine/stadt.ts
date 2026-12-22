@@ -268,7 +268,8 @@ export function kaufeProviant(s: Spielstand): Ergebnis {
   return { ok: true, text: `${PROVIANT_PAKET} Proviant gekauft.` };
 }
 
-/** Zufälliges Gerücht (Seed-RNG, V1). */
+/** Zufälliges Gerücht (Seed-RNG, V1); nach Morvans Niederlage (V89) reden alle nur vom Sieg. */
 export function hoereGeruecht(s: Spielstand): string {
+  if (s.flags.includes("morvan-besiegt")) return "Alle reden nur von euch! Bringt den Kristall zu Hella.";
   return waehle(s, GERUECHTE);
 }

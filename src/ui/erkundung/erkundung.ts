@@ -390,7 +390,7 @@ export function zeigeErkundung(app: App): void {
           warteschlange = [];
           s.beendet = true;
           app.speichern();
-          zeigeEnde(app);
+          zeigeEnde(app, f.heimkehr);
           return;
       }
     };

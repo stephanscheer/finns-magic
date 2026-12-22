@@ -1,17 +1,19 @@
 import type { Spielstand } from "../../typen";
-import { ENDE } from "../../welt/index";
+import { ENDE, ENDE_HEIMKEHR } from "../../welt/index";
 import type { App } from "../app";
 import { bildMitPlatzhalter } from "../geschichte/bild";
 import { zeigeGeschichte } from "../geschichte/geschichte";
 import { HELDEN_VORSTELLUNG, SCHWIERIGKEIT_TEXT, spielzeitText } from "../start/texte";
 import "./ende.css";
 
-/** Ende: Abschluss-Geschichte (zeigeGeschichte) → Urkunde. */
-export function zeigeEnde(app: App): void {
+/** Ende: Abschluss-Geschichte (zeigeGeschichte) → Urkunde. V89: `heimkehr` (bei Hella) → Geschichte ab der Heimkehr. */
+export function zeigeEnde(app: App, heimkehr = false): void {
   const s = app.spiel!;
   s.beendet = true;
   app.speichern();
-  zeigeGeschichte(app, "Das Ende", ENDE, () => zeigeUrkunde(app, s));
+  // Heimkehr: Geschichte ab Sonnendorf, das Ende-Bild der ersten Folie bleibt
+  const folien = heimkehr ? [{ ...ENDE[ENDE_HEIMKEHR]!, bild: ENDE[0]!.bild }, ...ENDE.slice(ENDE_HEIMKEHR + 1)] : ENDE;
+  zeigeGeschichte(app, "Das Ende", folien, () => zeigeUrkunde(app, s));
 }
 
 function zeigeUrkunde(app: App, s: Spielstand): void {
