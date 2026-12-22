@@ -12,11 +12,25 @@ export const GEGNERIN = "Wirtin Rosi";
 const ZEICHEN: Record<Rohstoff, string> = { steine: "🧱", edelsteine: "💎", tiere: "🐺" };
 const NAME: Record<Rohstoff, string> = { steine: "Steine", edelsteine: "Edelsteine", tiere: "Tiere" };
 const WERK: Record<Rohstoff, string> = { steine: "Steinbruch", edelsteine: "Magie", tiere: "Stall" };
+/** Symbol vor einer Kartenzeile (Stephan: „Mauer kann ja auch das Symbol beinhalten“), wie auf dem Spielfeld */
+const ZEILEN_SYMBOL: [RegExp, string][] = [
+  [/Turm/, "🏰"],
+  [/Mauer/, "🧱"],
+  [/Schaden/, "💥"],
+  [/Steinbruch/, "⛏️"],
+  [/\bSteine/, ZEICHEN.steine],
+  [/Stall|Tiere/, ZEICHEN.tiere],
+  [/Magie|Edelsteine/, ZEICHEN.edelsteine],
+];
+function mitSymbol(zeile: string): string {
+  const s = ZEILEN_SYMBOL.find(([re]) => re.test(zeile))?.[1];
+  return s ? `${s} ${zeile}` : zeile;
+}
 /** Mauer in voller Höhe der Anzeige */
 const MAUER_SKALA = 40;
 const KI_MS = 1100;
 /** Dachfarbe je Seite: Gruppe rot, Rosi lila */
-const DACH = ["#b8332e", "#6a4c93"] as const;
+const DACH = ["#b13a2c", "#6a4c93"] as const;
 
 export const REGELN = [
   "Ihr und Rosi baut jeder einen Turm.",
@@ -26,42 +40,97 @@ export const REGELN = [
   "Mit ✚ spielt ihr eine Karte. Mit ✕ werft ihr sie weg.",
 ];
 
+/** Fahnenfarbe je Seite */
+const FAHNE = ["#e8b94f", "#c9b4ea"] as const;
+const KONTUR = "#1b140f";
+
 /**
- * Turm (Steine, Fenster, spitzes Dach mit Fahne) & Mauer (Ziegel, Zinnen) als SVG; Höhen aus den Werten.
- * Mauer immer zur Mitte hin: Rosis Seite gespiegelt. `p` = eindeutiges Präfix für Muster-ids.
+ * Burgturm & Mauer als SVG (V85, Stephan: „Turm und Mauer schöner“); Höhen aus den Werten.
+ * Turm: Sockel, Steinquader mit Rundung, erleuchtete Bogenfenster, Holztor, Wehrgang mit Konsolen,
+ * Kegeldach mit Schindeln, wehende Fahne. Mauer: Ziegel, Steinabdeckung, Zinnen, Schießscharten.
+ * Boden & Hügel reichen über die viewBox hinaus (Fläche füllt die Breite). Mauer immer zur Mitte hin:
+ * Rosis Seite gespiegelt. `p` = eindeutiges Präfix für Muster-ids.
  */
 function bauSvg(turm: number, mauer: number, wer: 0 | 1): string {
   const p = `duell${wer}`;
-  const boden = 292;
-  const tx = 22;
-  const tw = 78;
-  const th = 14 + Math.min(1, turm / TURM_ZIEL) * 186;
+  const boden = 286;
+  const tx = 24;
+  const tw = 76;
+  const mitteT = tx + tw / 2;
+  const th = 18 + Math.min(1, turm / TURM_ZIEL) * 170;
   const tt = boden - th;
-  const dach = 58;
-  const mx = 118;
-  const mw = 70;
-  const mh = mauer > 0 ? 8 + Math.min(1, mauer / MAUER_SKALA) * 150 : 0;
+  const dach = 62;
+  const kranz = tt - 10;
+  const mx = 122;
+  const mw = 66;
+  const mh = mauer > 0 ? 10 + Math.min(1, mauer / MAUER_SKALA) * 140 : 0;
   const mt = boden - mh;
+
+  // Wehrgang-Konsolen unter dem Kranz
+  const konsolen: string[] = [];
+  for (let x = tx - 4; x < tx + tw + 4; x += 10) konsolen.push(`<path d="M${x} ${tt} h6 l-1 6 h-4 z" fill="#5d554b" stroke="${KONTUR}" stroke-width="0.8"/>`);
+  // erleuchtete Bogenfenster, alle 50 Einheiten, nicht über dem Tor
+  const fenster: string[] = [];
+  for (let y = tt + 26; y < boden - 52; y += 50) {
+    fenster.push(
+      `<circle cx="${mitteT}" cy="${y + 6}" r="13" fill="url(#${p}glut)"/>`,
+      `<path d="M${mitteT - 7} ${y + 14} v-11 a7 7 0 0 1 14 0 v11 z" fill="#f4c65a" stroke="${KONTUR}" stroke-width="2"/>`,
+      `<path d="M${mitteT} ${y - 4} v18 M${mitteT - 7} ${y + 5} h14" stroke="#7a5320" stroke-width="1.4"/>`,
+    );
+  }
+  const tor =
+    th > 44
+      ? `<path d="M${mitteT - 10} ${boden} v-17 a10 10 0 0 1 20 0 v17 z" fill="#6b4423" stroke="${KONTUR}" stroke-width="2"/>` +
+        `<path d="M${mitteT - 4} ${boden} v-25 M${mitteT + 4} ${boden} v-25" stroke="#4a2e17" stroke-width="1.4"/>` +
+        `<circle cx="${mitteT + 5}" cy="${boden - 10}" r="1.5" fill="#d9b25e"/>`
+      : "";
+  // Mauer: Zinnen, Abdeckung, Schießscharten
   const zinnen: string[] = [];
-  if (mh > 0) for (let x = mx; x < mx + mw; x += 17) zinnen.push(`<rect x="${x}" y="${mt - 9}" width="10" height="10" fill="url(#${p}z)"/>`);
-  const fenster = th > 70 ? `<path d="M${tx + tw / 2 - 8} ${tt + 44} v-12 a8 8 0 0 1 16 0 v12 z" fill="#1b1410" stroke="#3a2f26" stroke-width="2"/>` : "";
+  const scharten: string[] = [];
+  if (mh > 0) {
+    for (let x = mx; x + 11 <= mx + mw + 0.5; x += 18.3) {
+      zinnen.push(
+        `<rect x="${x}" y="${mt - 12}" width="11" height="12" fill="url(#${p}z)" stroke="${KONTUR}" stroke-width="1.2"/>`,
+        `<rect x="${x - 1}" y="${mt - 14}" width="13" height="3.5" fill="#8d857a" stroke="${KONTUR}" stroke-width="1"/>`,
+      );
+    }
+    if (mh > 46) for (const x of [mx + 18, mx + mw - 18]) scharten.push(`<rect x="${x - 2}" y="${mt + 14}" width="4" height="16" rx="2" fill="${KONTUR}"/>`);
+  }
+  const huegel = wer === 0 ? "#1f2a24" : "#231f2c";
   return `<svg class="duell-bau-svg" viewBox="0 0 210 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
 <defs>
-<pattern id="${p}s" width="24" height="16" patternUnits="userSpaceOnUse"><rect width="24" height="16" fill="#4d463e"/><rect x="0.8" y="0.8" width="22.4" height="6.6" rx="1.2" fill="#958b7c"/><rect x="-11.2" y="8.8" width="22.4" height="6.6" rx="1.2" fill="#857b6d"/><rect x="12.8" y="8.8" width="22.4" height="6.6" rx="1.2" fill="#a0968a"/></pattern>
+<pattern id="${p}s" width="24" height="16" patternUnits="userSpaceOnUse"><rect width="24" height="16" fill="#3e3831"/><rect x="0.8" y="0.8" width="22.4" height="6.6" rx="1.6" fill="#9a9081"/><rect x="-11.2" y="8.8" width="22.4" height="6.6" rx="1.6" fill="#8a8072"/><rect x="12.8" y="8.8" width="22.4" height="6.6" rx="1.6" fill="#a59b8e"/></pattern>
 <pattern id="${p}z" width="18" height="10" patternUnits="userSpaceOnUse"><rect width="18" height="10" fill="#4a2a1f"/><rect x="0.6" y="0.6" width="16.8" height="3.8" rx="0.8" fill="#a5553b"/><rect x="-8.4" y="5.6" width="16.8" height="3.8" rx="0.8" fill="#8f4630"/><rect x="9" y="5.6" width="16.8" height="3.8" rx="0.8" fill="#b2603f"/></pattern>
-<linearGradient id="${p}r" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity="0.45"/><stop offset="0.35" stop-color="#fff" stop-opacity="0.12"/><stop offset="1" stop-color="#000" stop-opacity="0.55"/></linearGradient>
-<linearGradient id="${p}d" x1="0" x2="1"><stop offset="0" stop-color="${DACH[wer]}"/><stop offset="0.45" stop-color="#fff" stop-opacity="0.25"/><stop offset="1" stop-color="#000" stop-opacity="0.4"/></linearGradient>
+<pattern id="${p}sch" width="10" height="8" patternUnits="userSpaceOnUse"><rect width="10" height="8" fill="${DACH[wer]}"/><path d="M0 8 a5 5 0 0 1 10 0" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="1.2"/><path d="M-5 4 a5 5 0 0 1 10 0 M5 4 a5 5 0 0 1 10 0" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="1.2"/></pattern>
+<linearGradient id="${p}r" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity="0.55"/><stop offset="0.38" stop-color="#fff" stop-opacity="0.16"/><stop offset="0.62" stop-color="#fff" stop-opacity="0.05"/><stop offset="1" stop-color="#000" stop-opacity="0.6"/></linearGradient>
+<linearGradient id="${p}d" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity="0.35"/><stop offset="0.4" stop-color="#fff" stop-opacity="0.28"/><stop offset="1" stop-color="#000" stop-opacity="0.5"/></linearGradient>
+<linearGradient id="${p}m" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.1"/><stop offset="1" stop-color="#000" stop-opacity="0.35"/></linearGradient>
+<radialGradient id="${p}glut"><stop offset="0" stop-color="#ffd36b" stop-opacity="0.55"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></radialGradient>
 </defs>
 <g${wer === 1 ? ' transform="translate(210 0) scale(-1 1)"' : ""}>
-<rect x="0" y="${boden}" width="210" height="8" fill="#3d5a2a"/>
-<rect x="${tx}" y="${tt}" width="${tw}" height="${th}" fill="url(#${p}s)"/>
-<rect x="${tx}" y="${tt}" width="${tw}" height="${th}" fill="url(#${p}r)"/>
-${fenster}
-<polygon points="${tx - 9},${tt + 2} ${tx + tw + 9},${tt + 2} ${tx + tw / 2},${tt - dach}" fill="${DACH[wer]}"/>
-<polygon points="${tx - 9},${tt + 2} ${tx + tw + 9},${tt + 2} ${tx + tw / 2},${tt - dach}" fill="url(#${p}d)"/>
-<line x1="${tx + tw / 2}" y1="${tt - dach}" x2="${tx + tw / 2}" y2="${tt - dach - 22}" stroke="#3a2f26" stroke-width="2.5"/>
-<polygon points="${tx + tw / 2 + 1},${tt - dach - 22} ${tx + tw / 2 + 22},${tt - dach - 16} ${tx + tw / 2 + 1},${tt - dach - 10}" fill="${wer === 0 ? "#e8b94f" : "#c9b4ea"}"/>
-${mh > 0 ? `<rect x="${mx}" y="${mt}" width="${mw}" height="${mh}" fill="url(#${p}z)"/>${zinnen.join("")}<rect x="${mx}" y="${mt - 9}" width="${mw}" height="${mh + 9}" fill="#000" opacity="0.12"/>` : ""}
+<path d="M-600 ${boden} L-600 236 Q-300 200 -60 236 Q40 214 120 238 Q190 222 260 234 Q520 206 810 236 L810 ${boden} Z" fill="${huegel}"/>
+<rect x="-600" y="${boden}" width="1410" height="14" fill="#2f4a22"/>
+<rect x="-600" y="${boden}" width="1410" height="3" fill="#4c7a35"/>
+<rect x="${tx - 6}" y="${boden - 12}" width="${tw + 12}" height="12" fill="#5a5248" stroke="${KONTUR}" stroke-width="1.5"/>
+<rect x="${tx}" y="${tt}" width="${tw}" height="${th - 12}" fill="url(#${p}s)"/>
+<rect x="${tx}" y="${tt}" width="${tw}" height="${th - 12}" fill="url(#${p}r)" stroke="${KONTUR}" stroke-width="1.5"/>
+${fenster.join("")}${tor}${konsolen.join("")}
+<rect x="${tx - 7}" y="${kranz}" width="${tw + 14}" height="10" fill="#7d7468" stroke="${KONTUR}" stroke-width="1.5"/>
+<polygon points="${tx - 12},${kranz} ${tx + tw + 12},${kranz} ${mitteT},${kranz - dach}" fill="url(#${p}sch)"/>
+<polygon points="${tx - 12},${kranz} ${tx + tw + 12},${kranz} ${mitteT},${kranz - dach}" fill="url(#${p}d)" stroke="${KONTUR}" stroke-width="1.5" stroke-linejoin="round"/>
+<line x1="${mitteT}" y1="${kranz - dach}" x2="${mitteT}" y2="${kranz - dach - 28}" stroke="#3a2f26" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="${mitteT}" cy="${kranz - dach - 29}" r="2.4" fill="#d9b25e"/>
+<path d="M${mitteT + 1} ${kranz - dach - 26} c8 -5 14 4 24 -1 v13 c-10 5 -16 -4 -24 1 z" fill="${FAHNE[wer]}" stroke="${KONTUR}" stroke-width="1"/>
+${
+  mh > 0
+    ? `<rect x="${mx}" y="${mt}" width="${mw}" height="${mh}" fill="url(#${p}z)"/>` +
+      `<rect x="${mx}" y="${mt}" width="${mw}" height="${mh}" fill="url(#${p}m)" stroke="${KONTUR}" stroke-width="1.5"/>` +
+      `<rect x="${mx - 2}" y="${mt - 3}" width="${mw + 4}" height="5" fill="#8d857a" stroke="${KONTUR}" stroke-width="1.2"/>` +
+      zinnen.join("") +
+      scharten.join("") +
+      `<rect x="${mx - 3}" y="${boden - 7}" width="${mw + 6}" height="7" fill="#5a5248" stroke="${KONTUR}" stroke-width="1.2"/>`
+    : ""
+}
 </g>
 </svg>`;
 }
@@ -116,7 +185,7 @@ export function zeigeKartenspiel(app: App, fertig: () => void): void {
       img.addEventListener("error", () => img.remove());
       bild.append(img, el("span", "duell-karte-kosten", `${ZEICHEN[k.farbe]} ${k.kosten}`));
       const text = el("span", "duell-karte-text");
-      for (const zeile of k.text) text.append(el("span", "", zeile));
+      for (const zeile of k.text) text.append(el("span", "", mitSymbol(zeile)));
       karte.append(bild, el("span", "duell-karte-name", k.name), text);
       if (i === null) return karte;
       const amZug = d.dran === 0 && d.sieger === null;
