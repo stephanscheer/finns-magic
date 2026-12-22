@@ -394,3 +394,4 @@ B10|2026-12-22|V73 Personen versperren Zelle → Hella (7,6) blockiert Zugang Ma
 B11|2026-12-22|Auf dem Brunnen stehend ist er weg: V57 zeichnet hohe Objekte ⊥ Tiefe 0; V77 galt nur für Personen|V77
 B12|2026-12-22|Personen wechseln kurz vor Ankunft das Aussehen: während `person-<id>` lädt, zeichnete Renderer Rückfall `person.webp` (andere Figur)|V81
 B13|2026-12-22|Turmduell-Kartenbilder nur halb zu sehen (Stephan): feste Bildhöhe 15vh × volle Kartenbreite + `cover` → auf breiten/flachen Bildschirmen schmaler Streifen|V85
+B14|2026-12-22|iPad: Auftraggeber mit Gegenstand leuchtet nicht auf der Karte – Safari ignoriert CSS `filter` (drop-shadow) an SVG-Kindern → Leuchten als pulsierender SVG-Kreis + Ring, Legende „abgeben“|V64
