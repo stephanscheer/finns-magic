@@ -250,7 +250,8 @@ export function zeigeHeldBogen(app: App, index: number, fertig: () => void): voi
         const b = el("button", `hb-ding${g === auswahl ? " gewaehlt" : ""}`);
         b.type = "button";
         b.append(gegenstandZeile(g, h));
-        const marken = heldMarken(s.gruppe, g);
+        // V51: im Held-Bogen nur das Badge des gerade gezeigten Helden (Laden & Fund zeigen alle)
+        const marken = heldMarken([h], g);
         if (marken) b.append(marken);
         b.addEventListener("click", () => {
           waehleAus(g === auswahl ? null : g);
