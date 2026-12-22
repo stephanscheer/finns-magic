@@ -10,8 +10,11 @@ export type MapSymbol = "runter" | "rauf" | "teleport" | "brunnen" | "truhe" | G
 export type MapZelle = { x: number; y: number; dunkel: boolean; symbol?: MapSymbol };
 /** Kante als Strecke in Zellkoordinaten (Ecken), Art wie die Gruppe sie kennt (Geheimtür ungefunden = Wand). */
 export type MapKante = { x1: number; y1: number; x2: number; y2: number; art: Exclude<WandArt, "offen" | "geheim"> };
-/** V64: Auftraggeber eines offenen Auftrags (auch auf ungesehener Zelle); `gefunden` = Gegenstand dabei → hervorgehoben */
-export type MapGeber = { x: number; y: number; geber: string; gefunden: boolean };
+/**
+ * V64: Auftraggeber eines angenommenen Auftrags (auch auf ungesehener Zelle); `gefunden` = Gegenstand dabei → hervorgehoben;
+ * `erledigt` → bleibt ausgegraut auf der Karte (V82)
+ */
+export type MapGeber = { x: number; y: number; geber: string; gefunden: boolean; erledigt: boolean };
 export type AutomapDaten = {
   breite: number;
   hoehe: number;
@@ -24,10 +27,11 @@ export type AutomapDaten = {
 function auftraggeberAuf(s: Spielstand, k: Karte): MapGeber[] {
   const aus: MapGeber[] = [];
   for (const a of AUFTRAEGE) {
-    if (!hatFlag(s, a.angenommen) || hatFlag(s, a.erledigt)) continue;
+    if (!hatFlag(s, a.angenommen)) continue;
     const ort = geberOrt(a);
     if (ort?.karte !== k.def.id) continue;
-    aus.push({ x: ort.x, y: ort.y, geber: a.geber, gefunden: !!a.gegenstand && hatGegenstand(s, a.gegenstand) });
+    const erledigt = hatFlag(s, a.erledigt);
+    aus.push({ x: ort.x, y: ort.y, geber: a.geber, gefunden: !erledigt && !!a.gegenstand && hatGegenstand(s, a.gegenstand), erledigt });
   }
   return aus;
 }

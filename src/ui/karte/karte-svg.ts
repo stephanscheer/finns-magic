@@ -55,11 +55,12 @@ export function karteSvg(s: Spielstand, k: Karte, umkreis?: number): string {
       );
     }
   }
-  // V64: Auftraggeber offener Aufträge – auch auf ungesehenen Zellen; Gegenstand dabei → leuchtet
+  // V64: Auftraggeber angenommener Aufträge – auch auf ungesehenen Zellen; Gegenstand dabei → leuchtet; erledigt → grau (V82)
   for (const g of d.auftraggeber) {
-    teile.push(
-      `<text class="map-auftrag${g.gefunden ? " gefunden" : ""}" x="${g.x * Z + Z / 2}" y="${g.y * Z + Z / 2}"><title>${g.geber}</title>📜</text>`,
-    );
+    const klasse = g.erledigt ? " erledigt" : g.gefunden ? " gefunden" : "";
+    const titel = g.erledigt ? `${g.geber} (erledigt)` : g.geber;
+    teile.push(`<text class="map-auftrag${klasse}" x="${g.x * Z + Z / 2}" y="${g.y * Z + Z / 2}"><title>${titel}</title>📜</text>`);
+    if (g.erledigt) teile.push(`<text class="map-auftrag-haken" x="${g.x * Z + Z * 0.78}" y="${g.y * Z + Z * 0.72}">✓</text>`);
   }
   // V65: große Karte mit Spalten A, B, C … oben und Zeilen 1, 2, 3 … links
   if (umkreis === undefined) {

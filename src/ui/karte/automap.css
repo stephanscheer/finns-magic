@@ -31,6 +31,7 @@
 .automap-ort { flex-basis: 100%; font-size: 1.15em; font-weight: 700; }
 .automap-legende b.pfeil { color: #ff6a3d; }
 .automap-legende b.tuer { color: #a0703a; }
+.automap-legende b.legende-haken { color: #7ed27e; }
 @media (max-height: 560px) {
   .bildschirm.automap { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr) auto; }
   .automap-leiste { flex-direction: column; justify-content: flex-end; align-items: stretch; }

@@ -59,18 +59,19 @@ describe("Automap (V10)", () => {
     expect(mini).toContain(`viewBox="${(1 - 3) * 32} ${(2 - 3) * 32} ${7 * 32} ${7 * 32}"`);
   });
 
-  it("V64: Auftraggeber eines offenen Auftrags auf der Karte (auch ungesehen), Gegenstand dabei → gefunden", () => {
+  it("V64/V82: Auftraggeber auf der Karte (auch ungesehen), Gegenstand dabei → gefunden, erledigt → bleibt ausgegraut", () => {
     const s = schaue("testmia", 0, 0, "W");
     const k = aktuelleKarte(s);
     expect(automapDaten(s, k).auftraggeber).toEqual([]);
     s.flags.push("mia-an");
-    expect(automapDaten(s, k).auftraggeber).toEqual([{ x: 1, y: 0, geber: "Mia", gefunden: false }]);
+    expect(automapDaten(s, k).auftraggeber).toEqual([{ x: 1, y: 0, geber: "Mia", gefunden: false, erledigt: false }]);
     expect(gesehen(s)).not.toContain("1,0");
     s.rucksack.push({ def: "sonnenkristall" });
     expect(automapDaten(s, k).auftraggeber[0]?.gefunden).toBe(true);
     expect(karteSvg(s, k, 3)).toContain('class="map-auftrag gefunden"');
     s.flags.push("mia-fertig");
-    expect(automapDaten(s, k).auftraggeber).toEqual([]);
+    expect(automapDaten(s, k).auftraggeber).toEqual([{ x: 1, y: 0, geber: "Mia", gefunden: false, erledigt: true }]);
+    expect(karteSvg(s, k, 3)).toContain('class="map-auftrag erledigt"');
   });
 
   it("V64/V65: geberOrt findet die Zelle des Auftraggebers", () => {

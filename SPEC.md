@@ -264,6 +264,7 @@ V78: Auftrag annehmen = Frage (Stephan: „Könnt ihr mir helfen?“): `gespraec
 V79: Spielstand als Datei (Eltern-Menü, je Platz): „Sichern“ → Download `finns-magic-platz<p>-<datum>.json` (laufendes Spiel vorher gespeichert); „Laden“ → Datei wählen, belegter Platz erst nach Rückfrage; Prüfung & Migration wie normales Laden (`importiereSpiel`), ungültig → „Diese Datei ist kein Spielstand.“ & Platz unverändert; Ziel = laufender Platz → zurück zum Start (Autosave ⊥ überschreibt)
 V80: Steuerspalte ∀ Formate untereinander: Kompass & Vorräte oben, Minikarte, Steuerkreuz, Aktionen (Stephan); breites Querformat (≥ 16:9, Höhe > 560 px): Kreuzgröße aus Höhe (nutzt sie ganz), Spalte = Inhaltsbreite, Sicht (16:10) & Spalte dicht nebeneinander mittig, übrige Breite an den Außenrändern ⊥ Lücke dazwischen
 V81: Objekt-/Personenbild lädt noch → nichts zeichnen (⊥ kurz fremdes Bild `person.webp` | Ersatzform); Rückfall erst nach Fehlschlag; Start lädt nach Stadtwänden ∀ Personen-, Objekt- & Monsterbilder vor
+V82: Erledigte Aufträge: Geber-Marke 📜 bleibt auf Karte & Minikarte, ausgegraut (grau, blass) + grüner Haken ✓, Titel „<Wer> (erledigt)“, Legende „✓ erledigt“; offene wie V64
 
 ## §T Aufgaben
 
