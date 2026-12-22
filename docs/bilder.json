@@ -944,7 +944,7 @@
     11,
     42
    ],
-   "gewaehlt": null,
+   "gewaehlt": 42,
    "schwelle": 8
   },
   {
@@ -1209,7 +1209,7 @@
    "seeds": [
     42
    ],
-   "gewaehlt": null,
+   "gewaehlt": 42,
    "schwelle": 4
   },
   {
@@ -1223,7 +1223,7 @@
    "seeds": [
     42
    ],
-   "gewaehlt": null,
+   "gewaehlt": 42,
    "schwelle": 4
   },
   {
@@ -1237,7 +1237,7 @@
    "seeds": [
     42
    ],
-   "gewaehlt": null,
+   "gewaehlt": 42,
    "schwelle": 4
   },
   {
@@ -1251,7 +1251,7 @@
    "seeds": [
     42
    ],
-   "gewaehlt": null,
+   "gewaehlt": 42,
    "schwelle": 4
   },
   {
@@ -1265,7 +1265,7 @@
    "seeds": [
     42
    ],
-   "gewaehlt": null,
+   "gewaehlt": 42,
    "schwelle": 4
   },
   {
@@ -1279,7 +1279,7 @@
    "seeds": [
     202
    ],
-   "gewaehlt": null,
+   "gewaehlt": 202,
    "schwelle": 4
   },
   {
@@ -1293,7 +1293,7 @@
    "seeds": [
     202
    ],
-   "gewaehlt": null,
+   "gewaehlt": 202,
    "schwelle": 4
   },
   {
@@ -1307,7 +1307,7 @@
    "seeds": [
     202
    ],
-   "gewaehlt": null,
+   "gewaehlt": 202,
    "schwelle": 4
   },
   {
@@ -1321,7 +1321,7 @@
    "seeds": [
     42
    ],
-   "gewaehlt": null,
+   "gewaehlt": 42,
    "schwelle": 4
   },
   {
@@ -1335,7 +1335,7 @@
    "seeds": [
     42
    ],
-   "gewaehlt": null,
+   "gewaehlt": 42,
    "schwelle": 4
   },
   {
@@ -1349,7 +1349,7 @@
    "seeds": [
     42
    ],
-   "gewaehlt": null,
+   "gewaehlt": 42,
    "schwelle": 4
   },
   {
@@ -1363,7 +1363,7 @@
    "seeds": [
     42
    ],
-   "gewaehlt": null,
+   "gewaehlt": 42,
    "schwelle": 4
   },
   {
@@ -1377,7 +1377,7 @@
    "seeds": [
     42
    ],
-   "gewaehlt": null,
+   "gewaehlt": 42,
    "schwelle": 4
   },
   {
@@ -1391,7 +1391,7 @@
    "seeds": [
     42
    ],
-   "gewaehlt": null,
+   "gewaehlt": 42,
    "schwelle": 4
   },
   {
@@ -1405,7 +1405,7 @@
    "seeds": [
     42
    ],
-   "gewaehlt": null,
+   "gewaehlt": 42,
    "schwelle": 4
   },
   {
@@ -1419,7 +1419,7 @@
    "seeds": [
     42
    ],
-   "gewaehlt": null,
+   "gewaehlt": 42,
    "schwelle": 4
   },
   {
@@ -1433,7 +1433,7 @@
    "seeds": [
     42
    ],
-   "gewaehlt": null,
+   "gewaehlt": 42,
    "schwelle": 4
   },
   {
@@ -1447,7 +1447,7 @@
    "seeds": [
     42
    ],
-   "gewaehlt": null,
+   "gewaehlt": 42,
    "schwelle": 4
   },
   {
@@ -1638,8 +1638,9 @@
     11,
     42
    ],
-   "gewaehlt": null,
-   "schwelle": 8
+   "gewaehlt": 42,
+   "schwelle": 8,
+   "kalt": 60
   },
   {
    "id": "gegenstand-drachenklinge",
@@ -1694,12 +1695,11 @@
    "art": "gegenstand",
    "gruppe": "ruestung",
    "figuren": [],
-   "szene": "a fine shirt of tiny shimmering silver-white mithril rings, light and gleaming, displayed upright as if worn by an invisible person, front view, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "szene": "a medieval mail hauberk with long sleeves made of fine shimmering silver-white mithril chain links, light and gleaming, displayed upright as if worn by an invisible person, front view, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
    "seeds": [
-    11,
-    42
+    11
    ],
-   "gewaehlt": null,
+   "gewaehlt": 11,
    "schwelle": 8
   },
   {
@@ -1759,7 +1759,7 @@
    "seeds": [
     11
    ],
-   "gewaehlt": null,
+   "gewaehlt": 11,
    "schwelle": 8
   },
   {
@@ -1798,7 +1798,7 @@
    "seeds": [
     42
    ],
-   "gewaehlt": null,
+   "gewaehlt": 42,
    "schwelle": 4
   },
   {
@@ -1812,7 +1812,7 @@
    "seeds": [
     202
    ],
-   "gewaehlt": null,
+   "gewaehlt": 202,
    "schwelle": 4
   },
   {
@@ -1826,7 +1826,7 @@
    "seeds": [
     42
    ],
-   "gewaehlt": null,
+   "gewaehlt": 42,
    "schwelle": 4
   },
   {
@@ -1840,7 +1840,7 @@
    "seeds": [
     42
    ],
-   "gewaehlt": null,
+   "gewaehlt": 42,
    "schwelle": 4
   },
   {
@@ -1854,7 +1854,7 @@
    "seeds": [
     42
    ],
-   "gewaehlt": null,
+   "gewaehlt": 42,
    "schwelle": 4
   },
   {
@@ -1868,7 +1868,7 @@
    "seeds": [
     42
    ],
-   "gewaehlt": null,
+   "gewaehlt": 42,
    "schwelle": 4
   },
   {
@@ -1882,7 +1882,7 @@
    "seeds": [
     42
    ],
-   "gewaehlt": null,
+   "gewaehlt": 42,
    "schwelle": 4
   },
   {
