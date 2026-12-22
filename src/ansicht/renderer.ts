@@ -116,16 +116,25 @@ function objektZ(tiefe: number, objekt?: SichtObjekt): number {
 /** V77: Abstand eines Wand-Objekts (Person, Brunnen, Sockel) von seiner Wand (Zellbreite 1) */
 const WANDABSTAND = 0.2;
 
+/** V77: auf der eigenen Zelle steht ein Wand-Objekt immer vor der Gruppe, zur Seite seiner Wand versetzt */
+const VERSATZ_EIGENE_ZELLE = 0.35;
+
 /**
  * Standpunkt (quer x, Tiefe z) eines Objekts. Mit Lage (V77) steht es an seiner Wand: vorne knapp vor der
- * Wand gegenüber (auch in der eigenen Zelle → direkt vor der Gruppe), hinten an der Vorderkante,
- * links/rechts an der Seitenwand. null = nicht im Bild (neben oder hinter der Gruppe).
+ * Wand gegenüber, hinten an der Vorderkante, links/rechts an der Seitenwand. Auf der eigenen Zelle immer
+ * sichtbar: direkt vor der Gruppe, Wand links/rechts → zu dieser Seite versetzt. null = nicht im Bild.
  */
 function standort(tiefe: number, spalte: number, objekt?: SichtObjekt, lage?: ObjektLage): { x: number; z: number } | null {
   if (!objekt || !lage) return { x: spalte, z: objektZ(tiefe, objekt) };
   const z0 = SLOTS.kamera.z0;
+  if (tiefe === 0) {
+    // Nachbarzellen neben der Gruppe: hinter der eigenen Seitenwand bzw. außerhalb des Bildes
+    if (spalte !== 0) return null;
+    const x = lage === "links" ? -VERSATZ_EIGENE_ZELLE : lage === "rechts" ? VERSATZ_EIGENE_ZELLE : 0;
+    return { x, z: z0 - WANDABSTAND };
+  }
+  if (lage === "mitte") return { x: spalte, z: objektZ(tiefe, objekt) };
   if (lage === "vorne") return { x: spalte, z: z0 + tiefe - WANDABSTAND };
-  if (tiefe === 0) return null;
   if (lage === "hinten") return { x: spalte, z: z0 + tiefe - 1 + WANDABSTAND };
   const seite = lage === "links" ? -1 : 1;
   return { x: spalte + seite * (0.5 - WANDABSTAND), z: z0 + tiefe - 0.5 };
@@ -176,8 +185,8 @@ function objektBox(tiefe: number, spalte: number, objekt?: SichtObjekt, person?:
     return { x: x - feld / 2, y: unten - feld, w: feld, h: feld };
   }
   const mass = SLOTS.objekte.formen[objekt];
-  // hohe Objekte stehen in ihrer Zelle; ist die Gruppe dort, sind sie nicht im Bild (V57) – außer an der Wand vorn (V77)
-  if (tiefe === 0 && !mass.tiefe0 && lage !== "vorne") return { x, y: unten, w: 0, h: 0 };
+  // hohe Objekte stehen in ihrer Zelle; ist die Gruppe dort, sind sie nicht im Bild (V57) – außer Wand-Objekte (V77)
+  if (tiefe === 0 && !mass.tiefe0 && !lage) return { x, y: unten, w: 0, h: 0 };
   if (OBJEKT_FORMEN[objekt].flach) {
     const breite = mass.breite ?? mass.hoehe;
     const [x0, nah] = projiziere(spalte - breite / 2, -k.halbeHoehe, z - mass.hoehe / 2);
@@ -434,6 +443,17 @@ export function ladeKachelsatz(satz: Kachelsatz): Promise<void> {
   return Promise.all(slotDateien().map(({ datei }) => ladeGeteilt(wandUrl(satz, datei)))).then(() => undefined);
 }
 
+function objektUrl(schluessel: string): string {
+  return `objekte/${schluessel}.webp`;
+}
+
+/** V81: Objekt- und Personenbilder (`objekte/<schlüssel>.webp`) und Monsterbilder vorab in den geteilten Speicher laden */
+export function ladeFigurenbilder(objekte: string[], monster: readonly MonsterBild[]): Promise<void> {
+  return Promise.all([...objekte.map((o) => ladeGeteilt(objektUrl(o))), ...monster.map((m) => ladeGeteilt(`monster/${m}.webp`))]).then(
+    () => undefined,
+  );
+}
+
 /** Zeichnet Gang & Monster in ein Canvas (BREITE×HOEHE). Lädt Slot-Bilder aus public/wand/<satz>/, sonst Platzhalter. */
 export class Renderer {
   private readonly ctx: CanvasRenderingContext2D;
@@ -610,7 +630,9 @@ export class Renderer {
     const z = standort(teil.tiefe, teil.spalte, teil.objekt, teil.lage)?.z ?? objektZ(teil.tiefe, teil.objekt);
     const mass = SLOTS.objekte.formen[teil.objekt];
     const form = OBJEKT_FORMEN[teil.objekt];
-    const { bild, schluessel } = this.objektBild(teil.objekt, teil.person);
+    const { bild, schluessel, laedt } = this.objektBild(teil.objekt, teil.person);
+    // V81: solange das eigene Bild lädt, nichts zeichnen – kein kurz sichtbares fremdes Bild bzw. Ersatzform
+    if (laedt) return;
     const px = SLOTS.kamera.brennweite / z;
     if (form.flach) {
       // flach auf dem Boden: Fläche um die Zellmitte, u quer, v von nah nach fern
@@ -634,19 +656,24 @@ export class Renderer {
   /**
    * Bild eines Objekts: Person mit eigener Bild-id → `objekte/person-<id>.webp`, Rückfall `objekte/person.webp`,
    * sonst `objekte/<id>.webp`; fehlt alles → null (gezeichnete Form). Lädt beim ersten Bedarf.
+   * `laedt`: das nächste Bild der Kette lädt noch (V81) – erst nach einem Fehlschlag kommt der Rückfall dran.
    */
-  private objektBild(objekt: SichtObjekt, person?: string): { bild: HTMLImageElement | null; schluessel: string } {
-    const eigen = bildSchluessel(objekt, person);
-    const bild = this.ladeObjektBild(eigen);
-    if (bild || eigen === objekt) return { bild, schluessel: eigen };
-    return { bild: this.ladeObjektBild(objekt), schluessel: objekt };
+  private objektBild(objekt: SichtObjekt, person?: string): { bild: HTMLImageElement | null; schluessel: string; laedt: boolean } {
+    for (const schluessel of new Set([bildSchluessel(objekt, person), objekt])) {
+      const bild = this.ladeObjektBild(schluessel);
+      if (bild) return { bild, schluessel, laedt: false };
+      if (typeof Image !== "undefined" && !BILDER_FEHLER.has(objektUrl(schluessel))) return { bild: null, schluessel, laedt: true };
+    }
+    return { bild: null, schluessel: objekt, laedt: false };
   }
 
   private ladeObjektBild(schluessel: string): HTMLImageElement | null {
-    return this.bild(`objekte/${schluessel}.webp`, (img) => {
-      if (!BILD_INHALT.has(schluessel)) BILD_INHALT.set(schluessel, bildInhalt(img));
+    const img = this.bild(objektUrl(schluessel), () => {
       for (const key of [...this.sprites.keys()]) if (key.startsWith(`objekt|${schluessel}|`)) this.sprites.delete(key);
     });
+    // Bildinhalt einmal je Bild, auch wenn es vorgeladen (ohne diesen Renderer) in den Speicher kam
+    if (img && !BILD_INHALT.has(schluessel)) BILD_INHALT.set(schluessel, bildInhalt(img));
+    return img;
   }
 
   /** Stehendes Objekt als Sprite, nach Tiefe abgedunkelt bzw. im Dunst (gecacht je Bild-Schlüssel) */
@@ -859,11 +886,13 @@ export class Renderer {
 
   /** Grundbild: public/monster/<bild>.webp, solange es fehlt → prozedurale Silhouette */
   private monsterQuelle(bild: MonsterBild): HTMLImageElement | Leinwand {
-    const geladen = this.bild(`monster/${bild}.webp`, (img) => {
-      if (!MONSTER_INHALT.has(bild)) MONSTER_INHALT.set(bild, bildInhalt(img));
+    const geladen = this.bild(`monster/${bild}.webp`, () => {
       for (const key of [...this.sprites.keys()]) if (key.startsWith(`${bild}|`)) this.sprites.delete(key);
     });
-    if (geladen) return geladen;
+    if (geladen) {
+      if (!MONSTER_INHALT.has(bild)) MONSTER_INHALT.set(bild, bildInhalt(geladen));
+      return geladen;
+    }
     const key = `silhouette:${bild}`;
     let c = this.sprites.get(key);
     if (!c) {

@@ -1,5 +1,8 @@
 import { registerSW } from "virtual:pwa-register";
-import { ladeKachelsatz } from "./ansicht/renderer";
+import { ladeFigurenbilder, ladeKachelsatz } from "./ansicht/renderer";
+import { SILHOUETTEN } from "./ansicht/silhouetten";
+import type { MonsterBild } from "./typen";
+import { KARTEN } from "./welt/index";
 import type { Ablage } from "./engine/speicher";
 import { App } from "./ui/app";
 
@@ -28,7 +31,12 @@ void new App(
   ablage !== null,
 ).start();
 
-// V76: Wandbilder schon auf dem Startbildschirm laden (Stadt zuerst) → beim Losgehen ⊥ Platzhalter-Wände
+// V76/V81: Bilder schon auf dem Startbildschirm laden (Stadt zuerst) → beim Losgehen ⊥ Platzhalter-Wände, ⊥ wechselnde Figuren
+const personen = Object.values(KARTEN).flatMap((k) =>
+  Object.values(k.ereignisse).flatMap((liste) => liste.flatMap((e) => (e.art === "gespraech" && e.bild ? [`person-${e.bild}`] : []))),
+);
+const objekte = [...new Set([...personen, "person", "brunnen", "sockel", "truhe", "truhe-offen", "truhe-leer"])];
 void ladeKachelsatz("stadt")
+  .then(() => ladeFigurenbilder(objekte, Object.keys(SILHOUETTEN) as MonsterBild[]))
   .then(() => ladeKachelsatz("stein"))
   .then(() => ladeKachelsatz("kristall"));

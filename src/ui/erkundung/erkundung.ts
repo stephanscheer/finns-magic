@@ -253,7 +253,8 @@ export function zeigeErkundung(app: App): void {
       aktionKnopf("⛺", "Rast", "R", () => rastFragen()),
       auftraegeKnopf,
     );
-    steuer.append(miniSteuer, kopf, kreuz, aktionen);
+    // Kompass & Vorräte oben, dann Minikarte, Steuerkreuz, Aktionen (Stephan)
+    steuer.append(kopf, miniSteuer, kreuz, aktionen);
 
     const portraets = portraetLeiste(app);
     portraets.el.classList.add("erk-portraets");

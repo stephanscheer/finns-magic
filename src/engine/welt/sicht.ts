@@ -116,10 +116,10 @@ export function sichtfeld(s: Spielstand, k: Karte): Sichtfeld {
         const bild = ereignisseBei(k, x, y).find((e) => e.art === "gespraech" && e.bild);
         if (bild?.art === "gespraech" && bild.bild) zelle.person = bild.bild;
       }
-      // V77: Person, Brunnen & Sockel stehen an einer Wand ihrer Zelle → auch auf der eigenen Zelle sichtbar
+      // V77: Person, Brunnen & Sockel stehen an einer Wand ihrer Zelle (sonst frei in der Mitte) → auf der eigenen Zelle immer sichtbar
       if (objekt === "person" || objekt === "brunnen" || objekt === "sockel") {
         const wand = objektWand(k, x, y);
-        if (wand) zelle.objektLage = objektLage(wand, blick);
+        zelle.objektLage = wand ? objektLage(wand, blick) : "mitte";
       }
       const deko = dekoBei(s, k, x, y, blick);
       if (deko) zelle.deko = deko;

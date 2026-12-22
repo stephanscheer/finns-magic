@@ -208,36 +208,23 @@
 }
 
 /* ── Breites Querformat (Desktop-Browser, ab 16:9) ─────────────────
- * Die Sicht ist durch die Höhe begrenzt (16:10), die freie Breite bekommt die Steuerung (V80):
- * Spalte so breit wie neben der Sicht frei ist, darin Minikarte | Kompass & Vorräte, Steuerkreuz | Aktionen.
- * Knopfgrößen aus der Spaltenbreite (Container-Einheiten), gedeckelt durch die Höhe. */
+ * Aufbau wie immer untereinander (Kompass & Vorräte, Minikarte, Kreuz, Aktionen), alles aus der Kreuzgröße,
+ * die die Höhe ganz nutzt (V80). Sicht (16:10, durch die Höhe begrenzt) und Steuerung stehen dicht beieinander
+ * in der Mitte; übrige Breite gleichmäßig an den Außenrändern statt als Lücke dazwischen. */
 @media (min-aspect-ratio: 16/9) and (min-height: 561px) {
   .bildschirm.erkundung {
-    grid-template-columns: minmax(0, 1fr) clamp(300px, calc(100vw - 1.6 * (100vh - 164px) - 3 * var(--abstand)), 40vw);
-    grid-template-columns: minmax(0, 1fr) clamp(300px, calc(100vw - 1.6 * (100dvh - 164px) - 3 * var(--abstand)), 40vw);
-    --kreuz: min(calc((50cqw - var(--abstand) / 2 - 16px) / 3), 11vh);
-    --aktion: min(calc(var(--kreuz) * 0.85), 9vh);
+    --kreuz: calc((100vh - 160px) / 8.4);
+    --kreuz: calc((100dvh - 160px) / 8.4);
+    --aktion: calc(var(--kreuz) * 0.82);
+    grid-template-columns: minmax(0, calc(1.6 * (100vh - 164px))) calc(3 * var(--kreuz) + 16px);
+    grid-template-columns: minmax(0, calc(1.6 * (100dvh - 164px))) calc(3 * var(--kreuz) + 16px);
+    justify-content: center;
   }
-  .erk-steuer {
-    container-type: inline-size;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas:
-      "mini kopf"
-      "kreuz aktionen";
-    align-content: center;
-    align-items: center;
-    gap: calc(var(--abstand) * 1.5) var(--abstand);
-  }
-  .erk-mini-steuer { grid-area: mini; width: 100%; }
-  .erk-kopf { grid-area: kopf; flex-direction: column; justify-content: center; gap: 14px; }
-  .erk-kompass { width: min(30cqw, 120px); height: min(30cqw, 120px); font-size: min(6cqw, 2em); }
-  .erk-kompass-pfeil { font-size: min(3.5cqw, 18px); }
-  .erk-status { flex-direction: column; align-items: flex-start; gap: 6px; font-size: min(4.2cqw, 1.3em); }
-  .erk-kreuz { grid-area: kreuz; }
-  .erk-aktionen { grid-area: aktionen; align-self: stretch; align-content: center; }
+  .erk-kompass { width: calc(var(--kreuz) * 0.75); height: calc(var(--kreuz) * 0.75); font-size: calc(var(--kreuz) * 0.3); }
+  .erk-kompass-pfeil { font-size: calc(var(--kreuz) * 0.15); }
+  .erk-status { font-size: calc(var(--kreuz) * 0.25); }
   .erkundung .knopf.kreuz { font-size: calc(var(--kreuz) * 0.4); }
-  .erkundung .knopf.aktion { font-size: min(3.4cqw, 1em); }
+  .erkundung .knopf.aktion { font-size: calc(var(--kreuz) * 0.24); }
 }
 
 /* ── Hochformat ───────────────────────────────────────────────── */
@@ -307,8 +294,8 @@
 @media (max-aspect-ratio: 1/1) and (min-width: 600px) and (min-height: 1100px) {
   .erk-steuer {
     grid-template-areas:
-      "mini mini"
       "kopf kopf"
+      "mini mini"
       "kreuz aktionen";
     row-gap: var(--abstand);
   }

@@ -175,7 +175,7 @@ describe("Renderer", () => {
     }
   });
 
-  it("Personenbild je NPC (person-<id>), sonst Rückfall auf person.webp (V66)", async () => {
+  it("Personenbild je NPC (person-<id>), sonst Rückfall auf person.webp (V66); solange es lädt, kein fremdes Bild (V81)", async () => {
     const quellen = (aufrufe: Aufruf[]) =>
       aufrufe.filter((a) => a.name === "drawImage" && a.args[0] instanceof FakeBild).map((a) => (a.args[0] as FakeBild).src);
     const zeichnePerson = async (id: string) => {
@@ -188,16 +188,22 @@ describe("Renderer", () => {
           return f.canvas;
         },
       });
+      leereBildspeicher();
       const r = new Renderer(canvas);
       const s = gang();
       s.zellen[1]![2]!.objekt = "person";
       s.zellen[1]![2]!.person = id;
       r.zeichne(s);
-      for (let i = 0; i < 4; i++) await Promise.resolve();
-      r.zeichne(s);
+      // erstes Bild: eigenes Bild lädt noch → weder Ersatzbild noch gezeichnete Ersatzfigur
+      expect(leinwaende.flat()).toEqual([]);
+      for (let runde = 0; runde < 2; runde++) {
+        for (let i = 0; i < 4; i++) await Promise.resolve();
+        r.zeichne(s);
+      }
       return leinwaende.flatMap(quellen);
     };
-    expect(await zeichnePerson("hella")).toContain("objekte/person-hella.webp");
+    expect(await zeichnePerson("hella")).toEqual(expect.arrayContaining(["objekte/person-hella.webp"]));
+    expect(await zeichnePerson("hella")).not.toContain("objekte/person.webp");
     class FehltPerson extends FakeBild {
       override set src(v: string) {
         if (v.includes("person-")) queueMicrotask(() => this.onerror?.());
@@ -294,15 +300,19 @@ describe("Renderer", () => {
     expect(aufrufe.filter((a) => a.name === "fill" || a.name === "stroke")).toEqual([]);
   });
 
-  it("Person an der Wand (V77): vorne auch auf der eigenen Zelle groß im Bild, daneben/dahinter nicht; Seitenwand → seitlich", () => {
-    const nah = objektRechteck(0, 0, "person", "hella", "vorne");
-    expect(nah.h).toBeGreaterThan(HOEHE * 0.6);
-    for (const lage of ["links", "rechts", "hinten"] as const) expect(objektRechteck(0, 0, "person", "hella", lage).h).toBe(0);
-    // Brunnen & Sockel genauso; ohne Wand (Zellmitte) auf der eigenen Zelle nicht im Bild
-    expect(objektRechteck(0, 0, "brunnen", undefined, "vorne").h).toBeGreaterThan(HOEHE * 0.6);
-    expect(objektRechteck(0, 0, "sockel", undefined, "vorne").h).toBeGreaterThan(HOEHE * 0.5);
-    expect(objektRechteck(0, 0, "sockel").h).toBe(0);
+  it("Wand-Objekte (V77): auf der eigenen Zelle in jeder Blickrichtung groß im Bild, zur Seite ihrer Wand versetzt; Seitenwand → seitlich", () => {
     const mitte = (r: { x: number; w: number }) => r.x + r.w / 2;
+    const eigen = (lage: "vorne" | "hinten" | "links" | "rechts") => objektRechteck(0, 0, "person", "hella", lage);
+    for (const lage of ["vorne", "hinten", "links", "rechts"] as const) expect(eigen(lage).h).toBeGreaterThan(HOEHE * 0.6);
+    expect(mitte(eigen("links"))).toBeLessThan(mitte(eigen("vorne")));
+    expect(mitte(eigen("rechts"))).toBeGreaterThan(mitte(eigen("vorne")));
+    // Nachbarzelle neben der Gruppe: nicht durch die eigene Seitenwand hindurch
+    expect(objektRechteck(0, 1, "person", "hella", "links").h).toBe(0);
+    // Brunnen & Sockel genauso, auch frei in der Zellmitte; ohne Lage (andere Objekte) wie bisher nicht
+    expect(objektRechteck(0, 0, "brunnen", undefined, "hinten").h).toBeGreaterThan(HOEHE * 0.6);
+    expect(objektRechteck(0, 0, "sockel", undefined, "links").h).toBeGreaterThan(HOEHE * 0.5);
+    expect(mitte(objektRechteck(0, 0, "sockel", undefined, "mitte"))).toBeCloseTo(BREITE / 2, 0);
+    expect(objektRechteck(0, 0, "sockel").h).toBe(0);
     const vorne = objektRechteck(1, 0, "person", "hella", "vorne");
     expect(mitte(objektRechteck(1, 0, "person", "hella", "links"))).toBeLessThan(mitte(vorne));
     expect(mitte(objektRechteck(1, 0, "person", "hella", "rechts"))).toBeGreaterThan(mitte(vorne));
