@@ -6,7 +6,9 @@ import { arenaKampf } from "../../engine/arena";
 import { istNacht, tagVon, uhrzeit } from "../../engine/zeit";
 import { aktuelleKarte, gruppeBesiegt, gruppeImTempel } from "../../engine/spiel";
 import { bewege, schrittZurueck, type Bewegung, type LetzterSchritt, type Schrittergebnis } from "../../engine/welt/bewegung";
-import { beantworte, beginneSchonzeit, hinweisVorne, personDa, raetselGeloest, raste, RAST_PROVIANT, tippeObjekt, untersuche } from "../../engine/welt/ereignisse";
+import {
+  beantworte, beginneSchonzeit, hinweisVorne, personDa, raetselFalsch, raetselGeloest, raetselHinfort, raste, RAST_PROVIANT, tippeObjekt, untersuche,
+} from "../../engine/welt/ereignisse";
 import { pruefeFalle, schlossLage, versuche, type Verschluss } from "../../engine/welt/schloss";
 import { markiereGesehen, sichtbareZellen, sichtfeld } from "../../engine/welt/sicht";
 import { ton } from "../../ton/ton";
@@ -373,16 +375,26 @@ export function zeigeErkundung(app: App): void {
         case "raetsel": {
           const e = aktuelleKarte(s).ereignisse[f.zelle]![f.index]!;
           if (e.art !== "raetsel") throw new Error(`kein Rätsel bei ${f.zelle}#${f.index}`);
+          const hinfort = raetselHinfort(aktuelleKarte(s), e);
           extern((fertig) =>
-            zeigeRaetsel(app, e.raetsel, (geloest) => {
-              // ungelöst: Gruppe bleibt stehen – Rätselstein per ✋/Antippen, Tor-Rätsel am Tor erneut (V57)
-              if (geloest) {
-                const fund = raetselGeloest(s, f.zelle, f.index);
-                if (fund) warteschlange.unshift({ art: "fund", fund });
-              }
-              app.speichern();
-              fertig();
-            }),
+            zeigeRaetsel(
+              app,
+              e.raetsel,
+              (ergebnis) => {
+                // ungelöst: Gruppe bleibt stehen – Rätselstein per ✋/Antippen, Tor-Rätsel am Tor erneut (V57)
+                if (ergebnis === "geloest") {
+                  const fund = raetselGeloest(s, f.zelle, f.index);
+                  if (fund) warteschlange.unshift({ art: "fund", fund });
+                } else if (ergebnis === "falsch") {
+                  // V91: HINFORT an den Anfang der Ebene
+                  warteschlange.unshift(...raetselFalsch(s, f.zelle, f.index));
+                  ton.spiele("zauber-heimweg");
+                }
+                app.speichern();
+                fertig();
+              },
+              hinfort,
+            ),
           );
           return;
         }

@@ -1,4 +1,5 @@
-import type { Effekt, Ereignis, Folge, Fund, Held, Karte, KampfStart, Meldung, MonsterGruppe, Richtung, SichtObjekt, Spielstand, Wert } from "../../typen";
+import type { Effekt, Ereignis, Folge, Fund, Held, Karte, KampfStart, Meldung, MonsterGruppe, Pos, Richtung, SichtObjekt, Spielstand, Wert } from "../../typen";
+import { KARTEN } from "../../welt/index";
 import { chance, waehle, wurf } from "../rng";
 import { effektiveWerte, entdeckChance, epFuerStufe, kannHandeln, maxLp, maxZp } from "../../regeln/formeln";
 import { auftragZuFlag } from "./auftraege";
@@ -504,6 +505,39 @@ export function raste(s: Spielstand): Schrittergebnis {
   if (gift) meldungen.push({ text: "Gift verhindert die volle Heilung." });
   if (s.gruppe.some((h) => h.zustaende.includes("tot"))) meldungen.push({ text: "Tote Helden kann nur der Tempel retten." });
   return { meldungen, folgen: [] };
+}
+
+/** V91: Rätselstein im Dungeon (kein Tor-Rätsel am Pflichtweg) – falsche Antwort schickt die Gruppe HINFORT. */
+export function raetselHinfort(k: Karte, e: Ereignis): boolean {
+  return e.art === "raetsel" && k.def.ebene > 0 && !istTorRaetsel(e);
+}
+
+/** Anfang einer Dungeon-Ebene: Ziel der Treppe, die von oben auf diese Karte führt. */
+export function ebenenAnfang(kid: string): Pos {
+  const ebene = karte(kid).def.ebene;
+  for (const def of Object.values(KARTEN)) {
+    if (def.ebene >= ebene) continue;
+    for (const liste of Object.values(def.ereignisse)) {
+      for (const e of liste) if (e.art === "treppe" && e.ziel.karte === kid) return { ...e.ziel };
+    }
+  }
+  throw new Error(`keine Treppe nach ${kid}`);
+}
+
+/**
+ * V91: Falsche Antwort am Rätselstein → zurück an den Anfang der Ebene; das Rätsel bleibt ungelöst.
+ * Gibt die Folgen zum Zeigen zurück (leer = keine Strafe, z. B. Tor-Rätsel).
+ */
+export function raetselFalsch(s: Spielstand, zelle: string, index: number): Folge[] {
+  const k = aktuelleKarte(s);
+  const e = k.ereignisse[zelle]?.[index];
+  if (e?.art !== "raetsel") throw new Error(`kein Rätsel bei ${zelle}#${index}`);
+  if (!raetselHinfort(k, e)) return [];
+  s.pos = ebenenAnfang(k.def.id);
+  markiereGesehen(s, k);
+  markiereBesucht(s, k);
+  beginneSchonzeit(s);
+  return [{ art: "text", text: ["HINFORT!", "Ein Wirbel trägt euch zurück an den Anfang."] }];
 }
 
 /** Rätsel gelöst: Flag setzen, Belohnung würfeln (leer → null). */

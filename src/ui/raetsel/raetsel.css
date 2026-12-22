@@ -41,6 +41,22 @@
 .rt-meldung { min-height: 1.5em; text-align: center; font-weight: 700; }
 .rt-meldung.gut { color: var(--gut); }
 .rt-meldung.schlecht { color: var(--schlecht); }
+/* V91: Rätselstein mit Strafe */
+.rt-frage .rt-warnung { color: var(--silbe-2); font-weight: 700; }
+.rt-meldung.hinfort {
+  color: var(--schlecht);
+  font-size: calc(var(--schrift) * 2.4);
+  letter-spacing: 0.08em;
+  animation: rt-hinfort 1.6s ease-in forwards;
+}
+.raetsel.rt-hinfort .rt-eingabe { opacity: 0.4; transition: opacity 0.4s; }
+@keyframes rt-hinfort {
+  0% { transform: scale(0.6); opacity: 0; }
+  20% { transform: scale(1.15); opacity: 1; }
+  70% { transform: scale(1) rotate(0); opacity: 1; }
+  100% { transform: scale(0.2) rotate(540deg); opacity: 0; }
+}
+:root[data-effekte="reduziert"] .rt-meldung.hinfort { animation: none; }
 
 .rt-unten { display: flex; flex-direction: column; gap: var(--abstand); }
 .rt-abbrechen { align-self: flex-end; }
