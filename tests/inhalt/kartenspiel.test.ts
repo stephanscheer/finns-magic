@@ -7,7 +7,9 @@ import {
 import { neuesSpiel } from "../../src/engine/spiel";
 import { bewege } from "../../src/engine/welt/bewegung";
 import { raste } from "../../src/engine/welt/ereignisse";
-import { istNacht, MINUTEN_JE_SCHRITT, tagVon, uhrzeit } from "../../src/engine/zeit";
+import { istNacht, MINUTEN_JE_SCHRITT, nachtStaerke, tagVon, uhrzeit } from "../../src/engine/zeit";
+import { sichtfeld } from "../../src/engine/welt/sicht";
+import { karte } from "../../src/engine/spiel";
 import type { Schwierigkeit } from "../../src/typen";
 
 /** V85/V86: Turmduell im Gasthaus – Regeln, einmal je Spieltag, Gold, Gewinnchance für Kinder; Spielzeit. */
@@ -122,7 +124,7 @@ describe("Turmduell-Balance (V85)", () => {
 });
 
 describe("Spielzeit (V86)", () => {
-  it("Start Tag 1, 8:00; jeder Schritt kostet Zeit, Drehen nicht; nachts ab 20 Uhr", () => {
+  it("Start Tag 1, 8:00; jeder Schritt kostet Zeit, Drehen nicht; Nacht 22–6 Uhr", () => {
     const s = neuesSpiel(1, "normal", 5);
     delete s.zeit;
     expect([tagVon(s), uhrzeit(s), istNacht(s)]).toEqual([1, "8:00", false]);
@@ -132,8 +134,24 @@ describe("Spielzeit (V86)", () => {
     bewege(s, "links");
     bewege(s, "vor");
     expect(uhrzeit(s)).toBe(`8:0${MINUTEN_JE_SCHRITT}`);
-    s.zeit = 20 * 60;
+    s.zeit = 21 * 60;
+    expect(istNacht(s)).toBe(false);
+    s.zeit = 22 * 60;
     expect(istNacht(s)).toBe(true);
+  });
+
+  it("Himmel dunkelt ab 18 Uhr bis 22 Uhr ein, Nacht bis 6 Uhr, um 8 Uhr wieder hell – nur draußen", () => {
+    const s = neuesSpiel(1, "normal", 5);
+    const um = (h: number) => {
+      s.zeit = 24 * 60 + h * 60;
+      return nachtStaerke(s);
+    };
+    expect([um(12), um(18), um(20), um(22), um(3), um(6), um(7), um(8)]).toEqual([0, 0, 0.5, 1, 1, 1, 0.5, 0]);
+    s.zeit = 23 * 60;
+    s.pos = { karte: "stadt", x: 7, y: 7, blick: "N" };
+    expect(sichtfeld(s, karte("stadt")).nacht).toBe(1);
+    s.pos = { karte: "e1", x: 1, y: 1, blick: "O" };
+    expect(sichtfeld(s, karte("e1")).nacht).toBe(0);
   });
 
   it("Rast = Schlaf bis zum nächsten Morgen um 8 Uhr (nach Mitternacht: derselbe Kalendertag)", () => {

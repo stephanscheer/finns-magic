@@ -102,8 +102,6 @@
 }
 .erk-status span { white-space: nowrap; }
 .erk-uhr { flex-basis: 100%; color: var(--gold); }
-/* V86: nachts draußen dunkler */
-.erk-sicht.nacht canvas { filter: brightness(0.55) saturate(0.75); transition: filter 0.6s; }
 .erk-kreuz {
   display: grid;
   grid-template-columns: repeat(3, var(--kreuz));

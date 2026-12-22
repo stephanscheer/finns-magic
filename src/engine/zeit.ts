@@ -23,9 +23,22 @@ export function uhrzeit(s: Spielstand): string {
   return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
 }
 
+/** Nacht 22–6 Uhr (Stephan) */
 export function istNacht(s: Spielstand): boolean {
   const stunde = Math.floor((zeitVon(s) % TAG) / 60);
-  return stunde >= 20 || stunde < 6;
+  return stunde >= 22 || stunde < 6;
+}
+
+/**
+ * Dunkelheit draußen 0–1: Tag 8–18 Uhr 0, Abenddämmerung 18–22 steigt auf 1, Nacht 22–6 voll, Morgen 6–8 fällt auf 0.
+ */
+export function nachtStaerke(s: Spielstand): number {
+  const m = zeitVon(s) % TAG;
+  const h = m / 60;
+  if (h >= 22 || h < 6) return 1;
+  if (h >= 18) return (h - 18) / 4;
+  if (h < 8) return 1 - (h - 6) / 2;
+  return 0;
 }
 
 export function vergehe(s: Spielstand, minuten: number): void {

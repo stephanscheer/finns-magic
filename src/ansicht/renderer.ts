@@ -543,6 +543,7 @@ export class Renderer {
       ctx.fillStyle = rgb(SLOTS.atmosphaere[sicht.satz].nebel);
       ctx.fillRect(0, 0, BREITE, HOEHE);
       this.flaeche(sicht.satz, "decke");
+      this.himmelNacht(sicht.nacht ?? 0);
       this.flaeche(sicht.satz, "boden");
     }
 
@@ -562,7 +563,21 @@ export class Renderer {
       const hier = monster.filter((m) => m.entfernung === t).sort((a, b) => Math.abs(b.spalte) - Math.abs(a.spalte));
       for (const m of hier) this.monster(m, sicht.satz, sicht.dunkel);
     }
+    // V86: nachts ist auch alles andere dunkler (Himmel schon stärker)
+    const nacht = sicht.nacht ?? 0;
+    if (nacht > 0) {
+      ctx.fillStyle = `rgba(6, 8, 22, ${0.45 * nacht})`;
+      ctx.fillRect(0, 0, BREITE, HOEHE);
+    }
     ctx.globalAlpha = 1;
+  }
+
+  /** V86: Himmel (Decke draußen) je nach Tageszeit dunkler */
+  private himmelNacht(nacht: number): void {
+    const r = SLOTS.slots.decke?.rahmen;
+    if (!r || nacht <= 0) return;
+    this.ctx.fillStyle = `rgba(2, 3, 12, ${0.7 * nacht})`;
+    this.ctx.fillRect(r.x, r.y, r.w, r.h);
   }
 
   /**

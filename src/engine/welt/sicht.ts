@@ -2,6 +2,7 @@ import type { Karte, ObjektLage, Richtung, SichtObjekt, SichtWand, SichtZelle, S
 import { KARTEN } from "../../welt/index";
 import { erfuellt, istTorRaetsel, personBei, objektWand, truheOffenFlag } from "./bedingung";
 import { ereignisseBei, istBegehbar, kanteAktuell, linksVon, rechtsVon, schritt } from "./karte";
+import { nachtStaerke } from "../zeit";
 
 /** Wie die Ansicht eine Kante zeichnet: verschlossene Tür sieht aus wie Tür, ungefundene Geheimtür wie Wand. */
 const SICHT: Record<WandArt, SichtWand> = {
@@ -127,7 +128,8 @@ export function sichtfeld(s: Spielstand, k: Karte): Sichtfeld {
     }
     zellen.push(reihe);
   }
-  return { satz: k.def.satz, zellen, dunkel: istDunkel(s, k) };
+  // V86: draußen (Ebene 0) wird es abends dunkler
+  return { satz: k.def.satz, zellen, dunkel: istDunkel(s, k), nacht: k.def.ebene === 0 ? nachtStaerke(s) : 0 };
 }
 
 /** Zelle in einem Bitset je Karte (`gesehen`, `besucht`) setzen: String Länge breite*hoehe, "1" = gesetzt. */

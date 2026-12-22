@@ -356,6 +356,8 @@ export type Sichtfeld = {
   zellen: SichtZelle[][];
   /** dunkel & kein Licht → nur tiefe 0–1 sichtbar */
   dunkel: boolean;
+  /** V86: Dunkelheit draußen 0 (Tag) – 1 (Nacht); Himmel stark, Szene leicht abgedunkelt */
+  nacht?: number;
 };
 
 // ── Engine → UI: Folgen eines Schritts ───────────────────────────────────

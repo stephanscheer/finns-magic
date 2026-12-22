@@ -295,13 +295,12 @@ export function zeigeErkundung(app: App): void {
       app.setzeTitel(k.def.name);
       kompass.innerHTML = `<span class="erk-kompass-pfeil" aria-hidden="true">▲</span><b>${s.pos.blick}</b>`;
       kompass.setAttribute("aria-label", `Blick nach ${RICHTUNG_NAME[s.pos.blick]}`);
-      // V86: Spieltag & Uhrzeit; draußen (Ebene 0) ist es nachts dunkler
+      // V86: Spieltag & Uhrzeit (Himmel & Szene dunkelt der Renderer je nach Uhrzeit)
       const nacht = istNacht(s);
       status.innerHTML =
         `<span class="erk-uhr" title="Tag & Uhrzeit">${nacht ? "🌙" : "☀️"} Tag ${tagVon(s)} · ${uhrzeit(s)}</span>` +
         `<span title="Gold">💰 ${s.gold}</span><span title="Edelsteine">💎 ${s.edelsteine}</span>` +
         `<span title="Proviant">🍞 ${s.proviant}</span>${s.licht > 0 ? `<span title="Licht">☀ ${s.licht}</span>` : ""}`;
-      sichtBox.classList.toggle("nacht", nacht && k.def.ebene === 0);
       portraets.aktualisiere();
       const wort = personDa(s) ? "Ansprechen" : "Untersuchen";
       untersuchenWort.textContent = wort;
