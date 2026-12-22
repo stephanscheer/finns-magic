@@ -101,6 +101,13 @@ export function karteSvg(s: Spielstand, k: Karte, umkreis?: number): string {
   for (const g of d.auftraggeber) {
     const klasse = g.erledigt ? " erledigt" : g.gefunden ? " gefunden" : "";
     const titel = g.erledigt ? `${g.geber} (erledigt)` : g.geber;
+    // Safari kann `filter` an SVG-Kindern nicht → Leuchten als eigener, pulsierender Kreis hinter der Rolle
+    if (g.gefunden) {
+      teile.push(
+        `<circle class="map-auftrag-glanz" cx="${g.x * Z + Z / 2}" cy="${g.y * Z + Z / 2}" r="${Z * 0.62}"/>`,
+        `<circle class="map-auftrag-ring" cx="${g.x * Z + Z / 2}" cy="${g.y * Z + Z / 2}" r="${Z * 0.5}"/>`,
+      );
+    }
     teile.push(`<text class="map-auftrag${klasse}" x="${g.x * Z + Z / 2}" y="${g.y * Z + Z / 2}"><title>${titel}</title>📜</text>`);
     if (g.erledigt) teile.push(`<text class="map-auftrag-haken" x="${g.x * Z + Z * 0.78}" y="${g.y * Z + Z * 0.72}">✓</text>`);
   }

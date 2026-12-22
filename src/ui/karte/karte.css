@@ -55,8 +55,12 @@
   stroke: #14110d;
   stroke-width: 3px;
 }
-.map-auftrag.gefunden {
-  opacity: 1;
-  font-size: 26px;
-  filter: drop-shadow(0 0 4px var(--gold)) drop-shadow(0 0 8px var(--gold));
+.map-auftrag.gefunden { opacity: 1; font-size: 26px; }
+/* V64: Gegenstand dabei → Auftraggeber leuchtet (Kreis statt `filter`, das Safari/iPad an SVG-Teilen ignoriert) */
+.map-auftrag-glanz { fill: var(--gold); opacity: 0.28; animation: map-glanz 1.4s ease-in-out infinite; }
+.map-auftrag-ring { fill: none; stroke: var(--gold); stroke-width: 3; }
+@keyframes map-glanz {
+  0%, 100% { opacity: 0.15; }
+  50% { opacity: 0.5; }
 }
+:root[data-effekte="reduziert"] .map-auftrag-glanz { animation: none; opacity: 0.35; }

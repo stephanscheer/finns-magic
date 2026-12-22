@@ -25,7 +25,7 @@ export function zeigeAutomap(app: App, fertig: () => void): void {
       `<span><b class="pfeil">▲</b> Ihr</span><span><b class="tuer">▬</b> Tür</span>` +
       `<span><b>▼▲</b> Treppe</span><span>${symbolBild("tempel")} Tempel</span><span>${symbolBild("gilde")} Magiergilde</span>` +
       `<span>${symbolBild("schmiede")} Schmiede</span><span>${symbolBild("gasthaus")} Gasthaus</span>` +
-      `<span>🏆 Arena</span><span>📜 Auftrag</span><span><b class="legende-haken">✓</b> erledigt</span>`;
+      `<span>🏆 Arena</span><span>📜 Auftrag</span><span><b class="legende-glanz">📜</b> abgeben</span><span><b class="legende-haken">✓</b> erledigt</span>`;
     legende.prepend(ort);
     const zurueck = document.createElement("button");
     zurueck.type = "button";
