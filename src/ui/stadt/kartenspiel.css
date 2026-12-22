@@ -67,12 +67,20 @@
 .duell-karte.steine { background: linear-gradient(#a8523a, #6e2f20); }
 .duell-karte.edelsteine { background: linear-gradient(#3e6db3, #213f73); }
 .duell-karte.tiere { background: linear-gradient(#4f8f43, #2c5a24); }
+/* Bild immer ganz (4:3 wie die Datei); auf flachen Bildschirmen schmaler statt abgeschnitten */
 .duell-karte-bild {
+  --bild-hoehe: clamp(60px, 22vh, 200px);
   position: relative;
-  height: clamp(64px, 15vh, 124px);
+  aspect-ratio: 4 / 3;
+  width: min(100%, calc(var(--bild-hoehe) * 4 / 3));
+  align-self: center;
   border-radius: 6px;
   overflow: hidden;
   background: rgba(0, 0, 0, 0.35);
+}
+/* flache Tablets (Fire 7 quer): Platz für Türme & Vorräte lassen */
+@media (max-height: 650px) {
+  .duell-karte-bild { --bild-hoehe: clamp(56px, 16vh, 200px); }
 }
 .duell-karte-bild img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .duell-karte-kosten {
