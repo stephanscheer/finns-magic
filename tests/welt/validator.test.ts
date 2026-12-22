@@ -108,10 +108,13 @@ function effekte(f: Effekt[] | undefined, l: Lage): void {
   }
 }
 
+/** V73: Zelle mit Person (irgendein `gespraech`) ist nie begehbar – Ansprechen nur von der Nachbarzelle. */
+const personZelle = (k: Karte, x: number, y: number) => ereignisseBei(k, x, y).some((e) => e.art === "gespraech");
+
 /** Kann die Gruppe (ohne Dieb/Zauber, V5) von (x,y) Richtung `seite` gehen? */
 function passierbar(k: Karte, l: Lage, x: number, y: number, seite: Richtung): boolean {
   const n = schritt(x, y, seite);
-  if (!istBegehbar(k, n.x, n.y)) return false;
+  if (!istBegehbar(k, n.x, n.y) || personZelle(k, n.x, n.y)) return false;
   const art = kante(k, x, y, seite);
   const flag = (a: "offen" | "geheim" | "tor") => l.flags.has(kantenFlag(a, k.def.id, x, y, seite));
   switch (art) {
@@ -139,16 +142,27 @@ function tuerVon(k: Karte, x: number, y: number, seite: Richtung): Extract<Ereig
   return undefined;
 }
 
-type Ergebnis = { lage: Lage; erreicht: Set<Knoten>; kanten: Map<Knoten, Set<Knoten>> };
+/** `angesprochen`: Personen-Zellen `karte:x,y`, vor denen die Gruppe stehen konnte (offene Kante, V73) */
+type Ergebnis = { lage: Lage; erreicht: Set<Knoten>; kanten: Map<Knoten, Set<Knoten>>; angesprochen: Set<string> };
+
+/** Person ansprechen: Gespräche (Effekte) und Geschichten ihrer Zelle, deren Bedingung erfüllt ist. */
+function sprich(k: Karte, l: Lage, x: number, y: number): void {
+  ereignisseBei(k, x, y).forEach((e, i) => {
+    if (!erfuellt(l, e.wenn)) return;
+    l.ausgeloest.add(`${k.def.id}:${x},${y}:${i}`);
+    if (e.art === "gespraech") effekte(e.effekte, l);
+    if (e.art === "geschichte" && e.flag) l.flags.add(e.flag);
+  });
+}
 
 function erkunde(): Ergebnis {
   const lage: Lage = { flags: new Set(), dinge: new Set(), ausgeloest: new Set() };
   // Startausrüstung enthält keine Schlüssel; Geheimtüren mit `geheim`-Ereignis sind per Untersuchen immer findbar
   for (const { k, x, y, e } of alleEreignisse()) if (e.art === "geheim") lage.flags.add(kantenFlag("geheim", k.def.id, x, y, e.seite));
   let groesse = -1;
-  let erg: Ergebnis = { lage, erreicht: new Set(), kanten: new Map() };
+  let erg: Ergebnis = { lage, erreicht: new Set(), kanten: new Map(), angesprochen: new Set() };
   while (true) {
-    erg = { lage, erreicht: new Set(), kanten: new Map() };
+    erg = { lage, erreicht: new Set(), kanten: new Map(), angesprochen: new Set() };
     const start = knoten(START.karte, START.x, START.y, "z");
     const offen: Knoten[] = [start];
     erg.erreicht.add(start);
@@ -217,19 +231,23 @@ function erkunde(): Ergebnis {
       }
       if (!bleibt) continue;
       for (const r of RICHTUNGEN) {
-        if (!passierbar(k, lage, x, y, r)) continue;
         const z = schritt(x, y, r);
+        if (personZelle(k, z.x, z.y) && kante(k, x, y, r) === "offen") {
+          erg.angesprochen.add(`${kid}:${z.x},${z.y}`);
+          sprich(k, lage, z.x, z.y);
+        }
+        if (!passierbar(k, lage, x, y, r)) continue;
         kante_(n, knoten(kid, z.x, z.y, "s"));
       }
     }
-    const neu = erg.erreicht.size + lage.flags.size + lage.dinge.size + lage.ausgeloest.size;
+    const neu = erg.erreicht.size + erg.angesprochen.size + lage.flags.size + lage.dinge.size + lage.ausgeloest.size;
     if (neu === groesse) return erg;
     groesse = neu;
   }
 }
 
 const zellErreicht = (r: Ergebnis, karte: string, x: number, y: number) =>
-  r.erreicht.has(knoten(karte, x, y, "s")) || r.erreicht.has(knoten(karte, x, y, "z"));
+  r.erreicht.has(knoten(karte, x, y, "s")) || r.erreicht.has(knoten(karte, x, y, "z")) || r.angesprochen.has(`${karte}:${x},${y}`);
 
 // ── Tests ────────────────────────────────────────────────────────────────
 

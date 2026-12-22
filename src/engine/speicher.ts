@@ -1,4 +1,5 @@
-import type { Einstellungen, Spielstand } from "../typen";
+import type { Einstellungen, HeldId, Spielstand } from "../typen";
+import { STANDARD_NAMEN } from "../regeln/helden";
 import { KARTEN } from "../welt/index";
 import { rettePosition } from "./spiel";
 import { stapeleRucksack } from "./gegenstaende";
@@ -21,6 +22,9 @@ export const STANDARD_EINSTELLUNGEN: Einstellungen = {
   tastenhilfe: true,
   silbenFarben: true,
 };
+
+/** Standardnamen bis 2026-12-22; alte Stände bekommen die neuen, einfacheren (V56) – eigene Namen bleiben. */
+const ALTE_STANDARD_NAMEN: Record<HeldId, string> = { torvik: "Torvik", lysa: "Lysa", hagen: "Hagen", mira: "Mira" };
 
 export const PLAETZE: readonly Platz[] = [1, 2, 3];
 const EINSTELLUNGEN_SCHLUESSEL = "finns-magic.settings.v1";
@@ -80,6 +84,7 @@ export function ladeSpiel(a: Ablage, platz: Platz): Ladeergebnis {
   rettePosition(daten);
   // V61: alte Stände ohne Stapel → Tränke/Rollen/Fackeln zusammenführen
   stapeleRucksack(daten);
+  for (const h of daten.gruppe) if (h.name === ALTE_STANDARD_NAMEN[h.id]) h.name = STANDARD_NAMEN[h.id];
   return { stand: daten };
 }
 

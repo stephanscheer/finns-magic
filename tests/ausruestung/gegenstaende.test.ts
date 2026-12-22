@@ -253,7 +253,7 @@ describe("Tränke & Rollen", () => {
     hagen.zustaende = ["tot"];
     hagen.lp = -15;
     s.rucksack.push({ def: "heiltrank" });
-    expect(benutzeGegenstand(s, 0, HAGEN)).toEqual({ ok: false, grund: "Hagen ist tot. Nur Erwecken hilft." });
+    expect(benutzeGegenstand(s, 0, HAGEN)).toEqual({ ok: false, grund: "Ben ist tot. Nur Erwecken hilft." });
     expect(hagen.lp).toBe(-15);
     expect(hagen.zustaende).toEqual(["tot"]);
     expect(s.rucksack).toHaveLength(1);

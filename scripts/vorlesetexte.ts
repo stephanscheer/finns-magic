@@ -10,19 +10,17 @@
  * `hash` = `vorleseId(text)` = Datei-Name in `public/stimme/`.
  */
 import { pathToFileURL } from "node:url";
-import type { Ereignis, Folie } from "../src/typen";
+import type { Ereignis, Folie, HeldId } from "../src/typen";
+import { STANDARD_NAMEN } from "../src/regeln/helden";
 import { ENDE, INTRO, KARTEN } from "../src/welt";
 import { istLangerText, zaehleWoerter, zerlegeSaetze } from "../src/ui/vorlesen";
 import { normalisiereVorlesetext, vorleseId } from "../src/ui/stimme";
-
-/** wie `STANDARD_NAMEN` in src/ui/app.ts (V56) */
-const NAMEN: Record<string, string> = { torvik: "Torvik", lysa: "Lysa", hagen: "Hagen", mira: "Mira" };
 
 /** `saetze` = Satz-Zerlegung wie im Spiel; `stimmen.py` spricht satzweise (XTTS halluziniert bei langen Stücken). */
 export type Vorlesetext = { id: string; hash: string; text: string; saetze: string[] };
 
 function namen(text: string): string {
-  return text.replace(/\{(torvik|lysa|hagen|mira)\}/g, (_, id: string) => NAMEN[id]!);
+  return text.replace(/\{(torvik|lysa|hagen|mira)\}/g, (_, id: HeldId) => STANDARD_NAMEN[id]);
 }
 
 export function vorlesetexte(): { texte: Vorlesetext[]; brunnenLang: string[] } {

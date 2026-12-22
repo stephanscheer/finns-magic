@@ -3,9 +3,10 @@ import { fnv1a, stimmeFuer, vergissStimmenIndex, vorleseId } from "../../src/ui/
 import { zerlegeSaetze } from "../../src/ui/vorlesen";
 import { ENDE, INTRO } from "../../src/welt";
 import { vorlesetexte } from "../../scripts/vorlesetexte";
+import { STANDARD_NAMEN } from "../../src/regeln/helden";
 
-const STANDARD: Record<string, string> = { torvik: "Torvik", lysa: "Lysa", hagen: "Hagen", mira: "Mira" };
-const mitNamen = (a: string, namen = STANDARD) => a.replace(/\{(torvik|lysa|hagen|mira)\}/g, (_, id: string) => namen[id]!);
+const mitNamen = (a: string, namen: Record<string, string> = STANDARD_NAMEN) =>
+  a.replace(/\{(torvik|lysa|hagen|mira)\}/g, (_, id: string) => namen[id]!);
 
 describe("Hash (V70)", () => {
   test("FNV-1a 32 Bit Referenzwerte, UTF-8", () => {
@@ -25,7 +26,7 @@ describe("Hash (V70)", () => {
 
   test("eigene Heldennamen → anderer Hash (Rückfall Browser-Stimme)", () => {
     const absaetze = INTRO[3]!.text;
-    const eigen = { ...STANDARD, torvik: "Finn" };
+    const eigen = { ...STANDARD_NAMEN, torvik: "Finn" };
     expect(vorleseId(absaetze.map((a) => mitNamen(a, eigen)).join(" "))).not.toBe(
       vorleseId(absaetze.map((a) => mitNamen(a)).join(" ")),
     );

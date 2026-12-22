@@ -25,14 +25,14 @@ Gemeinsame Typen: `src/typen.ts`. Zufall: nur `src/engine/rng.ts` (V1).
 | **Ansicht** | `src/ansicht/**` (inkl. `slots.json`, `sichtfenster.ts`), `src/effekte/**`, `src/ton/**`, `scripts/waende.py`, `public/wand/**`, `tests/ansicht/**` |
 | **Menüs** | `src/ui/start/**`, `src/ui/geschichte/**`, `src/ui/vorlesen.ts`, `src/engine/raetsel.ts`, `src/ui/raetsel/**`, `src/ui/eltern/**`, `src/ui/ende/**`, `eltern.html`, `src/eltern.css`, `tests/menues/**` |
 | **Inhalt** | `src/welt/**` (Karten, Texte, Intro/Ende), `src/daten/raetsel.ts`, `tests/inhalt/**` (Text-Lint V22, Blockliste V21), `tests/blockliste.txt` |
-| **Bilder** | `scripts/bilder.py`, `scripts/freistellen.py`, `docs/bilder.json`, `docs/bildstil.md`, `public/img/**`, `public/monster/**`, `public/icons/**`, `assets-quelle/**`, `bilder-roh/` (gitignored) |
+| **Bilder** | `scripts/bilder.py`, `scripts/freistellen.py`, `scripts/motivmaske.swift`, `docs/bilder.json`, `docs/bildstil.md`, `public/img/**`, `public/monster/**`, `public/icons/**`, `assets-quelle/**`, `bilder-roh/` (gitignored) |
 
 ## Feste IDs (alle Slices verlassen sich darauf)
 
 **Karten**: `stadt` (Ebene 0, Satz `stadt`), `e1` Alte Keller (1, `stein`), `e2` Zwergenmine (2, `stein`), `e3` Kristallhalle (3, `kristall`). Je 16×16 Zellen.
 
 **Helden** (`HeldId`): `torvik` Barbar, `lysa` Diebin, `hagen` Kleriker, `mira` Zauberin. Werte laut SPEC §C.
-Startzauber: Mira `funke`, `licht`; Hagen `heilen`, `segen`. Startgeld/-proviant: Konstanten `START_GOLD`, `START_PROVIANT` in `src/regeln/helden.ts`.
+Startzauber: Ida (`mira`) `funke`, `licht`; Ben (`hagen`) `heilen`, `segen`. Startgeld/-proviant: Konstanten `START_GOLD`, `START_PROVIANT` in `src/regeln/helden.ts`.
 
 **Startausrüstung** (Gegenstand-ids): `streitaxt`, `wurfaxt`, `lederruestung`, `dolch`, `kurzbogen`, `keule`, `schleuder`, `kettenhemd`, `holzschild`, `stab`, `robe`.
 

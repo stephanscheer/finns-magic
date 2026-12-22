@@ -215,12 +215,13 @@ describe("Seltenere Zufallsbegegnungen (V55)", () => {
 describe("Lesetexte nur beim ersten Betreten (V47)", () => {
   const texte = (r: { folgen: { art: string }[] }) => r.folgen.filter((f) => f.art === "text");
 
-  it("Gespräch (V57): Betreten nur Hinweis; ✋ zeigt Text + Effekt, später ohne Effekt", () => {
+  it("Gespräch (V57, V73): Person versperrt ihre Zelle; ✋ davor zeigt Text + Effekt, später ohne Effekt", () => {
     const s = spiel(1, 0, "W", "testlesen");
     const gold = s.gold;
     const r = bewege(s, "vor");
     expect(r.folgen).toEqual([]);
-    expect(r.meldungen.map((m) => m.text)).toContain("Ole ist hier. Tippe sie an.");
+    expect(r.meldungen.map((m) => m.text)).toContain("Ole steht vor euch.");
+    expect(s.pos).toMatchObject({ x: 1, y: 0 });
     expect(s.gold).toBe(gold);
     expect(untersuche(s).folgen).toEqual([{ art: "text", text: ["Ole sagt:", "Hier geht es in den Keller."] }]);
     expect(s.gold).toBe(gold + 5);
@@ -301,11 +302,12 @@ describe("Truhe & Brunnen erst auf ✋ / Antippen (V48)", () => {
 });
 
 describe("Personen & Rätselsteine nur auf Antippen (V57)", () => {
-  it("Hella: Betreten löst weder Auftrag noch Gruß aus; ✋ erst Auftrag, dann Gruß", () => {
+  it("Hella: Hingehen löst weder Auftrag noch Gruß aus (sie steht im Weg); ✋ erst Auftrag, dann Gruß", () => {
     const s = spiel(0, 0, "O", "testhella");
     const r = bewege(s, "vor");
     expect(r.folgen).toEqual([]);
-    expect(r.meldungen.map((m) => m.text)).toContain("Hella ist hier. Tippe sie an.");
+    expect(r.meldungen.map((m) => m.text)).toContain("Hella steht vor euch.");
+    expect(s.pos).toMatchObject({ x: 0, y: 0 });
     expect(s.flags).not.toContain("auftrag");
     expect(untersuche(s).folgen).toEqual([{ art: "geschichte", folien: [{ text: ["Bringt den Kristall zurück."] }] }]);
     expect(s.flags).toContain("auftrag");

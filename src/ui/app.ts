@@ -1,5 +1,6 @@
 import type { Einstellungen, HeldId, Spielstand } from "../typen";
 import { ladeEinstellungen, speichereEinstellungen, speichereSpiel, type Ablage } from "../engine/speicher";
+import { STANDARD_NAMEN } from "../regeln/helden";
 import { ton } from "../ton/ton";
 import { ladeSilben, silbenText, type Silbenzerleger } from "./silben";
 import { zeigeElternMenue } from "./eltern/elternmenue";
@@ -10,7 +11,6 @@ import "./app.css";
 export type Render = (el: HTMLElement) => (() => void) | void;
 
 const HALTEN_MS = 3000;
-const STANDARD_NAMEN: Record<HeldId, string> = { torvik: "Torvik", lysa: "Lysa", hagen: "Hagen", mira: "Mira" };
 
 /**
  * App-Hülle: Leiste (Start-Knopf, Titel, Zahnrad) + Inhaltsbereich.
@@ -115,6 +115,10 @@ export class App {
     el.className = "bildschirm";
     this.inhalt.append(el);
     this.aufraeumen = render(el) ?? null;
+  }
+
+  get dialogOffen(): boolean {
+    return this.dialoge.length > 0;
   }
 
   setzeTitel(titel: string): void {

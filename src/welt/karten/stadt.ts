@@ -23,27 +23,27 @@ export const STADT: KarteDef = {
     "##|. . . . .|#########|. . . .|##",
     "##+ +-+-+-+ +-+-+#####+-+ +-+ +-+",
     "##|.|#####|. . .|#######|.|#|.|.T",
-    "##+ +-+###+D+-+ +###+-+-+ +#+ + +",
-    "##|. .|###|.|#|.|###|. . .|#|. .|",
-    "##+-+ +#+-+-+-+ +-+#+ +-+-+#+ +-+",
-    "####|.|#|. . . . .|#|.|#####|.|##",
-    "####+ +#+ +-+ + + +-+ +###+-+ +##",
+    "+-+ +-+###+D+-+ +###+-+-+ +#+ + +",
+    "|. . .|###|.|#|.|###|. . .|#|. .|",
+    "+-+-+ +#+-+-+-+ +-+#+ +-+-+#+ +-+",
+    "####|.|#|. . . . .|#|. .|###|.|##",
+    "####+ +#+ +-+ + + +-+ +-+#+-+ +##",
     "####|.|#|.|#|. . . . .|###|. .|##",
     "####+ +-+ +#+ + + +-+-+###+ +-+##",
     "####|. . .|#|. . .|#######|.|####",
-    "##+-+ +-+-+#+-+-+ +-+-+###+ +####",
-    "##|. .|#########|. .D.|###|.|####",
-    "##+ +-+#########+-+ +-+###+ +-+##",
-    "##|.|#############|.|#####|. .|##",
-    "##+ +-+-+#########+ +-+-+#+-+ +##",
+    "##+-+ +-+ +#+-+-+ +-+-+###+ +-+##",
+    "##|. .|#|.|#####|. .D.|###|. .|##",
+    "##+ +-+#+-+#####+-+ +-+###+ +-+##",
+    "##|.|###########|. .|#####|. .|##",
+    "##+ +-+-+#######+-+ +-+-+#+-+ +##",
     "##|. . .|#########|. . .|###|.|##",
-    "##+-+-+ +-+-+#+-+-+ +-+ +-+#+ +##",
-    "######|. .D.|#|. . .|#|. .|#|.|##",
-    "######+ + +-+#+ +-+-+#+-+ +-+ +-+",
-    "######|. . .|#|.|#######|. . .D.|",
-    "##+-+-+ +-+ +-+ +#######+-+-+-+-+",
-    "##|. . .|#|. . .|################",
-    "##+-+-+-+#+-+-+-+################",
+    "##+-+-+ +-+-+#+-+-+ +-+ +-+#+ +-+",
+    "######|. .D.|#|. . .|#|. .|#|. .|",
+    "####+-+ + +-+#+ +-+-+#+-+ +-+ +-+",
+    "####|. . . .|#|.|#######|. . .D.|",
+    "##+-+-+ +-+ +-+ +-+#####+-+-+-+-+",
+    "##|. . .|#|. . . .|##############",
+    "##+-+-+-+#+-+-+-+-+##############",
     "#################################",
     "#################################",
   ],
@@ -117,7 +117,7 @@ export const STADT: KarteDef = {
     ],
     "7,8": [{ art: "inschrift", seite: "S", text: ["Eschenfurt", "Die Stadt der Sonne"] }],
     // Auftrags-Geber (V60), über die Stadt verteilt
-    "1,5": auftragsGespraeche(
+    "0,5": auftragsGespraeche(
       auftrag("moos-ilse"),
       "ilse",
       {
@@ -132,7 +132,7 @@ export const STADT: KarteDef = {
       [{ gold: 80 }, { ep: 60 }, { gib: [{ gegenstand: "grosser-heiltrank" }, { gegenstand: "grosser-heiltrank" }] }],
       [{ gib: [{ gegenstand: "heiltrank" }, { gegenstand: "heiltrank" }] }],
     ),
-    "4,8": auftragsGespraeche(
+    "4,9": auftragsGespraeche(
       auftrag("ring-baecker"),
       "paul",
       {
@@ -146,7 +146,7 @@ export const STADT: KarteDef = {
       },
       [{ gold: 80 }, { ep: 60 }],
     ),
-    "13,9": auftragsGespraeche(
+    "14,9": auftragsGespraeche(
       auftrag("amulett-greta"),
       "greta",
       {
@@ -160,7 +160,7 @@ export const STADT: KarteDef = {
       },
       [{ gold: 150 }, { ep: 150 }, { gib: [{ gegenstand: "goldring" }] }],
     ),
-    "3,13": auftragsGespraeche(
+    "2,13": auftragsGespraeche(
       auftrag("hammer-bodo"),
       "bodo",
       {
@@ -174,7 +174,7 @@ export const STADT: KarteDef = {
       },
       [{ gold: 150 }, { ep: 150 }, { gib: [{ gegenstand: "kriegshammer" }] }],
     ),
-    "9,10": auftragsGespraeche(
+    "8,10": auftragsGespraeche(
       auftrag("splitter-albrecht"),
       "albrecht",
       {
@@ -189,7 +189,7 @@ export const STADT: KarteDef = {
       [{ gold: 250 }, { ep: 300 }, { gib: [{ gegenstand: "sonnenamulett" }] }],
     ),
     // Weitere Leute
-    "7,14": [
+    "8,14": [
       {
         art: "gespraech",
         npc: "Zwerg Brom",
@@ -208,7 +208,7 @@ export const STADT: KarteDef = {
         text: ["Hier ist mein Versteck! Holt ihr die Sonne zurück?", "Ich will endlich wieder draußen spielen!"],
       },
     ],
-    "14,12": [
+    "15,12": [
       {
         art: "gespraech",
         npc: "Wache Ole",
@@ -216,7 +216,7 @@ export const STADT: KarteDef = {
         text: ["Hier geht es in den alten Keller.", "Unten quieken Ratten. Seid vorsichtig!"],
       },
     ],
-    "10,6": [
+    "11,6": [
       {
         art: "gespraech",
         npc: "Nachtwächter Jost",

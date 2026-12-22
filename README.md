@@ -2,7 +2,7 @@
 
 Dungeon-Abenteuer im Browser für Kinder ab etwa 8 Jahren und ihre Eltern. Vier feste Helden ziehen in die Tiefen unter der Stadt Eschenfurt, um den geraubten Sonnenkristall zurückzuholen: Ego-Sicht, Schritt für Schritt auf einem Raster, Rundenkampf mit Nah- und Fernkampf, Zauber, Schätze und Ausrüstung, automatische Karte. Ein Durchlauf dauert etwa 1–2 Stunden.
 
-- **Helden:** Torvik (Barbar), Lysa (Diebin), Hagen (Kleriker), Mira (Zauberin).
+- **Helden:** Tom (Barbar), Lia (Diebin), Ben (Kleriker), Ida (Zauberin).
 - **Schwierigkeit:** leicht, normal oder schwer. Schwerer heißt stärkere Monster und kniffligere Rätsel.
 - **Lesen lernen:** Kurze Texte liest das Kind selbst. Lange Texte (Intro, Geschichte, Aufträge) lassen sich am Stück vorlesen, der gerade gesprochene Satz wird markiert.
 

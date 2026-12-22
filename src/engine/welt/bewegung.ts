@@ -1,7 +1,7 @@
 import type { Folge, Meldung, Pos, Richtung, Spielstand } from "../../typen";
 import { aktuelleKarte } from "../spiel";
 import { betrete, tuerEreignis, zufallsBegegnung } from "./ereignisse";
-import { erfuellt } from "./bedingung";
+import { erfuellt, personBei } from "./bedingung";
 import { ereignisseBei, gegenueber, istBegehbar, istRandTor, kanteAktuell, kantenFlag, linksVon, rechtsVon, schritt, zellSchluessel } from "./karte";
 import { istBesucht, istDunkel, markiereBesucht, markiereGesehen } from "./sicht";
 
@@ -76,6 +76,9 @@ export function bewege(s: Spielstand, b: Bewegung): Schrittergebnis {
   if (art === "tor" && istRandTor(k, x, y, r)) return stoss("Das Stadttor ist zu.");
   if (art === "tor") return stoss("Ein Gitter versperrt den Weg.", torRaetsel(s, x, y, r));
   if ((art !== "offen" && art !== "tuer") || !istBegehbar(k, ziel.x, ziel.y)) return stoss("Hier ist eine Wand.");
+  // V73: Personen stehen in ihrer Zelle – ansprechen von davor, nie draufgehen
+  const person = personBei(s, k, ziel.x, ziel.y);
+  if (person) return stoss(`${person} steht vor euch.`);
 
   const meldungen: Meldung[] = [{ text: "", ton: art === "tuer" ? "tuer" : "schritt" }];
   s.pos.x = ziel.x;

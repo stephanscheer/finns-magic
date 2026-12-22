@@ -43,10 +43,12 @@ Stufe 1 (dieses Spec): 1 Stadt, 1 Dungeon m. 3 Ebenen, Endgegner, Spielzeit ≈ 
 
     held|klasse|Kraft|Klugheit|Weisheit|Ausdauer|Tempo|Geschick|Glück|Start nah|Start fern|Start Rüstung
     ---|---|---|---|---|---|---|---|---|---|---|---
-    Torvik|Barbar|18|7|8|17|12|12|10|Streitaxt|Wurfaxt|Lederrüstung
-    Lysa|Diebin|11|12|9|11|17|16|15|Dolch|Kurzbogen|Lederrüstung
-    Hagen|Kleriker|13|9|17|13|10|10|11|Keule|Schleuder|Kettenhemd, Holzschild
-    Mira|Zauberin|8|18|11|9|12|13|12|Stab|Schleuder|Robe
+    Tom|Barbar|18|7|8|17|12|12|10|Streitaxt|Wurfaxt|Lederrüstung
+    Lia|Diebin|11|12|9|11|17|16|15|Dolch|Kurzbogen|Lederrüstung
+    Ben|Kleriker|13|9|17|13|10|10|11|Keule|Schleuder|Kettenhemd, Holzschild
+    Ida|Zauberin|8|18|11|9|12|13|12|Stab|Schleuder|Robe
+
+  - Namen kurz & lauttreu für Leseanfänger (Stephan 2026-12-22: „Anfangsnamen einfacher“; bis dahin Torvik, Lysa, Hagen, Mira). Interne Ids & Platzhalter bleiben `torvik` `lysa` `hagen` `mira`; alte Stände mit alten Standardnamen → neue beim Laden, eigene Namen bleiben.
 
   - Abgeleitet: Lebenspunkte (LP), Zauberpunkte (ZP), Rüstungsklasse, Trefferwert (Nah: Kraft/Geschick, Fern: Geschick).
   - Klassen-Rollen: Barbar viel LP, alle Nahwaffen, Bogen/Armbrust/Wurfwaffen, ⊥ Zauber. Dieb knackt Schlösser & entschärft Fallen, leichte Waffen, alle Fernwaffen, ⊥ Zauber. Kleriker heilige Zauber, stumpfe Waffen, Schleuder, Schild. Zauberer arkane Zauber, Dolch/Stab, Schleuder/Wurfdolch, nur Robe.
@@ -230,7 +232,7 @@ V46: Objekte sichtbar (Stephan 2026-12-21: Truhen nur auf Minikarte sichtbar): �
 V47: Gespräch | Text | Inschrift | Brunnen-Text beim Betreten nur beim 1. Mal automatisch (Stephan 2026-12-21: „muss man nicht immer sehen“); danach still, erneut lesbar über ✋ (Untersuchen/Ansprechen) auf bzw. vor der Zelle; Effekte weiterhin nur 1×; gemerkt im Spielstand (Flag je Ereignis)
 V48: Truhe & Brunnen ⊥ automatisch beim Betreten (Stephan 2026-12-21: „erst bei Klick“); Betreten → nur kurzer Hinweis in Meldungszeile („Eine Truhe. Tippe ✋.“); Aktion erst über ✋ auf der Zelle oder Antippen des Objekts im Sichtfenster (Tiefe 0; Tiefe ≥ 1 → Hinweis „Geht näher heran.“); Fallen der Truhe greifen erst beim Öffnen
 V49: Schmiede-Sortiment zufällig (Stephan 2026-12-21): beim 1. Besuch per Seed-RNG gewürfelt (8–12 Ausrüstungsstücke, Material/Zusatz möglich, Seltenheit ≤ tiefste besuchte Ebene + 1, ≥ 1 Stück passend je Held, Doppelte erlaubt) & im Spielstand gespeichert; jedes Stück 1× → gekauft = weg; verkaufte Ware erscheint im Sortiment; Nachschub (neu würfeln) erst nach ≥ 3 Kämpfen seit letztem Nachschub; Tränke & Proviant unbegrenzt; Reload ändert Sortiment ⊥
-V50: Held tot → ⊥ LP/ZP-Heilung durch Heil-Zauber, Gruppenheilung, Trank, Rast, Tempel-„Heilen“, Notfall bleibt (Eltern); nur „Erwecken“/Tempel-„Wiederbeleben“ machen lebendig; tot ⊥ handelt/schießt/zaubert; Schnellkampf heilt ⊥ Tote; Zauber/Trank-Ziel tot → Grund „Torvik ist tot. Nur Erwecken hilft.“
+V50: Held tot → ⊥ LP/ZP-Heilung durch Heil-Zauber, Gruppenheilung, Trank, Rast, Tempel-„Heilen“, Notfall bleibt (Eltern); nur „Erwecken“/Tempel-„Wiederbeleben“ machen lebendig; tot ⊥ handelt/schießt/zaubert; Schnellkampf heilt ⊥ Tote; Zauber/Trank-Ziel tot → Grund „Tom ist tot. Nur Erwecken hilft.“
 V51: Gegenstand-Marken je Held (Rucksack, Fund, Schmiede) zeigen kleines Badge mit Verbesserung ggü. aktueller Ausrüstung dieses Helden am selben Platz: Waffe Ø-Schaden-Differenz, Rüstung/Schild/Helm Rüstungs-Differenz, Schmuck Summe Boni-Differenz; „+n“ grün, „−n“ rot, „=“ grau; nur wenn Held den Gegenstand benutzen darf
 V52: Kampf ⇒ Monster immer sichtbar: Kampfbeginn (fest | zufällig | Reload) & Gruppe blickt auf Wand/geschlossene Tür/Tor → Gruppe dreht sich zur freien Seite (Reihenfolge: links, rechts, hinten); Monster-Entfernung ≤ Länge des freien Gangs voraus (Sichtlinie); nach Vor/Zurück gleiche Regel; ⊥ Monster hinter Wand
 V53: Held-Bogen zeigt Ausrüstung als Figur (Stephan 2026-12-21: „Person mit den Slots“): Ganzkörperbild des Helden `img/figur-<id>.webp` (FLUX, freigestellt; fehlt → SVG-Silhouette) mit 7 Plätzen an Körperstellen (Helm Kopf, Amulett Hals, Körper Brust, Nahwaffe rechte Hand, Schild linke Hand, Fernwaffe Rücken/Schulter, Ring Hand); leerer Platz = Umriss; Gegenstand im Rucksack antippen → passende Plätze leuchten auf, Badge (V51) auch in der Detailansicht neben Werte-Vergleich; Platz antippen → Details/Ablegen; quer & hoch & Handy ohne Überlauf
@@ -253,6 +255,9 @@ V69: Bessere Gegenstände (Stephan): ≥ 12 neue Grundtypen (u. a. Runenaxt, Fla
 V70: Erzählerstimme (Stephan: „vernünftige Stimmen für die langen Intros“): vorab erzeugte Audios (XTTS-v2 lokal, männlicher Erzähler, Deutsch) für Intro, alle `geschichte`-Folien, Ende & Textfenster ≥ 40 Wörter → `public/stimme/<hash>.opus` (Hash = FNV-1a `vorleseId` des Textes mit Standardnamen) + `public/stimme/index.json` = Liste der Hashes; offline im Precache; Vorlesen spielt Audio ⇔ Hash(aktueller Text nach `app.namen`) ∈ Liste, Abspielfehler → Browser-Stimme, sonst Browser-Stimme (eigene Heldennamen → Browser); Markierung ohne boundary → ganze Folie; Stopp/Folienwechsel/Verlassen stoppt Audio; Erzeugung nur nach den Bildern, `taskpolicy -b`, nie parallel zu FLUX; Lizenz CPML = ⊥ kommerziell (auch Audios) → `docs/lizenzen.md`
 V71: Vorlesen kostet Gold (Stephan): 2 Gold je Folie/Textfenster, abgebucht beim Start des Vorlesens; Intro gratis (vor Spielstart); zu wenig Gold → Knopf aus, „Zu wenig Gold.“; Knopf zeigt Preis „🔊 2 Gold“; Eltern-Menü kann Preis auf 0 stellen
 V72: Stadtausgang (Stephan): Stadttor am Stadtrand, davor Torwache (eigenes Bild); Antippen → „Solange der Sonnenkristall fehlt, ist es draußen zu gefährlich.“; Tor ⊥ passierbar in Stufe 1
+V73: Person versperrt ihre Zelle (Stephan 2026-12-22: „direkt drauf ist die Person weg“): Schritt auf Zelle mit aktiver Person (`personBei`) ⊥ → Stoß „<Wer> steht vor euch.“; Ansprechen nur von davor (offene Kante, ✋ | Antippen); Personen stehen in Nischen/Sackgassen, ⊥ Engpass; Validator: Zelle mit `gespraech` ⊥ begehbar, Ansprechen von Nachbarzelle, ∀ Orte weiter erreichbar
+V74: Freistellen Menschen (Stephan: „Figuren oft durchsichtig“): Helden-Figuren & `person-*` → Motiv-Maske Apple Vision (`scripts/motivmaske.swift`), dunkle Kleidung auf schwarzem Grund bleibt deckend; Monster, Gegenstände, übrige Objekte → Helligkeitsschlüssel (Leuchten, Ring-Löcher); ohne Vision → Schlüssel
+V75: Gebäude (Schmiede, Gilde, Tempel, Training, Gasthaus): Esc = „Hinaus“; offener Dialog darüber (Held-Bogen, Eltern-Menü) schließt zuerst sich selbst
 
 ## §T Aufgaben
 
@@ -330,6 +335,7 @@ T70|x|Steingolem entschärfen, Balance-Referenz prüfen|V16,V40
 T71|x|Stimmen-Pipeline: Texte exportieren, XTTS-v2 erzeugen, Opus + index.json, Abspielen mit Rückfall|V70,V36
 T72|x|Vorlesen kostet 2 Gold je Folie, Intro gratis, Eltern-Preis|V71
 T73|x|Stadttor + Torwache + Bild|V72,V66
+T74|x|Personen versperren Zelle + Nischen in Stadt, Vision-Freistellung Menschen, Esc verlässt Gebäude, einfache Heldennamen + 4 Stimmen neu|V73,V74,V75,V56,V70
 
 ## §B Bugs
 
@@ -340,3 +346,5 @@ B3|2026-12-21|Sichtprüfung: frische Gruppe (Stufe 1, Schnellkampf, normal) verl
 B4|2026-12-21|Vorlesen: je Satz eigene `SpeechSynthesisUtterance` → hörbarer Klick bei jedem Punkt (Start/Stopp des Audio-Streams der Sprachausgabe)|V36
 B5|2026-12-21|Kampf vor Wand (Zufallsbegegnung/Feldkampf m. Blick auf Wand) → Ziel-Pfeil sichtbar, Ratten unsichtbar: Renderer verdeckt Monster hinter Front-Wand (V46-Verdeckung), Kampf stellt Monster in nicht begehbare Felder|V52
 B6|2026-12-21|Steingolem fühlt sich zu schwer an, obwohl Simulation 99 % (Stufe 3): Spitzen-Schaden 6–13 (Krit 20) bei 52 LP; Sim-KI heilt besser als Kind → Golem 40 LP / 5–9, Gruppen m. Schützen; Prüfung normal auch m. Stufe −2 ≥ 85 % (`simuliere(…, versatz)`)|V16,V40
+B7|2026-12-22|Gruppe auf Personen-Zelle → Person verschwindet (V57 zeichnet ⊥ Tiefe 0); Personen standen in 1-breiten Gassen, Draufgehen nötig zum Durchkommen|V73
+B8|2026-12-22|Witwe Greta (schwarzes Kleid) durchsichtig: Helligkeitsschlüssel + Loch-Suche hält Kleid-Schwarz (< Schwelle, mit Rand verbunden bzw. eingeschlossen) für Hintergrund|V74

@@ -2,7 +2,7 @@
 
 Lange Texte (Intro, `geschichte`-Folien, Ende, Textfenster ≥ 40 Wörter) liest eine vorab erzeugte Erzählerstimme vor
 (XTTS-v2, lokal). Das Spiel spielt ein Audio nur ab, wenn der Text genau dem erzeugten entspricht – also mit den
-Standard-Heldennamen Torvik, Lysa, Hagen, Mira. Eigene Namen oder geänderte Texte → Browser-Stimme.
+Standard-Heldennamen Tom, Lia, Ben, Ida (`STANDARD_NAMEN` in `src/regeln/helden.ts`). Eigene Namen oder geänderte Texte → Browser-Stimme.
 
 Lizenz der Stimme (CPML, nur nicht-kommerziell): siehe [lizenzen.md](lizenzen.md).
 

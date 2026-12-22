@@ -9,7 +9,7 @@ describe("kannZaubern (V18)", () => {
   it("Barbar und Dieb können nicht zaubern", () => {
     const s = testStand();
     s.gruppe[TORVIK]!.zauber = ["funke"];
-    expect(kannZaubern(s, TORVIK, "funke", "kampf")).toEqual({ ok: false, grund: "Torvik kann nicht zaubern." });
+    expect(kannZaubern(s, TORVIK, "funke", "kampf")).toEqual({ ok: false, grund: "Tom kann nicht zaubern." });
     expect(kannZaubern(s, 1, "heilen", "erkundung").ok).toBe(false);
   });
 
@@ -81,7 +81,7 @@ describe("Tote (V50)", () => {
   it("Heilen auf einen Toten ändert nichts und kostet nichts", () => {
     const s = mitToter();
     const zp = s.gruppe[HAGEN]!.zp;
-    expect(wirkeZauberErkundung(s, HAGEN, "heilen", TORVIK)[0]!.text).toBe("Torvik ist tot. Nur Erwecken hilft.");
+    expect(wirkeZauberErkundung(s, HAGEN, "heilen", TORVIK)[0]!.text).toBe("Tom ist tot. Nur Erwecken hilft.");
     expect(s.gruppe[TORVIK]!.lp).toBe(-20);
     expect(s.gruppe[TORVIK]!.zustaende).toEqual(["tot"]);
     expect(s.gruppe[HAGEN]!.zp).toBe(zp);
@@ -110,7 +110,7 @@ describe("Tote (V50)", () => {
     hagen.zp = 30;
     hagen.zauber.push("erwecken");
     s.edelsteine = 3;
-    expect(wirkeZauberErkundung(s, HAGEN, "erwecken", MIRA)[0]!.text).toBe("Mira lebt doch.");
+    expect(wirkeZauberErkundung(s, HAGEN, "erwecken", MIRA)[0]!.text).toBe("Ida lebt doch.");
     wirkeZauberErkundung(s, HAGEN, "erwecken", TORVIK);
     expect(s.gruppe[TORVIK]!.zustaende).toEqual([]);
     expect(s.gruppe[TORVIK]!.lp).toBe(1);

@@ -279,5 +279,13 @@ export function zeigeGebaeude(app: App, g: Gebaeude, fertig: () => void): void {
     }
 
     zeichne();
+    // V75: Esc = „Hinaus“ (offener Dialog darüber, z. B. Eltern-Menü, schließt zuerst sich selbst)
+    const taste = (ev: KeyboardEvent) => {
+      if (ev.key !== "Escape" || app.dialogOffen) return;
+      ev.preventDefault();
+      fertig();
+    };
+    window.addEventListener("keydown", taste);
+    return () => window.removeEventListener("keydown", taste);
   });
 }

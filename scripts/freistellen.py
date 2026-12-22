@@ -7,9 +7,11 @@
   python3 scripts/freistellen.py --gegenstaende <quelle.png>=<defId>[:schwelle…] ...  → public/img/gegenstand/<defId>.webp (256×256, ≤ 30 KB)
   python3 scripts/freistellen.py --pruefen <name> ...      → bilder-roh/_pruef-<name>.jpg (vor dunkelgrauem Grund)
 
-Verfahren: rembg, falls installiert; sonst Helligkeitsschlüssel mit weicher Kante.
-Nur Hintergrund, der mit dem Bildrand verbunden ist, wird transparent – dunkle Stellen
-im Monster (Augen, Schatten) bleiben. Danach Rand-Säuberung (dunkle Farbsäume entfärben).
+Verfahren für Menschen (Helden-Figuren, Stadt-Personen `person-*`): Motiv-Maske von Apple Vision
+(`scripts/motivmaske.swift`, wie „Motiv anheben“ in Fotos) – erkennt dunkle Kleidung auf schwarzem Grund,
+die der Schlüssel durchsichtig machen würde. Alles andere (Monster mit Leuchten, Ringe mit Loch, Gegenstände)
+und Menschen ohne Vision: Helligkeitsschlüssel mit weicher Kante; nur Hintergrund, der mit dem Bildrand
+verbunden ist, wird transparent. Danach Rand-Säuberung (dunkle Farbsäume entfärben).
 
 Je Motiv einstellbar (Felder in docs/bilder.json):
   schwelle  Helligkeit, unter der zusammenhängender Rand-Grund transparent wird
@@ -17,8 +19,11 @@ Je Motiv einstellbar (Felder in docs/bilder.json):
   leuchten  leuchtende Objekte: warme Lichtschein-Pixel unter dieser Helligkeit bekommen Alpha aus der
             Helligkeit – der Schein bleibt als weiches, durchscheinendes Glühen statt als dunkler Ring
 """
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
+from typing import Optional
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -132,22 +137,30 @@ def gluehen(rgb: np.ndarray, alpha: np.ndarray, schwelle: int, leuchten: int) ->
     return np.where(schein, np.minimum(alpha, np.clip((hell - schwelle) / leuchten, 0, 1)), alpha)
 
 
-def maske(bild: Image.Image, schwelle: int, kalt: int) -> np.ndarray:
+def vision_masken(quellen: list[Path], ordner: Path) -> dict[Path, Path]:
+    """Motiv-Masken aller Quellen in einem Vision-Lauf; fehlt Vision (kein macOS/Swift) → leeres Ergebnis."""
+    paare = {q: ordner / f"{i}.png" for i, q in enumerate(quellen)}
     try:
-        from rembg import remove  # nur wenn bereits installiert
-    except ImportError:
-        return maske_schluessel(np.asarray(bild), schwelle, kalt)
-    return np.asarray(remove(bild).getchannel("A"), dtype=np.float32) / 255
+        subprocess.run(["swift", str(ROOT / "scripts" / "motivmaske.swift"), *(f"{q}={m}" for q, m in paare.items())],
+                       check=True)
+    except (FileNotFoundError, subprocess.CalledProcessError) as fehler:
+        print(f"Vision nicht verfügbar ({fehler}) – Helligkeitsschlüssel", flush=True)
+        return {}
+    return {q: m for q, m in paare.items() if m.exists()}
 
 
 def freistellen(quelle: Path, name: str, schwelle: int = SCHWARZ, ordner: Path = ZIEL,
                 groesse: int = HOEHE, laengste: bool = False,
                 kalt: int = 0, leuchten: int = 0, inseln: bool = False,
-                quadrat: bool = False, max_bytes: int = MAX_BYTES) -> Path:
+                quadrat: bool = False, max_bytes: int = MAX_BYTES, vision: Optional[Path] = None) -> Path:
     bild = Image.open(quelle).convert("RGB")
-    alpha = maske(bild, schwelle, kalt)
-    if inseln:
-        alpha = inseln_entfernen(loecher_entfernen(np.asarray(bild), alpha, schwelle))
+    if vision:
+        # Vision trennt Motiv und Grund selbst: dunkle Flächen im Motiv bleiben deckend (keine Loch-Suche)
+        alpha = np.asarray(Image.open(vision).convert("L"), dtype=np.float32) / 255
+    else:
+        alpha = maske_schluessel(np.asarray(bild), schwelle, kalt)
+        if inseln:
+            alpha = inseln_entfernen(loecher_entfernen(np.asarray(bild), alpha, schwelle))
     if leuchten:
         alpha = gluehen(np.asarray(bild), alpha, schwelle, leuchten)
     a = Image.fromarray((alpha * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))
@@ -196,11 +209,14 @@ if __name__ == "__main__":
     else:
         modus = args[0] if args[0] in MODI else ""
         ordner, groesse, laengste, quadrat, max_bytes = MODI[modus]
-        for paar in args[1:] if modus else args:
-            quelle, name = paar.split("=")
-            name, *werte = name.split(":")
-            schwelle, kalt, leuchten = (int(w) if w else 0 for w in (werte + ["", "", ""])[:3])
-            # Objekte & Figuren: lose Reste entfernen (Monster unverändert, z. B. getrennte Spinnenbeine)
-            freistellen(Path(quelle), name, schwelle or SCHWARZ, ordner, groesse, laengste, kalt, leuchten, bool(modus),
-                        quadrat, max_bytes)
-            pruefen(name, ordner)
+        paare = [p.split("=") for p in (args[1:] if modus else args)]
+        menschen = [Path(q) for q, n in paare if modus == "--figuren" or n.startswith("person")]
+        with tempfile.TemporaryDirectory() as tmp:
+            masken = vision_masken(menschen, Path(tmp)) if menschen else {}
+            for quelle, name in paare:
+                name, *werte = name.split(":")
+                schwelle, kalt, leuchten = (int(w) if w else 0 for w in (werte + ["", "", ""])[:3])
+                # Schlüssel: Objekte & Figuren lose Reste entfernen (Monster unverändert, z. B. getrennte Spinnenbeine)
+                freistellen(Path(quelle), name, schwelle or SCHWARZ, ordner, groesse, laengste, kalt, leuchten,
+                            bool(modus), quadrat, max_bytes, masken.get(Path(quelle)))
+                pruefen(name, ordner)

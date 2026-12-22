@@ -61,7 +61,8 @@ Szene beginnt mit „seamless texture, flat frontal orthographic view, even ligh
 ## Monster & Freistellung
 
 Ganze Figur frontal, „isolated on plain pure black background“, spannend, nicht verstörend.
-`scripts/freistellen.py`: `rembg`, falls installiert, sonst Helligkeitsschlüssel – nur der mit dem Bildrand verbundene schwarze Grund wird transparent, weiche Kante, Säume entfärbt, ~600 px hoch.
+`scripts/freistellen.py`: Helligkeitsschlüssel – nur der mit dem Bildrand verbundene schwarze Grund wird transparent, weiche Kante, Säume entfärbt, ~600 px hoch.
+Menschen (Helden-Figuren `figur-*`, Stadt-Personen `person-*`) stellt Apple Vision frei (`scripts/motivmaske.swift`, „Motiv anheben“, macOS 14+, offline): Der Schlüssel hält schwarze Kleidung für Hintergrund (Witwe Greta war durchsichtig, V74). Für Monster, Gegenstände und übrige Objekte bleibt der Schlüssel – Vision verliert dort Leuchten (Sockel, Morvans Zauber) und füllt Ring-Löcher.
 Schwelle Standard 12 (Helligkeit 0–255); Motive mit Bodenschatten, aber hellem Körper bekommen `"schwelle": 28` in `bilder.json` (dunkle Monster wie Spinne, Golem, Morvan bleiben bei 12, sonst werden sie löchrig).
 Objekte (`art: "objekt"`: truhe, truhe-offen, brunnen, person, sockel) laufen gleich: 768×768, frontal leicht von oben, schwarzer Grund, `schwelle` je Motiv → `public/objekte/<id>.webp`, längste Seite 512 px. Der Renderer zeichnet sie im Sichtfenster (V46).
 Figuren (`art: "figur"`: `figur-torvik|lysa|hagen|mira`, Held-Bogen): 768×1024, ganze Figur frontal, Arme leicht vom Körper, Steckbrief wortgleich wie im Porträt → freigestellt nach `public/img/<id>.webp` (~900 px hoch). Beim Wählen auf Ähnlichkeit zum Porträt achten.

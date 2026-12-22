@@ -2,12 +2,15 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { RAETSEL } from "../../src/daten/raetsel";
+import { STANDARD_NAMEN } from "../../src/regeln/helden";
 import { ENDE, GERUECHTE, INTRO, KARTEN } from "../../src/welt";
 
 /** V56: Inhaltstexte nennen Helden nur über Platzhalter {torvik} {lysa} {hagen} {mira}. */
 
 const WURZEL = join(__dirname, "..", "..");
 const PLATZHALTER = ["torvik", "lysa", "hagen", "mira"];
+/** ein Standardname als ganzes Wort (nicht Teil eines Worts, nicht im Platzhalter) */
+const NAME = new RegExp(`(?<![\\p{L}{])(${Object.values(STANDARD_NAMEN).join("|")})(?![\\p{L}}])`, "gu");
 
 function dateien(pfad: string): string[] {
   if (statSync(pfad).isFile()) return [pfad];
@@ -26,7 +29,7 @@ describe("Heldennamen als Platzhalter (V56)", () => {
   it("src/welt und die Rätsel enthalten keine festen Heldennamen", () => {
     const quellen = [...dateien(join(WURZEL, "src", "welt")), join(WURZEL, "src", "daten", "raetsel.ts")];
     const treffer = quellen.flatMap((datei) =>
-      [...readFileSync(datei, "utf8").matchAll(/(?<![\p{L}{])(Torvik|Lysa|Hagen|Mira)(?![\p{L}}])/gu)].map(
+      [...readFileSync(datei, "utf8").matchAll(NAME)].map(
         (m) => `${datei.slice(WURZEL.length + 1)}: ${m[0]}`,
       ),
     );
