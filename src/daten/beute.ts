@@ -112,6 +112,8 @@ const E3_SCHATZ: Eintrag[] = [
 export const BEUTETABELLEN: Record<string, BeuteTabelle> = {
   // Monster je Ebene
   e1: { maxSeltenheit: 1, gold: [2, 10], edelstein: 0.05, gegenstand: 0.3, eintraege: E1, material: 0.2, zusatz: 0.1 },
+  // V101: Tiere der Sonnenwiesen tragen wenig bei sich
+  wiese: { maxSeltenheit: 1, gold: [1, 8], edelstein: 0.03, gegenstand: 0.2, eintraege: E1, material: 0.2, zusatz: 0.1 },
   e2: { maxSeltenheit: 2, gold: [5, 20], edelstein: 0.1, gegenstand: 0.35, eintraege: E2, material: 0.3, zusatz: 0.2 },
   e3: { maxSeltenheit: 3, gold: [10, 35], edelstein: 0.15, gegenstand: 0.4, eintraege: E3, material: 0.4, zusatz: 0.3 },
   endgegner: { maxSeltenheit: 4, gold: [200, 300], edelstein: 1, gegenstand: 1, eintraege: E3_SCHATZ, material: 0.6, zusatz: 0.6, immer: ["sonnenkristall"] },

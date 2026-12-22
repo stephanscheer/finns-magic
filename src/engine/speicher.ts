@@ -1,7 +1,7 @@
 import type { Einstellungen, HeldId, Spielstand } from "../typen";
 import { STANDARD_NAMEN } from "../regeln/helden";
-import { KARTEN } from "../welt/index";
 import { rettePosition } from "./spiel";
+import { ortVon } from "./welt/aussen";
 import { stapeleRucksack } from "./gegenstaende";
 
 /** Teilmenge von Storage; im RAM-Fallback eine Map (V13). */
@@ -125,7 +125,7 @@ export function platzInfo(a: Ablage, platz: Platz): PlatzInfo {
   const s = l.stand;
   return {
     stufe: Math.max(...s.gruppe.map((h) => h.stufe)),
-    ort: KARTEN[s.pos.karte]?.name ?? s.pos.karte,
+    ort: ortVon(s.pos.karte, s.pos.x, s.pos.y).name,
     spielzeitSek: s.statistik.spielzeitSek,
     beendet: !!s.beendet,
   };

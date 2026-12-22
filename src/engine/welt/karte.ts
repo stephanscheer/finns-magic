@@ -1,4 +1,5 @@
-import type { Ereignis, Karte, KarteDef, Richtung, Spielstand, WandArt } from "../../typen";
+import type { Ereignis, Karte, KarteDef, KartenTor, Richtung, Spielstand, WandArt } from "../../typen";
+import { GELAENDE, istMauer, sperre } from "./aussen";
 
 /** Kantenzeichen laut Legende (Kommentar an `KarteDef`). */
 const KANTEN_ZEICHEN: Record<string, WandArt> = {
@@ -38,11 +39,51 @@ export function ereignisseBei(k: Karte, x: number, y: number): Ereignis[] {
   return k.ereignisse[zellSchluessel(x, y)] ?? [];
 }
 
+/** Ereignis-Schlüssel (Marke oder "x,y") → Zelle "x,y"; wirft bei unbekannter Marke oder Zelle außerhalb. */
+function ereignisseAufloesen(def: KarteDef, breite: number, hoehe: number, marken: Karte["marken"], fehler: (t: string) => never): Karte["ereignisse"] {
+  const ereignisse: Record<string, Ereignis[]> = {};
+  for (const [schl, liste] of Object.entries(def.ereignisse)) {
+    const k = KOORDINATE.exec(schl);
+    let zelle: { x: number; y: number };
+    if (k) {
+      zelle = { x: Number(k[1]), y: Number(k[2]) };
+      if (zelle.x >= breite || zelle.y >= hoehe) fehler(`Ereignis-Zelle ${schl} außerhalb`);
+    } else {
+      zelle = marken[schl] ?? fehler(`Ereignis-Marke "${schl}" fehlt im Raster`);
+    }
+    const z = zellSchluessel(zelle.x, zelle.y);
+    ereignisse[z] = [...(ereignisse[z] ?? []), ...liste];
+  }
+  return ereignisse;
+}
+
+/**
+ * V101: Außenwelt – Gelände statt Raster. Begehbar (für Sicht & Automap) = alles außer Gipfel & Mauern;
+ * ob die Gruppe hinein darf, entscheidet `sperre` (Fähigkeiten, offene Sektoren). Kanten berechnet `kante`.
+ */
+function parseGelaende(def: KarteDef, g: string[], fehler: (t: string) => never): Karte {
+  const hoehe = g.length;
+  const breite = g[0]?.length ?? 0;
+  if (!hoehe || !breite) fehler("Gelände leer");
+  const begehbar: boolean[] = [];
+  g.forEach((zeile, y) => {
+    if (zeile.length !== breite) fehler(`Geländezeile ${y} hat Länge ${zeile.length} statt ${breite}`);
+    for (let x = 0; x < breite; x++) {
+      const z = zeile[x]!;
+      const art = GELAENDE[z] ?? fehler(`unbekanntes Gelände "${z}" bei ${x},${y}`);
+      begehbar.push(art.braucht !== null);
+    }
+  });
+  const ereignisse = ereignisseAufloesen(def, breite, hoehe, {}, fehler);
+  return { def, breite, hoehe, begehbar, dunkel: begehbar.map(() => false), marken: {}, ereignisse, kanten: {} };
+}
+
 /** Autorenformat → geparste Karte. Wirft bei Formfehlern (V2). */
 export function parseKarte(def: KarteDef): Karte {
   const fehler = (text: string): never => {
     throw new Error(`Karte ${def.id}: ${text}`);
   };
+  if (def.gelaende) return parseGelaende(def, def.gelaende, fehler);
   const r = def.raster;
   if (r.length < 3 || r.length % 2 === 0) fehler(`Zeilenzahl ${r.length} muss ungerade und ≥ 3 sein`);
   const w2 = r[0]!.length;
@@ -101,26 +142,28 @@ export function parseKarte(def: KarteDef): Karte {
     }
   }
 
-  const ereignisse: Record<string, Ereignis[]> = {};
-  for (const [schl, liste] of Object.entries(def.ereignisse)) {
-    const k = KOORDINATE.exec(schl);
-    let zelle: { x: number; y: number };
-    if (k) {
-      zelle = { x: Number(k[1]), y: Number(k[2]) };
-      if (zelle.x >= breite || zelle.y >= hoehe) fehler(`Ereignis-Zelle ${schl} außerhalb`);
-    } else {
-      zelle = marken[schl] ?? fehler(`Ereignis-Marke "${schl}" fehlt im Raster`);
-    }
-    const z = zellSchluessel(zelle.x, zelle.y);
-    ereignisse[z] = [...(ereignisse[z] ?? []), ...liste];
-  }
-
+  const ereignisse = ereignisseAufloesen(def, breite, hoehe, marken, fehler);
   return { def, breite, hoehe, begehbar, dunkel, marken, ereignisse, kanten };
 }
 
-/** Statische Kantenart laut Raster. Außerhalb der Karte → "wand". */
+/** V101: Tor an der Kante (x, y, seite) – von dieser oder der anderen Seite aus eingetragen; sonst undefined */
+export function torBei(k: Karte, x: number, y: number, seite: Richtung): KartenTor | undefined {
+  const n = schritt(x, y, seite);
+  const g = gegenueber(seite);
+  return k.def.tore?.find((t) => (t.x === x && t.y === y && t.seite === seite) || (t.x === n.x && t.y === n.y && t.seite === g));
+}
+
+/**
+ * Statische Kantenart laut Raster. Außerhalb der Karte → "wand".
+ * V101 Außenwelt: Tor laut `tore`, Wand zum Kartenrand und an Mauern (Stadt, Haus), sonst offen.
+ */
 export function kante(k: Karte, x: number, y: number, seite: Richtung): WandArt {
-  return k.kanten[`${x},${y},${seite}`] ?? "wand";
+  const g = k.def.gelaende;
+  if (!g) return k.kanten[`${x},${y},${seite}`] ?? "wand";
+  if (torBei(k, x, y, seite)) return "tor";
+  const n = schritt(x, y, seite);
+  if (!imFeld(k, x, y) || !imFeld(k, n.x, n.y)) return "wand";
+  return istMauer(g[y]![x]!) !== istMauer(g[n.y]![n.x]!) ? "wand" : "offen";
 }
 
 /**
@@ -129,6 +172,12 @@ export function kante(k: Karte, x: number, y: number, seite: Richtung): WandArt 
  */
 export function kanteAktuell(s: Spielstand, k: Karte, x: number, y: number, seite: Richtung): WandArt {
   const art = kante(k, x, y, seite);
+  // V101: draußen ist gesperrtes Gelände (Wasser, Berg, geschlossener Sektor …) für Gehen & Kampf wie eine Wand
+  if (k.def.gelaende) {
+    if (art !== "offen") return art;
+    const n = schritt(x, y, seite);
+    return sperre(s, k, n.x, n.y) ? "wand" : "offen";
+  }
   const flag = (a: "offen" | "geheim" | "tor") => s.flags.includes(kantenFlag(a, k.def.id, x, y, seite));
   if (art === "verschlossen") return flag("offen") ? "tuer" : "verschlossen";
   if (art === "geheim") return flag("geheim") ? "tuer" : "geheim";

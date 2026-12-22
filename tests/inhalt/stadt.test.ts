@@ -4,7 +4,11 @@ import { KARTEN } from "../../src/welt";
 
 /** V68: Stadt verwinkelt; V66: jede Person hat ein eigenes Bild. */
 
-const PERSONEN_BILDER = ["hella", "pia", "jost", "ole", "brom", "paul", "ilse", "greta", "bodo", "albrecht", "kai", "runa"];
+const PERSONEN_BILDER = [
+  "hella", "pia", "jost", "ole", "brom", "paul", "ilse", "greta", "bodo", "albrecht", "kai", "runa",
+  // V101: Außenwelt (Sonnenwiesen)
+  "fritz", "knorz", "lene", "stella", "hanne",
+];
 
 describe("Stadt Eschenfurt (V68)", () => {
   it("kein gerader begehbarer Gang ist länger als 5 Felder", () => {

@@ -140,7 +140,7 @@ export function versuche(s: Spielstand, v: Verschluss, opt: SchlossOption): Vers
       if (e.art !== "truhe" || !hatFlag(s, truheOffenFlag(e)) || hatFlag(s, e.flag)) return { meldungen, offen: false };
       setzeFlag(s, e.flag);
       s.statistik.funde++;
-      return { meldungen, offen: true, fund: wuerfleBeute(s, e.inhalt, ebeneVon(k)) };
+      return { meldungen, offen: true, fund: wuerfleBeute(s, e.inhalt, ebeneVon(k, s.pos)) };
     case "schluessel":
       return aufgeschlossen("Der Schlüssel passt!", "tuer");
     case "knacken": {

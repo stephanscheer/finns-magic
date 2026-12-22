@@ -1,8 +1,9 @@
-import type { Karte, ObjektLage, Richtung, SichtObjekt, SichtWand, SichtZelle, Sichtfeld, Spielstand, WandArt, WandDeko } from "../../typen";
+import type { FernZelle, Karte, ObjektLage, Richtung, SichtObjekt, SichtWand, SichtZelle, Sichtfeld, Spielstand, WandArt, WandDeko } from "../../typen";
 import { KARTEN } from "../../welt/index";
 import { erfuellt, istTorRaetsel, personBei, objektWand, truheOffenFlag } from "./bedingung";
-import { ereignisseBei, istBegehbar, kanteAktuell, linksVon, rechtsVon, schritt } from "./karte";
+import { ereignisseBei, imFeld, istBegehbar, kante, kanteAktuell, linksVon, rechtsVon, schritt } from "./karte";
 import { nachtStaerke } from "../zeit";
+import { feldZufall, gelaendeBei, istDraussen, istMauer } from "./aussen";
 
 /** Wie die Ansicht eine Kante zeichnet: verschlossene Tür sieht aus wie Tür, ungefundene Geheimtür wie Wand. */
 const SICHT: Record<WandArt, SichtWand> = {
@@ -15,6 +16,8 @@ const SICHT: Record<WandArt, SichtWand> = {
 };
 
 export const MAX_TIEFE = 3;
+/** V101: draußen reicht der Blick weiter (Boden, Bäume & Berge bis zum Horizont-Dunst) */
+export const FERN_TIEFE = 8;
 
 /** Welt-Zelle zu (tiefe, versatz) relativ zur Gruppe; versatz > 0 = rechts. */
 function zelleRelativ(s: Spielstand, tiefe: number, versatz: number): { x: number; y: number } {
@@ -92,24 +95,37 @@ export function istDunkel(s: Spielstand, k: Karte): boolean {
   return s.licht <= 0 && !!k.dunkel[s.pos.y * k.breite + s.pos.x];
 }
 
+/** V101: Bergfelder verdecken draußen die Sicht dahinter (sie selbst sind zu sehen) */
+function verdecktDraussen(z: string): boolean {
+  return z === "^" || z === "M" || z === "A";
+}
+
 /** Sichtfeld für die Ansicht: Tiefe 0–3 × Spalte −2..+2 relativ zu Position & Blick. */
 export function sichtfeld(s: Spielstand, k: Karte): Sichtfeld {
   const blick = s.pos.blick;
+  const draussen = istDraussen(k);
+  // V101: draußen zeigt die Ansicht Wände nur an Mauern & Toren (Gelände selbst sperrt, sieht aber nicht wie eine Wand aus)
+  const art = (x: number, y: number, r: Richtung) => (draussen ? kante(k, x, y, r) : kanteAktuell(s, k, x, y, r));
   const zellen: SichtZelle[][] = [];
   for (let t = 0; t <= MAX_TIEFE; t++) {
     const reihe: SichtZelle[] = [];
     for (let v = -2; v <= 2; v++) {
       const { x, y } = zelleRelativ(s, t, v);
-      if (!istBegehbar(k, x, y)) {
+      const g = draussen ? gelaendeBei(k, x, y) : "";
+      if (draussen ? !imFeld(k, x, y) || istMauer(g) : !istBegehbar(k, x, y)) {
         reihe.push({ begehbar: false, vorne: "wand", links: "wand", rechts: "wand" });
         continue;
       }
       const zelle: SichtZelle = {
         begehbar: true,
-        vorne: SICHT[kanteAktuell(s, k, x, y, blick)],
-        links: SICHT[kanteAktuell(s, k, x, y, linksVon(blick))],
-        rechts: SICHT[kanteAktuell(s, k, x, y, rechtsVon(blick))],
+        vorne: SICHT[art(x, y, blick)],
+        links: SICHT[art(x, y, linksVon(blick))],
+        rechts: SICHT[art(x, y, rechtsVon(blick))],
       };
+      if (draussen) {
+        zelle.gelaende = g;
+        zelle.zufall = feldZufall(x, y);
+      }
       const objekt = objektBei(s, k, x, y);
       if (objekt) zelle.objekt = objekt;
       // V66: eigenes Personenbild aus dem Gespräch der Zelle
@@ -129,7 +145,26 @@ export function sichtfeld(s: Spielstand, k: Karte): Sichtfeld {
     zellen.push(reihe);
   }
   // V86: draußen (Ebene 0) wird es abends dunkler
-  return { satz: k.def.satz, zellen, dunkel: istDunkel(s, k), nacht: k.def.ebene === 0 ? nachtStaerke(s) : 0 };
+  const feld: Sichtfeld = { satz: k.def.satz, zellen, dunkel: istDunkel(s, k), nacht: k.def.ebene === 0 ? nachtStaerke(s) : 0 };
+  if (draussen) {
+    feld.draussen = true;
+    feld.fern = fernsicht(s, k);
+  }
+  return feld;
+}
+
+/** V101: Geländezellen im Blickkegel (Spalte |s| ≤ 0,85·(t+1)+1), Tiefe 0–FERN_TIEFE; außerhalb der Karte nichts */
+function fernsicht(s: Spielstand, k: Karte): FernZelle[] {
+  const aus: FernZelle[] = [];
+  for (let t = 0; t <= FERN_TIEFE; t++) {
+    const w = Math.min(FERN_TIEFE, Math.ceil(0.85 * (t + 1)) + 1);
+    for (let v = -w; v <= w; v++) {
+      const { x, y } = zelleRelativ(s, t, v);
+      const g = gelaendeBei(k, x, y);
+      if (g) aus.push({ t, s: v, gelaende: g, zufall: feldZufall(x, y) });
+    }
+  }
+  return aus;
 }
 
 /** Zelle in einem Bitset je Karte (`gesehen`, `besucht`) setzen: String Länge breite*hoehe, "1" = gesetzt. */
@@ -162,6 +197,7 @@ export function istBesucht(s: Spielstand, k: Karte, x: number, y: number): boole
  */
 export function sichtbareZellen(s: Spielstand, k: Karte): { x: number; y: number; t: number; v: number }[] {
   if (istDunkel(s, k)) return [];
+  const draussen = istDraussen(k);
   const blick = s.pos.blick;
   const links = linksVon(blick);
   const rechts = rechtsVon(blick);
@@ -174,9 +210,14 @@ export function sichtbareZellen(s: Spielstand, k: Karte): { x: number; y: number
     if (besucht.has(schl)) continue;
     besucht.add(schl);
     aus.push(c);
+    // V101: draußen sieht man über Wasser & Wiesen; Mauern und Berge verdecken, was dahinter liegt
+    if (draussen && (c.t > 0 || c.v !== 0) && verdecktDraussen(gelaendeBei(k, c.x, c.y))) continue;
     const weiter = (r: typeof blick, t: number, v: number) => {
       const n = schritt(c.x, c.y, r);
-      if (kanteAktuell(s, k, c.x, c.y, r) === "offen" && istBegehbar(k, n.x, n.y)) offen.push({ ...n, t, v });
+      const frei = draussen
+        ? kante(k, c.x, c.y, r) === "offen" && imFeld(k, n.x, n.y) && !istMauer(gelaendeBei(k, n.x, n.y))
+        : kanteAktuell(s, k, c.x, c.y, r) === "offen" && istBegehbar(k, n.x, n.y);
+      if (frei) offen.push({ ...n, t, v });
     };
     if (c.t < MAX_TIEFE) weiter(blick, c.t + 1, c.v);
     const breite = Math.min(2, c.t + 1);

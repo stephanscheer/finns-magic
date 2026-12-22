@@ -2,6 +2,26 @@
 .map-svg { width: 100%; height: 100%; }
 .map-boden { fill: #4a3f30; }
 .map-boden.dunkel { fill: #2c2620; }
+/* V101: Gelände der Außenwelt */
+.g-wiese { fill: #6f9a45; }
+.g-acker { fill: #a8954a; }
+.g-wald { fill: #3d6a30; }
+.g-urwald { fill: #27502a; }
+.g-huegel { fill: #8a7a4c; }
+.g-berg { fill: #7c736a; }
+.g-schneeberg { fill: #b4b0aa; }
+.g-gipfel { fill: #4e4742; }
+.g-schnee { fill: #e4ecf0; }
+.g-eis { fill: #c8e2ee; }
+.g-wasser { fill: #4a8acb; }
+.g-meer { fill: #22507c; }
+.g-sumpf { fill: #566238; }
+.g-wueste { fill: #d8bd72; }
+.g-strand { fill: #e2d09c; }
+.g-vulkan { fill: #4a3a35; }
+.g-strasse { fill: #a88460; }
+.g-bruecke { fill: #7b5a39; }
+.g-mauer { fill: #7a5a48; }
 .map-wand { stroke: var(--pergament-dunkel); stroke-width: 3; stroke-linecap: square; }
 .map-tor { stroke: #9aa3ad; stroke-width: 3; stroke-dasharray: 3 3; }
 .map-tuer { fill: #a0703a; stroke: #2a1d10; stroke-width: 1; }

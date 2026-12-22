@@ -228,6 +228,54 @@
    "gewaehlt": 42
   },
   {
+   "id": "monster-wolf",
+   "art": "monster",
+   "figuren": [],
+   "szene": "a big grey forest wolf with thick shaggy fur and amber eyes, head lowered, growling, full body, standing on four legs, front three-quarter view, centered, whole figure visible with space around it, isolated on plain pure black background, dramatic rim light, exciting but not scary for children, no blood",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42,
+   "schwelle": 28
+  },
+  {
+   "id": "monster-keiler",
+   "art": "monster",
+   "figuren": [],
+   "szene": "a big angry wild boar with bristly dark brown fur, curved white tusks and small red eyes, full body, standing on four legs, front three-quarter view, centered, whole figure visible with space around it, isolated on plain pure black background, dramatic rim light, exciting but not scary for children, no blood",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 11,
+   "schwelle": 28
+  },
+  {
+   "id": "monster-hornisse",
+   "art": "monster",
+   "figuren": [],
+   "szene": "a giant hornet as big as a dog, yellow and black striped body, shiny translucent wings spread, big dark compound eyes, small stinger, hovering in the air, full body, front view, centered, whole figure visible with space around it, isolated on plain pure black background, dramatic rim light, exciting but not scary for children, no blood",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 11,
+   "schwelle": 28
+  },
+  {
+   "id": "monster-krebs",
+   "art": "monster",
+   "figuren": [],
+   "szene": "a giant river crab as big as a pony, reddish-brown armored shell, two huge raised pincers, stalk eyes, wet glistening shell, full body, front view, centered, whole figure visible with space around it, isolated on plain pure black background, dramatic rim light, exciting but not scary for children, no blood",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 11,
+   "schwelle": 28
+  },
+  {
    "id": "portraet-torvik",
    "art": "portraet",
    "figuren": [
@@ -1143,6 +1191,30 @@
    "schwelle": 8
   },
   {
+   "id": "gegenstand-sternenlinse",
+   "art": "gegenstand",
+   "gruppe": "quest",
+   "figuren": [],
+   "szene": "a large round polished glass telescope lens in a thin brass ring, faint starry blue reflections in the glass, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-angelhaken",
+   "art": "gegenstand",
+   "gruppe": "quest",
+   "figuren": [],
+   "szene": "a big shiny golden fishing hook tied to a short piece of fishing line with a small red cork float, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
+  },
+  {
    "id": "gegenstand-kristallsplitter",
    "art": "gegenstand",
    "gruppe": "quest",
@@ -1910,6 +1982,119 @@
    ],
    "gewaehlt": 404,
    "schwelle": 8
+  },
+  {
+   "id": "person-knorz",
+   "art": "objekt",
+   "gruppe": "personen",
+   "figuren": [],
+   "szene": "a big bridge troll, grey-green rough skin, huge round nose, mossy green hair, small tusks, ragged brown trousers held by a rope, leaning on a big wooden club, grumpy but funny face, cartoonish friendly, full body from head to feet, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    101,
+    202
+   ],
+   "gewaehlt": 101,
+   "schwelle": 8
+  },
+  {
+   "id": "person-stella",
+   "art": "objekt",
+   "gruppe": "personen",
+   "figuren": [],
+   "szene": "a woman around fifty, astronomer, curly grey-brown hair, round spectacles, midnight-blue coat embroidered with small silver stars, holding a brass telescope under one arm, cheerful curious smile, realistic proportions, natural-sized eyes, full body from head to feet including the shoes, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    101,
+    202
+   ],
+   "gewaehlt": 202,
+   "schwelle": 8
+  },
+  {
+   "id": "person-hanne",
+   "art": "objekt",
+   "gruppe": "personen",
+   "figuren": [],
+   "szene": "a sturdy farmer woman around forty, red headscarf, rolled-up sleeves, brown linen dress with a green apron, muddy boots, holding a wooden pitchfork upright, worried but brave face, realistic proportions, natural-sized eyes, full body from head to feet including the shoes, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    101,
+    202
+   ],
+   "gewaehlt": 101,
+   "schwelle": 8
+  },
+  {
+   "id": "person-fritz",
+   "art": "objekt",
+   "gruppe": "personen",
+   "figuren": [],
+   "szene": "an old fisherman around seventy, white stubble beard, floppy straw hat, patched blue shirt, rubber waders, holding a long wooden fishing rod and a small wicker basket, friendly wrinkled smile, realistic proportions, natural-sized eyes, full body from head to feet including the boots, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    101,
+    202
+   ],
+   "gewaehlt": 101,
+   "schwelle": 8
+  },
+  {
+   "id": "person-lene",
+   "art": "objekt",
+   "gruppe": "personen",
+   "figuren": [],
+   "szene": "a young shepherdess around sixteen, long auburn braid, simple light-green dress with a brown woollen shawl, leather sandals, holding a tall wooden shepherd's crook, a small bell on a cord, sad hopeful face, realistic proportions, natural-sized eyes, full body from head to feet including the shoes, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    101,
+    202
+   ],
+   "gewaehlt": 202,
+   "schwelle": 8
+  },
+  {
+   "id": "gelaende-baum",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "a single broad old oak tree with a lush round green crown and a thick brown trunk, the whole tree visible from the roots to the top of the crown, front view, centered with space around it, isolated on plain pure black background, no ground, no grass, no shadow, evenly lit by soft daylight",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 11,
+   "schwelle": 10
+  },
+  {
+   "id": "gelaende-tanne",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "a single tall dark green fir tree with dense layered branches and a short brown trunk, the whole tree visible from the roots to the pointed top, front view, centered with space around it, isolated on plain pure black background, no ground, no grass, no shadow, evenly lit by soft daylight",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 11,
+   "schwelle": 10
+  },
+  {
+   "id": "gelaende-berg",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "a single steep rocky grey mountain with a small snow cap on the peak and craggy cliffs, the whole mountain visible from the wide base to the summit, front view, centered with space around it, isolated on plain pure black background, no sky, no clouds, no ground, evenly lit by soft daylight",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42,
+   "schwelle": 10
+  },
+  {
+   "id": "gelaende-busch",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "a single round green bush with a few small white and yellow wildflowers, the whole bush visible, front view, centered with space around it, isolated on plain pure black background, no ground, no shadow, evenly lit by soft daylight",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 11,
+   "schwelle": 10
   },
   {
    "id": "karte-ziegel",

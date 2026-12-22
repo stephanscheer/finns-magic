@@ -54,6 +54,27 @@ export const MONSTER: Record<string, MonsterDef> = {
     id: "skelettschuetze", name: "Skelettschütze", bild: "skelett", toenung: "#9c8350",
     lp: 14, ruestung: 5, angriff: { schaden: [2, 6], treffer: 9, fern: true }, tempo: 12, ep: 85, beute: "e3", tod: "knochen", untot: true,
   },
+  // V101: Außenwelt (Sonnenwiesen)
+  wolf: {
+    id: "wolf", name: "Wolf", bild: "wolf",
+    lp: 16, ruestung: 1, angriff: { schaden: [2, 6], treffer: 4 }, tempo: 14, ep: 12, beute: "wiese", tod: "blut",
+  },
+  leitwolf: {
+    id: "leitwolf", name: "Leitwolf", bild: "wolf", toenung: "#3a3340",
+    lp: 24, ruestung: 2, angriff: { schaden: [3, 7], treffer: 5 }, tempo: 14, ep: 30, beute: "wiese", tod: "blut",
+  },
+  keiler: {
+    id: "keiler", name: "Keiler", bild: "keiler",
+    lp: 30, ruestung: 2, angriff: { schaden: [3, 8], treffer: 4 }, tempo: 9, ep: 25, beute: "wiese", tod: "blut",
+  },
+  hornisse: {
+    id: "hornisse", name: "Riesenhornisse", bild: "hornisse",
+    lp: 14, ruestung: 1, angriff: { schaden: [2, 5], treffer: 6, zustand: "gift" }, tempo: 16, ep: 12, beute: "wiese", tod: "schleim",
+  },
+  riesenkrebs: {
+    id: "riesenkrebs", name: "Riesenkrebs", bild: "krebs",
+    lp: 24, ruestung: 5, angriff: { schaden: [2, 7], treffer: 4 }, tempo: 6, ep: 22, beute: "wiese", tod: "stein",
+  },
   morvan: {
     id: "morvan", name: "Morvan", bild: "morvan",
     lp: 114, ruestung: 8, angriff: { schaden: [4, 10], treffer: 11, fern: true }, tempo: 15, ep: 600, beute: "endgegner", tod: "rauch",
@@ -65,7 +86,7 @@ export const MONSTER: Record<string, MonsterDef> = {
 export const MONSTER_GENUS: Record<string, "m" | "w" | "s" | "name"> = {
   riesenratte: "w", pestratte: "w", schleim: "m", saeureschleim: "m", kobold: "m", koboldschuetze: "m",
   hoehlenspinne: "w", schattenspinne: "w", steingolem: "m", kristallgolem: "m", skelettkrieger: "m",
-  skelettschuetze: "m", morvan: "name",
+  skelettschuetze: "m", morvan: "name", wolf: "m", leitwolf: "m", keiler: "m", hornisse: "w", riesenkrebs: "m",
 };
 
 /** Schlaf-Zauber wirkt nicht auf diese Monster (Untote, Golems, Endgegner). */

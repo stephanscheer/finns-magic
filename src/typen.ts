@@ -97,7 +97,7 @@ export type ZauberDef = {
 
 export type TodArt = "blut" | "knochen" | "stein" | "schleim" | "rauch" | "kristall";
 /** Grundbilder (FLUX). Varianten = gleiche Grundbilder mit `toenung`. */
-export type MonsterBild = "ratte" | "schleim" | "kobold" | "spinne" | "golem" | "skelett" | "morvan";
+export type MonsterBild = "ratte" | "schleim" | "kobold" | "spinne" | "golem" | "skelett" | "morvan" | "wolf" | "keiler" | "hornisse" | "krebs";
 export type MonsterDef = {
   id: string;
   name: string;
@@ -255,7 +255,16 @@ export type KarteDef = {
   /** Zufallsbegegnungen; Rate aus Schwierigkeit */
   begegnungen?: { monster: string; anzahl: [number, number] }[];
   dunkel?: boolean;
+  /**
+   * V101: Außenwelt – statt `raster` Gelände je Feld (Zeilen gleicher Länge, Zeichen laut `GELAENDE` in
+   * src/engine/welt/aussen.ts); Wände nur an Mauern (Stadt, Haus). Ereignisse über "x,y".
+   */
+  gelaende?: string[];
+  /** V101: Tore in andere Karten (Stadttor) bzw. verschlossene Tore (`ziel` fehlt → `text`) */
+  tore?: KartenTor[];
 };
+/** V101: Kante (x, y, seite) ist ein Tor; mit `ziel` (und erfüllter `wenn`) geht die Gruppe hindurch in die andere Karte */
+export type KartenTor = { x: number; y: number; seite: Richtung; ziel?: Pos; wenn?: Bedingung; text?: string };
 
 export type Bedingung =
   | { flag: string }
@@ -299,6 +308,8 @@ type EreignisArt =
       arena?: true;
     }
   | { art: "geschichte"; folien: Folie[]; flag?: string }
+  /** V102: Zelle versperrt (z. B. Troll auf der Brücke), solange `wenn` gilt; `text` beim Versuch hineinzugehen */
+  | { art: "sperre"; text: string }
   /** V89: `heimkehr` = Ende beim Ansprechen der Person (Stadt), ⊥ Sockel; Geschichte ab der Heimkehr */
   | { art: "ende"; heimkehr?: true };
 export type Ereignis = EreignisArt & { wenn?: Bedingung };
@@ -318,6 +329,8 @@ export type Auftrag = {
   erledigt: string;
   /** Auftrags-Gegenstand (art "quest"); im Rucksack ⇒ „Bring es zurück“ */
   gegenstand?: string;
+  /** V103: statt Gegenstand ein Flag (z. B. Sieg über eine Monstergruppe); gesetzt ⇒ „Zurück zum Auftraggeber“ */
+  beweis?: string;
   /** Anzeige der Belohnung, z. B. „150 Gold, Zauberring“ */
   belohnung: string;
 };
@@ -360,6 +373,9 @@ export type SichtZelle = {
   /** Person, Brunnen, Sockel: Wand, an der das Objekt steht, relativ zum Blick (V77); „mitte“ = frei in der Zelle */
   objektLage?: ObjektLage;
   deko?: Partial<Record<"vorne" | "links" | "rechts", WandDeko>>;
+  /** V101: Außenwelt – Geländezeichen der Zelle (`GELAENDE`) und fester Zufallswert 0–1 je Feld (Lage der Bäume …) */
+  gelaende?: string;
+  zufall?: number;
 };
 export type Sichtfeld = {
   satz: Kachelsatz;
@@ -369,7 +385,13 @@ export type Sichtfeld = {
   dunkel: boolean;
   /** V86: Dunkelheit draußen 0 (Tag) – 1 (Nacht); Himmel stark, Szene leicht abgedunkelt */
   nacht?: number;
+  /** V101: Außenwelt – Boden & Gelände je Zelle statt Gang */
+  draussen?: boolean;
+  /** V101: draußen alle Geländezellen im Blickkegel bis Tiefe `FERN_TIEFE` (Boden, Bäume, Berge am Horizont) */
+  fern?: FernZelle[];
 };
+/** V101: Geländezelle der Fernsicht: Tiefe t, Spalte s (relativ zum Blick), Geländezeichen & fester Zufall */
+export type FernZelle = { t: number; s: number; gelaende: string; zufall: number };
 
 // ── Engine → UI: Folgen eines Schritts ───────────────────────────────────
 

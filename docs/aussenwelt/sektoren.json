@@ -1414,7 +1414,7 @@
   },
   {
    "id": "D4",
-   "name": "Sonnenwiesen",
+   "name": "Sternwarte",
    "art": "Gegend",
    "gegend": "Sonnenwiesen",
    "stufe": [
@@ -1460,7 +1460,7 @@
   },
   {
    "id": "E4",
-   "name": "Sonnenwiesen",
+   "name": "Schafweide",
    "art": "Gegend",
    "gegend": "Sonnenwiesen",
    "stufe": [
@@ -1845,7 +1845,7 @@
   },
   {
    "id": "D5",
-   "name": "Sonnenwiesen",
+   "name": "Rübenhof",
    "art": "Gegend",
    "gegend": "Sonnenwiesen",
    "stufe": [

@@ -1,5 +1,5 @@
 import type { Held, Meldung, Pos, Spielstand, ZauberDef } from "../typen";
-import { feldName } from "../regeln/feld";
+import { ortVon } from "./welt/aussen";
 import { beginneSchonzeit } from "./welt/ereignisse";
 import { markiereGesehen } from "./welt/sicht";
 import { LICHT_SCHRITTE, ZAUBER, ZAUBER_WIRKUNG } from "../daten/zauber";
@@ -45,7 +45,8 @@ export function heimwegZiel(s: Spielstand): { pos: Pos; frage: string; ankunft: 
   }
   const r = s.rueckweg;
   if (!r || !KARTEN[r.karte]) return null;
-  const ort = `${KARTEN[r.karte]!.name}, Feld ${feldName(r.x, r.y)}`;
+  const o = ortVon(r.karte, r.x, r.y);
+  const ort = `${o.name}, Feld ${o.feld}`;
   return { pos: { ...r }, frage: `Heimweg bringt euch zurück: ${ort}. Wollt ihr dorthin?`, ankunft: `Ihr seid wieder da: ${ort}.` };
 }
 

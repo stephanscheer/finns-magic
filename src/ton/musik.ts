@@ -3,9 +3,10 @@
  * Stadt: freundlich in C-Dur (Laute, Flöte, weiche Flächen, leise Trommel); nachts ruhiger ohne Trommel.
  * Dungeon: dunkler Klangteppich in d-Moll (Brummen, einzelne Glockentöne, Tropfen, fernes Grollen);
  * Kristallhalle tiefer. Kampf: Trommeln und Bass in a-Moll, gedämpft.
+ * V101 Außenwelt (Wiese): luftig in G-Dur, Harfe & Flöte, Vogelzwitschern, keine Trommel; nachts wie die Stadt nachts.
  * Planung im Voraus (Look-ahead) über `AudioContext.currentTime`; Wechsel der Stimmung blendet über.
  */
-export type Stimmung = "stadt" | "nacht" | "dungeon" | "tief" | "kampf";
+export type Stimmung = "stadt" | "nacht" | "wiese" | "dungeon" | "tief" | "kampf";
 
 type Thema = {
   bpm: number;
@@ -164,6 +165,41 @@ function stadtThema(nacht: boolean): Thema {
   };
 }
 
+/** Wiese: G – D – e – C, je zwei Takte; G-Dur-Pentatonik für die Flöte */
+const WIESE_AKKORDE = [
+  { bass: 43, flaeche: [59, 62, 67], arp: [67, 71, 74, 79] },
+  { bass: 38, flaeche: [57, 62, 66], arp: [66, 69, 74, 78] },
+  { bass: 40, flaeche: [59, 64, 67], arp: [67, 71, 76, 79] },
+  { bass: 36, flaeche: [60, 64, 67], arp: [67, 72, 76, 79] },
+];
+const WIESE_MELODIE = [74, 76, 79, 81, 83, 86, 88];
+
+/** V101 Außenwelt am Tag: weite Flächen, Harfe in ruhigen Vierteln, Flöte, ab und zu ein Vogel */
+function wieseThema(): Thema {
+  let melodie = false;
+  let ton = 2;
+  return {
+    bpm: 72,
+    pegel: 3,
+    schlag(w, i, t, sek) {
+      const ak = WIESE_AKKORDE[Math.floor(i / 8) % WIESE_AKKORDE.length]!;
+      if (i % 8 === 0) w.flaeche(ak.flaeche, t, sek * 8, 0.024);
+      if (i % 4 === 0) w.zupf(ak.bass, t, 0.08, sek * 3);
+      if (Math.random() < 0.7) w.zupf(ak.arp[ARP_MUSTER[i % 8]! % ak.arp.length]!, t, 0.04, 1.4);
+      if (i % 16 === 0) melodie = Math.random() < 0.6;
+      if (melodie && Math.random() < 0.5) {
+        ton = Math.max(0, Math.min(WIESE_MELODIE.length - 1, ton + zufall([-2, -1, -1, 1, 1, 2])));
+        w.floete(WIESE_MELODIE[ton]!, t, sek * zufall([1, 1.5, 2]), 0.035);
+      }
+      // Vogel: zwei, drei schnelle hohe Zwitscher
+      if (Math.random() < 0.08) {
+        const f = 2600 + Math.random() * 1400;
+        for (let k = 0; k < zufall([2, 3]); k++) w.osz("sine", f, t + k * 0.11, 0.07, 0.012, 0.004, f * 1.35);
+      }
+    },
+  };
+}
+
 /** Dungeon: d-Moll-Brummen, Glockentöne, Tropfen, Grollen; `tiefer` = Kristallhalle */
 function dungeonThema(tiefer: boolean): Thema {
   const v = tiefer ? -3 : 0;
@@ -240,6 +276,7 @@ function kampfThema(): Thema {
 
 function thema(s: Stimmung): Thema {
   if (s === "stadt" || s === "nacht") return stadtThema(s === "nacht");
+  if (s === "wiese") return wieseThema();
   if (s === "kampf") return kampfThema();
   return dungeonThema(s === "tief");
 }
@@ -287,7 +324,7 @@ export class Musik {
     gain.gain.linearRampToValueAtTime(th.pegel, jetzt + UEBERBLENDEN_S);
     gain.connect(this.ziel);
     const send = this.c.createGain();
-    send.gain.value = s === "stadt" || s === "nacht" ? 0.25 : 0.5;
+    send.gain.value = s === "stadt" || s === "nacht" || s === "wiese" ? 0.25 : 0.5;
     gain.connect(send);
     send.connect(this.hall);
     const w = new Werkzeug(this.c, gain, this.rauschen);

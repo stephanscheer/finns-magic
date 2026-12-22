@@ -35,7 +35,7 @@
   }
  },
  "monster": {
-  "groesse": {"ratte": 0.4, "schleim": 0.42, "kobold": 0.6, "spinne": 0.3, "golem": 0.78, "skelett": 0.72, "morvan": 0.74},
+  "groesse": {"ratte": 0.4, "schleim": 0.42, "kobold": 0.6, "spinne": 0.3, "golem": 0.78, "skelett": 0.72, "morvan": 0.74, "wolf": 0.48, "keiler": 0.46, "hornisse": 0.34, "krebs": 0.4},
   "rand": 0.05,
   "ueberlappung": 0.12,
   "raumExtra": 0.35,

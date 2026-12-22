@@ -11,7 +11,8 @@ import {
   SLOTS,
   type MonsterImBild,
 } from "../../src/ansicht/renderer";
-import type { Kachelsatz, SichtObjekt, SichtWand, SichtZelle, Sichtfeld, WandDeko } from "../../src/typen";
+import { MAX_GELAENDE } from "../../src/ansicht/gelaende";
+import type { FernZelle, Kachelsatz, SichtObjekt, SichtWand, SichtZelle, Sichtfeld, WandDeko } from "../../src/typen";
 import { FakeBild, fakeCanvas, type Aufruf } from "./fakes";
 
 function sicht(zelle: Partial<SichtZelle>, satz: Kachelsatz = "stein", dunkel = false): Sichtfeld {
@@ -73,6 +74,21 @@ describe("Renderer", () => {
     aufrufe.length = 0;
     r.zeichne(s, ALLE_MONSTER);
     expect(gezeichneteBilder(aufrufe).length).toBeLessThanOrEqual(MAX_DRAWIMAGE);
+  });
+
+  it(`V101: draußen mit Wald & Bergen bis zum Horizont ≤ ${MAX_DRAWIMAGE} + ${MAX_GELAENDE} drawImage`, async () => {
+    const { canvas, aufrufe } = fakeCanvas();
+    const r = new Renderer(canvas);
+    const fern: FernZelle[] = [];
+    for (let t = 0; t <= 8; t++) for (let s = -8; s <= 8; s++) fern.push({ t, s, gelaende: (t + s) % 3 ? '"' : "^", zufall: ((t * 17 + s * 31) % 100) / 100 });
+    const s = sicht({ vorne: "offen", links: "offen", rechts: "offen", gelaende: '"', zufall: 0.5 }, "stadt");
+    s.draussen = true;
+    s.fern = fern;
+    r.zeichne(s, ALLE_MONSTER);
+    await Promise.resolve();
+    aufrufe.length = 0;
+    r.zeichne(s, ALLE_MONSTER);
+    expect(gezeichneteBilder(aufrufe).length).toBeLessThanOrEqual(MAX_DRAWIMAGE + MAX_GELAENDE);
   });
 
   it("jedes Objekt und jede Wand-Deko hat eine gezeichnete Form (V46)", () => {

@@ -2,6 +2,20 @@ import type { Kachelsatz, MonsterBild, ObjektLage, SichtObjekt, SichtWand, Sicht
 import { DEKO_FORMEN, OBJEKT_FORMEN, schattieren } from "./objekte";
 import slotsJson from "./slots.json";
 import { SILHOUETTEN } from "./silhouetten";
+import {
+  dunstAnteil,
+  dunstFarbe,
+  FORM_SEITE,
+  gelaendeSprites,
+  SPRITE_BILD,
+  spriteRechteck,
+  zeichneDraussenBoden,
+  zeichneForm,
+  zeichneHimmel,
+  zeichneMauer,
+  zeichneSterne,
+  type GelaendeSprite,
+} from "./gelaende";
 
 // ── Slot-Geometrie (einzige Quelle: slots.json, V9) ──────────────────────
 
@@ -464,6 +478,10 @@ export class Renderer {
   private neuGeplant = false;
   private readonly sprites = new Map<string, Leinwand>();
   private letzte: { sicht: Sichtfeld; monster: MonsterImBild[] } | null = null;
+  /** V101: draußen – Figuren & Monster im hellen Dunst statt im Dunkel der Ferne */
+  private draussen = false;
+  /** V101: Dunkelheit draußen in Stufen 0–4 (Dunstfarbe der gecachten Sprites) */
+  private nachtStufe = 0;
 
   constructor(readonly canvas: HTMLCanvasElement) {
     canvas.width = BREITE;
@@ -525,6 +543,8 @@ export class Renderer {
 
   zeichne(sicht: Sichtfeld, monster: MonsterImBild[] = []): void {
     this.letzte = { sicht, monster };
+    this.draussen = !!sicht.draussen;
+    this.nachtStufe = this.draussen ? Math.round((sicht.nacht ?? 0) * 4) : 0;
     if (!this.saetze.has(sicht.satz)) {
       this.saetze.add(sicht.satz);
       void ladeKachelsatz(sicht.satz);
@@ -534,11 +554,20 @@ export class Renderer {
 
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = "source-over";
+    // V101: draußen Gelände-Figuren (Bäume, Berge …), je Tiefe vor den Wänden & Objekten dieser Tiefe
+    const gelaende = sicht.draussen && !sicht.dunkel ? gelaendeSprites(sicht) : [];
     if (sicht.dunkel) {
       // Dunkelheit ohne Licht (V63): schwarz, nur ganz schwacher Boden-Schimmer direkt vor der Gruppe
       ctx.fillStyle = "#000";
       ctx.fillRect(0, 0, BREITE, HOEHE);
       this.bodenSchimmer(sicht.satz);
+    } else if (sicht.draussen) {
+      // V101: Taghimmel mit Wolken (nachts Sterne), Boden je Zelle nach Gelände bis zum Horizont
+      zeichneHimmel(ctx, sicht.nacht ?? 0);
+      this.himmelNacht(sicht.nacht ?? 0);
+      zeichneSterne(ctx, sicht.nacht ?? 0);
+      zeichneDraussenBoden(ctx, sicht);
+      for (const p of gelaende) if (p.tiefe > 3) this.gelaendeFigur(p);
     } else {
       ctx.fillStyle = rgb(SLOTS.atmosphaere[sicht.satz].nebel);
       ctx.fillRect(0, 0, BREITE, HOEHE);
@@ -555,6 +584,7 @@ export class Renderer {
     }
 
     for (let t = 3; t >= 0; t--) {
+      for (const p of gelaende) if (p.tiefe === t) this.gelaendeFigur(p);
       for (const teil of teile) {
         if (teil.art === "wand" && teil.slot.tiefe === t) this.wand(sicht.satz, teil);
         else if (teil.art === "objekt" && teil.tiefe === t) this.objekt(sicht.satz, teil);
@@ -570,6 +600,78 @@ export class Renderer {
       ctx.fillRect(0, 0, BREITE, HOEHE);
     }
     ctx.globalAlpha = 1;
+  }
+
+  /** V101: Baum, Busch, Hügel oder Berg – Bild `objekte/gelaende-*.webp`, solange es fehlt die gezeichnete Form */
+  private gelaendeFigur(p: GelaendeSprite): void {
+    if (p.art === "mauer" || p.art === "dach") {
+      zeichneMauer(this.ctx, p, this.dunst());
+      return;
+    }
+    const schluessel = SPRITE_BILD[p.art];
+    const bild = schluessel ? this.ladeObjektBild(schluessel) : null;
+    const inhalt = bild && schluessel ? BILD_INHALT.get(schluessel) : undefined;
+    const seite = bild && inhalt ? inhalt.w / inhalt.h : FORM_SEITE[p.art];
+    const r = spriteRechteck(p, seite);
+    if (r.w < 1 || r.x > BREITE || r.x + r.w < 0) return;
+    const sprite = this.gelaendeSprite(p, bild, schluessel);
+    const ctx = this.ctx;
+    if (p.spiegeln) {
+      ctx.save();
+      ctx.translate(r.x + r.w, r.y);
+      ctx.scale(-1, 1);
+      ctx.drawImage(sprite, 0, 0, r.w, r.h);
+      ctx.restore();
+    } else ctx.drawImage(sprite, r.x, r.y, r.w, r.h);
+  }
+
+  /** Figur als Sprite je Art & Tiefe (Dunst der Tiefe eingerechnet), gecacht */
+  private gelaendeSprite(p: GelaendeSprite, bild: HTMLImageElement | null, schluessel: string | undefined): Leinwand {
+    const key = `gelaende|${p.art}|${p.tiefe}|${bild ? "bild" : "form"}|${this.nachtStufe}`;
+    const vorhanden = this.sprites.get(key);
+    if (vorhanden) return vorhanden;
+    const h = OBJEKT_HOEHE[p.tiefe] ?? 150;
+    const inhalt = bild && schluessel ? BILD_INHALT.get(schluessel) : undefined;
+    const seite = bild && inhalt ? inhalt.w / inhalt.h : FORM_SEITE[p.art];
+    const c = leinwand(Math.max(1, Math.round(h * seite)), h);
+    const ctx = c.getContext("2d");
+    if (!ctx) throw new Error("Canvas 2D nicht verfügbar");
+    if (bild && inhalt) {
+      ctx.drawImage(bild, inhalt.x, inhalt.y, inhalt.w, inhalt.h, 0, 0, c.width, c.height);
+      // Bäume: Grasfleck am Fuß des Bildes ausblenden (der Boden kommt aus dem Gelände)
+      if (p.art === "baum" || p.art === "tanne") {
+        const g = ctx.createLinearGradient(0, c.height * 0.93, 0, c.height);
+        g.addColorStop(0, "rgba(0,0,0,0)");
+        g.addColorStop(1, "rgba(0,0,0,1)");
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.fillStyle = g;
+        ctx.fillRect(0, c.height * 0.93, c.width, c.height * 0.07);
+        ctx.globalCompositeOperation = "source-over";
+      }
+      // Schneeberg & Gipfel: Bergbild kühler bzw. dunkler
+      if (p.art !== "berg" && schluessel === "gelaende-berg") {
+        ctx.globalCompositeOperation = "source-atop";
+        ctx.fillStyle = p.art === "gipfel" ? "rgba(30,26,40,0.35)" : "rgba(220,232,255,0.3)";
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.globalCompositeOperation = "source-over";
+      }
+    } else zeichneForm(ctx, p.art, c.width, c.height);
+    const anteil = dunstAnteil(SLOTS.kamera.z0 + p.tiefe - 0.5);
+    if (anteil > 0) {
+      ctx.globalCompositeOperation = "source-atop";
+      ctx.fillStyle = rgb(this.dunst());
+      ctx.globalAlpha = anteil;
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = "source-over";
+    }
+    this.sprites.set(key, c);
+    return c;
+  }
+
+  /** V101: Dunstfarbe der aktuellen Nacht-Stufe */
+  private dunst(): Rgb {
+    return dunstFarbe(this.nachtStufe / 4);
   }
 
   /** V86: Himmel (Decke draußen) je nach Tageszeit dunkler */
@@ -684,7 +786,7 @@ export class Renderer {
 
   private ladeObjektBild(schluessel: string): HTMLImageElement | null {
     const img = this.bild(objektUrl(schluessel), () => {
-      for (const key of [...this.sprites.keys()]) if (key.startsWith(`objekt|${schluessel}|`)) this.sprites.delete(key);
+      for (const key of [...this.sprites.keys()]) if (key.startsWith(`objekt|${schluessel}|`) || key.startsWith("gelaende|")) this.sprites.delete(key);
     });
     // Bildinhalt einmal je Bild, auch wenn es vorgeladen (ohne diesen Renderer) in den Speicher kam
     if (img && !BILD_INHALT.has(schluessel)) BILD_INHALT.set(schluessel, bildInhalt(img));
@@ -693,7 +795,7 @@ export class Renderer {
 
   /** Stehendes Objekt als Sprite, nach Tiefe abgedunkelt bzw. im Dunst (gecacht je Bild-Schlüssel) */
   private objektSprite(objekt: SichtObjekt, schluessel: string, satz: Kachelsatz, tiefe: number, bild: HTMLImageElement | null): Leinwand {
-    const key = `objekt|${schluessel}|${satz}|${tiefe}`;
+    const key = `objekt|${schluessel}|${satz}|${tiefe}|${this.draussen ? `d${this.nachtStufe}` : ""}`;
     const vorhanden = this.sprites.get(key);
     if (vorhanden) return vorhanden;
     const h = OBJEKT_HOEHE[tiefe] ?? 150;
@@ -718,6 +820,17 @@ export class Renderer {
 
   /** Sprite wie die Wände nach Tiefe abdunkeln bzw. in den Dunst tauchen (source-atop) */
   private nebeln(ctx: CanvasRenderingContext2D, c: Leinwand, z: number, satz: Kachelsatz): void {
+    if (this.draussen) {
+      const anteil = dunstAnteil(z);
+      if (anteil <= 0) return;
+      ctx.globalCompositeOperation = "source-atop";
+      ctx.globalAlpha = anteil;
+      ctx.fillStyle = rgb(this.dunst());
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = "source-over";
+      return;
+    }
     const nebel = SLOTS.atmosphaere[satz].nebel;
     const weiss = inTiefe([255, 255, 255], z, satz);
     const anteil = 1 - (weiss[0] - nebel[0]) / (255 - nebel[0]);
@@ -867,7 +980,7 @@ export class Renderer {
 
   /** Fertig getöntes, nach Entfernung abgedunkeltes Monster-Bild (gecacht) */
   private sprite(m: MonsterImBild, satz: Kachelsatz): Leinwand {
-    const key = `${m.bild}|${m.toenung ?? ""}|${m.blinkt ? 1 : 0}|${m.entfernung}|${satz}`;
+    const key = `${m.bild}|${m.toenung ?? ""}|${m.blinkt ? 1 : 0}|${m.entfernung}|${satz}|${this.draussen ? `d${this.nachtStufe}` : ""}`;
     const vorhanden = this.sprites.get(key);
     if (vorhanden) return vorhanden;
     const quelle = this.monsterQuelle(m.bild);

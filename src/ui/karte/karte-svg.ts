@@ -1,7 +1,14 @@
 import type { Karte, Spielstand } from "../../typen";
 import { spaltenName } from "../../regeln/feld";
-import { automapDaten, type MapSymbol } from "./automap-daten";
+import { automapDaten, standardBereich, type Bereich, type MapSymbol } from "./automap-daten";
 import "./karte.css";
+
+/** V101: CSS-Klasse je Geländezeichen der Außenwelt (Farben in karte.css) */
+export const GELAENDE_KLASSE: Record<string, string> = {
+  "~": "meer", ",": "wasser", "-": "wasser", _: "eis", ".": "wiese", ";": "acker", '"': "wald", "&": "urwald",
+  n: "huegel", "^": "berg", M: "schneeberg", A: "gipfel", "*": "schnee", "%": "sumpf", ":": "wueste", s: "strand",
+  v: "vulkan", "#": "strasse", H: "bruecke", S: "mauer", h: "mauer",
+};
 
 /** Zellgröße in SVG-Einheiten */
 const Z = 32;
@@ -63,13 +70,19 @@ const RAND_KOORD = 26;
 
 /**
  * Karte als SVG (gemeinsam für Automap & Minikarte, V10/V42): nur gesehene Zellen & Wände, Türen, Symbole, Pfeil = Blick.
- * `umkreis`: nur Ausschnitt von (2·umkreis+1)² Zellen um die Gruppe (Minikarte), sonst ganze Karte.
+ * `umkreis`: nur Ausschnitt von (2·umkreis+1)² Zellen um die Gruppe (Minikarte), sonst ganze Karte (V101 draußen: Sektor).
  */
 export function karteSvg(s: Spielstand, k: Karte, umkreis?: number): string {
-  const d = automapDaten(s, k);
+  const p0 = s.pos;
+  const bereich: Bereich =
+    umkreis === undefined
+      ? standardBereich(s, k)
+      : { x0: p0.x - umkreis, y0: p0.y - umkreis, breite: 2 * umkreis + 1, hoehe: 2 * umkreis + 1 };
+  const d = automapDaten(s, k, bereich);
   const teile: string[] = [];
   for (const z of d.zellen) {
-    teile.push(`<rect class="map-boden${z.dunkel ? " dunkel" : ""}" x="${z.x * Z}" y="${z.y * Z}" width="${Z}" height="${Z}"/>`);
+    const klasse = z.gelaende !== undefined ? `map-gelaende g-${GELAENDE_KLASSE[z.gelaende] ?? "wiese"}` : `map-boden${z.dunkel ? " dunkel" : ""}`;
+    teile.push(`<rect class="${klasse}" x="${z.x * Z}" y="${z.y * Z}" width="${Z}" height="${Z}"/>`);
   }
   for (const z of d.zellen) {
     if (!z.symbol) continue;
@@ -113,8 +126,12 @@ export function karteSvg(s: Spielstand, k: Karte, umkreis?: number): string {
   }
   // V65: große Karte mit Spalten A, B, C … oben und Zeilen 1, 2, 3 … links
   if (umkreis === undefined) {
-    for (let x = 0; x < d.breite; x++) teile.push(`<text class="map-koord" x="${x * Z + Z / 2}" y="${-RAND_KOORD / 2}">${spaltenName(x)}</text>`);
-    for (let y = 0; y < d.hoehe; y++) teile.push(`<text class="map-koord" x="${-RAND_KOORD / 2}" y="${y * Z + Z / 2}">${y + 1}</text>`);
+    for (let i = 0; i < d.breite; i++) {
+      teile.push(`<text class="map-koord" x="${(d.x0 + i) * Z + Z / 2}" y="${d.y0 * Z - RAND_KOORD / 2}">${spaltenName(i)}</text>`);
+    }
+    for (let i = 0; i < d.hoehe; i++) {
+      teile.push(`<text class="map-koord" x="${d.x0 * Z - RAND_KOORD / 2}" y="${(d.y0 + i) * Z + Z / 2}">${i + 1}</text>`);
+    }
   }
   const p = d.pfeil;
   teile.push(
@@ -123,7 +140,7 @@ export function karteSvg(s: Spielstand, k: Karte, umkreis?: number): string {
   const rand = 6;
   const box =
     umkreis === undefined
-      ? [-RAND_KOORD, -RAND_KOORD, d.breite * Z + RAND_KOORD + rand, d.hoehe * Z + RAND_KOORD + rand]
+      ? [d.x0 * Z - RAND_KOORD, d.y0 * Z - RAND_KOORD, d.breite * Z + RAND_KOORD + rand, d.hoehe * Z + RAND_KOORD + rand]
       : [(p.x - umkreis) * Z, (p.y - umkreis) * Z, (2 * umkreis + 1) * Z, (2 * umkreis + 1) * Z];
   return `<svg class="map-svg" viewBox="${box.join(" ")}" role="img" aria-label="Karte">${teile.join("")}</svg>`;
 }

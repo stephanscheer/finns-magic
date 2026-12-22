@@ -1,8 +1,9 @@
 import type { Folge, Meldung, Pos, Richtung, Spielstand } from "../../typen";
-import { aktuelleKarte } from "../spiel";
-import { betrete, tuerEreignis, zufallsBegegnung } from "./ereignisse";
+import { aktuelleKarte, karte } from "../spiel";
+import { beginneSchonzeit, betrete, tuerEreignis, zufallsBegegnung } from "./ereignisse";
 import { erfuellt } from "./bedingung";
-import { ereignisseBei, gegenueber, istBegehbar, istRandTor, kanteAktuell, kantenFlag, linksVon, rechtsVon, RICHTUNGEN, schritt, zellSchluessel } from "./karte";
+import { ereignisseBei, gegenueber, istBegehbar, istRandTor, kanteAktuell, kantenFlag, linksVon, rechtsVon, RICHTUNGEN, schritt, torBei, zellSchluessel } from "./karte";
+import { istDraussen, sperre, sperrEreignis } from "./aussen";
 import { istBesucht, istDunkel, markiereBesucht, markiereGesehen } from "./sicht";
 import { MINUTEN_JE_SCHRITT, vergehe } from "../zeit";
 
@@ -73,6 +74,22 @@ function schrittZeit(s: Spielstand): void {
   }
 }
 
+/**
+ * V101: Durch ein Tor in die andere Karte (Stadttor ↔ Außenwelt). Zählt als Schritt; Ereignisse am Ziel laufen,
+ * danach Schonzeit (keine Zufallsbegegnung direkt vor dem Tor).
+ */
+function durchsTor(s: Spielstand, ziel: Pos): Schrittergebnis {
+  s.pos = { ...ziel };
+  s.statistik.schritte++;
+  schrittZeit(s);
+  const k = karte(ziel.karte);
+  markiereBesucht(s, k);
+  markiereGesehen(s, k);
+  const e = betrete(s, k);
+  beginneSchonzeit(s);
+  return { meldungen: [{ text: "Ihr geht durch das Tor.", ton: "tuer" }, ...e.meldungen], folgen: e.folgen };
+}
+
 /** V7: ⊥ durch Wand/geschlossene Tür; links/rechts = drehen. Löst Ereignisse & Zufallsbegegnungen aus. */
 export function bewege(s: Spielstand, b: Bewegung): Schrittergebnis {
   const k = aktuelleKarte(s);
@@ -94,9 +111,21 @@ export function bewege(s: Spielstand, b: Bewegung): Schrittergebnis {
   }
   // Türen öffnen sich nur, wenn die Gruppe auf sie zugeht
   if (art === "tuer" && b !== "vor") return stoss("Dreht euch zur Tür, um sie zu öffnen.");
+  // V101: Tor in eine andere Karte (Stadttor ↔ Außenwelt) bzw. verschlossenes Tor mit eigenem Satz
+  const tor = art === "tor" ? torBei(k, x, y, r) : undefined;
+  if (tor) {
+    if (!tor.ziel || !erfuellt(s, tor.wenn)) return stoss(tor.text ?? "Das Tor ist zu.");
+    if (b !== "vor") return stoss("Dreht euch zum Tor.");
+    return durchsTor(s, tor.ziel);
+  }
   if (art === "tor" && istRandTor(k, x, y, r)) return stoss("Das Stadttor ist zu.");
   if (art === "tor") return stoss("Ein Gitter versperrt den Weg.", torRaetsel(s, x, y, r));
+  // V101/V102: draußen sagt das Gelände, warum es nicht weitergeht (Wasser, Berg, Sektor zu, Troll …)
+  const grund = istDraussen(k) ? sperre(s, k, ziel.x, ziel.y) : null;
+  if (grund) return stoss(grund);
   if ((art !== "offen" && art !== "tuer") || !istBegehbar(k, ziel.x, ziel.y)) return stoss("Hier ist eine Wand.");
+  const zu = sperrEreignis(s, k, ziel.x, ziel.y);
+  if (zu) return stoss(zu);
 
   const meldungen: Meldung[] = [{ text: "", ton: art === "tuer" ? "tuer" : "schritt" }];
   s.pos.x = ziel.x;

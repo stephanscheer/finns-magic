@@ -1,4 +1,4 @@
-import type { Auftrag, Effekt, Ereignis } from "../typen";
+import type { Auftrag, Bedingung, Effekt, Ereignis } from "../typen";
 
 /**
  * Nebenaufträge (V60): Stadt-Personen suchen verlorene oder gestohlene Dinge aus E1–E3.
@@ -55,6 +55,47 @@ export const AUFTRAEGE: Auftrag[] = [
     gegenstand: "kristallsplitter",
     belohnung: "250 Gold, 300 Erfahrung, Sonnenamulett",
   },
+  // V101/V103: Außenwelt (Sonnenwiesen) – Dinge holen oder Monster vertreiben
+  {
+    id: "linse-stella",
+    geber: "Sternenkundlerin Stella",
+    titel: "Stellas Sternenlinse",
+    ziel: "Hornissen haben Stellas Linse in ihr Nest gebracht. Es ist im Wald hinter der Alten Brücke.",
+    angenommen: "auftrag-linse-angenommen",
+    erledigt: "auftrag-linse-erledigt",
+    gegenstand: "sternenlinse",
+    belohnung: "120 Gold, 100 Erfahrung, Zauberhut",
+  },
+  {
+    id: "haken-fritz",
+    geber: "Fischer Fritz",
+    titel: "Der goldene Haken",
+    ziel: "Riesenkrebse haben den Angelhaken von Fritz. Sie sitzen am Fluss, weiter im Süden.",
+    angenommen: "auftrag-haken-angenommen",
+    erledigt: "auftrag-haken-erledigt",
+    gegenstand: "angelhaken",
+    belohnung: "60 Gold, 50 Erfahrung, 2 Heiltränke",
+  },
+  {
+    id: "keiler-hanne",
+    geber: "Bäuerin Hanne",
+    titel: "Die wilden Keiler",
+    ziel: "Zwei wilde Keiler wühlen den Rübenacker von Hanne um. Vertreibt sie!",
+    angenommen: "auftrag-keiler-angenommen",
+    erledigt: "auftrag-keiler-erledigt",
+    beweis: "welt-keiler",
+    belohnung: "60 Gold, 60 Erfahrung",
+  },
+  {
+    id: "wolf-lene",
+    geber: "Hirtin Lene",
+    titel: "Wölfe auf der Weide",
+    ziel: "Ein Wolfsrudel jagt die Schafe von Lene. Es wohnt in den Hügeln im Norden.",
+    angenommen: "auftrag-wolf-angenommen",
+    erledigt: "auftrag-wolf-erledigt",
+    beweis: "welt-wolfsrudel",
+    belohnung: "80 Gold, 80 Erfahrung, Lederkappe",
+  },
 ];
 
 export function auftrag(id: string): Auftrag {
@@ -71,9 +112,16 @@ function mitFrage(text: string[]): string[] {
   return text.at(-1)?.trimEnd().endsWith("?") ? text : [...text, "Könnt ihr mir helfen?"];
 }
 
+/** V103: Auftrag geschafft = Gegenstand dabei bzw. Beweis-Flag gesetzt (Monster vertrieben) */
+export function auftragGeschafft(a: Auftrag): Bedingung {
+  if (a.gegenstand) return { hat: a.gegenstand };
+  if (a.beweis) return { flag: a.beweis };
+  throw new Error(`Auftrag ${a.id} braucht gegenstand oder beweis`);
+}
+
 /**
  * Gespräche eines Auftrags-Gebers. Reihenfolge so, dass je Antippen genau ein Zustand passt,
- * auch wenn Effekte sofort wirken: Dank → Abgabe (`hat` hat Vorrang vor Annehmen) → Erinnerung → Auftrag geben.
+ * auch wenn Effekte sofort wirken: Dank → Abgabe (geschafft hat Vorrang vor Annehmen) → Erinnerung → Auftrag geben.
  * `bild` = Personenbild-id (V66).
  */
 export function auftragsGespraeche(
@@ -83,8 +131,9 @@ export function auftragsGespraeche(
   lohn: Effekt[],
   extraGeben: Effekt[] = [],
 ): Ereignis[] {
-  const ding = a.gegenstand ?? "";
+  const geschafft = auftragGeschafft(a);
   const offen = { nicht: { flag: a.erledigt } };
+  const abgeben: Effekt[] = a.gegenstand ? [{ nimm: a.gegenstand }] : [];
   return [
     { art: "gespraech", npc: a.geber, bild, text: texte.dank, wenn: { flag: a.erledigt } },
     {
@@ -92,22 +141,22 @@ export function auftragsGespraeche(
       npc: a.geber,
       bild,
       text: texte.abgabe,
-      wenn: { alle: [{ hat: ding }, offen] },
-      effekte: [{ nimm: ding }, ...lohn, { setze: a.angenommen }, { setze: a.erledigt }],
+      wenn: { alle: [geschafft, offen] },
+      effekte: [...abgeben, ...lohn, { setze: a.angenommen }, { setze: a.erledigt }],
     },
     {
       art: "gespraech",
       npc: a.geber,
       bild,
       text: texte.erinnerung,
-      wenn: { alle: [{ flag: a.angenommen }, { nicht: { hat: ding } }, offen] },
+      wenn: { alle: [{ flag: a.angenommen }, { nicht: geschafft }, offen] },
     },
     {
       art: "gespraech",
       npc: a.geber,
       bild,
       text: mitFrage(texte.geben),
-      wenn: { alle: [{ nicht: { flag: a.angenommen } }, { nicht: { hat: ding } }, offen] },
+      wenn: { alle: [{ nicht: { flag: a.angenommen } }, { nicht: geschafft }, offen] },
       effekte: [{ setze: a.angenommen }, ...extraGeben],
       frage: true,
     },

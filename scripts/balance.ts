@@ -22,6 +22,8 @@ import { RICHTUNGEN, gegenueber, istBegehbar, kante, schritt } from "../src/engi
 import { HELDEN_VORLAGEN, erzeugeHeld } from "../src/regeln/helden";
 import { KARTEN } from "../src/welt";
 import { ARENA_KAEMPFE, ARENA_START } from "../src/welt/arena";
+import { sektorBei, sperre } from "../src/engine/welt/aussen";
+import { SEKTOR_GROESSE, SEKTOREN, type Sektor } from "../src/welt/aussen/sektoren";
 
 export const LAEUFE = 400;
 const SCHWIERIGKEITEN: Schwierigkeit[] = ["leicht", "normal", "schwer"];
@@ -83,8 +85,30 @@ function typischeStellen(kid: string): Pos[] {
 }
 
 /**
+ * V104: typische Stelle draußen je Sektor – erstes begehbares Feld (ohne Fähigkeiten) mit 3 freien Feldern voraus
+ * (offene Wiese: Monster kommen von weitem).
+ */
+function sektorStelle(sektor: Sektor): Pos[] {
+  const k = karte("welt");
+  const x0 = (sektor.id.charCodeAt(0) - 65) * SEKTOR_GROESSE;
+  const y0 = (Number(sektor.id.slice(1)) - 1) * SEKTOR_GROESSE;
+  const s = { pos: { karte: "welt", x: 0, y: 0, blick: "N" as Richtung }, flags: [] as string[] } as Spielstand;
+  for (let y = y0; y < y0 + SEKTOR_GROESSE; y++) {
+    for (let x = x0; x < x0 + SEKTOR_GROESSE; x++) {
+      if (sperre(s, k, x, y)) continue;
+      for (const r of RICHTUNGEN) {
+        s.pos = { karte: "welt", x, y, blick: r };
+        if (freieLaenge(s) === 3) return [{ ...s.pos }];
+      }
+    }
+  }
+  throw new Error(`Sektor ${sektor.id}: keine freie Stelle`);
+}
+
+/**
  * Alle festen Kämpfe an ihrer echten Zelle (jede Eintrittsrichtung) + Zufallsbegegnungen jeder Karte
  * (jede Monster-Art mit größter Anzahl) an typischen Stellen + Referenz für Ebenen ohne feste Kämpfe.
+ * V104 draußen: Referenz-Stufe & Beute-Ebene aus dem Sektor, Zufallsbegegnungen je offenem Sektor.
  */
 export function begegnungen(): Begegnung[] {
   const liste: Begegnung[] = [];
@@ -92,10 +116,22 @@ export function begegnungen(): Begegnung[] {
     const k = karte(def.id);
     for (const [zelle, ereignisse] of Object.entries(k.ereignisse)) {
       const [x, y] = zelle.split(",").map(Number) as [number, number];
+      const sektor = def.gelaende ? sektorBei(x, y) : undefined;
       for (const e of ereignisse) {
         if (e.art !== "kampf") continue;
-        liste.push({ name: `${def.id}:${e.flag || zelle}`, ebene: def.ebene, gruppe: e.gruppe, endgegner: !!e.endgegner, orte: eintritte(def.id, x, y) });
+        const b: Begegnung = { name: `${def.id}:${e.flag || zelle}`, ebene: sektor?.ebene ?? def.ebene, gruppe: e.gruppe, endgegner: !!e.endgegner, orte: eintritte(def.id, x, y) };
+        if (sektor) b.stufe = sektor.stufe;
+        liste.push(b);
       }
+    }
+    if (def.gelaende) {
+      for (const sektor of Object.values(SEKTOREN)) {
+        const stellen = sektorStelle(sektor);
+        for (const z of sektor.begegnungen) {
+          liste.push({ name: `welt:${sektor.id}:zufall-${z.monster}`, ebene: sektor.ebene, gruppe: [{ monster: z.monster, anzahl: z.anzahl[1] }], endgegner: false, orte: stellen, stufe: sektor.stufe });
+        }
+      }
+      continue;
     }
     const stellen = def.begegnungen?.length ? typischeStellen(def.id) : [];
     for (const z of def.begegnungen ?? []) {

@@ -11,12 +11,15 @@ import { istDunkel, markiereBesucht, markiereGesehen } from "./sicht";
 import type { Schrittergebnis } from "./bewegung";
 import { erfuellt, istTorRaetsel, personBei, truheOffenFlag } from "./bedingung";
 import { schlafe, tagVon } from "../zeit";
+import { gelaendeBei, istDraussen, sektorBei } from "./aussen";
 
 export const RAST_PROVIANT = 1;
 /** V55: Schonzeit (Schritte ohne Zufallsbegegnung) nach Kampf-Ende/Flucht und Treppe/Teleport */
 export const RUHE_SCHRITTE = 25;
 /** V55: Zufallsrate auf schon betretenen Feldern */
 export const BESUCHT_FAKTOR = 0.5;
+/** V104: Zufallsrate draußen auf Straße & Brücke */
+export const STRASSEN_FAKTOR = 0.5;
 
 /** V55: Schonzeit beginnen (nach Kampf-Ende, Flucht, Niederlage, Treppe, Teleport). */
 export function beginneSchonzeit(s: Spielstand): void {
@@ -71,23 +74,30 @@ export function besterHeld(s: Spielstand, wert: (h: Held) => number, nur?: (h: H
 
 // ── Kampf ────────────────────────────────────────────────────────────────
 
-/** Beute-/Kampf-Ebene 1–3 (Stadt zählt wie Ebene 1). */
-export function ebeneVon(k: Karte): number {
+/** Beute-/Kampf-Ebene 1–3 (Stadt zählt wie Ebene 1); V101 draußen: Ebene des Sektors an `pos`. */
+export function ebeneVon(k: Karte, pos?: { x: number; y: number }): number {
+  if (pos && istDraussen(k)) return sektorBei(pos.x, pos.y)?.ebene ?? 1;
   return Math.max(1, k.def.ebene);
 }
 
 function kampfStart(s: Spielstand, k: Karte, gruppe: MonsterGruppe, flag?: string, endgegner?: boolean): KampfStart {
-  const kampf: KampfStart = { gruppe, ebene: ebeneVon(k), rng: s.rng };
+  const kampf: KampfStart = { gruppe, ebene: ebeneVon(k, s.pos), rng: s.rng };
   if (flag) kampf.flag = flag;
   if (endgegner) kampf.endgegner = true;
   return kampf;
 }
 
-/** Zufallsbegegnung je Schritt nur im Dungeon, Rate aus SCHWIERIGKEIT; auf schon betretenem Feld halbe Rate (V55). */
+/**
+ * Zufallsbegegnung je Schritt im Dungeon und draußen (V104: Tabelle des Sektors, auf Straßen halbe Rate),
+ * Rate aus SCHWIERIGKEIT; auf schon betretenem Feld halbe Rate (V55). Stadt: nie.
+ */
 export function zufallsBegegnung(s: Spielstand, k: Karte, schonBetreten: boolean): Folge | null {
-  const tabelle = k.def.begegnungen;
-  if (k.def.ebene < 1 || !tabelle?.length) return null;
-  if (!chance(s, SCHWIERIGKEIT[s.schwierigkeit].zufall * (schonBetreten ? BESUCHT_FAKTOR : 1))) return null;
+  const draussen = istDraussen(k);
+  const tabelle = draussen ? sektorBei(s.pos.x, s.pos.y)?.begegnungen : k.def.begegnungen;
+  if ((!draussen && k.def.ebene < 1) || !tabelle?.length) return null;
+  let rate = SCHWIERIGKEIT[s.schwierigkeit].zufall * (schonBetreten ? BESUCHT_FAKTOR : 1);
+  if (draussen && "#H".includes(gelaendeBei(k, s.pos.x, s.pos.y))) rate *= STRASSEN_FAKTOR;
+  if (!chance(s, rate)) return null;
   const e = waehle(s, tabelle);
   const anzahl = wurf(s, e.anzahl[0], e.anzahl[1]);
   return { art: "kampf", kampf: kampfStart(s, k, [{ monster: e.monster, anzahl }]) };
@@ -111,7 +121,7 @@ function wendeEffekteAn(s: Spielstand, k: Karte, effekte: Effekt[]): Schritterge
       const fertig = auftragZuFlag(e.setze, "erledigt");
       if (fertig) erledigt.push({ art: "text", text: ["Auftrag erledigt!", `${fertig.titel}.`, `Belohnung: ${fertig.belohnung}.`] });
     } else if ("loesche" in e) s.flags = s.flags.filter((f) => f !== e.loesche);
-    else if ("gib" in e) folgen.push({ art: "fund", fund: wuerfleBeute(s, e.gib, ebeneVon(k)) });
+    else if ("gib" in e) folgen.push({ art: "fund", fund: wuerfleBeute(s, e.gib, ebeneVon(k, s.pos)) });
     else if ("nimm" in e) {
       if (entferneGegenstand(s, e.nimm)) meldungen.push({ text: `Ihr gebt ${gegenstandName({ def: e.nimm })} ab.` });
     } else if ("gold" in e) {
@@ -317,12 +327,20 @@ function objektAktion(s: Spielstand, k: Karte): Schrittergebnis {
   return aus;
 }
 
+/**
+ * Kante zur Person vor der Gruppe frei? Draußen zählt nur die Mauer – eine Person auf einem gesperrten Feld
+ * (Troll auf der Brücke, V102) lässt sich trotzdem ansprechen.
+ */
+function zurPersonFrei(s: Spielstand, k: Karte, x: number, y: number, r: Richtung): boolean {
+  return (istDraussen(k) ? kante(k, x, y, r) : kanteAktuell(s, k, x, y, r)) === "offen";
+}
+
 /** Zelle der Person, die ✋ anspricht: eigene Zelle, sonst direkt davor (offene Kante); null = keine. */
 function personZiel(s: Spielstand, k: Karte): { x: number; y: number } | null {
   const { x, y, blick } = s.pos;
   if (personBei(s, k, x, y)) return { x, y };
   const n = schritt(x, y, blick);
-  return kanteAktuell(s, k, x, y, blick) === "offen" && personBei(s, k, n.x, n.y) ? n : null;
+  return zurPersonFrei(s, k, x, y, blick) && personBei(s, k, n.x, n.y) ? n : null;
 }
 
 /**
@@ -357,6 +375,9 @@ function sprich(s: Spielstand, k: Karte, x: number, y: number): Schrittergebnis 
     } else if (e.art === "geschichte" && !(e.flag && hatFlag(s, e.flag))) {
       if (e.flag) setzeFlag(s, e.flag);
       aus.folgen.push({ art: "geschichte", folien: e.folien });
+    } else if (e.art === "raetsel" && !istTorRaetsel(e) && !hatFlag(s, e.flag)) {
+      // V102: Person mit Rätsel (Brückentroll) – nach ihrem Satz kommt das Rätsel
+      aus.folgen.push({ art: "raetsel", zelle, index: i });
     } else if (e.art === "ende") {
       // V89: Heimkehr – nach dem Gruß der Person das Ende
       aus.folgen.push({ art: "ende", heimkehr: true });
@@ -460,7 +481,7 @@ export function tippeObjekt(s: Spielstand, tiefe: number, spalte: number, objekt
   const k = aktuelleKarte(s);
   const { x, y, blick } = s.pos;
   const n = schritt(x, y, blick);
-  if (tiefe === 1 && spalte === 0 && objekt === "person" && kanteAktuell(s, k, x, y, blick) === "offen" && personBei(s, k, n.x, n.y)) {
+  if (tiefe === 1 && spalte === 0 && objekt === "person" && zurPersonFrei(s, k, x, y, blick) && personBei(s, k, n.x, n.y)) {
     return sprich(s, k, n.x, n.y);
   }
   return { meldungen: [{ text: "Geht näher heran." }], folgen: [] };
@@ -571,8 +592,10 @@ export function raetselGeloest(s: Spielstand, zelle: string, index: number): { f
   const e = k.ereignisse[zelle]?.[index];
   if (e?.art !== "raetsel") throw new Error(`kein Rätsel bei ${zelle}#${index}`);
   setzeFlag(s, e.flag);
-  const meldungen = gibErfahrung(s, RAETSEL_EP[Math.min(k.def.ebene, RAETSEL_EP.length - 1)]!);
+  // V101: draußen zählt die Ebene des Sektors
+  const stufe = istDraussen(k) ? ebeneVon(k, s.pos) : k.def.ebene;
+  const meldungen = gibErfahrung(s, RAETSEL_EP[Math.min(stufe, RAETSEL_EP.length - 1)]!);
   if (!e.belohnung?.length) return { fund: null, meldungen };
   s.statistik.funde++;
-  return { fund: wuerfleBeute(s, e.belohnung, ebeneVon(k)), meldungen };
+  return { fund: wuerfleBeute(s, e.belohnung, ebeneVon(k, s.pos)), meldungen };
 }

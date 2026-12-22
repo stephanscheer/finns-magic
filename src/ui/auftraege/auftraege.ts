@@ -44,8 +44,8 @@ export function zeigeAuftraege(app: App): void {
         eintrag.className = "af-auftrag";
         eintrag.append(zeile("af-titel", app.lesetext(a.titel)), zeile("af-geber", app.lesetext(`von ${a.geber}`)));
         const status = gefunden
-          ? zeile("af-status af-gefunden", app.lesetext(`Bring es zu ${a.geber}!`))
-          : zeile("af-status", app.lesetext(`Finde: ${a.ziel}`));
+          ? zeile("af-status af-gefunden", app.lesetext(a.gegenstand ? `Bring es zu ${a.geber}!` : `Geht zurück zu ${a.geber}!`))
+          : zeile("af-status", app.lesetext(`${a.gegenstand ? "Finde" : "Aufgabe"}: ${a.ziel}`));
         eintrag.append(status);
         // V65: keine Belohnung bei offenen Aufträgen, stattdessen wo der Geber steht
         const wo = geberHinweis(a, geberOrt(a));

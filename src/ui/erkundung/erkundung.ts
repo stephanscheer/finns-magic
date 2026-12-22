@@ -11,6 +11,7 @@ import {
 } from "../../engine/welt/ereignisse";
 import { pruefeFalle, schlossLage, versuche, type Verschluss } from "../../engine/welt/schloss";
 import { markiereGesehen, sichtbareZellen, sichtfeld } from "../../engine/welt/sicht";
+import { istDraussen, ortsName } from "../../engine/welt/aussen";
 import { ton } from "../../ton/ton";
 import { zeigeEnde } from "../ende/ende";
 import { zeigeFund } from "../fund/fund";
@@ -179,7 +180,7 @@ export function zeigeErkundung(app: App): void {
     starteKampf(app, s.kampf);
     return;
   }
-  app.zeige(aktuelleKarte(s).def.name, (el) => {
+  app.zeige(ortsName(aktuelleKarte(s), s.pos.x, s.pos.y), (el) => {
     el.classList.add("erkundung");
     el.classList.toggle("tastenhilfe", app.einstellungen.tastenhilfe);
 
@@ -293,10 +294,11 @@ export function zeigeErkundung(app: App): void {
     const aktualisiere = () => {
       const k = aktuelleKarte(s);
       markiereGesehen(s, k);
-      // V98: Musik je Ort – Stadt (nachts ruhiger), Keller & Mine, Kristallhalle tiefer
-      ton.stimmung(k.def.ebene === 0 ? (istNacht(s) ? "nacht" : "stadt") : k.def.ebene >= 3 ? "tief" : "dungeon");
+      // V98: Musik je Ort – Stadt (nachts ruhiger), V101 draußen Wiese, Keller & Mine, Kristallhalle tiefer
+      const tag = istDraussen(k) ? "wiese" : "stadt";
+      ton.stimmung(k.def.ebene === 0 ? (istNacht(s) ? "nacht" : tag) : k.def.ebene >= 3 ? "tief" : "dungeon");
       sf.renderer.zeichne(sichtfeld(s, k));
-      app.setzeTitel(k.def.name);
+      app.setzeTitel(ortsName(k, s.pos.x, s.pos.y));
       kompass.innerHTML = `<span class="erk-kompass-pfeil" aria-hidden="true">▲</span><b>${s.pos.blick}</b>`;
       kompass.setAttribute("aria-label", `Blick nach ${RICHTUNG_NAME[s.pos.blick]}`);
       // V86: Spieltag & Uhrzeit (Himmel & Szene dunkelt der Renderer je nach Uhrzeit)
@@ -344,7 +346,7 @@ export function zeigeErkundung(app: App): void {
           textDialog(app, f.text, (ja) => verarbeite(beantworte(s, f.zelle, f.index, ja)), true);
           return;
         case "geschichte":
-          extern((fertig) => zeigeGeschichte(app, aktuelleKarte(s).def.name, f.folien, fertig));
+          extern((fertig) => zeigeGeschichte(app, ortsName(aktuelleKarte(s), s.pos.x, s.pos.y), f.folien, fertig));
           return;
         case "kampf":
           starteKampf(app, f.kampf);

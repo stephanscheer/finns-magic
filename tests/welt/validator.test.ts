@@ -10,7 +10,8 @@ import { MONSTER } from "../../src/daten/monster";
 import { RAETSEL } from "../../src/daten/raetsel";
 import { ZAUBER } from "../../src/daten/zauber";
 import { objektWand } from "../../src/engine/welt/bedingung";
-import { ereignisseBei, gegenueber, istBegehbar, istRandTor, kante, kantenFlag, parseKarte, RICHTUNGEN, schritt } from "../../src/engine/welt/karte";
+import { ereignisseBei, gegenueber, istBegehbar, istRandTor, kante, kantenFlag, parseKarte, RICHTUNGEN, schritt, torBei } from "../../src/engine/welt/karte";
+import { GELAENDE, gelaendeBei, sektorBei } from "../../src/engine/welt/aussen";
 import { KARTEN, START, TEMPEL } from "../../src/welt/index";
 import { AUFTRAEGE } from "../../src/welt/auftraege";
 
@@ -109,10 +110,19 @@ function effekte(f: Effekt[] | undefined, l: Lage): void {
   }
 }
 
-/** Kann die Gruppe (ohne Dieb/Zauber, V5) von (x,y) Richtung `seite` gehen? */
+/**
+ * Kann die Gruppe (ohne Dieb/Zauber, V5) von (x,y) Richtung `seite` gehen?
+ * V101 draußen: offene Kante, Sektor offen, Gelände ohne fehlende Fähigkeit (Flags), keine aktive `sperre`.
+ */
 function passierbar(k: Karte, l: Lage, x: number, y: number, seite: Richtung): boolean {
   const n = schritt(x, y, seite);
   if (!istBegehbar(k, n.x, n.y)) return false;
+  if (k.def.gelaende) {
+    const g = GELAENDE[gelaendeBei(k, n.x, n.y)];
+    if (kante(k, x, y, seite) !== "offen" || !g?.braucht || !sektorBei(n.x, n.y)) return false;
+    if (!g.braucht.every((f) => l.flags.has(f))) return false;
+    return !ereignisseBei(k, n.x, n.y).some((e) => e.art === "sperre" && erfuellt(l, e.wenn));
+  }
   const art = kante(k, x, y, seite);
   const flag = (a: "offen" | "geheim" | "tor") => l.flags.has(kantenFlag(a, k.def.id, x, y, seite));
   switch (art) {
@@ -219,6 +229,25 @@ function erkunde(): Ergebnis {
       if (!bleibt) continue;
       for (const r of RICHTUNGEN) {
         const z = schritt(x, y, r);
+        // V101: Tor in eine andere Karte (Stadttor ↔ Außenwelt)
+        const tor = torBei(k, x, y, r);
+        if (tor?.ziel && erfuellt(lage, tor.wenn) && karten[tor.ziel.karte]) {
+          kante_(n, knoten(tor.ziel.karte, tor.ziel.x, tor.ziel.y, "s"));
+          continue;
+        }
+        // V102: draußen spricht die Gruppe eine Person auf dem Nachbarfeld an (auch auf einem gesperrten, z. B. Troll)
+        if (k.def.gelaende && kante(k, x, y, r) === "offen") {
+          const liste = ereignisseBei(k, z.x, z.y);
+          if (liste.some((e) => e.art === "gespraech")) {
+            liste.forEach((e, i) => {
+              if (!erfuellt(lage, e.wenn)) return;
+              if (e.art === "gespraech") effekte(e.effekte, lage);
+              else if (e.art === "raetsel") (lage.flags.add(e.flag), sichereDinge(e.belohnung, lage));
+              else return;
+              lage.ausgeloest.add(`${kid}:${z.x},${z.y}:${i}`);
+            });
+          }
+        }
         if (!passierbar(k, lage, x, y, r)) continue;
         kante_(n, knoten(kid, z.x, z.y, "s"));
       }
@@ -282,9 +311,9 @@ describe("Karten-Validator", () => {
       if (e.art === "geheim" && art !== "geheim") fehler.push(`${wo(z)} geheim an "${art}"`);
       if ((e.art === "hebel" || e.art === "inschrift") && art === "offen") fehler.push(`${wo(z)} ${e.art} an offener Kante`);
     }
-    // V77: jede Person steht an einer echten Wand (oder vor dem Stadttor), nie frei im Weg
+    // V77: jede Person steht an einer echten Wand (oder vor dem Stadttor), nie frei im Weg – V101 draußen frei im Gelände
     for (const z of alleEreignisse()) {
-      if (z.e.art !== "gespraech") continue;
+      if (z.e.art !== "gespraech" || z.k.def.gelaende) continue;
       const wand = objektWand(z.k, z.x, z.y);
       const art = wand && kante(z.k, z.x, z.y, wand);
       if (art !== "wand" && art !== "tor") fehler.push(`${wo(z)} Person an "${art ?? "keiner Wand"}"`);
@@ -322,8 +351,8 @@ describe("Karten-Validator", () => {
               ereignisseBei(k, n.x, n.y).some((e) => e.art === a && "seite" in e && e.seite === gegenueber(r));
             if (art === "verschlossen" && !wandEreignis("tuer")) fehler.push(`${ort}: L ohne tuer-Ereignis`);
             if (art === "geheim" && !wandEreignis("geheim") && !setzbar.has(kantenFlag("geheim", k.def.id, x, y, r))) fehler.push(`${ort}: S nicht findbar`);
-            // Stadttor im Rand (V72) bleibt immer zu, braucht keinen Öffner
-            if (art === "tor" && !istRandTor(k, x, y, r) && !setzbar.has(kantenFlag("tor", k.def.id, x, y, r))) fehler.push(`${ort}: T ohne Hebel/Rätsel`);
+            // Stadttor im Rand (V72) bzw. Tor in eine andere Karte (V101) braucht keinen Öffner
+            if (art === "tor" && !istRandTor(k, x, y, r) && !torBei(k, x, y, r) && !setzbar.has(kantenFlag("tor", k.def.id, x, y, r))) fehler.push(`${ort}: T ohne Hebel/Rätsel`);
           }
         }
       }

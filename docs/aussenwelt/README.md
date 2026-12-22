@@ -118,8 +118,8 @@ Die restlichen 11 % sind Gipfel – nie betretbar.
 | 1 | Eismeer | Eismeer | Frostgipfel | Frostgipfel | Drachenhorst | Frostgipfel | Gletscherfeld | Nordmeer | Nordmeer | Nordmeer |
 | 2 | Eismeer | Eiswald | Frostgipfel | **Eisenfels** | Frostgipfel | Frostsee | Gletscherfeld | Nordmeer | Nordmeer | Nordlichtinsel |
 | 3 | Möweninsel | Eiswald | Hügelland | Hügelland | Hügelland | **Burg Sturmwacht** | Graukamm | Flüsterwald | Elfenküste | Elfenküste |
-| 4 | Westmeer | Westküste | Koboldhügel | Sonnenwiesen | Sonnenwiesen | Alte Brücke | Graukamm Nord | **Blattheim** | Flüsterwald | Elfenküste |
-| 5 | Westmeer | Westküste | Sonnenwiesen | Sonnenwiesen | **Sonnendorf** | Silberufer | Graukamm Mitte | Uralter Baum | Flüsterwald | Ostmeer |
+| 4 | Westmeer | Westküste | Koboldhügel | Sternwarte | Schafweide | Alte Brücke | Graukamm Nord | **Blattheim** | Flüsterwald | Elfenküste |
+| 5 | Westmeer | Westküste | Sonnenwiesen | Rübenhof | **Sonnendorf** | Silberufer | Graukamm Mitte | Uralter Baum | Flüsterwald | Ostmeer |
 | 6 | Westmeer | **Windhafen** | Westküste | Sonnenwiesen | Dämmerhain | Sonnenwiesen | Graukamm Süd | Steppe | Elfenküste | Leuchtturminsel |
 | 7 | Papageieninsel | Westküste | Nebelmoor | Hexenturm | Dämmerhain | Spiegelsee | Graukamm | Glutsand | Glutsand | Ostmeer |
 | 8 | Westmeer | Nebelmoor | **Moorbach** | Versunkener Tempel | Dämmerhain | Silbertal | Graukamm-Ende | **Sandquell** | Sonnenpyramide | Ostmeer |
@@ -150,6 +150,22 @@ Die restlichen 11 % sind Gipfel – nie betretbar.
 | `#` | Straße | – |
 | `H` | Brücke | – |
 | `S` | Stadt | eigene Karte, Eingang nur über die Tore |
+| `h` | Haus (nur im Spiel-Gelände) | nie – Mauer mit Dach |
+
+## Im Spiel (Teil 1: Sonnenwiesen)
+
+Spielbar sind die fünf Sektoren rund um Sonnendorf; alle anderen melden „Hier geht es noch nicht weiter. Bald könnt ihr dorthin!“.
+Das Gelände des Spiels liegt in `src/welt/aussen/gelaende.ts` (aus `welt.txt`, danach von Hand ergänzt: Rübenhof, Sternwarte, Steg über den Bärenbach).
+
+| Sektor | Name | Inhalt |
+|---|---|---|
+| F5 | Silberufer | Stadttor, Fischer Fritz (goldener Angelhaken bei den Riesenkrebsen), Kiste im Uferwald, Silberquelle am Ostufer |
+| F4 | Alte Brücke | Brückentroll Knorz mit Rätsel, Hornissennest mit Stellas Sternenlinse, Burgtor (noch zu) |
+| E4 | Schafweide | Hirtin Lene, Wolfsrudel in den Hügeln |
+| D4 | Sternwarte | Sternenkundlerin Stella, Kiste im Wäldchen |
+| D5 | Rübenhof | Bäuerin Hanne, zwei Keiler im Acker, Scherzfragen-Stein |
+
+Tiere: Wolf, Leitwolf, Keiler, Riesenhornisse, Riesenkrebs (Stufe 1, Balance V16 geprüft).
 
 ## Später umsetzen
 

@@ -3,13 +3,15 @@ import { E1 } from "./karten/e1";
 import { E2 } from "./karten/e2";
 import { E3 } from "./karten/e3";
 import { STADT } from "./karten/stadt";
+import { WELT } from "./aussen/welt";
 
-/** Alle Karten (Stadt + E1–E3). */
+/** Alle Karten (Stadt + E1–E3 + Außenwelt, V101). */
 export const KARTEN: Record<string, KarteDef> = {
   stadt: STADT,
   e1: E1,
   e2: E2,
   e3: E3,
+  welt: WELT,
 };
 /** Start eines neuen Spiels: Marktplatz, Blick zur Bürgermeisterin */
 export const START: Pos = { karte: "stadt", x: 7, y: 7, blick: "N" };

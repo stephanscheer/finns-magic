@@ -9,6 +9,8 @@ import { AUFTRAEGE } from "../../src/welt/auftraege";
 const woerter = (text: string): number => text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 const ereignisse = (karte: string): Ereignis[] => Object.values(KARTEN[karte]?.ereignisse ?? {}).flat();
 const DUNGEON = ["e1", "e2", "e3"];
+/** V101: Aufträge der Stadt holen Dinge aus den Dungeons, Aufträge draußen aus der Außenwelt */
+const GEBER_KARTE = (geber: string) => (ereignisse("stadt").some((e) => e.art === "gespraech" && e.npc === geber) ? "stadt" : "welt");
 
 describe("Nebenaufträge (V60)", () => {
   it("mindestens 4 Aufträge mit eindeutigen ids und Flags", () => {
@@ -28,27 +30,33 @@ describe("Nebenaufträge (V60)", () => {
     }
   });
 
-  it("jeder Auftrags-Gegenstand ist ein quest-Ding und liegt in genau einer Dungeon-Truhe", () => {
+  it("jeder Auftrag hat genau eins: Gegenstand (quest-Ding in genau einer Truhe) oder Beweis-Flag eines festen Kampfs (V103)", () => {
+    const alle = Object.keys(KARTEN).flatMap(ereignisse);
     for (const a of AUFTRAEGE) {
-      expect(a.gegenstand, a.id).toBeDefined();
+      expect(!!a.gegenstand !== !!a.beweis, a.id).toBe(true);
+      if (a.beweis) {
+        expect(alle.filter((e) => e.art === "kampf" && e.flag === a.beweis).length, a.id).toBe(1);
+        continue;
+      }
       expect(GEGENSTAENDE[a.gegenstand ?? ""]?.art, a.id).toBe("quest");
-      const truhen = DUNGEON.flatMap(ereignisse).filter(
+      const orte = GEBER_KARTE(a.geber) === "stadt" ? DUNGEON : ["welt"];
+      const truhen = orte.flatMap(ereignisse).filter(
         (e) => e.art === "truhe" && e.inhalt.some((b) => "gegenstand" in b && b.gegenstand === a.gegenstand),
       );
       expect(truhen.length, a.id).toBe(1);
     }
   });
 
-  it("jeder Geber in der Stadt kann Auftrag geben, erinnern, abnehmen und danken", () => {
-    const gespraeche = ereignisse("stadt").filter((e) => e.art === "gespraech");
+  it("jeder Geber kann Auftrag geben, erinnern, abnehmen und danken", () => {
     for (const a of AUFTRAEGE) {
-      const vom = gespraeche.filter((e) => e.npc === a.geber);
-      const setzt = (flag: string) => vom.filter((e) => e.effekte?.some((f) => "setze" in f && f.setze === flag));
+      const vom = ereignisse(GEBER_KARTE(a.geber)).filter((e) => e.art === "gespraech" && e.npc === a.geber);
+      const setzt = (flag: string) => vom.filter((e) => e.art === "gespraech" && e.effekte?.some((f) => "setze" in f && f.setze === flag));
       expect(setzt(a.angenommen).length, a.id).toBeGreaterThan(0);
       const abgabe = setzt(a.erledigt);
       expect(abgabe.length, a.id).toBe(1);
-      const effekte = abgabe[0]?.effekte ?? [];
-      expect(effekte.some((f) => "nimm" in f && f.nimm === a.gegenstand), a.id).toBe(true);
+      const effekte = (abgabe[0]?.art === "gespraech" && abgabe[0].effekte) || [];
+      if (a.gegenstand) expect(effekte.some((f) => "nimm" in f && f.nimm === a.gegenstand), a.id).toBe(true);
+      else expect(effekte.some((f) => "nimm" in f), a.id).toBe(false);
       expect(effekte.some((f) => "gold" in f), a.id).toBe(true);
       expect(effekte.some((f) => "ep" in f), a.id).toBe(true);
       expect(vom.some((e) => JSON.stringify(e.wenn) === JSON.stringify({ flag: a.erledigt })), a.id).toBe(true);

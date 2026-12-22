@@ -1,0 +1,131 @@
+import { describe, expect, it } from "vitest";
+import type { Richtung, Spielstand } from "../../src/typen";
+import { karte, neuesSpiel, setzeFlag } from "../../src/engine/spiel";
+import { bewege } from "../../src/engine/welt/bewegung";
+import { raetselGeloest, untersuche, zufallsBegegnung } from "../../src/engine/welt/ereignisse";
+import { SCHWIMMEN, SEKTOR_ZU, sperre } from "../../src/engine/welt/aussen";
+import { sichtfeld } from "../../src/engine/welt/sicht";
+import { auftragsStatus } from "../../src/ui/auftraege/status";
+import { AUFTRAEGE } from "../../src/welt/auftraege";
+import { SEKTOREN } from "../../src/welt/aussen/sektoren";
+
+/** V101–V104: Außenwelt mit echten Karten (Sonnendorf ↔ Sonnenwiesen) */
+
+function spiel(kid: string, x: number, y: number, blick: Richtung): Spielstand {
+  const s = neuesSpiel(1, "normal", 99);
+  s.pos = { karte: kid, x, y, blick };
+  return s;
+}
+const wo = (s: Spielstand) => `${s.pos.karte} ${s.pos.x},${s.pos.y} ${s.pos.blick}`;
+const texte = (r: ReturnType<typeof bewege>) => r.meldungen.map((m) => m.text).join(" ");
+
+describe("Außenwelt (V101–V104)", () => {
+  it("V101: Stadttor führt hinaus und wieder hinein; der Ankunftstext kommt nur beim ersten Mal", () => {
+    const s = spiel("stadt", 15, 4, "O");
+    const raus = bewege(s, "vor");
+    expect(wo(s)).toBe("welt 80,68 O");
+    expect(raus.folgen.some((f) => f.art === "text" && f.text.join(" ").includes("Sonnenwiesen"))).toBe(true);
+    // seitwärts geht man nicht durch das Tor
+    bewege(s, "links");
+    bewege(s, "links");
+    const rein = bewege(s, "vor");
+    expect(wo(s)).toBe("stadt 15,4 W");
+    expect(rein.meldungen[0]?.ton).toBe("tuer");
+    bewege(s, "rechts");
+    bewege(s, "rechts");
+    const nochmal = bewege(s, "vor");
+    expect(wo(s)).toBe("welt 80,68 O");
+    expect(nochmal.folgen).toEqual([]);
+  });
+
+  it("V101: Wasser, Berg, Mauer und geschlossene Sektoren sperren mit eigenem Satz; Schwimmen öffnet Wasser", () => {
+    const s = spiel("welt", 84, 66, "O");
+    const k = karte("welt");
+    const r = bewege(s, "vor");
+    expect(wo(s)).toBe("welt 84,66 O");
+    expect(texte(r)).toMatch(/schwimmen/);
+    expect(sperre(s, k, 91, 74)).toMatch(/klettern/);
+    expect(sperre(s, k, 79, 68)).toMatch(/Mauer/);
+    expect(sperre(s, k, 64, 47)).toBe(SEKTOR_ZU);
+    setzeFlag(s, SCHWIMMEN);
+    expect(sperre(s, k, 85, 66)).toBeNull();
+    bewege(s, "vor");
+    expect(wo(s)).toBe("welt 85,66 O");
+  });
+
+  it("V102: Brückentroll – erst nach dem gelösten Rätsel geht es über die Brücke", () => {
+    const s = spiel("welt", 83, 60, "O");
+    expect(texte(bewege(s, "vor"))).toMatch(/Troll/);
+    expect(wo(s)).toBe("welt 83,60 O");
+    const r = untersuche(s);
+    const raetsel = r.folgen.find((f) => f.art === "raetsel");
+    expect(r.folgen[0]?.art).toBe("text");
+    expect(raetsel).toMatchObject({ zelle: "84,60" });
+    if (raetsel?.art !== "raetsel") throw new Error("kein Rätsel");
+    raetselGeloest(s, raetsel.zelle, raetsel.index);
+    bewege(s, "vor");
+    expect(wo(s)).toBe("welt 84,60 O");
+  });
+
+  it("V101: Burgtor ohne Ziel bleibt zu und sagt warum", () => {
+    const s = spiel("welt", 88, 48, "N");
+    expect(texte(bewege(s, "vor"))).toMatch(/Zugbrücke/);
+    expect(wo(s)).toBe("welt 88,48 N");
+  });
+
+  it("V104: Zufallsbegegnungen kommen aus der Tabelle des Sektors, in der Stadt nie", () => {
+    const tabelle = new Set(SEKTOREN.F5!.begegnungen.map((b) => b.monster));
+    const s = spiel("welt", 84, 72, "S");
+    const stadt = spiel("stadt", 7, 7, "N");
+    const gesehen = new Set<string>();
+    for (let i = 0; i < 3000; i++) {
+      s.rng = i * 7919;
+      stadt.rng = i * 7919;
+      const f = zufallsBegegnung(s, karte("welt"), false);
+      if (f?.art === "kampf") for (const g of f.kampf.gruppe) gesehen.add(g.monster);
+      expect(zufallsBegegnung(stadt, karte("stadt"), false)).toBeNull();
+    }
+    expect(gesehen.size).toBeGreaterThan(0);
+    for (const m of gesehen) expect(tabelle.has(m), m).toBe(true);
+  });
+
+  it("V104: auf der Straße halb so viele Zufallsbegegnungen wie auf der Wiese", () => {
+    const strasse = spiel("welt", 80, 64, "N");
+    const wiese = spiel("welt", 82, 66, "N");
+    let aufStrasse = 0;
+    let aufWiese = 0;
+    for (let i = 0; i < 4000; i++) {
+      strasse.rng = wiese.rng = i * 104729;
+      if (zufallsBegegnung(strasse, karte("welt"), false)) aufStrasse++;
+      if (zufallsBegegnung(wiese, karte("welt"), false)) aufWiese++;
+    }
+    expect(aufStrasse).toBeLessThan(aufWiese * 0.7);
+    expect(aufStrasse).toBeGreaterThan(aufWiese * 0.3);
+  });
+
+  it("V103: Kampf-Auftrag – das Beweis-Flag macht ihn abgabebereit, die Bäuerin nimmt nichts ab", () => {
+    const a = AUFTRAEGE.find((x) => x.id === "keiler-hanne")!;
+    const s = spiel("welt", 52, 68, "N");
+    setzeFlag(s, a.angenommen);
+    expect(auftragsStatus(s, a)).toBe("offen");
+    setzeFlag(s, a.beweis!);
+    expect(auftragsStatus(s, a)).toBe("gefunden");
+    const r = untersuche(s);
+    expect(s.flags).toContain(a.erledigt);
+    expect(r.folgen.some((f) => f.art === "text" && f.text[0] === "Auftrag erledigt!")).toBe(true);
+  });
+
+  it("V101: Sicht draußen – Wand nur an der Stadtmauer, Gelände je Zelle, Fernsicht bis zum Horizont", () => {
+    const s = spiel("welt", 80, 66, "N");
+    const f = sichtfeld(s, karte("welt"));
+    expect(f.draussen).toBe(true);
+    expect(f.zellen[0]![2]).toMatchObject({ gelaende: "#", links: "wand", vorne: "offen", rechts: "offen" });
+    expect(f.zellen[0]![1]!.begehbar).toBe(false);
+    // Fluss voraus rechts ist Boden (keine Wand), nur nicht begehbar ohne Schwimmen
+    const s2 = spiel("welt", 84, 66, "O");
+    const f2 = sichtfeld(s2, karte("welt"));
+    expect(f2.zellen[0]![2]!.vorne).toBe("offen");
+    expect(f2.zellen[1]![2]!.gelaende).toBe("-");
+    expect(Math.max(...(f.fern ?? []).map((z) => z.t))).toBe(8);
+  });
+});

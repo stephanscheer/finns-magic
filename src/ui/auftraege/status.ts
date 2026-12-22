@@ -1,8 +1,7 @@
 import { hatGegenstand } from "../../engine/gegenstaende";
 import { hatFlag } from "../../engine/spiel";
-import { feldName } from "../../regeln/feld";
+import { ortVon } from "../../engine/welt/aussen";
 import type { Auftrag, Spielstand } from "../../typen";
-import { KARTEN } from "../../welt/index";
 
 export type AuftragsStatus = "neu" | "offen" | "gefunden" | "erledigt";
 
@@ -12,17 +11,18 @@ export type AuftragsStatus = "neu" | "offen" | "gefunden" | "erledigt";
  */
 export function geberHinweis(a: Auftrag, ort: { karte: string; x: number; y: number } | undefined): string | null {
   if (!ort) return null;
-  const name = KARTEN[ort.karte]?.name ?? ort.karte;
-  return `${a.geber} ist in ${name} auf Feld ${feldName(ort.x, ort.y)}.`;
+  const o = ortVon(ort.karte, ort.x, ort.y);
+  return `${a.geber} ist in ${o.name} auf Feld ${o.feld}.`;
 }
 
 /**
  * Stand eines Nebenauftrags (V60), nur aus Flags & Gegenständen:
- * erledigt (Abgabe-Flag) > neu (nicht angenommen) > gefunden (Auftrags-Gegenstand dabei) > offen.
+ * erledigt (Abgabe-Flag) > neu (nicht angenommen) > gefunden (Auftrags-Gegenstand dabei bzw. V103 Beweis-Flag) > offen.
  */
 export function auftragsStatus(s: Spielstand, a: Auftrag): AuftragsStatus {
   if (hatFlag(s, a.erledigt)) return "erledigt";
   if (!hatFlag(s, a.angenommen)) return "neu";
   if (a.gegenstand && hatGegenstand(s, a.gegenstand)) return "gefunden";
+  if (a.beweis && hatFlag(s, a.beweis)) return "gefunden";
   return "offen";
 }

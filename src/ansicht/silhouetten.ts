@@ -311,4 +311,94 @@ const morvan: Silhouette = {
   },
 };
 
-export const SILHOUETTEN: Record<MonsterBild, Silhouette> = { ratte, schleim, kobold, spinne, golem, skelett, morvan };
+// V101: Tiere der Außenwelt (Platzhalter, bis die FLUX-Bilder da sind)
+const wolf: Silhouette = {
+  breite: 380,
+  hoehe: 300,
+  zeichne(ctx) {
+    // Beine & Schwanz
+    for (const x of [110, 150, 230, 270]) ellipse(ctx, x, 262, 15, 34, "#4d4a48");
+    ctx.beginPath();
+    ctx.moveTo(300, 170);
+    ctx.bezierCurveTo(360, 150, 365, 90, 340, 70);
+    ctx.lineWidth = 24;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "#6b6764";
+    ctx.stroke();
+    ellipse(ctx, 200, 185, 120, 62, radial(ctx, 200, 185, 130, "#9a9590", "#45413e"));
+    // Kopf mit Ohren & Schnauze
+    vieleck(ctx, [[118, 78], [132, 30], [152, 84]], "#5a5653");
+    vieleck(ctx, [[198, 84], [218, 30], [232, 78]], "#5a5653");
+    ellipse(ctx, 175, 120, 70, 60, radial(ctx, 175, 120, 75, "#b0aaa4", "#5d5955"));
+    ellipse(ctx, 175, 162, 36, 28, "#c9c2ba");
+    ellipse(ctx, 175, 148, 12, 9, "#221e1c");
+    auge(ctx, 148, 110, 9, "#d79a1c");
+    auge(ctx, 202, 110, 9, "#d79a1c");
+    vieleck(ctx, [[160, 180], [166, 180], [163, 192]], "#f3eee2");
+    vieleck(ctx, [[184, 180], [190, 180], [187, 192]], "#f3eee2");
+  },
+};
+
+const keiler: Silhouette = {
+  breite: 380,
+  hoehe: 280,
+  zeichne(ctx) {
+    for (const x of [110, 150, 230, 270]) ellipse(ctx, x, 246, 16, 30, "#3c2c22");
+    ellipse(ctx, 200, 165, 140, 80, radial(ctx, 200, 165, 150, "#7a5a44", "#2e2018"));
+    // Borstenkamm
+    for (let i = 0; i < 7; i++) vieleck(ctx, [[110 + i * 30, 92], [124 + i * 30, 62], [138 + i * 30, 92]], "#2a1c14");
+    ellipse(ctx, 150, 150, 72, 60, radial(ctx, 150, 150, 80, "#8a6a52", "#3a2a20"));
+    ellipse(ctx, 150, 188, 40, 28, "#c08c7a");
+    ellipse(ctx, 138, 188, 7, 9, "#3a2020");
+    ellipse(ctx, 162, 188, 7, 9, "#3a2020");
+    auge(ctx, 124, 138, 8, "#8a1010");
+    auge(ctx, 176, 138, 8, "#8a1010");
+    // Hauer
+    linie(ctx, [[118, 200], [104, 176]], 8, "#f4efe2");
+    linie(ctx, [[182, 200], [196, 176]], 8, "#f4efe2");
+  },
+};
+
+const hornisse: Silhouette = {
+  breite: 340,
+  hoehe: 300,
+  zeichne(ctx) {
+    // Flügel
+    ellipse(ctx, 110, 90, 90, 40, "rgba(220,235,255,0.55)", -0.5);
+    ellipse(ctx, 230, 90, 90, 40, "rgba(220,235,255,0.55)", 0.5);
+    // Hinterleib mit Streifen
+    ellipse(ctx, 170, 205, 62, 80, "#e2b422");
+    for (const y of [170, 205, 240]) ellipse(ctx, 170, y, 60, 9, "#1e1a14");
+    vieleck(ctx, [[160, 280], [180, 280], [170, 298]], "#1e1a14");
+    // Brust & Kopf
+    ellipse(ctx, 170, 125, 44, 36, "#5a3a1a");
+    ellipse(ctx, 170, 80, 40, 34, "#e2b422");
+    ellipse(ctx, 148, 78, 15, 19, "#1a1410");
+    ellipse(ctx, 192, 78, 15, 19, "#1a1410");
+    linie(ctx, [[160, 52], [140, 20]], 4, "#1e1a14");
+    linie(ctx, [[180, 52], [200, 20]], 4, "#1e1a14");
+  },
+};
+
+const krebs: Silhouette = {
+  breite: 400,
+  hoehe: 280,
+  zeichne(ctx) {
+    // Beine
+    for (const s of [-1, 1]) for (const i of [0, 1, 2]) linie(ctx, [[200 + s * 80, 190 + i * 14], [200 + s * (150 + i * 12), 250 + i * 8]], 10, "#8a3a22");
+    ellipse(ctx, 200, 185, 115, 70, radial(ctx, 200, 185, 120, "#d2683e", "#6a2414"));
+    // Scheren
+    for (const s of [-1, 1]) {
+      linie(ctx, [[200 + s * 90, 160], [200 + s * 140, 110]], 16, "#a2462a");
+      ellipse(ctx, 200 + s * 150, 82, 40, 32, radial(ctx, 200 + s * 150, 82, 45, "#e07a48", "#7a2a16"));
+      vieleck(ctx, [[200 + s * 130, 60], [200 + s * 160, 30], [200 + s * 175, 70]], "#16100c");
+    }
+    // Stielaugen
+    for (const s of [-1, 1]) {
+      linie(ctx, [[200 + s * 22, 130], [200 + s * 30, 100]], 6, "#8a3a22");
+      auge(ctx, 200 + s * 30, 96, 9, "#141010");
+    }
+  },
+};
+
+export const SILHOUETTEN: Record<MonsterBild, Silhouette> = { ratte, schleim, kobold, spinne, golem, skelett, morvan, wolf, keiler, hornisse, krebs };

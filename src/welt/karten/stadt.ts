@@ -5,7 +5,7 @@ import { auftrag, auftragsGespraeche } from "../auftraege";
  * Sonnendorf (V68): verwinkelte Gassen, kleine Plätze (Marktplatz, Tempelplatz, Gasthof, Schmiedeplatz),
  * Sackgassen; kein gerader Gang länger als 5 Felder. Gebäude: Tür D, dahinter eine Zelle mit `laden`.
  * Arena (V83): offener Hof (6–10, 2–3), Eingang von Norden bei (6,1), Kampfmeisterin Runa an der Ostwand (10,2).
- * Keller-Eingang im Südosten → e1. Stadttor `T` im Ostrand (15,4) bleibt in Stufe 1 zu.
+ * Keller-Eingang im Südosten → e1. Stadttor `T` im Ostrand (15,4) führt hinaus in die Außenwelt (V101, Feld 80,68).
  * Ereignisse über Koordinaten "x,y".
  */
 /** V89: Flag des Endgegner-Kampfs (e3) – danach reden die Leute vom Sieg, Hella führt zum Ende */
@@ -55,6 +55,8 @@ export const STADT: KarteDef = {
     "#################################",
     "#################################",
   ],
+  // V101: Stadttor Ost → Außenwelt (Sonnenwiesen, Sektor F5)
+  tore: [{ x: 15, y: 4, seite: "O", ziel: { karte: "welt", x: 80, y: 68, blick: "O" } }],
   ereignisse: {
     // Gebäude
     "2,1": [{ art: "laden", gebaeude: "tempel" }],
@@ -304,7 +306,7 @@ export const STADT: KarteDef = {
         flag: "stadt-kiste-nord",
       },
     ],
-    // Stadttor im Osten (V72): in Stufe 1 immer zu, davor die Torwache
+    // Stadttor im Osten (V101): führt hinaus in die Sonnenwiesen, davor die Torwache
     "15,4": [
       {
         art: "gespraech",
@@ -313,8 +315,9 @@ export const STADT: KarteDef = {
         // steht vor dem Stadttor (V77)
         wand: "O",
         text: [
-          "Halt! Solange der Sonnenkristall fehlt, ist es draußen zu gefährlich.",
-          "Im Wald heulen Wölfe, und Schatten schleichen umher.",
+          "Hinter diesem Tor liegen die Sonnenwiesen.",
+          "Dort heulen Wölfe und summen Hornissen. Auf der Straße ist es sicherer.",
+          "Geht einfach durch das Tor. Viel Glück!",
         ],
         wenn: { nicht: { flag: SIEG } },
       },
@@ -331,7 +334,7 @@ export const STADT: KarteDef = {
         npc: "Torwache Kai",
         bild: "kai",
         wand: "O",
-        text: ["Danke, ihr Helden! Draußen ist es jetzt ruhiger.", "Bald öffne ich das Tor für neue Abenteuer."],
+        text: ["Danke, ihr Helden! Draußen ist es jetzt ruhiger.", "Draußen warten neue Abenteuer auf euch."],
         wenn: { flag: HEIM },
       },
     ],

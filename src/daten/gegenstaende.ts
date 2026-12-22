@@ -100,6 +100,8 @@ const GRUNDTYPEN: GegenstandDef[] = [
   { id: "leuchtmoos", name: "Leuchtmoos", icon: "kraut", art: "quest", klassen: ALLE, preis: 0, seltenheit: 1, beschreibung: "Grünes Moos, das im Dunkeln leuchtet. Für Kräuterfrau Ilse." },
   { id: "amulett-greta", name: "Gretas Amulett", icon: "amulett", art: "quest", klassen: ALLE, preis: 0, seltenheit: 2, beschreibung: "Ein altes Amulett mit einem Bild. Es gehört Witwe Greta." },
   { id: "hammer-bodo", name: "Bodos Hammer", icon: "hammer", art: "quest", klassen: ALLE, preis: 0, seltenheit: 2, beschreibung: "Ein schwerer Schmiedehammer. Bodo will ihn zurück." },
+  { id: "sternenlinse", name: "Sternenlinse", icon: "kristall", art: "quest", klassen: ALLE, preis: 0, seltenheit: 1, beschreibung: "Eine große Glaslinse für ein Fernrohr. Stella sucht sie." },
+  { id: "angelhaken", name: "Goldener Angelhaken", icon: "ring", art: "quest", klassen: ALLE, preis: 0, seltenheit: 1, beschreibung: "Ein glänzender Haken. Fischer Fritz vermisst ihn." },
   { id: "kristallsplitter", name: "Kristallsplitter", icon: "splitter", art: "quest", klassen: ALLE, preis: 0, seltenheit: 3, beschreibung: "Ein Splitter, der blau leuchtet. Für die Magiergilde." },
 ];
 

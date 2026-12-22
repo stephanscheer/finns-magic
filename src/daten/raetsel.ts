@@ -75,6 +75,42 @@ export const RAETSEL: Record<string, Raetsel> = {
     ["Du kannst mich lesen.", "In mir stehen Geschichten."],
     ["A", "L", "E", "R"],
   ),
+  // V101: Außenwelt – Scherzfrage am Rübenhof
+  "scherz-handtuch": scherzfrage(
+    "scherz-handtuch",
+    ["Ich werde immer nasser, je mehr ich trockne.", "Was bin ich?"],
+    "Handtuch",
+    ["Regen", "Handtuch", "Sonne"],
+    ["Du brauchst mich nach dem Baden.", "Ich hänge im Badezimmer."],
+    ["E", "O", "S", "R"],
+  ),
+  // V102: Brückentroll Knorz an der Alten Brücke – erst gelöst, dann darf die Gruppe hinüber
+  "troll-bruecke": {
+    id: "troll-bruecke",
+    varianten: {
+      leicht: {
+        frage: ["Knorz brummt: „Ich habe ein Bett, aber ich schlafe nie.", "Ich laufe, aber ich habe keine Beine. Was bin ich?“"],
+        typ: "auswahl",
+        loesung: "Fluss",
+        optionen: ["Bär", "Fluss", "Stein"],
+        hilfen: ["Fische schwimmen in mir.", "Über mich führt diese Brücke.", "Die Lösung ist Fluss."],
+      },
+      normal: {
+        frage: ["Knorz brummt: „Ich habe ein Bett, aber ich schlafe nie.", "Ich laufe, aber ich habe keine Beine. Was bin ich?“"],
+        typ: "wort",
+        loesung: "FLUSS",
+        optionen: ["E", "A"],
+        hilfen: ["Fische schwimmen in mir.", "Über mich führt diese Brücke.", "Die Lösung ist FLUSS."],
+      },
+      schwer: {
+        frage: ["Knorz brummt: „Ich habe ein Bett und einen Mund, aber ich schlafe und esse nie.", "Ich laufe immer, aber ich habe keine Beine. Was bin ich?“"],
+        typ: "wort",
+        loesung: "FLUSS",
+        optionen: ["E", "A", "T", "R"],
+        hilfen: ["Fische schwimmen in mir.", "Über mich führt diese Brücke.", "Die Lösung ist FLUSS."],
+      },
+    },
+  },
   // E1, Pflichtweg: die sprechende Tür
   "keller-tuer": {
     id: "keller-tuer",
