@@ -77,7 +77,7 @@ Stufe 1 (dieses Spec): 1 Stadt, 1 Dungeon m. 3 Ebenen, Endgegner, Spielzeit ≈ 
 
 - Rätsel: Typen Auswahl, Zahl (Ziffernblock), Wort (Buchstaben-Kacheln). Je Rätsel Varianten `leicht|normal|schwer`. ⊥ Tastatur-Eingabe nötig.
 - Speichern: 3 Spielstand-Plätze (z. B. Finn, Papa). Autosave.
-- Welt Stufe 1 (Vorschlag, änderbar): Land Dämmerau, Stadt Eschenfurt. Schattenmagier Morvan hat Sonnenkristall der Stadt geraubt → Stadt in Dämmerung. Dungeon „Die Tiefen unter Eschenfurt“: E1 Alte Keller (Ratten, Schleim, Fledermäuse), E2 Zwergenmine (Kobolde, Spinnen, Fallen, Hebel), E3 Kristallhalle (Golems, Skelettkrieger, Endgegner Morvan). Karten je 16×16.
+- Welt Stufe 1 (Vorschlag, änderbar): Land Dämmerau, Stadt Sonnendorf. Schattenmagier Morvan hat Sonnenkristall der Stadt geraubt → Stadt in Dämmerung. Dungeon „Die Tiefen unter Sonnendorf“: E1 Alte Keller (Ratten, Schleim, Fledermäuse), E2 Zwergenmine (Kobolde, Spinnen, Fallen, Hebel), E3 Kristallhalle (Golems, Skelettkrieger, Endgegner Morvan). Karten je 16×16.
 - Lesen lernen + Spaß (Stephan 2026-12-21): Finn liest kurze Texte selbst (Meldungen, Knöpfe, Inschriften, Gespräche, Kampf-Meldungen) → ⊥ Vorlesen. Lange Texte (Intro, Geschichte zw. Ebenen, lange Aufträge, Ende) → Knopf „Vorlesen“ liest die aktuelle Folie & stoppt danach (Stephan 2026-12-21: Kind soll versuchen, die nächste Seite selbst zu lesen); laufender Satz farbig markiert → Mitlesen. Vorlesen im Eltern-Menü abschaltbar → ⊥ Vorlesen-Knopf überall. Silbenfarben wie Finns Quest (Sprechsilben abwechselnd blau/rot, Standard an, im Eltern-Menü abschaltbar). Grenze „lang“: zusammenhängender Text ≥ 40 Wörter. Intro bewusst lang (≈ 250–350 Wörter, 5–7 Folien).
 - Vorlesen: Web Speech `de-DE`, Stimme ! offline auf Gerät (Android: Google-Sprachausgabe Deutsch offline laden; iOS: deutsche Stimme vorhanden; Fire: ? Amazon-Stimme, ungetestet). 1 Äußerung je Folie (Stephan 2026-12-21: Klick bei jedem Punkt war „kacke“); Satz-Markierung über `boundary`-Events. ∄ deutsche Stimme → Knopf weg, Hinweis im Eltern-Menü.
 - Kampf-Effekte (Stephan 2026-12-21: „geile Effekte“, wenn Monster fällt): Canvas-Partikel über Sichtfenster. Treffer: Blut-Spritzer, Monster blinkt rot, Schadenszahl fliegt hoch, kurzes Wackeln. Kritischer Treffer: Mini-Zeitlupe + größerer Spritzer + Blitz. Monster besiegt → Tod-Effekt je Monster-Art (`blut` kleiner Spritzer, Monster sackt zusammen & verblasst, `knochen` Skelett zerfällt in Knochen-Splitter, `stein` Golem zerbricht in Brocken & Staub, `schleim` platzt in grüne Tropfen, `rauch` löst sich in Rauch & Funken auf, `kristall` zerspringt glitzernd). Endgegner: großer Lichtblitz, Bildschirm-Beben, Sonnenkristall leuchtet auf. Zauber-Effekte: Funken, Feuerball-Explosion, Eis, Heil-Licht. Beute: Münzen & Edelsteine funkeln.
@@ -197,7 +197,7 @@ V11: Autosave nach ∀ Schritt, Ereignis, Kampfende, Kauf; Reload → gleiche Po
 V12: Save-Version ≠ v1 | kaputtes JSON → Hinweis „Spielstand unlesbar“ + Neustart-Option, ⊥ Absturz
 V13: localStorage wirft → ⊥ leere Seite; Spiel läuft, Hinweis sichtbar
 V14: Laufzeit ⊥ Netzwerk-Requests außer eigene statische Assets
-V15: ⊥ Game Over: Gruppe ∀ tot|bewusstlos → Tempel Eschenfurt, LP 1 | wiederbelebt nach Schwierigkeit, Goldverlust laut Tabelle; ⊥ Verlust von Gegenständen/EP
+V15: ⊥ Game Over: Gruppe ∀ tot|bewusstlos → Tempel Sonnendorf, LP 1 | wiederbelebt nach Schwierigkeit, Goldverlust laut Tabelle; ⊥ Verlust von Gegenständen/EP
 V16: Balance (`npm run balance`, Referenzgruppe = 4 feste Helden m. erwarteter Stufe je Ebene & nur garantierter Ausrüstung (Start, feste Funde, bezahlbare Ladenware), ⊥ Zufallsbeute; Rast zw. Kämpfen): Siegquote ∀ feste Begegnung leicht ≥ 95 %, normal ≥ 80 %, schwer 50–90 %; Endgegner gleiche Schwellen
 V17: Schwierigkeit wirkt nur über Faktoren aus `schwierigkeit.ts` & Rätsel-Variante; Wechsel mitten im Spiel → ab nächster Begegnung/Rätsel
 V18: Anlegen nur wenn Klasse ∈ `klassen` & ∀ `braucht` erfüllt (Werte inkl. Boni der übrigen Ausrüstung, Stufe); Zweihand ⊥ Schild; Zauber nur eigene Schule ab Mindeststufe; Zaubern prüft ZP & Edelsteine vor Abzug
@@ -255,9 +255,12 @@ V69: Bessere Gegenstände (Stephan): ≥ 12 neue Grundtypen (u. a. Runenaxt, Fla
 V70: Erzählerstimme (Stephan: „vernünftige Stimmen für die langen Intros“): vorab erzeugte Audios (XTTS-v2 lokal, männlicher Erzähler, Deutsch) für Intro, alle `geschichte`-Folien, Ende & Textfenster ≥ 40 Wörter → `public/stimme/<hash>.opus` (Hash = FNV-1a `vorleseId` des Textes mit Standardnamen) + `public/stimme/index.json` = Liste der Hashes; offline im Precache; Vorlesen spielt Audio ⇔ Hash(aktueller Text nach `app.namen`) ∈ Liste, Abspielfehler → Browser-Stimme, sonst Browser-Stimme (eigene Heldennamen → Browser); Markierung ohne boundary → ganze Folie; Stopp/Folienwechsel/Verlassen stoppt Audio; Erzeugung nur nach den Bildern, `taskpolicy -b`, nie parallel zu FLUX; Lizenz CPML = ⊥ kommerziell (auch Audios) → `docs/lizenzen.md`
 V71: Vorlesen kostet Gold (Stephan): 2 Gold je Folie/Textfenster, abgebucht beim Start des Vorlesens; Intro gratis (vor Spielstart); zu wenig Gold → Knopf aus, „Zu wenig Gold.“; Knopf zeigt Preis „🔊 2 Gold“; Eltern-Menü kann Preis auf 0 stellen
 V72: Stadtausgang (Stephan): Stadttor am Stadtrand, davor Torwache (eigenes Bild); Antippen → „Solange der Sonnenkristall fehlt, ist es draußen zu gefährlich.“; Tor ⊥ passierbar in Stufe 1
-V73: Person versperrt ihre Zelle (Stephan 2026-12-22: „direkt drauf ist die Person weg“): Schritt auf Zelle mit aktiver Person (`personBei`) ⊥ → Stoß „<Wer> steht vor euch.“; Ansprechen nur von davor (offene Kante, ✋ | Antippen); Personen stehen in Nischen/Sackgassen, ⊥ Engpass; Validator: Zelle mit `gespraech` ⊥ begehbar, Ansprechen von Nachbarzelle, ∀ Orte weiter erreichbar
+V73: ersetzt durch V77 (Personen versperrten Zellen → Sackgassen-Ecken & Marktplatz-Zugang dicht, B10)
 V74: Freistellen Menschen (Stephan: „Figuren oft durchsichtig“): Helden-Figuren & `person-*` → Motiv-Maske Apple Vision (`scripts/motivmaske.swift`), dunkle Kleidung auf schwarzem Grund bleibt deckend; Monster, Gegenstände, übrige Objekte → Helligkeitsschlüssel (Leuchten, Ring-Löcher); ohne Vision → Schlüssel
 V75: Gebäude (Schmiede, Gilde, Tempel, Training, Gasthaus): Esc = „Hinaus“; offener Dialog darüber (Held-Bogen, Eltern-Menü) schließt zuerst sich selbst
+V76: Wand-/Objekt-/Monsterbilder in geteiltem Speicher (∀ Renderer, Erkundung & Kampf) → neuer Bildschirm ⊥ Neuladen; ∀ fertig geladenes Bild → Neuzeichnen (rAF, gebündelt), ⊥ warten auf ganzen Satz; Fehlschlag | hängt > 15 s → Wand: nach 4 s erneut laden + zeichnen; Start lädt `stadt`→`stein`→`kristall` vor
+V77: Person steht an einer Wand ihrer Zelle (`gespraech.wand`, sonst Rückwand der Sackgasse | erste Wand): Zelle begehbar, ⊥ versperrt; Betreten → „<Wer> ist hier. Tippe ✋.“ ⊥ Gespräch; ✋ | Antippen auf ihrer Zelle | von davor → Gespräch; Bild: Wand vorn → knapp davor (auch Tiefe 0 = Angesicht), hinten → Vorderkante, links/rechts → an Seitenwand, Tiefe 0 seitlich/hinten ⊥ Bild; Validator: ∀ Person an `wand` | `tor`
+V78: Auftrag annehmen = Frage (Stephan: „Könnt ihr mir helfen?“): `gespraech.frage` → Dialog „Ja, wir helfen!“ | „Jetzt nicht“ (Esc); Ja → Effekte (Annehmen-Flag, Startgaben) + „Neuer Auftrag“; Nein → „Schade. Kommt wieder, wenn ihr Zeit habt.“, nächstes Ansprechen fragt erneut; Geben-Text endet ∀ mit „?“ (sonst + „Könnt ihr mir helfen?“)
 
 ## §T Aufgaben
 
@@ -281,7 +284,7 @@ T16|x|Rätsel-System: Auswahl, Ziffernblock, Buchstaben-Kacheln, Varianten je Sc
 T17|x|Balance: Referenzgruppen je Ebene, `npm run balance`, Werte justieren|V16,I.cmd
 T18|x|Bild-Pipeline: `scripts/bilder.py` aus Finns Quest übernehmen & um `art`, Größen, Stapel-Lauf im Hintergrund erweitern, `docs/bildstil.md`, `docs/bilder.json`; ⊥ separate Stilprobe (Stil steht fest)|V23,V24,V34
 T19|x|`scripts/waende.py` (Perspektive-Prerender, Abdunklung) + `scripts/freistellen.py` (Alpha)|V9,C
-T20|x|Inhalt Stadt Eschenfurt: Karte, Gebäude, NPCs, Gerüchte|V3,V4,V22
+T20|x|Inhalt Stadt Sonnendorf: Karte, Gebäude, NPCs, Gerüchte|V3,V4,V22
 T21|x|Inhalt E1 Alte Keller: Karte, Begegnungen, Schätze, Rätsel|V3-V6,V16,V22
 T22|x|Inhalt E2 Zwergenmine|V3-V6,V16,V22
 T23|x|Inhalt E3 Kristallhalle + Endgegner Morvan + Ende|V3-V6,V16,V22
@@ -348,3 +351,5 @@ B5|2026-12-21|Kampf vor Wand (Zufallsbegegnung/Feldkampf m. Blick auf Wand) → 
 B6|2026-12-21|Steingolem fühlt sich zu schwer an, obwohl Simulation 99 % (Stufe 3): Spitzen-Schaden 6–13 (Krit 20) bei 52 LP; Sim-KI heilt besser als Kind → Golem 40 LP / 5–9, Gruppen m. Schützen; Prüfung normal auch m. Stufe −2 ≥ 85 % (`simuliere(…, versatz)`)|V16,V40
 B7|2026-12-22|Gruppe auf Personen-Zelle → Person verschwindet (V57 zeichnet ⊥ Tiefe 0); Personen standen in 1-breiten Gassen, Draufgehen nötig zum Durchkommen|V73
 B8|2026-12-22|Witwe Greta (schwarzes Kleid) durchsichtig: Helligkeitsschlüssel + Loch-Suche hält Kleid-Schwarz (< Schwelle, mit Rand verbunden bzw. eingeschlossen) für Hintergrund|V74
+B9|2026-12-22|Platzhalter-Wände sichtbar, teils erst nach Schritt richtig: je Bildschirm neuer Renderer lädt 104 Bilder neu, Neuzeichnen erst nach `Promise.all`; Fehlschlag (null) blieb je Renderer endgültig|V76
+B10|2026-12-22|V73 Personen versperren Zelle → Hella (7,6) blockiert Zugang Marktplatz, Ilse-Ecke unbetretbar; Validator prüfte nur Erreichbarkeit über Umwege|V77

@@ -1,6 +1,6 @@
-import type { Karte, Richtung, SichtObjekt, SichtWand, SichtZelle, Sichtfeld, Spielstand, WandArt, WandDeko } from "../../typen";
+import type { Karte, PersonLage, Richtung, SichtObjekt, SichtWand, SichtZelle, Sichtfeld, Spielstand, WandArt, WandDeko } from "../../typen";
 import { KARTEN } from "../../welt/index";
-import { erfuellt, istTorRaetsel, personBei, truheOffenFlag } from "./bedingung";
+import { erfuellt, istTorRaetsel, personBei, personWand, truheOffenFlag } from "./bedingung";
 import { ereignisseBei, istBegehbar, kanteAktuell, linksVon, rechtsVon, schritt } from "./karte";
 
 /** Wie die Ansicht eine Kante zeichnet: verschlossene Tür sieht aus wie Tür, ungefundene Geheimtür wie Wand. */
@@ -59,6 +59,14 @@ function objektBei(s: Spielstand, k: Karte, x: number, y: number): SichtObjekt |
   return best;
 }
 
+/** V77: Wand der Person relativ zum Blick */
+function personLage(wand: Richtung, blick: Richtung): PersonLage {
+  if (wand === blick) return "vorne";
+  if (wand === linksVon(blick)) return "links";
+  if (wand === rechtsVon(blick)) return "rechts";
+  return "hinten";
+}
+
 /** Hebel & Inschriften an den Wänden der Zelle, relativ zum Blick (Hebel vor Inschrift an derselben Wand). */
 function dekoBei(s: Spielstand, k: Karte, x: number, y: number, blick: Richtung): SichtZelle["deko"] {
   const seiten: [Richtung, "vorne" | "links" | "rechts"][] = [
@@ -107,6 +115,7 @@ export function sichtfeld(s: Spielstand, k: Karte): Sichtfeld {
       if (objekt === "person") {
         const bild = ereignisseBei(k, x, y).find((e) => e.art === "gespraech" && e.bild);
         if (bild?.art === "gespraech" && bild.bild) zelle.person = bild.bild;
+        zelle.personLage = personLage(personWand(k, x, y), blick);
       }
       const deko = dekoBei(s, k, x, y, blick);
       if (deko) zelle.deko = deko;

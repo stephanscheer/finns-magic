@@ -37,7 +37,7 @@ MODELL = "tts_models/multilingual/multi-dataset/xtts_v2"
 # Sprecher-Vergleich 2026-12-21 (docs/stimme.md): ruhigster, wärmster männlicher Erzähler
 SPRECHER = "Damien Black"
 KANDIDATEN = ["Viktor Menelaos", "Damien Black", "Ludvig Milivoj", "Torcull Diarmuid"]
-TESTSATZ = "Es war einmal das Land Dämmerau. Mitten darin liegt die kleine Stadt Eschenfurt."
+TESTSATZ = "Es war einmal das Land Dämmerau. Mitten darin liegt die kleine Stadt Sonnendorf."
 RATE = 24000  # XTTS-Ausgabe
 # etwas langsamer als normal: Finn liest mit
 TEMPO = 0.9

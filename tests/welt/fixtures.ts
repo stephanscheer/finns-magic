@@ -159,7 +159,15 @@ export const TEST_MIA: KarteDef = {
   raster: ["+-+-+", "|. m|", "+-+-+"],
   ereignisse: {
     m: [
-      { art: "gespraech", npc: "Mia", bild: "mia", text: ["Findest du meinen Kristall?"], wenn: { nicht: { flag: "mia-an" } }, effekte: [{ setze: "mia-an" }] },
+      {
+        art: "gespraech",
+        npc: "Mia",
+        bild: "mia",
+        text: ["Findest du meinen Kristall?"],
+        wenn: { nicht: { flag: "mia-an" } },
+        effekte: [{ setze: "mia-an" }],
+        frage: true,
+      },
       {
         art: "gespraech",
         npc: "Mia",

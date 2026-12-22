@@ -3,7 +3,7 @@ import type { Spielstand } from "../../src/typen";
 import { aktuelleKarte, neuesSpiel, setzeFlag } from "../../src/engine/spiel";
 import { epFuerStufe } from "../../src/regeln/formeln";
 import { bewege, schrittZurueck } from "../../src/engine/welt/bewegung";
-import { personDa, raste, tippeObjekt, untersuche } from "../../src/engine/welt/ereignisse";
+import { beantworte, personDa, raste, tippeObjekt, untersuche } from "../../src/engine/welt/ereignisse";
 import { kantenFlag } from "../../src/engine/welt/karte";
 import { schlossLage, versuche } from "../../src/engine/welt/schloss";
 import { sichtbareZellen, sichtfeld } from "../../src/engine/welt/sicht";
@@ -215,13 +215,13 @@ describe("Seltenere Zufallsbegegnungen (V55)", () => {
 describe("Lesetexte nur beim ersten Betreten (V47)", () => {
   const texte = (r: { folgen: { art: string }[] }) => r.folgen.filter((f) => f.art === "text");
 
-  it("Gespräch (V57, V73): Person versperrt ihre Zelle; ✋ davor zeigt Text + Effekt, später ohne Effekt", () => {
+  it("Gespräch (V57, V77): Person versperrt nichts; Betreten nur Hinweis, ✋ zeigt Text + Effekt, später ohne Effekt", () => {
     const s = spiel(1, 0, "W", "testlesen");
     const gold = s.gold;
     const r = bewege(s, "vor");
     expect(r.folgen).toEqual([]);
-    expect(r.meldungen.map((m) => m.text)).toContain("Ole steht vor euch.");
-    expect(s.pos).toMatchObject({ x: 1, y: 0 });
+    expect(r.meldungen.map((m) => m.text)).toContain("Ole ist hier. Tippe ✋.");
+    expect(s.pos).toMatchObject({ x: 0, y: 0 });
     expect(s.gold).toBe(gold);
     expect(untersuche(s).folgen).toEqual([{ art: "text", text: ["Ole sagt:", "Hier geht es in den Keller."] }]);
     expect(s.gold).toBe(gold + 5);
@@ -302,16 +302,25 @@ describe("Truhe & Brunnen erst auf ✋ / Antippen (V48)", () => {
 });
 
 describe("Personen & Rätselsteine nur auf Antippen (V57)", () => {
-  it("Hella: Hingehen löst weder Auftrag noch Gruß aus (sie steht im Weg); ✋ erst Auftrag, dann Gruß", () => {
+  it("Hella: Hingehen löst weder Auftrag noch Gruß aus (V77: Zelle begehbar); ✋ erst Auftrag, dann Gruß", () => {
     const s = spiel(0, 0, "O", "testhella");
     const r = bewege(s, "vor");
     expect(r.folgen).toEqual([]);
-    expect(r.meldungen.map((m) => m.text)).toContain("Hella steht vor euch.");
-    expect(s.pos).toMatchObject({ x: 0, y: 0 });
+    expect(r.meldungen.map((m) => m.text)).toContain("Hella ist hier. Tippe ✋.");
+    expect(s.pos).toMatchObject({ x: 1, y: 0 });
     expect(s.flags).not.toContain("auftrag");
     expect(untersuche(s).folgen).toEqual([{ art: "geschichte", folien: [{ text: ["Bringt den Kristall zurück."] }] }]);
     expect(s.flags).toContain("auftrag");
     expect(untersuche(s).folgen).toEqual([{ art: "text", text: ["Hella sagt:", "Viel Glück!"] }]);
+  });
+
+  it("Person steht an ihrer Wand (V77): Lage relativ zum Blick, auf ihrer Zelle zur Wand gedreht von vorn", () => {
+    const s = spiel(0, 0, "O", "testhella"); // Hella auf 1,0 zwischen Nord- und Südwand → steht an der Nordwand
+    expect(sichtfeld(s, aktuelleKarte(s)).zellen[1]![2]).toMatchObject({ objekt: "person", personLage: "links" });
+    s.pos = { ...s.pos, x: 1, blick: "N" };
+    expect(sichtfeld(s, aktuelleKarte(s)).zellen[0]![2]).toMatchObject({ objekt: "person", personLage: "vorne" });
+    s.pos.blick = "S";
+    expect(sichtfeld(s, aktuelleKarte(s)).zellen[0]![2]).toMatchObject({ objekt: "person", personLage: "hinten" });
   });
 
   it("Person auch vor dem Auftrag im Bild (Geschichte zählt), Antippen davor spricht sie an", () => {
@@ -368,9 +377,21 @@ describe("Truhe: öffnen, dann Inhalt nehmen (V58)", () => {
 });
 
 describe("Nebenaufträge über Gespräche (V60)", () => {
+  it("Annehmen ist eine Frage (V78): „Jetzt nicht“ ändert nichts, „Ja“ → „Neuer Auftrag“", () => {
+    const s = spiel(0, 0, "O", "testmia");
+    const frage = { art: "frage", text: ["Mia sagt:", "Findest du meinen Kristall?"], zelle: "1,0", index: 0 };
+    expect(untersuche(s)).toEqual({ meldungen: [], folgen: [frage] });
+    expect(beantworte(s, "1,0", 0, false).meldungen.map((m) => m.text)).toEqual(["Schade. Kommt wieder, wenn ihr Zeit habt."]);
+    expect(s.flags).not.toContain("mia-an");
+    expect(untersuche(s).folgen).toEqual([frage]);
+    expect(beantworte(s, "1,0", 0, true).meldungen.map((m) => m.text)).toContain("Neuer Auftrag: Mias Kristall");
+    expect(s.flags).toContain("mia-an");
+  });
+
   it("Annehmen → „Neuer Auftrag“; Abgabe: nimm, Gold, EP, Fund & „Auftrag erledigt!“", () => {
     const s = spiel(0, 0, "O", "testmia");
-    const an = untersuche(s);
+    untersuche(s);
+    const an = beantworte(s, "1,0", 0, true);
     expect(an.meldungen.map((m) => m.text)).toContain("Neuer Auftrag: Mias Kristall");
     expect(s.flags).toContain("mia-an");
 

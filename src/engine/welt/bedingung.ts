@@ -1,6 +1,6 @@
-import type { Bedingung, Ereignis, Karte, Spielstand } from "../../typen";
+import type { Bedingung, Ereignis, Karte, Richtung, Spielstand } from "../../typen";
 import { hatGegenstand } from "../gegenstaende";
-import { ereignisseBei } from "./karte";
+import { ereignisseBei, gegenueber, kante, RICHTUNGEN } from "./karte";
 
 /** `wenn`-Bedingung eines Ereignisses (Flags, Gegenstände im Rucksack/angelegt). Fehlt sie → erfüllt. */
 export function erfuellt(s: Spielstand, b: Bedingung | undefined): boolean {
@@ -25,6 +25,19 @@ export function personBei(s: Spielstand, k: Karte, x: number, y: number): string
       (e.art === "gespraech" || (e.art === "geschichte" && !(e.flag && s.flags.includes(e.flag)))),
   );
   return aktiv ? npc.npc : null;
+}
+
+/**
+ * V77: Wand, an der die Person ihrer Zelle steht: `wand` aus dem Gespräch, sonst in einer Sackgasse die Rückwand
+ * (gegenüber dem einzigen Zugang), sonst die erste geschlossene Wand (N, O, S, W). Personen stehen nie frei im Weg.
+ */
+export function personWand(k: Karte, x: number, y: number): Richtung {
+  const liste = ereignisseBei(k, x, y);
+  for (const e of liste) if (e.art === "gespraech" && e.wand) return e.wand;
+  const zu = RICHTUNGEN.filter((r) => kante(k, x, y, r) === "wand");
+  const offen = RICHTUNGEN.filter((r) => kante(k, x, y, r) !== "wand");
+  if (offen.length === 1 && zu.includes(gegenueber(offen[0]!))) return gegenueber(offen[0]!);
+  return zu[0] ?? "N";
 }
 
 /** Rätsel an einer Tür/einem Tor (Flag = Kanten-Flag): läuft beim Betreten bzw. am Tor; sonst Rätselstein (✋/Antippen, V57). */

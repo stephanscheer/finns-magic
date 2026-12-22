@@ -212,7 +212,7 @@ export const RAETSEL: Record<string, Raetsel> = {
       normal: {
         frage: [
           "Auf einem alten Wegstein steht eine Frage.",
-          "Eschenfurt hat 34 Häuser. Es werden 12 neue gebaut. Wie viele sind es dann?",
+          "Sonnendorf hat 34 Häuser. Es werden 12 neue gebaut. Wie viele sind es dann?",
         ],
         typ: "zahl",
         loesung: "46",

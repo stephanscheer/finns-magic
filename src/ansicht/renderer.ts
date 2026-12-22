@@ -1,4 +1,4 @@
-import type { Kachelsatz, MonsterBild, SichtObjekt, SichtWand, Sichtfeld, WandDeko } from "../typen";
+import type { Kachelsatz, MonsterBild, PersonLage, SichtObjekt, SichtWand, Sichtfeld, WandDeko } from "../typen";
 import { DEKO_FORMEN, OBJEKT_FORMEN, schattieren } from "./objekte";
 import slotsJson from "./slots.json";
 import { SILHOUETTEN } from "./silhouetten";
@@ -113,6 +113,24 @@ function objektZ(tiefe: number, objekt?: SichtObjekt): number {
   return SLOTS.kamera.z0 + tiefe - 0.5;
 }
 
+/** V77: Abstand einer Person von der Wand, an der sie steht (Zellbreite 1) */
+const WANDABSTAND = 0.2;
+
+/**
+ * Standpunkt (quer x, Tiefe z) eines Objekts. Person mit Lage (V77) steht an ihrer Wand: vorne knapp vor der
+ * Wand gegenüber (auch in der eigenen Zelle → von Angesicht zu Angesicht), hinten an der Vorderkante,
+ * links/rechts an der Seitenwand. null = nicht im Bild (neben oder hinter der Gruppe).
+ */
+function standort(tiefe: number, spalte: number, objekt?: SichtObjekt, lage?: PersonLage): { x: number; z: number } | null {
+  if (objekt !== "person" || !lage) return { x: spalte, z: objektZ(tiefe, objekt) };
+  const z0 = SLOTS.kamera.z0;
+  if (lage === "vorne") return { x: spalte, z: z0 + tiefe - WANDABSTAND };
+  if (tiefe === 0) return null;
+  if (lage === "hinten") return { x: spalte, z: z0 + tiefe - 1 + WANDABSTAND };
+  const seite = lage === "links" ? -1 : 1;
+  return { x: spalte + seite * (0.5 - WANDABSTAND), z: z0 + tiefe - 0.5 };
+}
+
 /** Bild-Schlüssel: Person mit eigener Bild-id → `person-<id>` (V66), sonst die Objekt-id */
 function bildSchluessel(objekt: SichtObjekt, person?: string): string {
   return objekt === "person" && person ? `person-${person}` : objekt;
@@ -146,18 +164,20 @@ function seitenverhaeltnis(objekt: SichtObjekt, person?: string): number {
 }
 
 /** Ungeschnittenes Bildschirm-Rechteck eines Objekts, genau wie gezeichnet (Unterkante = Boden der Standtiefe) */
-function objektBox(tiefe: number, spalte: number, objekt?: SichtObjekt, person?: string): Rechteck {
+function objektBox(tiefe: number, spalte: number, objekt?: SichtObjekt, person?: string, lage?: PersonLage): Rechteck {
   const k = SLOTS.kamera;
-  const z = objektZ(tiefe, objekt);
-  const [x, unten] = projiziere(spalte, -k.halbeHoehe, z);
+  const ort = standort(tiefe, spalte, objekt, lage);
+  if (!ort) return { x: k.mitteX, y: k.mitteY, w: 0, h: 0 };
+  const z = ort.z;
+  const [x, unten] = projiziere(ort.x, -k.halbeHoehe, z);
   // ohne Objekt: allgemeines Antipp-Feld um die Zellmitte
   if (!objekt) {
     const feld = (0.7 * k.brennweite) / z;
     return { x: x - feld / 2, y: unten - feld, w: feld, h: feld };
   }
   const mass = SLOTS.objekte.formen[objekt];
-  // hohe Objekte & Personen stehen in ihrer Zelle; ist die Gruppe dort, sind sie nicht im Bild (V57)
-  if (tiefe === 0 && !mass.tiefe0) return { x, y: unten, w: 0, h: 0 };
+  // hohe Objekte stehen in ihrer Zelle; ist die Gruppe dort, sind sie nicht im Bild (V57) – außer Person an der Wand vorn (V77)
+  if (tiefe === 0 && !mass.tiefe0 && !(objekt === "person" && lage === "vorne")) return { x, y: unten, w: 0, h: 0 };
   if (OBJEKT_FORMEN[objekt].flach) {
     const breite = mass.breite ?? mass.hoehe;
     const [x0, nah] = projiziere(spalte - breite / 2, -k.halbeHoehe, z - mass.hoehe / 2);
@@ -241,8 +261,8 @@ function bildInhalt(img: HTMLImageElement): Inhalt {
  * Bildschirm-Rechteck (Canvas-Koordinaten, aufs Bild geschnitten) eines Objekts in Zelle (tiefe 0–3, spalte −2..+2)
  * → Objekt antippen (V48). Mit `objekt` genau die gezeichnete Fläche, sonst ein allgemeines Feld um die Zellmitte.
  */
-export function objektRechteck(tiefe: number, spalte: number, objekt?: SichtObjekt, person?: string): Rechteck {
-  const b = objektBox(tiefe, spalte, objekt, person);
+export function objektRechteck(tiefe: number, spalte: number, objekt?: SichtObjekt, person?: string, lage?: PersonLage): Rechteck {
+  const b = objektBox(tiefe, spalte, objekt, person, lage);
   const x0 = Math.max(0, b.x);
   const y0 = Math.max(0, b.y);
   const x1 = Math.min(BREITE, b.x + b.w);
@@ -335,9 +355,9 @@ const SPRITE_HOEHE: Record<1 | 2 | 3, number> = { 1: 460, 2: 280, 3: 200 };
 
 type Leinwand = HTMLCanvasElement;
 type WandTeil = { art: "wand"; id: string; slot: Slot; textur: SichtWand; deko?: WandDeko };
-type ObjektTeil = { art: "objekt"; objekt: SichtObjekt; tiefe: number; spalte: number; person?: string };
+type ObjektTeil = { art: "objekt"; objekt: SichtObjekt; tiefe: number; spalte: number; person?: string; lage?: PersonLage };
 /** Sprite-Höhe im Cache je Tiefe */
-const OBJEKT_HOEHE = [420, 300, 200, 150];
+const OBJEKT_HOEHE = [700, 300, 200, 150];
 
 function leinwand(w: number, h: number): Leinwand {
   const c = document.createElement("canvas");
@@ -346,26 +366,82 @@ function leinwand(w: number, h: number): Leinwand {
   return c;
 }
 
+/** Hängt ein Bild länger, gilt es als fehlgeschlagen (später neuer Versuch) */
+const BILD_ZEITLIMIT_MS = 15000;
+/** Nach einem Fehlschlag frühestens so viel später erneut laden */
+const BILD_WIEDERHOLEN_MS = 4000;
+
 function ladeBild(url: string): Promise<HTMLImageElement | null> {
   if (typeof Image === "undefined") return Promise.resolve(null);
   return new Promise((fertig) => {
     const img = new Image();
     img.decoding = "async";
-    img.onload = () => fertig(img);
-    img.onerror = () => fertig(null);
+    const uhr = setTimeout(() => {
+      img.onload = img.onerror = null;
+      fertig(null);
+    }, BILD_ZEITLIMIT_MS);
+    img.onload = () => {
+      clearTimeout(uhr);
+      fertig(img);
+    };
+    img.onerror = () => {
+      clearTimeout(uhr);
+      fertig(null);
+    };
     img.src = url;
   });
+}
+
+/** Geteilter Bildspeicher aller Renderer (Erkundung & Kampf): URL → Bild. Ein neuer Bildschirm lädt nichts neu (V76). */
+const BILDER = new Map<string, HTMLImageElement>();
+const BILDER_LADEND = new Map<string, Promise<HTMLImageElement | null>>();
+/** URL → Zeitpunkt des letzten Fehlschlags (ms) */
+const BILDER_FEHLER = new Map<string, number>();
+
+/** Bild einmal laden (gleichzeitige Anfragen teilen sich den Vorgang); Fehlschlag → frühestens nach BILD_WIEDERHOLEN_MS erneut */
+function ladeGeteilt(url: string): Promise<HTMLImageElement | null> {
+  const da = BILDER.get(url);
+  if (da) return Promise.resolve(da);
+  const laeuft = BILDER_LADEND.get(url);
+  if (laeuft) return laeuft;
+  const fehler = BILDER_FEHLER.get(url);
+  if (fehler !== undefined && Date.now() - fehler < BILD_WIEDERHOLEN_MS) return Promise.resolve(null);
+  const p = ladeBild(url).then((img) => {
+    BILDER_LADEND.delete(url);
+    if (img) {
+      BILDER.set(url, img);
+      BILDER_FEHLER.delete(url);
+    } else BILDER_FEHLER.set(url, Date.now());
+    return img;
+  });
+  BILDER_LADEND.set(url, p);
+  return p;
+}
+
+/** Geteilten Bildspeicher leeren (Tests: jeder Fall mit eigenem `Image`) */
+export function leereBildspeicher(): void {
+  BILDER.clear();
+  BILDER_LADEND.clear();
+  BILDER_FEHLER.clear();
+}
+
+function wandUrl(satz: Kachelsatz, datei: string): string {
+  return `wand/${satz}/${datei}`;
+}
+
+/** Alle Wand-, Boden- und Deckenbilder eines Kachelsatzes in den geteilten Speicher laden */
+export function ladeKachelsatz(satz: Kachelsatz): Promise<void> {
+  return Promise.all(slotDateien().map(({ datei }) => ladeGeteilt(wandUrl(satz, datei)))).then(() => undefined);
 }
 
 /** Zeichnet Gang & Monster in ein Canvas (BREITE×HOEHE). Lädt Slot-Bilder aus public/wand/<satz>/, sonst Platzhalter. */
 export class Renderer {
   private readonly ctx: CanvasRenderingContext2D;
-  /** "<satz>/<datei>" → Bild | null (fehlt) */
-  private readonly wandBilder = new Map<string, HTMLImageElement | null>();
-  private readonly ladend = new Map<Kachelsatz, Promise<void>>();
-  private readonly monsterBilder = new Map<MonsterBild, HTMLImageElement | null | "laedt">();
-  /** Bild-Schlüssel (Objekt-id bzw. `person-<id>`) → Bild | null (fehlt) */
-  private readonly objektBilder = new Map<string, HTMLImageElement | null | "laedt">();
+  /** URLs, auf deren Laden dieser Renderer wartet (danach neu zeichnen) */
+  private readonly wartet = new Set<string>();
+  /** Kachelsätze, deren Vorladen dieser Renderer schon angestoßen hat */
+  private readonly saetze = new Set<Kachelsatz>();
+  private neuGeplant = false;
   private readonly sprites = new Map<string, Leinwand>();
   private letzte: { sicht: Sichtfeld; monster: MonsterImBild[] } | null = null;
 
@@ -377,20 +453,9 @@ export class Renderer {
     this.ctx = ctx;
   }
 
-  /** Bilder eines Kachelsatzes vorladen */
+  /** Bilder eines Kachelsatzes laden; erfüllt, wenn alle da (bzw. fehlgeschlagen) sind */
   lade(satz: Kachelsatz): Promise<void> {
-    let p = this.ladend.get(satz);
-    if (!p) {
-      p = Promise.all(
-        slotDateien().map(async ({ datei }) => {
-          this.wandBilder.set(`${satz}/${datei}`, await ladeBild(`wand/${satz}/${datei}`));
-        }),
-      ).then(() => {
-        if (this.letzte?.sicht.satz === satz) this.neuZeichnen();
-      });
-      this.ladend.set(satz, p);
-    }
-    return p;
+    return ladeKachelsatz(satz);
   }
 
   /** Letztes Bild erneut zeichnen (z. B. nachdem der Browser den Canvas-Inhalt verworfen hat) */
@@ -398,9 +463,52 @@ export class Renderer {
     if (this.letzte) this.zeichne(this.letzte.sicht, this.letzte.monster);
   }
 
+  /** Neu zeichnen im nächsten Frame; mehrere Anlässe (z. B. viele fertig geladene Bilder) → ein Zeichnen */
+  private planeNeuZeichnen(): void {
+    if (this.neuGeplant) return;
+    this.neuGeplant = true;
+    const los = () => {
+      this.neuGeplant = false;
+      this.neuZeichnen();
+    };
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(los);
+    else queueMicrotask(los);
+  }
+
+  /**
+   * Bild aus dem geteilten Speicher. Fehlt es: laden, danach `geladen` + neu zeichnen (je Bild, nicht erst wenn alle da sind).
+   * `wiederholen`: Fehlschlag → nach BILD_WIEDERHOLEN_MS neu zeichnen und dabei erneut laden (Wände fehlen nie absichtlich).
+   */
+  private bild(url: string, geladen?: (img: HTMLImageElement) => void, wiederholen = false): HTMLImageElement | null {
+    const img = BILDER.get(url);
+    if (img) return img;
+    if (!this.wartet.has(url)) {
+      this.wartet.add(url);
+      void ladeGeteilt(url).then((img) => {
+        this.wartet.delete(url);
+        if (img) {
+          geladen?.(img);
+          this.planeNeuZeichnen();
+        } else if (wiederholen && this.canvas.isConnected) {
+          setTimeout(() => {
+            if (this.canvas.isConnected) this.planeNeuZeichnen();
+          }, BILD_WIEDERHOLEN_MS + 50);
+        }
+      });
+    }
+    return null;
+  }
+
+  private wandBild(satz: Kachelsatz, datei: string): HTMLImageElement | null {
+    return this.bild(wandUrl(satz, datei), undefined, true);
+  }
+
   zeichne(sicht: Sichtfeld, monster: MonsterImBild[] = []): void {
     this.letzte = { sicht, monster };
-    if (!this.ladend.has(sicht.satz)) void this.lade(sicht.satz);
+    if (!this.saetze.has(sicht.satz)) {
+      this.saetze.add(sicht.satz);
+      void ladeKachelsatz(sicht.satz);
+    }
     const ctx = this.ctx;
     const teile = this.sichtbareTeile(sicht, monster.length);
 
@@ -469,9 +577,9 @@ export class Renderer {
           if (wand !== "tor") neu.push([x0, x1]);
         }
         if (zelle.objekt) {
-          const r = objektRechteck(t, s, zelle.objekt, zelle.person);
+          const r = objektRechteck(t, s, zelle.objekt, zelle.person, zelle.personLage);
           if (r.w > 0 && r.h > 0 && !istBedeckt(r.x, r.x + r.w)) {
-            teile.push({ art: "objekt", objekt: zelle.objekt, tiefe: t, spalte: s, person: zelle.person });
+            teile.push({ art: "objekt", objekt: zelle.objekt, tiefe: t, spalte: s, person: zelle.person, lage: zelle.personLage });
           }
         }
       }
@@ -494,13 +602,12 @@ export class Renderer {
 
   /** braucht das Objekt ein drawImage? (stehend immer, flach nur mit eigenem Bild) */
   private objektKostet(objekt: SichtObjekt): boolean {
-    const bild = this.objektBilder.get(objekt);
-    return !OBJEKT_FORMEN[objekt].flach || (bild !== undefined && bild !== null && bild !== "laedt");
+    return !OBJEKT_FORMEN[objekt].flach || BILDER.has(`objekte/${objekt}.webp`);
   }
 
   private objekt(satz: Kachelsatz, teil: ObjektTeil): void {
     const ctx = this.ctx;
-    const z = objektZ(teil.tiefe, teil.objekt);
+    const z = standort(teil.tiefe, teil.spalte, teil.objekt, teil.lage)?.z ?? objektZ(teil.tiefe, teil.objekt);
     const mass = SLOTS.objekte.formen[teil.objekt];
     const form = OBJEKT_FORMEN[teil.objekt];
     const { bild, schluessel } = this.objektBild(teil.objekt, teil.person);
@@ -520,7 +627,7 @@ export class Renderer {
       ctx.globalCompositeOperation = "source-over";
       return;
     }
-    const b = mitUnterhang(objektBox(teil.tiefe, teil.spalte, teil.objekt, teil.person), bild ? BILD_INHALT.get(schluessel) : undefined);
+    const b = mitUnterhang(objektBox(teil.tiefe, teil.spalte, teil.objekt, teil.person, teil.lage), bild ? BILD_INHALT.get(schluessel) : undefined);
     ctx.drawImage(this.objektSprite(teil.objekt, schluessel, satz, teil.tiefe, bild), b.x, b.y, b.w, b.h);
   }
 
@@ -536,18 +643,10 @@ export class Renderer {
   }
 
   private ladeObjektBild(schluessel: string): HTMLImageElement | null {
-    const geladen = this.objektBilder.get(schluessel);
-    if (geladen === undefined) {
-      this.objektBilder.set(schluessel, "laedt");
-      void ladeBild(`objekte/${schluessel}.webp`).then((img) => {
-        this.objektBilder.set(schluessel, img);
-        if (!img) return;
-        BILD_INHALT.set(schluessel, bildInhalt(img));
-        for (const key of [...this.sprites.keys()]) if (key.startsWith(`objekt|${schluessel}|`)) this.sprites.delete(key);
-        this.neuZeichnen();
-      });
-    }
-    return geladen && geladen !== "laedt" ? geladen : null;
+    return this.bild(`objekte/${schluessel}.webp`, (img) => {
+      if (!BILD_INHALT.has(schluessel)) BILD_INHALT.set(schluessel, bildInhalt(img));
+      for (const key of [...this.sprites.keys()]) if (key.startsWith(`objekt|${schluessel}|`)) this.sprites.delete(key);
+    });
   }
 
   /** Stehendes Objekt als Sprite, nach Tiefe abgedunkelt bzw. im Dunst (gecacht je Bild-Schlüssel) */
@@ -593,7 +692,7 @@ export class Renderer {
     const slot = SLOTS.slots[art];
     if (!slot) return;
     const r = slot.rahmen;
-    const bild = this.wandBilder.get(`${satz}/${dateiName(art, art)}.webp`);
+    const bild = this.wandBild(satz, `${dateiName(art, art)}.webp`);
     if (bild) {
       this.ctx.drawImage(bild, r.x, r.y, r.w, r.h);
       return;
@@ -613,7 +712,7 @@ export class Renderer {
   private bodenSchimmer(satz: Kachelsatz): void {
     const ctx = this.ctx;
     const slot = SLOTS.slots.boden;
-    const bild = this.wandBilder.get(`${satz}/${dateiName("boden", "boden")}.webp`);
+    const bild = this.wandBild(satz, `${dateiName("boden", "boden")}.webp`);
     if (!slot || !bild) return;
     const r = slot.rahmen;
     ctx.globalAlpha = 0.12;
@@ -628,7 +727,7 @@ export class Renderer {
 
   private wand(satz: Kachelsatz, teil: WandTeil): void {
     const r = teil.slot.rahmen;
-    const bild = this.wandBilder.get(`${satz}/${dateiName(teil.id, teil.textur)}.webp`);
+    const bild = this.wandBild(satz, `${dateiName(teil.id, teil.textur)}.webp`);
     if (bild) this.ctx.drawImage(bild, r.x, r.y, r.w, r.h);
     else this.platzhalterWand(satz, teil);
     if (teil.deko) this.deko(satz, teil.slot, teil.deko);
@@ -714,8 +813,7 @@ export class Renderer {
     if (deck <= 0) return;
     const r = monsterRechteck(m.entfernung, m.spalte);
     const sprite = this.sprite(m, satz);
-    const geladen = this.monsterBilder.get(m.bild);
-    const voll = mitUnterhang(r, geladen && geladen !== "laedt" ? MONSTER_INHALT.get(m.bild) : undefined);
+    const voll = mitUnterhang(r, BILDER.has(`monster/${m.bild}.webp`) ? MONSTER_INHALT.get(m.bild) : undefined);
     // Tod „blut“: sackt zusammen (wird flacher, Standlinie bleibt am Boden) & verblasst
     const f = 0.45 + 0.55 * deck;
     const ctx = this.ctx;
@@ -733,7 +831,7 @@ export class Renderer {
     const quelle = this.monsterQuelle(m.bild);
     const h = SPRITE_HOEHE[m.entfernung];
     // nur der Bildinhalt (ohne leeren Rand); die Standlinie setzt `monster()` auf den Boden
-    const inhalt = this.monsterBilder.get(m.bild) === quelle ? MONSTER_INHALT.get(m.bild) : undefined;
+    const inhalt = BILDER.get(`monster/${m.bild}.webp`) === quelle ? MONSTER_INHALT.get(m.bild) : undefined;
     const c = leinwand(h * (inhalt ? inhalt.w / inhalt.h : monsterSeitenverhaeltnis(m.bild)), h);
     const ctx = c.getContext("2d");
     if (!ctx) throw new Error("Canvas 2D nicht verfügbar");
@@ -761,18 +859,11 @@ export class Renderer {
 
   /** Grundbild: public/monster/<bild>.webp, solange es fehlt → prozedurale Silhouette */
   private monsterQuelle(bild: MonsterBild): HTMLImageElement | Leinwand {
-    const geladen = this.monsterBilder.get(bild);
-    if (geladen && geladen !== "laedt") return geladen;
-    if (geladen === undefined) {
-      this.monsterBilder.set(bild, "laedt");
-      void ladeBild(`monster/${bild}.webp`).then((img) => {
-        this.monsterBilder.set(bild, img);
-        if (!img) return;
-        MONSTER_INHALT.set(bild, bildInhalt(img));
-        for (const key of [...this.sprites.keys()]) if (key.startsWith(`${bild}|`)) this.sprites.delete(key);
-        this.neuZeichnen();
-      });
-    }
+    const geladen = this.bild(`monster/${bild}.webp`, (img) => {
+      if (!MONSTER_INHALT.has(bild)) MONSTER_INHALT.set(bild, bildInhalt(img));
+      for (const key of [...this.sprites.keys()]) if (key.startsWith(`${bild}|`)) this.sprites.delete(key);
+    });
+    if (geladen) return geladen;
     const key = `silhouette:${bild}`;
     let c = this.sprites.get(key);
     if (!c) {

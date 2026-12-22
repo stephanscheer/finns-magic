@@ -1,6 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEKO_FORMEN, OBJEKT_FORMEN } from "../../src/ansicht/objekte";
-import { BREITE, HOEHE, MAX_DRAWIMAGE, monsterRechteck, objektRechteck, Renderer, SLOTS, type MonsterImBild } from "../../src/ansicht/renderer";
+import {
+  BREITE,
+  HOEHE,
+  leereBildspeicher,
+  MAX_DRAWIMAGE,
+  monsterRechteck,
+  objektRechteck,
+  Renderer,
+  SLOTS,
+  type MonsterImBild,
+} from "../../src/ansicht/renderer";
 import type { Kachelsatz, SichtObjekt, SichtWand, SichtZelle, Sichtfeld, WandDeko } from "../../src/typen";
 import { FakeBild, fakeCanvas, type Aufruf } from "./fakes";
 
@@ -31,6 +41,7 @@ function gezeichneteBilder(aufrufe: Aufruf[]): string[] {
 
 describe("Renderer", () => {
   beforeEach(() => {
+    leereBildspeicher();
     vi.stubGlobal("Image", FakeBild);
     vi.stubGlobal("document", { createElement: () => fakeCanvas().canvas });
   });
@@ -281,6 +292,28 @@ describe("Renderer", () => {
     expect(bilder.filter((b) => b !== "sprite")).toEqual(["wand/stein/boden.webp"]);
     expect(bilder.filter((b) => b === "sprite")).toHaveLength(1);
     expect(aufrufe.filter((a) => a.name === "fill" || a.name === "stroke")).toEqual([]);
+  });
+
+  it("Person an der Wand (V77): vorne auch auf der eigenen Zelle groß im Bild, daneben/dahinter nicht; Seitenwand → seitlich", () => {
+    const nah = objektRechteck(0, 0, "person", "hella", "vorne");
+    expect(nah.h).toBeGreaterThan(HOEHE * 0.6);
+    for (const lage of ["links", "rechts", "hinten"] as const) expect(objektRechteck(0, 0, "person", "hella", lage).h).toBe(0);
+    const mitte = (r: { x: number; w: number }) => r.x + r.w / 2;
+    const vorne = objektRechteck(1, 0, "person", "hella", "vorne");
+    expect(mitte(objektRechteck(1, 0, "person", "hella", "links"))).toBeLessThan(mitte(vorne));
+    expect(mitte(objektRechteck(1, 0, "person", "hella", "rechts"))).toBeGreaterThan(mitte(vorne));
+    // an der Vorderkante der nächsten Zelle (hinten) näher und größer als an ihrer Rückwand (vorne)
+    expect(objektRechteck(1, 0, "person", "hella", "hinten").h).toBeGreaterThan(vorne.h);
+  });
+
+  it("neuer Renderer (neuer Bildschirm) zeichnet sofort mit geladenen Wandbildern, ohne Platzhalter (V76)", async () => {
+    await new Renderer(fakeCanvas().canvas).lade("stein");
+    const { canvas, aufrufe } = fakeCanvas();
+    new Renderer(canvas).zeichne(gang());
+    const bilder = gezeichneteBilder(aufrufe);
+    expect(bilder.slice(0, 2)).toEqual(["wand/stein/decke.webp", "wand/stein/boden.webp"]);
+    expect(bilder).toContain("wand/stein/front-3-0-wand.webp");
+    expect(aufrufe.filter((a) => a.name === "fill")).toEqual([]);
   });
 
   it("zeichnet ohne Wandbilder Platzhalter-Polygone statt Bilder (V34)", () => {

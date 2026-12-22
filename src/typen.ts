@@ -254,7 +254,18 @@ type EreignisArt =
   | { art: "brunnen"; wert: Wert | "ruestung" | "treffer"; bonus: number; schritte: number; text: string[]; flag?: string }
   | { art: "falle"; schaden: number; entdecken: number; text: string; flag?: string }
   | { art: "inschrift"; seite: Richtung; text: string[] }
-  | { art: "gespraech"; npc: string; text: string[]; effekte?: Effekt[]; /** Personenbild `objekte/person-<bild>.webp` (V66); fehlt → `person` */ bild?: string }
+  | {
+      art: "gespraech";
+      npc: string;
+      text: string[];
+      effekte?: Effekt[];
+      /** Personenbild `objekte/person-<bild>.webp` (V66); fehlt → `person` */
+      bild?: string;
+      /** V77: Wand, an der die Person steht; fehlt → Rückwand der Nische bzw. erste Wand der Zelle */
+      wand?: Richtung;
+      /** V78: Text endet mit einer Frage → „Ja, wir helfen!“ wendet `effekte` an, „Jetzt nicht“ nichts */
+      frage?: true;
+    }
   | { art: "geschichte"; folien: Folie[]; flag?: string }
   | { art: "ende" };
 export type Ereignis = EreignisArt & { wenn?: Bedingung };
@@ -301,6 +312,8 @@ export type Karte = {
 export type SichtWand = "offen" | "wand" | "tuer" | "tor";
 /** Gegenstände auf dem Boden einer Zelle, im Sichtfenster gezeichnet (V46). */
 export type SichtObjekt = "truhe" | "truhe-offen" | "truhe-leer" | "treppe-ab" | "treppe-auf" | "brunnen" | "person" | "sockel" | "teleport";
+/** V77: Person steht an der Wand vor / hinter / links / rechts in ihrer Zelle (relativ zum Blick der Gruppe) */
+export type PersonLage = "vorne" | "hinten" | "links" | "rechts";
 /** Schmuck an einer Wand der Zelle (V46). */
 export type WandDeko = "hebel" | "hebel-unten" | "inschrift";
 export type SichtZelle = {
@@ -311,6 +324,8 @@ export type SichtZelle = {
   objekt?: SichtObjekt;
   /** bei objekt "person": Bild-id (V66) */
   person?: string;
+  /** bei objekt "person": Wand, an der sie steht, relativ zum Blick (V77) */
+  personLage?: PersonLage;
   deko?: Partial<Record<"vorne" | "links" | "rechts", WandDeko>>;
 };
 export type Sichtfeld = {
@@ -332,6 +347,8 @@ export type Folge =
   | { art: "tuerZu"; zelle: string; index: number }
   | { art: "laden"; gebaeude: Gebaeude }
   | { art: "raetsel"; zelle: string; index: number }
+  /** V78: Gespräch mit Frage (Auftrag annehmen?) → Antwort über `beantworte` */
+  | { art: "frage"; text: string[]; zelle: string; index: number }
   | { art: "ende" };
 
 export type Geraeusch =

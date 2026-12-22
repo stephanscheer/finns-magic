@@ -1,6 +1,6 @@
 # Finns Magic
 
-Dungeon-Abenteuer im Browser für Kinder ab etwa 8 Jahren und ihre Eltern. Vier feste Helden ziehen in die Tiefen unter der Stadt Eschenfurt, um den geraubten Sonnenkristall zurückzuholen: Ego-Sicht, Schritt für Schritt auf einem Raster, Rundenkampf mit Nah- und Fernkampf, Zauber, Schätze und Ausrüstung, automatische Karte. Ein Durchlauf dauert etwa 1–2 Stunden.
+Dungeon-Abenteuer im Browser für Kinder ab etwa 8 Jahren und ihre Eltern. Vier feste Helden ziehen in die Tiefen unter der Stadt Sonnendorf, um den geraubten Sonnenkristall zurückzuholen: Ego-Sicht, Schritt für Schritt auf einem Raster, Rundenkampf mit Nah- und Fernkampf, Zauber, Schätze und Ausrüstung, automatische Karte. Ein Durchlauf dauert etwa 1–2 Stunden.
 
 - **Helden:** Tom (Barbar), Lia (Diebin), Ben (Kleriker), Ida (Zauberin).
 - **Schwierigkeit:** leicht, normal oder schwer. Schwerer heißt stärkere Monster und kniffligere Rätsel.

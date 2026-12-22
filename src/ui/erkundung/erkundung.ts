@@ -4,7 +4,7 @@ import { objektRechteck } from "../../ansicht/renderer";
 import { erzeugeSichtfenster } from "../../ansicht/sichtfenster";
 import { aktuelleKarte, gruppeBesiegt, gruppeImTempel } from "../../engine/spiel";
 import { bewege, schrittZurueck, type Bewegung, type LetzterSchritt, type Schrittergebnis } from "../../engine/welt/bewegung";
-import { beginneSchonzeit, hinweisVorne, personDa, raetselGeloest, raste, RAST_PROVIANT, tippeObjekt, untersuche } from "../../engine/welt/ereignisse";
+import { beantworte, beginneSchonzeit, hinweisVorne, personDa, raetselGeloest, raste, RAST_PROVIANT, tippeObjekt, untersuche } from "../../engine/welt/ereignisse";
 import { pruefeFalle, schlossLage, versuche, type Verschluss } from "../../engine/welt/schloss";
 import { markiereGesehen, sichtbareZellen, sichtfeld } from "../../engine/welt/sicht";
 import { ton } from "../../ton/ton";
@@ -78,8 +78,8 @@ function starteKampf(app: App, kampf: KampfStart): void {
   });
 }
 
-/** Textfenster; ab 40 Wörtern mit Vorlesen (V35). */
-function textDialog(app: App, text: string[], dann: () => void): void {
+/** Textfenster; ab 40 Wörtern mit Vorlesen (V35). Mit `frage` (V78): „Ja, wir helfen!“ / „Jetzt nicht“ → `dann(ja)` */
+function textDialog(app: App, text: string[], dann: (ja: boolean) => void, frage = false): void {
   app.dialog((d, schliessen) => {
     d.classList.add("erk-dialog");
     const inhalt = document.createElement("div");
@@ -99,7 +99,8 @@ function textDialog(app: App, text: string[], dann: () => void): void {
       }
       inhalt.append(p);
     }
-    const weiter = knopf("Weiter", "haupt");
+    const weiter = knopf(frage ? "Ja, wir helfen!" : "Weiter", "haupt");
+    const nein = frage ? knopf("Jetzt nicht") : null;
     const reihe = document.createElement("div");
     reihe.className = "knopfreihe";
     d.append(inhalt, reihe);
@@ -125,21 +126,26 @@ function textDialog(app: App, text: string[], dann: () => void): void {
       beiTeil: markiereTeil,
       ende: () => markiere(null),
     });
-    reihe.append(vk.knopf, weiter);
+    reihe.append(vk.knopf, ...(nein ? [nein] : []), weiter);
     vk.aktualisiere();
 
     let fertig = false;
-    const los = () => {
+    const los = (ja: boolean) => {
       if (fertig) return;
       fertig = true;
       schliessen();
-      dann();
+      dann(ja);
     };
-    weiter.addEventListener("click", los);
+    weiter.addEventListener("click", () => los(true));
+    nein?.addEventListener("click", () => los(false));
     const taste = (ev: KeyboardEvent) => {
-      if (ev.key === "Enter" || ev.key === " " || ev.key === "Escape") {
+      // Esc = „Jetzt nicht“ bei einer Frage; Enter/Leertaste lösen den fokussierten Knopf aus (Standard: Ja)
+      if (ev.key === "Escape") {
         ev.preventDefault();
-        los();
+        los(!frage);
+      } else if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        los(!(frage && document.activeElement === nein));
       }
     };
     window.addEventListener("keydown", taste);
@@ -313,6 +319,9 @@ export function zeigeErkundung(app: App): void {
         case "text":
           textDialog(app, f.text, weiter);
           return;
+        case "frage":
+          textDialog(app, f.text, (ja) => verarbeite(beantworte(s, f.zelle, f.index, ja)), true);
+          return;
         case "geschichte":
           extern((fertig) => zeigeGeschichte(app, aktuelleKarte(s).def.name, f.folien, fertig));
           return;
@@ -407,7 +416,7 @@ export function zeigeErkundung(app: App): void {
         const objekt = zelle.objekt;
         if (!objekt) continue;
         // V66: eigenes Personenbild → Antipp-Feld passt zum gezeichneten Bild
-        const r = objektRechteck(t, v, objekt, zelle.person);
+        const r = objektRechteck(t, v, objekt, zelle.person, zelle.personLage);
         if (p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h) {
           verarbeite(tippeObjekt(s, t, v, objekt));
           return;

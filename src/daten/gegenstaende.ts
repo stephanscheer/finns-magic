@@ -93,7 +93,7 @@ const GRUNDTYPEN: GegenstandDef[] = [
   { id: "schluessel-keller", name: "Kellerschlüssel", icon: "schluessel", art: "schluessel", klassen: ALLE, preis: 0, seltenheit: 1, beschreibung: "Öffnet eine Tür in den Alten Kellern." },
   { id: "schluessel-mine", name: "Minenschlüssel", icon: "schluessel", art: "schluessel", klassen: ALLE, preis: 0, seltenheit: 1, beschreibung: "Öffnet eine Tür in der Zwergenmine." },
   { id: "schluessel-kristall", name: "Kristallschlüssel", icon: "schluessel", art: "schluessel", klassen: ALLE, preis: 0, seltenheit: 1, beschreibung: "Öffnet eine Tür in der Kristallhalle." },
-  { id: "sonnenkristall", name: "Sonnenkristall", icon: "kristall", art: "quest", klassen: ALLE, preis: 0, seltenheit: 4, beschreibung: "Das Licht von Eschenfurt. Bring ihn heim!" },
+  { id: "sonnenkristall", name: "Sonnenkristall", icon: "kristall", art: "quest", klassen: ALLE, preis: 0, seltenheit: 4, beschreibung: "Das Licht von Sonnendorf. Bring ihn heim!" },
 
   // ── Auftrags-Gegenstände (V60, Nebenaufträge aus src/welt/auftraege.ts) ──
   { id: "ring-paul", name: "Pauls Ring", icon: "ring", art: "quest", klassen: ALLE, preis: 0, seltenheit: 1, beschreibung: "Ein schmaler Ring. Bäcker Paul vermisst ihn." },

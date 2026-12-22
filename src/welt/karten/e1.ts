@@ -52,7 +52,7 @@ export const E1: KarteDef = {
         text: "Ihr steigt hinauf in die Stadt.",
       },
     ],
-    n: [{ art: "inschrift", seite: "N", text: ["Die alten Keller von Eschenfurt.", "Vorsicht, hier wohnen Ratten!"] }],
+    n: [{ art: "inschrift", seite: "N", text: ["Die alten Keller von Sonnendorf.", "Vorsicht, hier wohnen Ratten!"] }],
     k: [{ art: "kampf", gruppe: [{ monster: "riesenratte", anzahl: 4 }], flag: "e1-kampf-gang" }],
     f: [
       {

@@ -1,4 +1,5 @@
 import { registerSW } from "virtual:pwa-register";
+import { ladeKachelsatz } from "./ansicht/renderer";
 import type { Ablage } from "./engine/speicher";
 import { App } from "./ui/app";
 
@@ -26,3 +27,8 @@ void new App(
   },
   ablage !== null,
 ).start();
+
+// V76: Wandbilder schon auf dem Startbildschirm laden (Stadt zuerst) → beim Losgehen ⊥ Platzhalter-Wände
+void ladeKachelsatz("stadt")
+  .then(() => ladeKachelsatz("stein"))
+  .then(() => ladeKachelsatz("kristall"));

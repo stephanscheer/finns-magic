@@ -21,9 +21,9 @@ export const INTRO: Folie[] = [
     bild: "intro-1",
     text: [
       "Es war einmal das Land Dämmerau.",
-      "Mitten darin liegt die kleine Stadt Eschenfurt. Dort gibt es einen Marktplatz, einen Brunnen und bunte Häuser.",
+      "Mitten darin liegt das kleine Sonnendorf. Dort gibt es einen Marktplatz, einen Brunnen und bunte Häuser.",
       "Auf dem höchsten Turm leuchtete der Sonnenkristall. Er schenkte der Stadt Licht und Wärme, Tag für Tag.",
-      "Die Leute in Eschenfurt waren fröhlich. Die Kinder spielten bis zum Abend im Garten.",
+      "Die Leute in Sonnendorf waren fröhlich. Die Kinder spielten bis zum Abend im Garten.",
     ],
   },
   {
@@ -36,7 +36,7 @@ export const INTRO: Folie[] = [
   },
   {
     text: [
-      "Seitdem ist es in Eschenfurt immer dämmrig. Die Sonne kommt nicht mehr richtig hervor.",
+      "Seitdem ist es in Sonnendorf immer dämmrig. Die Sonne kommt nicht mehr richtig hervor.",
       "Die Blumen lassen die Köpfe hängen. Die Kinder spielen nicht mehr draußen.",
       "Und nachts kriechen seltsame Wesen aus den alten Kellern.",
       "Ratten huschen durch die Gassen. Niemand traut sich mehr hinunter.",
@@ -85,14 +85,14 @@ export const ENDE: Folie[] = [
   },
   {
     text: [
-      "In Eschenfurt setzt ihr den Kristall zurück auf den Turm.",
+      "In Sonnendorf setzt ihr den Kristall zurück auf den Turm.",
       "Sofort strahlt die Sonne über die Dächer. Die Blumen recken ihre Köpfe.",
       "Die Kinder rennen jubelnd auf den Marktplatz.",
     ],
   },
   {
     text: [
-      "Bürgermeisterin Hella umarmt euch alle vier. „Ihr seid die Helden von Eschenfurt!“, ruft sie.",
+      "Bürgermeisterin Hella umarmt euch alle vier. „Ihr seid die Helden von Sonnendorf!“, ruft sie.",
       "Am Abend gibt es ein großes Fest mit Kuchen und Musik.",
       "Danke, ihr tapferen Helden!",
     ],

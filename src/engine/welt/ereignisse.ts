@@ -162,7 +162,7 @@ export function betrete(s: Spielstand, k: Karte): Schrittergebnis {
   // V57: Person (Gespräch & Geschichte ihrer Zelle) und Inschriften nur über Antippen/✋ – beim Betreten nur ein Hinweis
   const personenZelle = liste.some((e) => e.art === "gespraech");
   const person = personBei(s, k, s.pos.x, s.pos.y);
-  if (person) meldungen.push({ text: `${person} ist hier. Tippe sie an.` });
+  if (person) meldungen.push({ text: `${person} ist hier. Tippe ✋.` });
   if (liste.some((e) => e.art === "inschrift" && erfuellt(s, e.wenn))) meldungen.push({ text: "Hier steht etwas geschrieben. Tippe ✋." });
   for (let i = 0; i < liste.length; i++) {
     const e = liste[i]!;
@@ -343,6 +343,11 @@ function sprich(s: Spielstand, k: Karte, x: number, y: number): Schrittergebnis 
     const id = ereignisId(k, zelle, i);
     if (e.art === "gespraech") {
       setzeFlag(s, `gelesen:${id}`);
+      // V78: Frage (Auftrag annehmen?) – Effekte erst nach „Ja“ über `beantworte`
+      if (e.frage && e.effekte?.length && !hatFlag(s, `gespraech:${id}`)) {
+        aus.folgen.push({ art: "frage", text: gespraechText(e), zelle, index: i });
+        return;
+      }
       aus.folgen.push({ art: "text", text: gespraechText(e) });
       if (e.effekte?.length && !hatFlag(s, `gespraech:${id}`)) {
         setzeFlag(s, `gespraech:${id}`);
@@ -356,6 +361,21 @@ function sprich(s: Spielstand, k: Karte, x: number, y: number): Schrittergebnis 
     }
   });
   return aus;
+}
+
+/**
+ * V78: Antwort auf eine Gesprächs-Frage. „Ja“ → Effekte (einmalig, wie ein Gespräch ohne Frage);
+ * „Nein“ → nichts ändert sich, die Person fragt beim nächsten Ansprechen erneut.
+ */
+export function beantworte(s: Spielstand, zelle: string, index: number, ja: boolean): Schrittergebnis {
+  const k = aktuelleKarte(s);
+  const e = k.ereignisse[zelle]?.[index];
+  if (e?.art !== "gespraech" || !e.frage) throw new Error(`keine Frage bei ${zelle}#${index}`);
+  const id = ereignisId(k, zelle, index);
+  if (!ja) return { meldungen: [{ text: "Schade. Kommt wieder, wenn ihr Zeit habt." }], folgen: [] };
+  if (hatFlag(s, `gespraech:${id}`)) return { meldungen: [], folgen: [] };
+  setzeFlag(s, `gespraech:${id}`);
+  return wendeEffekteAn(s, k, e.effekte ?? []);
 }
 
 /** ✋ spricht eine Person an (UI-Knopf „Ansprechen“) – nicht, wenn auf der eigenen Zelle ein Objekt Vorrang hat. */

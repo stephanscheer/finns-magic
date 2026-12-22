@@ -66,6 +66,11 @@ export function auftrag(id: string): Auftrag {
 /** Texte der vier Gesprächs-Zustände eines Auftrags */
 export type AuftragsTexte = { geben: string[]; erinnerung: string[]; abgabe: string[]; dank: string[] };
 
+/** V78: Auftrag-Geben endet immer mit einer Frage – fehlt sie im Text, kommt „Könnt ihr mir helfen?“ dazu */
+function mitFrage(text: string[]): string[] {
+  return text.at(-1)?.trimEnd().endsWith("?") ? text : [...text, "Könnt ihr mir helfen?"];
+}
+
 /**
  * Gespräche eines Auftrags-Gebers. Reihenfolge so, dass je Antippen genau ein Zustand passt,
  * auch wenn Effekte sofort wirken: Dank → Abgabe (`hat` hat Vorrang vor Annehmen) → Erinnerung → Auftrag geben.
@@ -101,9 +106,10 @@ export function auftragsGespraeche(
       art: "gespraech",
       npc: a.geber,
       bild,
-      text: texte.geben,
+      text: mitFrage(texte.geben),
       wenn: { alle: [{ nicht: { flag: a.angenommen } }, { nicht: { hat: ding } }, offen] },
       effekte: [{ setze: a.angenommen }, ...extraGeben],
+      frage: true,
     },
   ];
 }

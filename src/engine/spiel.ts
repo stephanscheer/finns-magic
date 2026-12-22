@@ -83,7 +83,7 @@ export function gruppeBesiegt(s: Spielstand): boolean {
 /** V15: Gruppe tot/bewusstlos → Tempel, LP 1 bzw. wiederbelebt laut Schwierigkeit, Goldverlust. */
 export function gruppeImTempel(s: Spielstand): Meldung[] {
   const f = SCHWIERIGKEIT[s.schwierigkeit];
-  const meldungen: Meldung[] = [{ text: "Ihr erwacht im Tempel von Eschenfurt." }];
+  const meldungen: Meldung[] = [{ text: "Ihr erwacht im Tempel von Sonnendorf." }];
   // Tote bleiben tot (Tempel belebt gegen Gold), außer leicht – oder wenn sonst niemand mehr steht.
   const keinerLebt = s.gruppe.every((h) => h.zustaende.includes("tot"));
   for (const h of s.gruppe) {

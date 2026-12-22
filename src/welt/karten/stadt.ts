@@ -2,14 +2,14 @@ import type { KarteDef } from "../../typen";
 import { auftrag, auftragsGespraeche } from "../auftraege";
 
 /**
- * Eschenfurt (V68): verwinkelte Gassen, kleine Plätze (Marktplatz, Tempelplatz, Gasthof, Schmiedeplatz),
+ * Sonnendorf (V68): verwinkelte Gassen, kleine Plätze (Marktplatz, Tempelplatz, Gasthof, Schmiedeplatz),
  * Sackgassen; kein gerader Gang länger als 5 Felder. Gebäude: Tür D, dahinter eine Zelle mit `laden`.
  * Keller-Eingang im Südosten → e1. Stadttor `T` im Ostrand (15,4) bleibt in Stufe 1 zu.
  * Ereignisse über Koordinaten "x,y".
  */
 export const STADT: KarteDef = {
   id: "stadt",
-  name: "Eschenfurt",
+  name: "Sonnendorf",
   satz: "stadt",
   ebene: 0,
   raster: [
@@ -62,12 +62,14 @@ export const STADT: KarteDef = {
         text: "Ihr steigt die Treppe in den Keller hinab.",
       },
     ],
-    // Marktplatz: Bürgermeisterin Hella – erst der Auftrag, danach ein kurzer Gruß
-    "7,6": [
+    // Marktplatz: Bürgermeisterin Hella an der Südwand, vom Eingang im Norden aus geradeaus zu sehen (V77);
+    // erst der Auftrag, danach ein kurzer Gruß
+    "7,8": [
       {
         art: "gespraech",
         npc: "Bürgermeisterin Hella",
         bild: "hella",
+        wand: "S",
         text: ["Der Keller ist im Südosten der Stadt.", "Bringt uns den Sonnenkristall zurück. Viel Glück!"],
         wenn: { flag: "auftrag" },
       },
@@ -79,7 +81,7 @@ export const STADT: KarteDef = {
           {
             text: [
               "Eine Frau mit einer goldenen Kette kommt euch entgegen.",
-              "Es ist Hella, die Bürgermeisterin von Eschenfurt.",
+              "Es ist Hella, die Bürgermeisterin von Sonnendorf.",
               "„Gut, dass ihr da seid, ihr vier!“, ruft sie. „Wir brauchen eure Hilfe.“",
             ],
           },
@@ -115,7 +117,7 @@ export const STADT: KarteDef = {
         text: ["Der Stadtbrunnen plätschert leise.", "Ihr trinkt einen Schluck. Ihr fühlt euch glücklich."],
       },
     ],
-    "7,8": [{ art: "inschrift", seite: "S", text: ["Eschenfurt", "Die Stadt der Sonne"] }],
+    "6,6": [{ art: "inschrift", seite: "N", text: ["Sonnendorf", "Das Dorf der Sonne"] }],
     // Auftrags-Geber (V60), über die Stadt verteilt
     "0,5": auftragsGespraeche(
       auftrag("moos-ilse"),
@@ -241,6 +243,8 @@ export const STADT: KarteDef = {
         art: "gespraech",
         npc: "Torwache Kai",
         bild: "kai",
+        // steht vor dem Stadttor (V77)
+        wand: "O",
         text: [
           "Halt! Solange der Sonnenkristall fehlt, ist es draußen zu gefährlich.",
           "Im Wald heulen Wölfe, und Schatten schleichen umher.",

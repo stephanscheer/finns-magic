@@ -72,7 +72,7 @@ halluziniert Kauderwelsch nach Sätzen, wiederholt Sätze, lange Stille. Deshalb
 
 ## Sprecherwahl (2026-12-21)
 
-Testsatz: „Es war einmal das Land Dämmerau. Mitten darin liegt die kleine Stadt Eschenfurt.“, Tempo 0,9.
+Testsatz: „Es war einmal das Land Dämmerau. Mitten darin liegt die kleine Stadt Sonnendorf.“, Tempo 0,9.
 
 | Sprecher | Audio | Grundton (Median) | Tonhöhen-Streuung | Eindruck |
 |---|---|---|---|---|

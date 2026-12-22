@@ -27,7 +27,7 @@ function zeigeUrkunde(app: App, s: Spielstand): void {
     titel.textContent = "Urkunde";
     const satz = document.createElement("p");
     satz.className = "uk-satz";
-    satz.textContent = "Diese Helden haben den Sonnenkristall zurückgebracht. Eschenfurt ist gerettet!";
+    satz.textContent = "Diese Helden haben den Sonnenkristall zurückgebracht. Sonnendorf ist gerettet!";
     const gruppe = document.createElement("div");
     gruppe.className = "uk-gruppe";
     for (const h of s.gruppe) {
