@@ -39,4 +39,5 @@ const objekte = [...new Set([...personen, "person", "brunnen", "sockel", "truhe"
 void ladeKachelsatz("stadt")
   .then(() => ladeFigurenbilder(objekte, Object.keys(SILHOUETTEN) as MonsterBild[]))
   .then(() => ladeKachelsatz("stein"))
-  .then(() => ladeKachelsatz("kristall"));
+  .then(() => ladeKachelsatz("kristall"))
+  .then(() => ladeKachelsatz("burg"));

@@ -152,20 +152,29 @@ Die restlichen 11 % sind Gipfel – nie betretbar.
 | `S` | Stadt | eigene Karte, Eingang nur über die Tore |
 | `h` | Haus (nur im Spiel-Gelände) | nie – Mauer mit Dach |
 
-## Im Spiel (Teil 1: Sonnenwiesen)
+## Im Spiel (Sonnenwiesen & Burg Sturmwacht)
 
-Spielbar sind die fünf Sektoren rund um Sonnendorf; alle anderen melden „Hier geht es noch nicht weiter. Bald könnt ihr dorthin!“.
-Das Gelände des Spiels liegt in `src/welt/aussen/gelaende.ts` (aus `welt.txt`, danach von Hand ergänzt: Rübenhof, Sternwarte, Steg über den Bärenbach).
+Spielbar sind die neun Sektoren rund um Sonnendorf und die Burg Sturmwacht; alle anderen melden „Hier geht es noch nicht weiter. Bald könnt ihr dorthin!“.
+Das Gelände des Spiels liegt in `src/welt/aussen/gelaende.ts` (aus `welt.txt`, danach von Hand ergänzt: Rübenhof, Sternwarte, Steg über den Bärenbach, Mühle).
 
 | Sektor | Name | Inhalt |
 |---|---|---|
 | F5 | Silberufer | Stadttor, Fischer Fritz (goldener Angelhaken bei den Riesenkrebsen), Kiste im Uferwald, Silberquelle am Ostufer |
-| F4 | Alte Brücke | Brückentroll Knorz mit Rätsel, Hornissennest mit Stellas Sternenlinse, Burgtor (noch zu) |
+| F4 | Alte Brücke | Brückentroll Knorz mit Rätsel, Hornissennest mit Stellas Sternenlinse, Burgtor |
 | E4 | Schafweide | Hirtin Lene, Wolfsrudel in den Hügeln |
 | D4 | Sternwarte | Sternenkundlerin Stella, Kiste im Wäldchen |
 | D5 | Rübenhof | Bäuerin Hanne, zwei Keiler im Acker, Scherzfragen-Stein |
+| C5 | Kornfelder | Koboldhöhle (Aurelias Krone), Kobold-Wache, Trollloch, Kiste am Feldrand |
+| D6 | Bienenwiese | Imker Emil, Hornissennest, Kiste im Sumpf |
+| E6 | Dämmerhain | Spinnenhöhle (Riesenspinne für Ritter Bertram), Kiste im Wald |
+| F6 | Mühlenufer | Müllerin Mia (Mehl für Koch Kuno), Trollloch |
+| F3 | Burg Sturmwacht | eigene Karte: Königin Aurelia, Ritter Bertram, Koch Kuno, Kerkermeister Grimm (Burgverlies), Kapelle, Waffenkammer, Ritterschule |
 
-Tiere: Wolf, Leitwolf, Keiler, Riesenhornisse, Riesenkrebs (Stufe 1, Balance V16 geprüft).
+Höhlen (eigene kleine Karten, Eingang draußen als Felshügel): Koboldhöhle, Spinnenhöhle, Burgverlies und drei Trolllöcher (C5, E4, F6).
+Aufträge laufen über mehrere Gebiete, z. B. bringt ihr Mias Mehl von der Mühle in die Burgküche.
+
+Tiere: Wolf, Leitwolf, Keiler, Riesenhornisse, Riesenkrebs, Waldspinne (Stufe 1); in den Höhlen Kobolde, Spinnen, Riesenspinne, Koboldhäuptling und Trolle (Stufe 2). Balance V16 geprüft.
+Die Automap draußen ist eine Weltkarte zum Scrollen; aus Orten und Höhlen gibt es den Knopf „Weltkarte“.
 
 ## Später umsetzen
 
@@ -174,6 +183,5 @@ Tiere: Wolf, Leitwolf, Keiler, Riesenhornisse, Riesenkrebs (Stufe 1, Balance V16
 - **Fähigkeiten** sind Flags der Gruppe (`schwimmen`, `bergsteigen`, `boot`, …). Gesperrtes Feld → kurzer Satz, z. B. „Hier ist tiefes Wasser. Ihr braucht ein Boot.“
 - **Boot:** Fahrzeug-Zustand; an Untiefen und Küsten ein- und aussteigen.
 - **Begegnungen** je Gegend und Stufe, wie die Dungeon-Begegnungen (V16 gilt weiter).
-- **Weltkarte:** Automap auf zwei Ebenen – Sektor und große Übersicht mit bereits gesehenen Feldern.
 - **Speicherstand:** aktueller Sektor + Feld; erkundete Felder je Sektor.
 - **Reihenfolge:** zuerst Sonnenwiesen (E4, F4, F5, D5) + Burg Sturmwacht, dann Schritt für Schritt nach außen.

@@ -30,6 +30,7 @@
 .geb-geld .gg-icon { width: 36px; height: 36px; padding: 2px; border-width: 1px; }
 .geb-proviant { color: var(--pergament-dunkel); }
 .geb-helden, .geb-reiter { display: flex; gap: 8px; }
+.geb-reiter-stapel { display: flex; flex-direction: column; gap: 6px; }
 .geb-helden .knopf, .geb-reiter .knopf { flex: 1 1 0; min-width: 0; padding: 4px 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .geb-helden .knopf.aktiv, .geb-reiter .knopf.aktiv { border-color: var(--gold); background: linear-gradient(#7a5a22, #4d3812); font-weight: 700; }
 

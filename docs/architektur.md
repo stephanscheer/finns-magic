@@ -31,6 +31,7 @@ Gemeinsame Typen: `src/typen.ts`. Zufall: nur `src/engine/rng.ts` (V1).
 
 **Karten**: `stadt` (Ebene 0, Satz `stadt`), `e1` Alte Keller (1, `stein`), `e2` Zwergenmine (2, `stein`), `e3` Kristallhalle (3, `kristall`). Je 16×16 Zellen.
 `welt` Außenwelt (V101, Ebene 0, Satz `stadt` für Mauern & Tore): 160×160 Gelände-Felder (`src/welt/aussen/`), offene Sektoren in `SEKTOREN`, Regeln in `src/engine/welt/aussen.ts`, Ansicht draußen in `src/ansicht/gelaende.ts`.
+`burg` Burg Sturmwacht (V106, Ebene 0, Satz `burg`), Höhlen (Ebene 1, Satz `stein`, `KarteDef.stufe` = Balance-Stufe): `verlies`, `koboldhoehle`, `spinnenhoehle`, `trollloch-korn`, `trollloch-weide`, `trollloch-muehle`.
 
 **Helden** (`HeldId`): `torvik` Barbar, `lysa` Diebin, `hagen` Kleriker, `mira` Zauberin. Werte laut SPEC §C.
 Startzauber: Ida (`mira`) `funke`, `licht`; Ben (`hagen`) `heilen`, `segen`. Startgeld/-proviant: Konstanten `START_GOLD`, `START_PROVIANT` in `src/regeln/helden.ts`.
@@ -57,6 +58,10 @@ Startzauber: Ida (`mira`) `funke`, `licht`; Ben (`hagen`) `heilen`, `segen`. Sta
 | `keiler` | keiler | blut | draußen | |
 | `hornisse` | hornisse | schleim | draußen | Gift |
 | `riesenkrebs` | krebs | stein | draußen | hohe Rüstung |
+| `waldspinne` | spinne (getönt) | blut | draußen | Gift |
+| `riesenspinne` | spinne (getönt) | blut | Höhle | Gift, Auftrag |
+| `koboldhaeuptling` | kobold (getönt) | blut | Höhle | |
+| `troll` | troll | blut | Trollloch | viele LP |
 
 **Zauber**: arkan `funke`, `licht`, `schlaf`, `schutzschild`, `eispfeil`, `oeffnen`, `blitz`, `heimweg`, `feuerball`; heilig `heilen`, `segen`, `entgiften`, `aufwecken`, `sonnenstrahl`, `gruppenheilung`, `erwecken`. Schriftrollen = Gegenstände `rolle-<zauber>` (Slice Ausrüstung legt sie an).
 

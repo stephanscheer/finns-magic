@@ -119,15 +119,47 @@ export function zeichneSterne(ctx: CanvasRenderingContext2D, nacht: number): voi
   for (const [x, y, r] of STERNE) ctx.fillRect(x * BREITE, y * K.mitteY * 0.8, r, r);
 }
 
-/** Boden aller Geländezellen der Fernsicht (fern → nah), darunter ein Verlauf zum Horizont für den Rand des Bildes */
-export function zeichneDraussenBoden(ctx: CanvasRenderingContext2D, sicht: Sichtfeld): void {
+/** V106: Boden-Texturen (FLUX, `public/img/boden/<art>.webp`, nahtlos) je Geländezeichen */
+export type BodenArt = "gras" | "wasser" | "weg" | "acker" | "wald";
+export const BODEN_TEXTUR: Partial<Record<string, BodenArt>> = {
+  ".": "gras",
+  n: "gras",
+  '"': "wald",
+  "&": "wald",
+  "%": "wald",
+  "-": "wasser",
+  ",": "wasser",
+  "~": "wasser",
+  "#": "weg",
+  H: "weg",
+  ";": "acker",
+};
+/** Zellen je Texturkachel (Gras & Wald feiner, Acker-Furchen & Wellen groß) */
+const KACHEL: Record<BodenArt, number> = { gras: 0.5, wald: 0.5, weg: 0.5, wasser: 1, acker: 1 };
+/** Pixel einer Texturkachel (Exportgröße) */
+const KACHEL_PX = 512;
+/** Tönung der Textur (ins Muster eingebrannt): Wiese heller, Waldboden grüner, tiefes Meer dunkler, Sumpf moorig, Hügel trockener, Brücke holzbraun */
+const TOENUNG: Partial<Record<string, string>> = {
+  ".": "rgba(150,205,90,0.22)",
+  "~": "rgba(10,30,70,0.45)",
+  '"': "rgba(120,130,50,0.25)",
+  "&": "rgba(70,90,30,0.3)",
+  "%": "rgba(40,60,30,0.4)",
+  n: "rgba(150,140,60,0.18)",
+  H: "rgba(90,56,26,0.55)",
+};
+
+/**
+ * Boden aller Geländezellen der Fernsicht (fern → nah). V106: mit Textur je Gelände (perspektivisch in Scheiben,
+ * Kachelkanten = Zellkanten → beim Schritt nach vorn wandert der Boden genau eine Zelle), sonst Farbe + kleines Muster.
+ * Der Dunst kommt zuletzt als ein Verlauf über den ganzen Boden (Dunst hängt nur von der Tiefe ab, also von der Bildzeile).
+ */
+export function zeichneDraussenBoden(
+  ctx: CanvasRenderingContext2D, sicht: Sichtfeld, textur?: (art: BodenArt, toenung: string | undefined) => CanvasPattern | null,
+): void {
   const boden = -K.halbeHoehe;
   const dunst = dunstFarbe(sicht.nacht ?? 0);
-  const g = ctx.createLinearGradient(0, K.mitteY, 0, HOEHE);
-  g.addColorStop(0, rgb(dunst));
-  g.addColorStop(0.08, rgb(imDunst(WIESE, 10, dunst)));
-  g.addColorStop(1, rgb(WIESE));
-  ctx.fillStyle = g;
+  ctx.fillStyle = rgb(WIESE);
   ctx.fillRect(0, K.mitteY, BREITE, HOEHE - K.mitteY);
   const zellen = [...(sicht.fern ?? [])].sort((a, b) => b.t - a.t);
   for (const zelle of zellen) {
@@ -137,21 +169,72 @@ export function zeichneDraussenBoden(ctx: CanvasRenderingContext2D, sicht: Sicht
     const zA = Math.max(K.zNah, K.z0 + t - 1);
     const zB = K.z0 + t;
     const punkt = (u: number, v: number): [number, number] => projiziere(s - 0.5 + u, boden, zA + (zB - zA) * v);
-    const farbe = imDunst(BODEN[art] ?? WIESE, (zA + zB) / 2, dunst);
-    ctx.beginPath();
-    ctx.moveTo(...punkt(0, 0));
-    ctx.lineTo(...punkt(1, 0));
-    ctx.lineTo(...punkt(1, 1));
-    ctx.lineTo(...punkt(0, 1));
-    ctx.closePath();
+    const farbe = BODEN[art] ?? WIESE;
+    viereck(ctx, punkt(0, 0), punkt(1, 0), punkt(1, 1), punkt(0, 1));
     ctx.fillStyle = rgb(farbe);
     ctx.fill();
     // Fuge zwischen Zellen schließen
     ctx.strokeStyle = rgb(farbe);
     ctx.lineWidth = 1.5;
     ctx.stroke();
-    if (t <= 5) muster(ctx, art, zelle.zufall, punkt, (zA + zB) / 2);
+    const bodenArt = BODEN_TEXTUR[art];
+    const muster = bodenArt && textur?.(bodenArt, TOENUNG[art]);
+    if (bodenArt && muster) texturZelle(ctx, muster, KACHEL[bodenArt], s, t, zA, zB);
+    else if (t <= 5) kleinesMuster(ctx, art, zelle.zufall, punkt, (zA + zB) / 2);
   }
+  dunstVerlauf(ctx, dunst);
+}
+
+function viereck(ctx: CanvasRenderingContext2D, a: [number, number], b: [number, number], c: [number, number], d: [number, number]): void {
+  ctx.beginPath();
+  ctx.moveTo(...a);
+  ctx.lineTo(...b);
+  ctx.lineTo(...c);
+  ctx.lineTo(...d);
+  ctx.closePath();
+}
+
+/**
+ * Textur auf eine Bodenzelle: in Tiefenscheiben (nah mehr, damit die Perspektive stimmt), je Scheibe eine affine
+ * Abbildung Kachel → Bildschirm (waagrecht Maßstab der Scheibenmitte, senkrecht linear zwischen Vorder- und Hinterkante).
+ */
+function texturZelle(ctx: CanvasRenderingContext2D, muster: CanvasPattern, kachel: number, s: number, t: number, zA: number, zB: number): void {
+  const boden = -K.halbeHoehe;
+  const scheiben = t === 0 ? 6 : t <= 2 ? 3 : 1;
+  const proPx = kachel / KACHEL_PX;
+  // fern → nah; jede Scheibe ragt 1,5 px über die fernere → keine hellen Fugen zwischen Scheiben & Zellen
+  for (let i = scheiben - 1; i >= 0; i--) {
+    const z0 = zA + ((zB - zA) * i) / scheiben;
+    const z1 = zA + ((zB - zA) * (i + 1)) / scheiben;
+    const k = K.brennweite / ((z0 + z1) / 2);
+    const [, y0] = projiziere(0, boden, z0);
+    const [, y1] = projiziere(0, boden, z1);
+    const m = (y1 - y0) / (z1 - z0);
+    muster.setTransform({ a: k * proPx, b: 0, c: 0, d: m * proPx, e: K.mitteX + k * (s - 0.5), f: y0 + (zA - z0) * m });
+    const p = (u: number, z: number, dy = 0): [number, number] => {
+      const [x, y] = projiziere(s - 0.5 + u, boden, z);
+      return [x, y + dy];
+    };
+    // auch seitlich ~1 px Überlappung (Fugen zwischen Spalten)
+    const e = 1 / k;
+    viereck(ctx, p(-e, z0), p(1 + e, z0), p(1 + e, z1, -1.5), p(-e, z1, -1.5));
+    ctx.fillStyle = muster;
+    ctx.fill();
+  }
+}
+
+/** Dunst über dem ganzen Boden: Bildzeile y ↔ Tiefe z = Brennweite·halbeHöhe / (y − Horizont) */
+function dunstVerlauf(ctx: CanvasRenderingContext2D, dunst: Rgb): void {
+  const g = ctx.createLinearGradient(0, K.mitteY, 0, HOEHE);
+  const stufen = 16;
+  for (let i = 0; i <= stufen; i++) {
+    const anteil = i / stufen;
+    const y = K.mitteY + (HOEHE - K.mitteY) * anteil;
+    const z = y > K.mitteY ? (K.brennweite * K.halbeHoehe) / (y - K.mitteY) : Infinity;
+    g.addColorStop(anteil, rgb(dunst, i === 0 ? 1 : dunstAnteil(z)));
+  }
+  ctx.fillStyle = g;
+  ctx.fillRect(0, K.mitteY, BREITE, HOEHE - K.mitteY);
 }
 
 /**
@@ -191,8 +274,8 @@ export function zeichneMauer(ctx: CanvasRenderingContext2D, p: GelaendeSprite, d
   }
 }
 
-/** Kleines Muster auf dem Boden: Wellen, Furchen, Planken, Grasbüschel, Pfützen */
-function muster(ctx: CanvasRenderingContext2D, art: string, zufall: number, punkt: (u: number, v: number) => [number, number], z: number): void {
+/** Kleines Muster auf dem Boden (ohne Textur): Wellen, Furchen, Planken, Grasbüschel, Pfützen */
+function kleinesMuster(ctx: CanvasRenderingContext2D, art: string, zufall: number, punkt: (u: number, v: number) => [number, number], z: number): void {
   const r = folge(zufall + 0.37);
   const breite = Math.max(1, (K.brennweite / z) * 0.012);
   const linie = (u0: number, v0: number, u1: number, v1: number, farbe: string, b = breite) => {
@@ -252,17 +335,48 @@ function muster(ctx: CanvasRenderingContext2D, art: string, zufall: number, punk
 
 // ── Gelände-Figuren ──────────────────────────────────────────────────────
 
-export type SpriteArt = "baum" | "tanne" | "busch" | "huegel" | "berg" | "schneeberg" | "gipfel" | "mauer" | "dach";
+export type SpriteArt =
+  | "baum"
+  | "tanne"
+  | "birke"
+  | "busch"
+  | "blumen"
+  | "schilf"
+  | "fels"
+  | "huegel"
+  | "berg"
+  | "schneeberg"
+  | "gipfel"
+  | "mauer"
+  | "dach";
 /** Standpunkt einer Figur: x quer, z Tiefe (Weltmaß), `hoehe` in Welteinheiten über dem Boden */
 export type GelaendeSprite = { art: SpriteArt; tiefe: number; x: number; z: number; hoehe: number; spiegeln: boolean };
 
 /** Seitenverhältnis (Breite / Höhe) der gezeichneten Form */
-export const FORM_SEITE: Record<SpriteArt, number> = { baum: 0.8, tanne: 0.55, busch: 1.5, huegel: 3.6, berg: 1.3, schneeberg: 1.3, gipfel: 1.05, mauer: 1, dach: 1 };
+export const FORM_SEITE: Record<SpriteArt, number> = {
+  baum: 0.8,
+  tanne: 0.55,
+  birke: 0.5,
+  busch: 1.5,
+  blumen: 1.6,
+  schilf: 0.8,
+  fels: 1.3,
+  huegel: 3.6,
+  berg: 1.3,
+  schneeberg: 1.3,
+  gipfel: 1.05,
+  mauer: 1,
+  dach: 1,
+};
 /** Bild je Figur (`public/objekte/<id>.webp`); Hügel nur gezeichnet */
 export const SPRITE_BILD: Partial<Record<SpriteArt, string>> = {
   baum: "gelaende-baum",
   tanne: "gelaende-tanne",
   busch: "gelaende-busch",
+  birke: "gelaende-birke",
+  blumen: "gelaende-blumen",
+  schilf: "gelaende-schilf",
+  fels: "gelaende-fels",
   berg: "gelaende-berg",
   schneeberg: "gelaende-berg",
   gipfel: "gelaende-berg",
@@ -297,17 +411,33 @@ export function gelaendeSprites(sicht: Sichtfeld): GelaendeSprite[] {
           if (s !== 0) continue;
           dz = 0.38 + v * 0.1;
         }
-        const tanne = g === "&" || r() < 0.4;
-        aus.push({ art: tanne ? "tanne" : "baum", tiefe: t, x: s + dx, z: zc + dz, hoehe: (tanne ? 1.25 : 1.1) * (0.85 + r() * 0.3), spiegeln: r() < 0.5 });
+        // V106: Mischwald – Tannen, Laubbäume und ein paar Birken
+        const w = r();
+        const art: SpriteArt = g === "&" || w < 0.4 ? "tanne" : w < 0.6 ? "birke" : "baum";
+        const hoehe = art === "tanne" ? 1.25 : art === "birke" ? 1.2 : 1.1;
+        aus.push({ art, tiefe: t, x: s + dx, z: zc + dz, hoehe: hoehe * (0.85 + r() * 0.3), spiegeln: r() < 0.5 });
       }
     } else if (t > 0 && g === "n") {
       aus.push({ art: "huegel", tiefe: t, x: s + (r() - 0.5) * 0.3, z: zc + 0.15, hoehe: 0.22 + r() * 0.08, spiegeln: r() < 0.5 });
+      if (zelle.zufall < 0.25) aus.push({ art: "fels", tiefe: t, x: s + (r() < 0.5 ? -1 : 1) * (0.2 + r() * 0.15), z: zc - 0.2, hoehe: 0.16 + r() * 0.06, spiegeln: r() < 0.5 });
     } else if (t > 0 && (g === "^" || g === "M" || g === "A")) {
       const art: SpriteArt = g === "A" ? "gipfel" : g === "M" ? "schneeberg" : "berg";
       aus.push({ art, tiefe: t, x: s + (r() - 0.5) * 0.15, z: zc, hoehe: (g === "A" ? 1.9 : 1.35) * (0.9 + r() * 0.2), spiegeln: r() < 0.5 });
+    } else if (t > 0 && (g === "." || g === ";" || g === "#") && zelle.ufer) {
+      // V106: Schilf am Flussufer (1–2 Büschel, Weg in der eigenen Spalte frei)
+      const n = zelle.zufall < 0.5 ? 2 : 1;
+      for (let i = 0; i < n; i++) {
+        const seite = s === 0 ? (i % 2 ? 1 : -1) : r() < 0.5 ? -1 : 1;
+        aus.push({ art: "schilf", tiefe: t, x: s + seite * (0.28 + r() * 0.15), z: zc + (r() - 0.5) * 0.6, hoehe: 0.32 + r() * 0.1, spiegeln: r() < 0.5 });
+      }
     } else if (t > 0 && g === "." && zelle.zufall < 0.12) {
       const u = r();
       aus.push({ art: "busch", tiefe: t, x: s + (u < 0.5 ? -1 : 1) * (0.25 + r() * 0.15), z: zc + (r() - 0.5) * 0.5, hoehe: 0.2, spiegeln: r() < 0.5 });
+    } else if (t > 0 && g === "." && zelle.zufall < 0.32) {
+      // V106: Blumenwiese – kleine bunte Flecken
+      aus.push({ art: "blumen", tiefe: t, x: s + (r() - 0.5) * 0.7, z: zc + (r() - 0.5) * 0.6, hoehe: 0.08 + r() * 0.03, spiegeln: r() < 0.5 });
+    } else if (t > 0 && g === "." && zelle.zufall < 0.36) {
+      aus.push({ art: "fels", tiefe: t, x: s + (r() < 0.5 ? -1 : 1) * (0.25 + r() * 0.15), z: zc + (r() - 0.5) * 0.5, hoehe: 0.14 + r() * 0.06, spiegeln: r() < 0.5 });
     }
   }
   aus.sort((a, b) => a.z - b.z);
@@ -357,8 +487,45 @@ export function zeichneForm(ctx: CanvasRenderingContext2D, art: SpriteArt, w: nu
       ctx.fillStyle = g;
       ctx.fill();
     }
+  } else if (art === "birke") {
+    ctx.fillStyle = "#eeeae0";
+    ctx.fillRect(w * 0.46, h * 0.35, w * 0.08, h * 0.65);
+    ctx.fillStyle = "#2a2622";
+    for (const y of [0.5, 0.62, 0.75, 0.88]) ctx.fillRect(w * 0.46, h * y, w * 0.05, h * 0.015);
+    for (const [x, y, r] of [[0.5, 0.25, 0.34], [0.32, 0.38, 0.22], [0.68, 0.36, 0.22]] as const) kreis(ctx, w * x, h * y, w * r, "#a8d468", "#4f8a34");
   } else if (art === "busch") {
     for (const [x, y, r] of [[0.3, 0.6, 0.22], [0.7, 0.6, 0.22], [0.5, 0.45, 0.28]] as const) kreis(ctx, w * x, h * y, w * r * 0.7, "#79ad4e", "#2f5a24");
+  } else if (art === "blumen") {
+    ctx.fillStyle = "#4f8a34";
+    ctx.fillRect(0, h * 0.6, w, h * 0.4);
+    const farben = ["#e0433a", "#f4d03f", "#ffffff", "#4f7fd8", "#e86fb4"];
+    for (let i = 0; i < 9; i++) kreis(ctx, w * (0.08 + (i * 0.37) % 0.84), h * (0.2 + ((i * 0.53) % 0.5)), w * 0.06, farben[i % farben.length]!, farben[i % farben.length]!);
+  } else if (art === "schilf") {
+    ctx.strokeStyle = "#5f8a3a";
+    ctx.lineCap = "round";
+    ctx.lineWidth = Math.max(1, w * 0.05);
+    for (let i = 0; i < 7; i++) {
+      const x = w * (0.15 + i * 0.12);
+      ctx.beginPath();
+      ctx.moveTo(x, h);
+      ctx.quadraticCurveTo(x + w * 0.04, h * 0.5, x + w * (i % 2 ? 0.08 : -0.06), h * (0.08 + (i % 3) * 0.08));
+      ctx.stroke();
+    }
+    ctx.fillStyle = "#6b4a2a";
+    for (const x of [0.3, 0.6]) ctx.fillRect(w * x, h * 0.18, w * 0.06, h * 0.2);
+  } else if (art === "fels") {
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, "#a4a094");
+    g.addColorStop(1, "#5a564e");
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    ctx.lineTo(w * 0.1, h * 0.45);
+    ctx.lineTo(w * 0.4, h * 0.08);
+    ctx.lineTo(w * 0.75, h * 0.18);
+    ctx.lineTo(w, h);
+    ctx.closePath();
+    ctx.fillStyle = g;
+    ctx.fill();
   } else if (art === "huegel") {
     const g = ctx.createLinearGradient(0, 0, 0, h);
     g.addColorStop(0, "#8fae58");

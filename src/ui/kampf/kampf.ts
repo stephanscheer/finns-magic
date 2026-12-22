@@ -307,14 +307,44 @@ export function zeigeKampf(app: App, kampf: KampfStart, fertig: (e: KampfErgebni
       }
     };
 
+    /**
+     * V107: Gruppen-Schießen als Salve – alle Schüsse fliegen gleichzeitig (leicht versetzt), danach sacken
+     * die getroffenen Monster gemeinsam zusammen. Spart bei 2–4 Schützen viel Wartezeit.
+     */
+    const SALVE_VERSATZ_MS = 120;
+    const spieleSalve = async (salve: KampfEreignis[]) => {
+      const schuesse = salve.filter((e) => e.art === "schuss");
+      const rest = salve.filter((e) => e.art !== "schuss");
+      await Promise.all(
+        schuesse.map(async (e, n) => {
+          await warte(n * SALVE_VERSATZ_MS);
+          await spieleEreignis(e);
+        }),
+      );
+      await Promise.all(rest.map((e) => spieleEreignis(e)));
+    };
+
     const spiele = async (ev: KampfEreignis[]) => {
       if (laeuft) return;
       laeuft = true;
       eilig = false;
       portraets.setzeAktiv(null);
       sperreKnoepfe();
-      for (const e of ev) {
+      for (let n = 0; n < ev.length; n++) {
         if (!aktiv) return;
+        const e = ev[n]!;
+        if (e.art === "schuss") {
+          let ende = n + 1;
+          while (ende < ev.length && ["schuss", "monsterTod", "monsterSchlaf"].includes(ev[ende]!.art)) ende++;
+          const salve = ev.slice(n, ende);
+          n = ende - 1;
+          if (salve.filter((x) => x.art === "schuss").length > 1) {
+            await spieleSalve(salve);
+            continue;
+          }
+          for (const x of salve) await spieleEreignis(x);
+          continue;
+        }
         await spieleEreignis(e);
       }
       laeuft = false;

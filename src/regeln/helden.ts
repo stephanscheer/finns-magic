@@ -1,8 +1,8 @@
 import type { Held, HeldId, Klasse, Platz, Werte } from "../typen";
 import { maxLp, maxZp } from "./formeln";
 
-export const START_GOLD = 150;
-export const START_PROVIANT = 10;
+export const START_GOLD = 60;
+export const START_PROVIANT = 6;
 
 type Vorlage = { id: HeldId; name: string; klasse: Klasse; werte: Werte; ausruestung: Partial<Record<Platz, string>>; zauber: string[] };
 
@@ -29,7 +29,7 @@ export const HELDEN_VORLAGEN: readonly Vorlage[] = [
   {
     id: "mira", name: "Ida", klasse: "zauberer",
     werte: { kraft: 8, klugheit: 18, weisheit: 11, ausdauer: 9, tempo: 12, geschick: 13, glueck: 12 },
-    ausruestung: { nah: "stab", fern: "schleuder", koerper: "robe" },
+    ausruestung: { nah: "stab", koerper: "robe" },
     zauber: ["funke", "licht"],
   },
 ];

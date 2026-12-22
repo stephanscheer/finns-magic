@@ -39,6 +39,7 @@ const OBJEKT_RANG: Record<SichtObjekt, number> = {
   brunnen: 3,
   "treppe-ab": 4,
   "treppe-auf": 4,
+  hoehle: 4,
   teleport: 5,
 };
 
@@ -54,7 +55,8 @@ function objektBei(s: Spielstand, k: Karte, x: number, y: number): SichtObjekt |
     // V57: ungelöster Rätselstein (nicht an Tür/Tor) als Sockel sichtbar
     else if (e.art === "raetsel" && !istTorRaetsel(e) && !s.flags.includes(e.flag)) o = "sockel";
     else if (e.art === "brunnen") o = "brunnen";
-    else if (e.art === "treppe") o = (KARTEN[e.ziel.karte]?.ebene ?? k.def.ebene) > k.def.ebene ? "treppe-ab" : "treppe-auf";
+    else if (e.art === "treppe")
+      o = (KARTEN[e.ziel.karte]?.ebene ?? k.def.ebene) > k.def.ebene ? (istDraussen(k) ? "hoehle" : "treppe-ab") : "treppe-auf";
     else if (e.art === "teleport") o = "teleport";
     if (o && (!best || OBJEKT_RANG[o] < OBJEKT_RANG[best])) best = o;
   }
@@ -153,6 +155,11 @@ export function sichtfeld(s: Spielstand, k: Karte): Sichtfeld {
   return feld;
 }
 
+/** V106: Fluss & Bach – angrenzendes Land ist Ufer (Schilf) */
+function istFluss(g: string | undefined): boolean {
+  return g === "-" || g === ",";
+}
+
 /** V101: Geländezellen im Blickkegel (Spalte |s| ≤ 0,85·(t+1)+1), Tiefe 0–FERN_TIEFE; außerhalb der Karte nichts */
 function fernsicht(s: Spielstand, k: Karte): FernZelle[] {
   const aus: FernZelle[] = [];
@@ -161,7 +168,10 @@ function fernsicht(s: Spielstand, k: Karte): FernZelle[] {
     for (let v = -w; v <= w; v++) {
       const { x, y } = zelleRelativ(s, t, v);
       const g = gelaendeBei(k, x, y);
-      if (g) aus.push({ t, s: v, gelaende: g, zufall: feldZufall(x, y) });
+      if (!g) continue;
+      const zelle: FernZelle = { t, s: v, gelaende: g, zufall: feldZufall(x, y) };
+      if (!istFluss(g) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => istFluss(gelaendeBei(k, x + dx!, y + dy!)))) zelle.ufer = true;
+      aus.push(zelle);
     }
   }
   return aus;

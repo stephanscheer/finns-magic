@@ -102,6 +102,10 @@ const GRUNDTYPEN: GegenstandDef[] = [
   { id: "hammer-bodo", name: "Bodos Hammer", icon: "hammer", art: "quest", klassen: ALLE, preis: 0, seltenheit: 2, beschreibung: "Ein schwerer Schmiedehammer. Bodo will ihn zurück." },
   { id: "sternenlinse", name: "Sternenlinse", icon: "kristall", art: "quest", klassen: ALLE, preis: 0, seltenheit: 1, beschreibung: "Eine große Glaslinse für ein Fernrohr. Stella sucht sie." },
   { id: "angelhaken", name: "Goldener Angelhaken", icon: "ring", art: "quest", klassen: ALLE, preis: 0, seltenheit: 1, beschreibung: "Ein glänzender Haken. Fischer Fritz vermisst ihn." },
+  // V106: Burg Sturmwacht & Höhlen
+  { id: "krone", name: "Goldene Krone", icon: "ring", art: "quest", klassen: ALLE, preis: 0, seltenheit: 1, beschreibung: "Die Krone von Königin Aurelia. Kobolde haben sie gestohlen." },
+  { id: "schluesselbund", name: "Schlüsselbund", icon: "schluessel", art: "quest", klassen: ALLE, preis: 0, seltenheit: 1, beschreibung: "Viele alte Schlüssel an einem Ring. Er gehört Kerkermeister Grimm." },
+  { id: "mehlsack", name: "Mehlsack", icon: "beutel", art: "quest", klassen: ALLE, preis: 0, seltenheit: 1, beschreibung: "Frisches Mehl von Müllerin Mia. Koch Kuno in der Burg wartet darauf." },
   { id: "kristallsplitter", name: "Kristallsplitter", icon: "splitter", art: "quest", klassen: ALLE, preis: 0, seltenheit: 3, beschreibung: "Ein Splitter, der blau leuchtet. Für die Magiergilde." },
 ];
 

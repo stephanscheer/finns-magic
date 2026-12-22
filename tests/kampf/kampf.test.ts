@@ -159,8 +159,9 @@ describe("Nah- & Fernkampf (V29, V33)", () => {
     s.gruppe[2]!.lp = -1;
     s.gruppe[2]!.zustaende = ["bewusstlos"];
     const ev = handle(k, s, { art: "schiessen", ziel: 0 });
+    // Ida (3) hat zu Beginn keine Fernwaffe
     const schuetzen = ev.flatMap((e) => (e.art === "schuss" ? [e.held] : []));
-    expect([...schuetzen].sort()).toEqual([0, 3]);
+    expect([...schuetzen].sort()).toEqual([0]);
   });
 
   it("ohne jede Fernwaffe ist Schießen nicht möglich", () => {
@@ -183,6 +184,9 @@ describe("Schnellkampf", () => {
     expect(standardAktion(k, s, 2)).toEqual({ art: "zaubern", zauber: "heilen", zielHeld: 3 });
     expect(standardAktion(k, s, 3)).toMatchObject({ art: "zaubern", zauber: "funke" });
     s.gruppe[3]!.zp = 0;
+    // ohne ZP und ohne Fernwaffe (Start) wehrt Ida ab; mit Schleuder schießt sie
+    expect(standardAktion(k, s, 3)).toMatchObject({ art: "abwehren" });
+    s.gruppe[3]!.ausruestung.fern = { def: "schleuder" };
     expect(standardAktion(k, s, 3)).toMatchObject({ art: "schiessen" });
     s.gruppe[2]!.zp = 0;
     expect(standardAktion(k, s, 2)).toMatchObject({ art: "schiessen" });

@@ -14,6 +14,16 @@
   background: #15110d;
   overflow: hidden;
 }
+/* V107: Weltkarte draußen – großes Bild, Scrollen & Ziehen */
+.automap-flaeche.welt {
+  display: block;
+  overflow: auto;
+  overscroll-behavior: contain;
+  cursor: grab;
+  touch-action: pan-x pan-y;
+}
+.automap-flaeche.welt.zieht { cursor: grabbing; }
+.automap-flaeche.welt .map-svg { width: auto; height: auto; max-width: none; display: block; }
 .automap-leiste {
   display: flex;
   align-items: center;

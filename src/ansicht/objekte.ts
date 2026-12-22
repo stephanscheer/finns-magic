@@ -454,6 +454,40 @@ const treppeAb: FlacheForm = {
   },
 };
 
+/** V106: Höhleneingang – bemooster Felshügel mit dunkler Öffnung */
+const hoehle: StehendeForm = {
+  flach: false,
+  breite: 480,
+  hoehe: 360,
+  zeichne(ctx) {
+    pfad(ctx, [[10, 360], [40, 220], [110, 110], [200, 50], [300, 60], [380, 120], [440, 210], [470, 360]]);
+    ctx.fillStyle = verlauf(ctx, 50, 360, "#8d877a", "#4c473f");
+    ctx.fill();
+    // Moos oben
+    pfad(ctx, [[110, 110], [200, 50], [300, 60], [380, 120], [330, 115], [250, 95], [170, 110]]);
+    ctx.fillStyle = "rgba(80,120,50,0.75)";
+    ctx.fill();
+    // Felsrisse
+    ctx.strokeStyle = "rgba(30,26,22,0.55)";
+    ctx.lineWidth = 4;
+    for (const [x0, y0, x1, y1] of [[90, 200, 130, 260], [360, 170, 400, 250], [240, 70, 230, 120]] as const) {
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.lineTo(x1, y1);
+      ctx.stroke();
+    }
+    // dunkle Öffnung
+    ctx.beginPath();
+    ctx.moveTo(150, 360);
+    ctx.lineTo(150, 250);
+    ctx.quadraticCurveTo(240, 140, 330, 250);
+    ctx.lineTo(330, 360);
+    ctx.closePath();
+    ctx.fillStyle = verlauf(ctx, 170, 360, "#0a0806", "#1c1712");
+    ctx.fill();
+  },
+};
+
 const teleport: FlacheForm = {
   flach: true,
   zeichne(ctx, boden, _farbe, px) {
@@ -499,6 +533,7 @@ export const OBJEKT_FORMEN: Record<SichtObjekt, ObjektForm> = {
   person,
   sockel,
   teleport,
+  hoehle,
 };
 
 /**

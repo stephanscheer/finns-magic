@@ -18,6 +18,11 @@ export const WERT_NAME: Record<Wert, string> = {
   kraft: "Kraft", klugheit: "Klugheit", weisheit: "Weisheit", ausdauer: "Ausdauer", tempo: "Tempo", geschick: "Geschick", glueck: "Glück",
 };
 
+/** Plätze, die eine Klasse überhaupt belegen kann (Zauberin & Diebin: ⊥ Schild) – der Heldenbogen zeigt nur diese */
+export function plaetzeVon(klasse: Held["klasse"]): Platz[] {
+  return PLAETZE.filter((p) => Object.values(GEGENSTAENDE).some((d) => d.platz === p && d.klassen.includes(klasse)));
+}
+
 export type Pruefung = { ok: true } | { ok: false; grund: string };
 export type GegenstandWerte = { def: GegenstandDef; name: string; schaden?: [number, number]; ruestung?: number; boni: Partial<Werte>; preis: number };
 

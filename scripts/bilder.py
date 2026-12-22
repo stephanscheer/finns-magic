@@ -14,6 +14,7 @@
                                                                (256×256, Alpha; Feld `ziele` = mehrere defIds)
                                                karte         → public/img/karte/<kartenId>.webp (384×288, Turmduell V85)
                                                zauber        → public/img/zauber/<zauberId>.webp (256×256, Zauberbuch V87)
+                                               boden         → public/img/boden/<name>.webp (512×512, Außenwelt-Boden V105)
 
   BILDER_PAUSE=60 python3 scripts/bilder.py alle   mit Abkühlpause (Sekunden) nach jedem Bild
 """
@@ -38,9 +39,9 @@ MODELL = "mflux-community/flux-1-schnell-mflux-q8"
 # FLUX braucht Vielfache von 64
 GROESSE = {"textur": (768, 768), "monster": (768, 1024), "objekt": (768, 768), "figur": (768, 1024),
            "gegenstand": (512, 512), "portraet": (1216, 768), "bild": (1216, 768), "karte": (768, 576),
-           "zauber": (512, 512)}
-KATEGORIEN = ("textur", "monster", "objekt", "figur", "gegenstand", "portraet", "bild", "karte", "zauber")
-EXPORT_GROESSE = {"karte": (384, 288), "zauber": (256, 256)}
+           "zauber": (512, 512), "boden": (768, 768)}
+KATEGORIEN = ("textur", "monster", "objekt", "figur", "gegenstand", "portraet", "bild", "karte", "zauber", "boden")
+EXPORT_GROESSE = {"karte": (384, 288), "zauber": (256, 256), "boden": (512, 512)}
 
 
 def prompt(bild: dict) -> str:
@@ -147,6 +148,43 @@ def icons(quelle: Path) -> None:
     rand.save(ICONS / "maskable-512.png", optimize=True)
 
 
+def nahtloser_boden(bild: Image.Image) -> Image.Image:
+    """V106: Boden-Textur kachelbar: Lichtflecken ausgleichen, dann in beide Richtungen nahtlos (wie die Wände)."""
+    import numpy as np
+    from waende import beleuchtung_ausgleichen, luminanz, nahtlos
+
+    roh = np.asarray(bild, np.float32) / 255
+    roh = nahtlos(beleuchtung_ausgleichen(roh, float(luminanz(roh).mean())), (0, 1))
+    return Image.fromarray((np.clip(roh, 0, 1) * 255 + 0.5).astype(np.uint8))
+
+
+def loecher_fuellen(pfad: Path) -> None:
+    """V106: Freistellen macht dunkle Öffnungen (Höhleneingang) durchsichtig → ringsum geschlossene Löcher dunkel füllen."""
+    import numpy as np
+    from PIL import ImageDraw, ImageFilter
+
+    bild = Image.open(pfad).convert("RGBA")
+    w, h = bild.size
+    maske = Image.fromarray(np.where(np.array(bild)[..., 3] < 200, 255, 0).astype(np.uint8)).copy()  # copy: floodfill braucht eigenen Puffer
+    rand = [(x, y) for x in range(0, w, 4) for y in (0, h - 1)] + [(x, y) for y in range(0, h, 4) for x in (0, w - 1)]
+    for p in rand:
+        if maske.getpixel(p) == 255:
+            ImageDraw.floodfill(maske, p, 128)
+    loch = Image.fromarray(np.where(np.array(maske) == 255, 255, 0).astype(np.uint8)).filter(ImageFilter.MaxFilter(5))
+    loch = loch.filter(ImageFilter.GaussianBlur(3))
+    dunkel = Image.new("RGBA", (w, h), (12, 10, 8, 255))
+    unten = np.linspace(0, 1, h, dtype=np.float32)[:, None] * np.ones((1, w), np.float32)
+    farbe = np.array(dunkel, np.float32)
+    farbe[..., :3] += (unten[..., None] * np.array([22, 18, 14], np.float32))
+    dunkel = Image.fromarray(farbe.astype(np.uint8))
+    dunkel.putalpha(loch)
+    hinten = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    hinten.alpha_composite(dunkel)
+    hinten.alpha_composite(bild)
+    hinten.save(pfad, "WEBP", quality=86, method=6)
+    print(f"Löcher gefüllt {pfad.name}", flush=True)
+
+
 def export(ids: list[str]) -> None:
     IMG.mkdir(parents=True, exist_ok=True)
     offen, monster, objekte, figuren, gegenstaende = [], [], [], [], []
@@ -165,7 +203,10 @@ def export(ids: list[str]) -> None:
         elif art in EXPORT_GROESSE:
             ziel = IMG / art / f"{bild['id'].removeprefix(f'{art}-')}.webp"
             ziel.parent.mkdir(parents=True, exist_ok=True)
-            Image.open(quelle).convert("RGB").resize(EXPORT_GROESSE[art], Image.LANCZOS).save(ziel, "WEBP", quality=78, method=6)
+            roh = Image.open(quelle).convert("RGB")
+            if art == "boden":
+                roh = nahtloser_boden(roh)
+            roh.resize(EXPORT_GROESSE[art], Image.LANCZOS).save(ziel, "WEBP", quality=78, method=6)
         elif art in ("monster", "objekt", "figur", "gegenstand"):
             # Schlüssel-Einstellungen je Motiv: name:schwelle:kalt:leuchten (leer = Standard)
             werte = ":".join(str(bild.get(k, "")) for k in ("schwelle", "kalt", "leuchten")).rstrip(":")
@@ -187,6 +228,9 @@ def export(ids: list[str]) -> None:
         subprocess.run([sys.executable, str(ROOT / "scripts" / "freistellen.py"), *monster], check=True)
     if objekte:
         subprocess.run([sys.executable, str(ROOT / "scripts" / "freistellen.py"), "--objekte", *objekte], check=True)
+        for bild in auswahl(ids):
+            if bild.get("loecher_fuellen") and bild["gewaehlt"] is not None:
+                loecher_fuellen(ROOT / "public" / "objekte" / f"{bild['id']}.webp")
     if figuren:
         subprocess.run([sys.executable, str(ROOT / "scripts" / "freistellen.py"), "--figuren", *figuren], check=True)
     if gegenstaende:

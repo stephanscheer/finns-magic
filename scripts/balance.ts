@@ -120,7 +120,8 @@ export function begegnungen(): Begegnung[] {
       for (const e of ereignisse) {
         if (e.art !== "kampf") continue;
         const b: Begegnung = { name: `${def.id}:${e.flag || zelle}`, ebene: sektor?.ebene ?? def.ebene, gruppe: e.gruppe, endgegner: !!e.endgegner, orte: eintritte(def.id, x, y) };
-        if (sektor) b.stufe = sektor.stufe;
+        const stufe = sektor?.stufe ?? def.stufe;
+        if (stufe !== undefined) b.stufe = stufe;
         liste.push(b);
       }
     }
@@ -135,7 +136,9 @@ export function begegnungen(): Begegnung[] {
     }
     const stellen = def.begegnungen?.length ? typischeStellen(def.id) : [];
     for (const z of def.begegnungen ?? []) {
-      liste.push({ name: `${def.id}:zufall-${z.monster}`, ebene: def.ebene, gruppe: [{ monster: z.monster, anzahl: z.anzahl[1] }], endgegner: false, orte: stellen });
+      const b: Begegnung = { name: `${def.id}:zufall-${z.monster}`, ebene: def.ebene, gruppe: [{ monster: z.monster, anzahl: z.anzahl[1] }], endgegner: false, orte: stellen };
+      if (def.stufe !== undefined) b.stufe = def.stufe;
+      liste.push(b);
     }
   }
   for (const r of REFERENZ) {

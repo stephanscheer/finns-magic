@@ -2507,6 +2507,281 @@
     7
    ],
    "gewaehlt": 7
+  },
+  {
+   "id": "textur-burg-wand",
+   "art": "textur",
+   "figuren": [],
+   "szene": "seamless texture, flat frontal orthographic view, even lighting, flat surface filling the entire square frame edge to edge, straight-on close-up, no horizon, no perspective, no depth, close-up of a flat castle wall of large grey cut stone blocks with thin mortar lines, a few mossy spots, medieval castle",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 11
+  },
+  {
+   "id": "textur-burg-tuer",
+   "art": "textur",
+   "figuren": [],
+   "szene": "seamless texture, flat frontal orthographic view, even lighting, flat surface filling the entire square frame edge to edge, straight-on close-up, no horizon, no perspective, no depth, a heavy arched oak castle door with black iron bands and studs filling the frame, surrounded by a narrow grey stone frame, seen straight on",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42
+  },
+  {
+   "id": "textur-burg-boden",
+   "art": "textur",
+   "figuren": [],
+   "szene": "seamless texture, orthographic top-down view looking straight down, flat even overcast light, no shadows, uniform brightness, filling the entire frame edge to edge, no horizon, no walls, no perspective, close-up of large worn grey square flagstones of a castle courtyard with thin grass in the joints",
+   "seeds": [
+    7,
+    99
+   ],
+   "gewaehlt": 99
+  },
+  {
+   "id": "boden-gras",
+   "art": "boden",
+   "figuren": [],
+   "szene": "seamless tileable texture, orthographic top-down view looking straight down at the ground from directly above, flat even overcast light, no shadows, no light rays, no vignette, uniform brightness, filling the entire square frame edge to edge, no horizon, no walls, no perspective, no objects, lush green meadow lawn, dense short grass blades, a few tiny white daisies and clover leaves",
+   "seeds": [
+    7,
+    99
+   ],
+   "gewaehlt": 7
+  },
+  {
+   "id": "boden-wasser",
+   "art": "boden",
+   "figuren": [],
+   "szene": "seamless tileable texture, top-down view straight from above, even soft daylight, filling the entire square frame edge to edge, no horizon, no perspective, no objects, no shadows of objects, clear blue river water surface seen from above, gentle ripples and small waves, light sparkles, no fish",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42
+  },
+  {
+   "id": "boden-weg",
+   "art": "boden",
+   "figuren": [],
+   "szene": "seamless tileable texture, orthographic top-down view looking straight down at the ground from directly above, flat even overcast light, no shadows, no light rays, no vignette, uniform brightness, filling the entire square frame edge to edge, no horizon, no walls, no perspective, no objects, packed light brown dirt road surface with small pebbles and faint wheel ruts",
+   "seeds": [
+    7,
+    99
+   ],
+   "gewaehlt": 7
+  },
+  {
+   "id": "boden-acker",
+   "art": "boden",
+   "figuren": [],
+   "szene": "seamless tileable texture, top-down view straight from above, even soft daylight, filling the entire square frame edge to edge, no horizon, no perspective, no objects, no shadows of objects, plowed farm field with parallel brown earth furrows and rows of small green beet leaves, seen from above",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 11
+  },
+  {
+   "id": "boden-wald",
+   "art": "boden",
+   "figuren": [],
+   "szene": "seamless tileable texture, top-down view straight from above, even soft daylight, filling the entire square frame edge to edge, no horizon, no perspective, no objects, no shadows of objects, forest floor seen from above, moss, fallen leaves, small ferns and pine needles, dark green and brown",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42
+  },
+  {
+   "id": "gelaende-blumen",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "a small patch of colorful wildflowers, red poppies, blue cornflowers and white daisies with green leaves and grass, whole object visible, front view, centered with space around it, isolated on plain pure black background, no ground, no shadow, evenly lit by soft daylight",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 11,
+   "schwelle": 10
+  },
+  {
+   "id": "gelaende-schilf",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "a clump of tall green reeds and cattails growing together, the whole clump visible from the bottom to the top, whole object visible, front view, centered with space around it, isolated on plain pure black background, no ground, no shadow, evenly lit by soft daylight",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 11,
+   "schwelle": 10
+  },
+  {
+   "id": "gelaende-fels",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "a single large grey boulder with patches of green moss and lichen, whole object visible, front view, centered with space around it, isolated on plain pure black background, no ground, no shadow, evenly lit by soft daylight",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 11,
+   "schwelle": 10
+  },
+  {
+   "id": "gelaende-birke",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "a single slender birch tree with white bark with black marks and a light green airy crown, the whole tree visible from the roots to the top, whole object visible, front view, centered with space around it, isolated on plain pure black background, no ground, no shadow, evenly lit by soft daylight",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42,
+   "schwelle": 10
+  },
+  {
+   "id": "hoehle",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "a dark cave entrance in a mossy rock mound, an arched black opening with stones and a few ferns around it, the whole rock mound visible, whole object visible, front view, centered with space around it, isolated on plain pure black background, no ground, no shadow, evenly lit by soft daylight",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42,
+   "schwelle": 10,
+   "loecher_fuellen": true
+  },
+  {
+   "id": "person-aurelia",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "a queen around fifty, kind and wise, silver hair under a slim golden crown, long royal blue velvet gown with white fur trim and a golden belt, holding a short golden scepter, realistic proportions, natural-sized eyes, full body from head to feet including the shoes, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    101,
+    202
+   ],
+   "gewaehlt": 101,
+   "gruppe": "personen",
+   "schwelle": 8
+  },
+  {
+   "id": "person-bertram",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "a knight in his forties, friendly face with a brown moustache, polished steel plate armor with a blue tabard showing a white tower, holding his helmet under one arm, a sword at his belt, realistic proportions, natural-sized eyes, full body from head to feet including the shoes, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    101,
+    202
+   ],
+   "gewaehlt": 202,
+   "gruppe": "personen",
+   "schwelle": 8
+  },
+  {
+   "id": "person-kuno",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "a round jolly castle cook in his fifties, tall white chef's hat, white apron with flour stains over a red shirt, holding a big wooden ladle, rosy cheeks, realistic proportions, natural-sized eyes, full body from head to feet including the shoes, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    101,
+    202
+   ],
+   "gewaehlt": 101,
+   "gruppe": "personen",
+   "schwelle": 8
+  },
+  {
+   "id": "person-grimm",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "a gruff but friendly jailer around sixty, bald head with a grey beard, dark leather vest over a grey shirt, a big ring of iron keys on his belt, holding a lantern, realistic proportions, natural-sized eyes, full body from head to feet including the shoes, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    101,
+    202
+   ],
+   "gewaehlt": 101,
+   "gruppe": "personen",
+   "schwelle": 8
+  },
+  {
+   "id": "person-mia",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "a young miller woman around twenty-five, blond hair in a bun dusted with flour, light blue dress with a white apron, holding a small sack of flour, realistic proportions, natural-sized eyes, full body from head to feet including the shoes, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    101,
+    202
+   ],
+   "gewaehlt": 101,
+   "gruppe": "personen",
+   "schwelle": 8
+  },
+  {
+   "id": "person-emil",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "a beekeeper man around fifty, wide straw hat with a beekeeper veil pushed up, light beige protective jacket, holding a wooden honey frame dripping with honey, realistic proportions, natural-sized eyes, full body from head to feet including the shoes, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    101,
+    202
+   ],
+   "gewaehlt": 202,
+   "gruppe": "personen",
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-krone",
+   "art": "gegenstand",
+   "figuren": [],
+   "szene": "a small golden royal crown with red and blue jewels, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "gruppe": "quest",
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-schluesselbund",
+   "art": "gegenstand",
+   "figuren": [],
+   "szene": "a large iron ring with many old iron keys of different sizes, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "gruppe": "quest",
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-mehlsack",
+   "art": "gegenstand",
+   "figuren": [],
+   "szene": "a small linen sack full of white flour tied with a string, a bit of flour dust, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "gewaehlt": 11,
+   "gruppe": "quest",
+   "schwelle": 8
+  },
+  {
+   "id": "monster-troll",
+   "art": "monster",
+   "figuren": [],
+   "szene": "a big clumsy forest troll with mossy green skin, a large knobbly nose, small tusks, shaggy dark hair, wearing a brown fur loincloth and holding a wooden club, grumpy but funny face, full body, standing, front three-quarter view, centered, whole figure visible with space around it, isolated on plain pure black background, dramatic rim light, exciting but not scary for children, no blood",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42,
+   "schwelle": 28
   }
  ]
 }

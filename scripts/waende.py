@@ -30,7 +30,9 @@ WURZEL = Path(__file__).resolve().parent.parent
 SLOTS = WURZEL / "src" / "ansicht" / "slots.json"
 QUELLE = WURZEL / "assets-quelle" / "texturen"
 ZIEL = WURZEL / "public" / "wand"
-SAETZE = ("stadt", "stein", "kristall")
+SAETZE = ("stadt", "stein", "kristall", "burg")
+# Sätze unter freiem Himmel: Decke = durchgehendes Himmelsbild (decke.png wie die Stadt)
+HIMMEL_SAETZE = ("stadt", "burg")
 TEXTUR_GROESSE = 512
 UEBERABTASTUNG = 2
 WEBP = {"quality": 64, "method": 6, "alpha_quality": 70}
@@ -339,6 +341,9 @@ def ersatz(satz: str, name: str, rng: np.random.Generator, n: int) -> np.ndarray
     if satz == "stadt":
         return {"wand": lambda: fachwerk(rng, n), "tuer": lambda: holztuer(rng, n, holz=(0.38, 0.22, 0.12)),
                 "boden": lambda: kopfstein(rng, n), "decke": lambda: nachthimmel(rng, n)}[name]()
+    if satz == "burg":
+        return {"wand": lambda: steinmauer(rng, n), "tuer": lambda: holztuer(rng, n),
+                "boden": lambda: kopfstein(rng, n), "decke": lambda: nachthimmel(rng, n)}[name]()
     return {"wand": lambda: kristallfels(rng, n),
             "tuer": lambda: holztuer(rng, n, holz=(0.22, 0.2, 0.3), eisen=(0.4, 0.6, 0.75)),
             "boden": lambda: np.clip(steinboden(rng, n, basis=(0.24, 0.24, 0.34)) * 0.8 + kristallfels(rng, n, 6, 0.4) * 0.3, 0, 1),
@@ -353,12 +358,14 @@ AUSSCHNITT: dict[str, dict[str, tuple[float, float, float, float]]] = {
     "stadt": {"wand": (0, 0, 1, 1), "tuer": (0.16, 0.1, 0.84, 0.92), "boden": (0.08, 0.45, 0.92, 1.0), "decke": (0, 0.18, 1, 0.92)},
     "stein": {"wand": (0, 0, 1, 1), "tuer": (0.12, 0.12, 0.88, 0.97), "boden": (0.12, 0.4, 0.88, 0.92), "decke": (0, 0, 1, 0.5)},
     "kristall": {"wand": (0, 0, 1, 1), "tuer": (0.32, 0.14, 0.68, 0.92), "boden": (0.1, 0.12, 0.9, 0.92), "decke": (0, 0, 1, 0.75)},
+    "burg": {"wand": (0, 0, 1, 1), "tuer": (0.16, 0.08, 0.84, 0.95), "boden": (0.04, 0.22, 0.96, 0.98), "decke": (0, 0.18, 1, 0.92)},
 }
 # mittlere Helligkeit nach dem Beleuchtungs-Ausgleich
 ZIEL_HELL = {
     "stadt": {"wand": 0.3, "boden": 0.24},
     "stein": {"wand": 0.3, "boden": 0.24, "decke": 0.2},
     "kristall": {"wand": 0.24, "boden": 0.2, "decke": 0.18},
+    "burg": {"wand": 0.32, "boden": 0.26},
 }
 # Breite der Überblendung an den Kachelkanten (Anteil der Kachel)
 NAHT_BAND = 0.05
@@ -367,7 +374,7 @@ NAHT_MIN = 0.72
 # Tür im Wandfeld (relativ): links, rechts, Oberkante; unten bis zum Boden
 TUER_FELD = (0.27, 0.73, 0.18)
 # Tür-Helligkeit an die Wand angleichen (Kristall-Tor soll leuchten)
-TUER_ANGLEICHEN = {"stadt": True, "stein": True, "kristall": False}
+TUER_ANGLEICHEN = {"stadt": True, "stein": True, "kristall": False, "burg": True}
 
 
 def glatt(t: np.ndarray) -> np.ndarray:
@@ -469,7 +476,7 @@ def mip_stufen(tex: np.ndarray) -> list[np.ndarray]:
 
 
 def lade_texturen(satz: str, daten: dict) -> dict[str, list[np.ndarray]]:
-    rng = np.random.default_rng({"stadt": 11, "stein": 22, "kristall": 33}[satz])
+    rng = np.random.default_rng({"stadt": 11, "stein": 22, "kristall": 33, "burg": 44}[satz])
     n = TEXTUR_GROESSE
     roh: dict[str, np.ndarray] = {}
     for name in ("wand", "tuer", "boden", "decke"):
@@ -478,7 +485,7 @@ def lade_texturen(satz: str, daten: dict) -> dict[str, list[np.ndarray]]:
             if name == "tuer":
                 roh[name] = bild
                 continue
-            if satz == "stadt" and name == "decke":
+            if satz in HIMMEL_SAETZE and name == "decke":
                 continue  # Himmel: eigenes Bild, siehe himmel_bild
             bild = beleuchtung_ausgleichen(bild, ZIEL_HELL[satz][name])
             # Wände reihen sich nur waagrecht aneinander, Boden & Decke in beide Richtungen
@@ -607,7 +614,7 @@ def verkleinern(rgb: np.ndarray, alpha: np.ndarray, w: int, h: int, s: int) -> I
 def rendere_satz(satz: str, daten: dict) -> None:
     print(f"Satz {satz}")
     tex = lade_texturen(satz, daten)
-    himmel = himmel_bild(satz, daten) if satz == "stadt" and (QUELLE / satz / "decke.png").exists() else None
+    himmel = himmel_bild(satz, daten) if satz in HIMMEL_SAETZE and (QUELLE / satz / "decke.png").exists() else None
     ordner = ZIEL / satz
     ordner.mkdir(parents=True, exist_ok=True)
     for alt in ordner.glob("*.webp"):

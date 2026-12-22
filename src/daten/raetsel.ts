@@ -84,6 +84,23 @@ export const RAETSEL: Record<string, Raetsel> = {
     ["Du brauchst mich nach dem Baden.", "Ich hänge im Badezimmer."],
     ["E", "O", "S", "R"],
   ),
+  // V106: Wachturm der Burg Sturmwacht, Kornfelder (C5)
+  "scherz-uhr": scherzfrage(
+    "scherz-uhr",
+    ["Ich habe Hände, aber keine Finger.", "Ich habe ein Gesicht, aber keine Nase.", "Was bin ich?"],
+    "Uhr",
+    ["Puppe", "Uhr", "Handschuh"],
+    ["Ich hänge oft an der Wand.", "Ich sage dir, wie spät es ist."],
+    ["A", "N", "E", "O"],
+  ),
+  "scherz-kerze": scherzfrage(
+    "scherz-kerze",
+    ["Je länger ich brenne, desto kürzer werde ich.", "Was bin ich?"],
+    "Kerze",
+    ["Feuer", "Kerze", "Sonne"],
+    ["Ich bin aus Wachs.", "Ich stehe auf dem Geburtstagskuchen."],
+    ["A", "N", "I", "L"],
+  ),
   // V102: Brückentroll Knorz an der Alten Brücke – erst gelöst, dann darf die Gruppe hinüber
   "troll-bruecke": {
     id: "troll-bruecke",

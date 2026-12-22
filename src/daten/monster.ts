@@ -75,6 +75,24 @@ export const MONSTER: Record<string, MonsterDef> = {
     id: "riesenkrebs", name: "Riesenkrebs", bild: "krebs",
     lp: 24, ruestung: 5, angriff: { schaden: [2, 7], treffer: 4 }, tempo: 6, ep: 22, beute: "wiese", tod: "stein",
   },
+  // V106: Höhlen & Dämmerhain
+  waldspinne: {
+    id: "waldspinne", name: "Waldspinne", bild: "spinne", toenung: "#4f6b2e",
+    lp: 15, ruestung: 1, angriff: { schaden: [2, 5], treffer: 5, zustand: "gift" }, tempo: 14, ep: 15, beute: "wiese", tod: "blut",
+  },
+  riesenspinne: {
+    id: "riesenspinne", name: "Riesenspinne", bild: "spinne", toenung: "#6b2f3a",
+    lp: 48, ruestung: 3, angriff: { schaden: [3, 8], treffer: 6, zustand: "gift" }, tempo: 12, ep: 90, beute: "e2", tod: "blut",
+  },
+  koboldhaeuptling: {
+    id: "koboldhaeuptling", name: "Koboldhäuptling", bild: "kobold", toenung: "#c9a227",
+    lp: 40, ruestung: 4, angriff: { schaden: [3, 8], treffer: 6 }, tempo: 11, ep: 70, beute: "e2", tod: "blut",
+  },
+  // V108: Trolllöcher
+  troll: {
+    id: "troll", name: "Troll", bild: "troll",
+    lp: 56, ruestung: 3, angriff: { schaden: [4, 9], treffer: 6 }, tempo: 8, ep: 90, beute: "e2", tod: "blut",
+  },
   morvan: {
     id: "morvan", name: "Morvan", bild: "morvan",
     lp: 114, ruestung: 8, angriff: { schaden: [4, 10], treffer: 11, fern: true }, tempo: 15, ep: 600, beute: "endgegner", tod: "rauch",
@@ -87,6 +105,7 @@ export const MONSTER_GENUS: Record<string, "m" | "w" | "s" | "name"> = {
   riesenratte: "w", pestratte: "w", schleim: "m", saeureschleim: "m", kobold: "m", koboldschuetze: "m",
   hoehlenspinne: "w", schattenspinne: "w", steingolem: "m", kristallgolem: "m", skelettkrieger: "m",
   skelettschuetze: "m", morvan: "name", wolf: "m", leitwolf: "m", keiler: "m", hornisse: "w", riesenkrebs: "m",
+  waldspinne: "w", riesenspinne: "w", koboldhaeuptling: "m", troll: "m",
 };
 
 /** Schlaf-Zauber wirkt nicht auf diese Monster (Untote, Golems, Endgegner). */

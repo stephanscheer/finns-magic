@@ -1,6 +1,7 @@
 import type { Karte, Spielstand } from "../../typen";
 import { spaltenName } from "../../regeln/feld";
-import { automapDaten, standardBereich, type Bereich, type MapSymbol } from "./automap-daten";
+import { SEKTOR_GROESSE, SEKTOREN } from "../../welt/aussen/sektoren";
+import { automapDaten, standardBereich, weltBereich, type AutomapDaten, type Bereich, type MapSymbol } from "./automap-daten";
 import "./karte.css";
 
 /** V101: CSS-Klasse je Geländezeichen der Außenwelt (Farben in karte.css) */
@@ -56,7 +57,6 @@ const SYMBOL: Record<MapSymbol, { name: string } & ({ zeichen: string; form?: ne
   rauf: { zeichen: "▲", name: "Treppe hinauf" },
   teleport: { zeichen: "✦", name: "Teleporter" },
   brunnen: { zeichen: "◎", name: "Brunnen" },
-  truhe: { zeichen: "▣", name: "Truhe" },
   schmiede: { form: AMBOSS, name: "Schmiede" },
   gilde: { form: ZAUBERSTAB, name: "Magiergilde" },
   tempel: { form: KREUZ, name: "Tempel" },
@@ -70,15 +70,79 @@ const RAND_KOORD = 26;
 
 /**
  * Karte als SVG (gemeinsam für Automap & Minikarte, V10/V42): nur gesehene Zellen & Wände, Türen, Symbole, Pfeil = Blick.
- * `umkreis`: nur Ausschnitt von (2·umkreis+1)² Zellen um die Gruppe (Minikarte), sonst ganze Karte (V101 draußen: Sektor).
+ * `umkreis`: nur Ausschnitt von (2·umkreis+1)² Zellen um die Gruppe (Minikarte), sonst ganze Karte.
  */
 export function karteSvg(s: Spielstand, k: Karte, umkreis?: number): string {
   const p0 = s.pos;
   const bereich: Bereich =
     umkreis === undefined
-      ? standardBereich(s, k)
+      ? standardBereich(k)
       : { x0: p0.x - umkreis, y0: p0.y - umkreis, breite: 2 * umkreis + 1, hoehe: 2 * umkreis + 1 };
   const d = automapDaten(s, k, bereich);
+  const teile = inhalt(d);
+  // V65: große Karte mit Spalten A, B, C … oben und Zeilen 1, 2, 3 … links
+  if (umkreis === undefined) teile.push(...koordinaten(d.x0, d.y0, d.breite, d.hoehe, false));
+  teile.push(pfeil(d));
+  const rand = 6;
+  const box =
+    umkreis === undefined
+      ? [d.x0 * Z - RAND_KOORD, d.y0 * Z - RAND_KOORD, d.breite * Z + RAND_KOORD + rand, d.hoehe * Z + RAND_KOORD + rand]
+      : [(p0.x - umkreis) * Z, (p0.y - umkreis) * Z, (2 * umkreis + 1) * Z, (2 * umkreis + 1) * Z];
+  return `<svg class="map-svg" viewBox="${box.join(" ")}" role="img" aria-label="Karte">${teile.join("")}</svg>`;
+}
+
+/** V107: Pixel je SVG-Einheit der Weltkarte (Zelle = 32 Einheiten → 18 px) */
+export const WELT_MASSSTAB = 0.55;
+
+/**
+ * V107: Weltkarte draußen – alles Erkundete aller offenen Sektoren in einem großen Bild (zum Scrollen),
+ * Sektorgrenzen gestrichelt, Sektornamen (sobald dort etwas gesehen ist), im eigenen Sektor Spalten & Zeilen (V65).
+ * `breite`/`hoehe` = Pixelgröße für den Scroll-Bereich, `mitte` = Pixel der Gruppe (dorthin scrollen).
+ */
+export function weltkarteSvg(s: Spielstand, k: Karte): { svg: string; breite: number; hoehe: number; mitte: { x: number; y: number } } {
+  const b = weltBereich(k);
+  const d = automapDaten(s, k, b);
+  const g = SEKTOR_GROESSE;
+  const teile = inhalt(d);
+  const gesehen = new Set(d.zellen.map((z) => `${Math.floor(z.x / g)},${Math.floor(z.y / g)}`));
+  for (let sy = b.y0 / g; sy < (b.y0 + b.hoehe) / g; sy++) {
+    for (let sx = b.x0 / g; sx < (b.x0 + b.breite) / g; sx++) {
+      teile.push(`<rect class="map-sektor" x="${sx * g * Z}" y="${sy * g * Z}" width="${g * Z}" height="${g * Z}"/>`);
+      const id = `${String.fromCharCode(65 + sx)}${sy + 1}`;
+      const sektor = SEKTOREN[id];
+      if (sektor && gesehen.has(`${sx},${sy}`)) {
+        teile.push(`<text class="map-sektor-name" x="${sx * g * Z + 10}" y="${sy * g * Z + 10}">${sektor.name} (${id})</text>`);
+      }
+    }
+  }
+  const sx0 = Math.floor(s.pos.x / g) * g;
+  const sy0 = Math.floor(s.pos.y / g) * g;
+  teile.push(...koordinaten(sx0, sy0, g, g, true), pfeil(d));
+  const box = [b.x0 * Z, b.y0 * Z, b.breite * Z, b.hoehe * Z];
+  const breite = Math.round(b.breite * Z * WELT_MASSSTAB);
+  const hoehe = Math.round(b.hoehe * Z * WELT_MASSSTAB);
+  const mitte = { x: ((s.pos.x - b.x0 + 0.5) * Z) * WELT_MASSSTAB, y: ((s.pos.y - b.y0 + 0.5) * Z) * WELT_MASSSTAB };
+  const svg = `<svg class="map-svg map-welt" viewBox="${box.join(" ")}" width="${breite}" height="${hoehe}" role="img" aria-label="Weltkarte">${teile.join("")}</svg>`;
+  return { svg, breite, hoehe, mitte };
+}
+
+/** Spalten A, B, C … und Zeilen 1, 2, 3 … am Rand des Ausschnitts; `innen` = in die erste Zeile/Spalte gesetzt (Weltkarte) */
+function koordinaten(x0: number, y0: number, breite: number, hoehe: number, innen: boolean): string[] {
+  const aus: string[] = [];
+  const klasse = innen ? "map-koord innen" : "map-koord";
+  const versatz = innen ? -10 : RAND_KOORD / 2;
+  for (let i = 0; i < breite; i++) aus.push(`<text class="${klasse}" x="${(x0 + i) * Z + Z / 2}" y="${y0 * Z - versatz}">${spaltenName(i)}</text>`);
+  for (let i = 0; i < hoehe; i++) aus.push(`<text class="${klasse}" x="${x0 * Z - versatz}" y="${(y0 + i) * Z + Z / 2}">${i + 1}</text>`);
+  return aus;
+}
+
+function pfeil(d: AutomapDaten): string {
+  const p = d.pfeil;
+  return `<g transform="translate(${p.x * Z + Z / 2} ${p.y * Z + Z / 2}) rotate(${DREHUNG[p.blick]})"><polygon class="map-pfeil" points="0,-12 10,10 0,4 -10,10"/></g>`;
+}
+
+/** Zellen, Symbole, Wände & Türen, Auftraggeber */
+function inhalt(d: AutomapDaten): string[] {
   const teile: string[] = [];
   for (const z of d.zellen) {
     const klasse = z.gelaende !== undefined ? `map-gelaende g-${GELAENDE_KLASSE[z.gelaende] ?? "wiese"}` : `map-boden${z.dunkel ? " dunkel" : ""}`;
@@ -124,23 +188,5 @@ export function karteSvg(s: Spielstand, k: Karte, umkreis?: number): string {
     teile.push(`<text class="map-auftrag${klasse}" x="${g.x * Z + Z / 2}" y="${g.y * Z + Z / 2}"><title>${titel}</title>📜</text>`);
     if (g.erledigt) teile.push(`<text class="map-auftrag-haken" x="${g.x * Z + Z * 0.78}" y="${g.y * Z + Z * 0.72}">✓</text>`);
   }
-  // V65: große Karte mit Spalten A, B, C … oben und Zeilen 1, 2, 3 … links
-  if (umkreis === undefined) {
-    for (let i = 0; i < d.breite; i++) {
-      teile.push(`<text class="map-koord" x="${(d.x0 + i) * Z + Z / 2}" y="${d.y0 * Z - RAND_KOORD / 2}">${spaltenName(i)}</text>`);
-    }
-    for (let i = 0; i < d.hoehe; i++) {
-      teile.push(`<text class="map-koord" x="${d.x0 * Z - RAND_KOORD / 2}" y="${(d.y0 + i) * Z + Z / 2}">${i + 1}</text>`);
-    }
-  }
-  const p = d.pfeil;
-  teile.push(
-    `<g transform="translate(${p.x * Z + Z / 2} ${p.y * Z + Z / 2}) rotate(${DREHUNG[p.blick]})"><polygon class="map-pfeil" points="0,-12 10,10 0,4 -10,10"/></g>`,
-  );
-  const rand = 6;
-  const box =
-    umkreis === undefined
-      ? [d.x0 * Z - RAND_KOORD, d.y0 * Z - RAND_KOORD, d.breite * Z + RAND_KOORD + rand, d.hoehe * Z + RAND_KOORD + rand]
-      : [(p.x - umkreis) * Z, (p.y - umkreis) * Z, (2 * umkreis + 1) * Z, (2 * umkreis + 1) * Z];
-  return `<svg class="map-svg" viewBox="${box.join(" ")}" role="img" aria-label="Karte">${teile.join("")}</svg>`;
+  return teile;
 }

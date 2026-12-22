@@ -128,6 +128,20 @@ button { font: inherit; color: inherit; }
 }
 
 /* ── Knöpfe (gemeinsam für alle Bildschirme) ────────────────────── */
+/* Pfeil-Dreieck an Knöpfen als CSS-Form: „▶“/„◀“ zeigt Samsung (Galaxy Tab) als blau-weißes Emoji */
+.pfeil-vor::after,
+.pfeil-zurueck::before {
+  content: "";
+  display: inline-block;
+  border-top: 0.36em solid transparent;
+  border-bottom: 0.36em solid transparent;
+  vertical-align: -0.04em;
+}
+.pfeil-vor::after { border-left: 0.6em solid currentColor; margin-left: 0.45em; }
+.pfeil-zurueck::before { border-right: 0.6em solid currentColor; margin-right: 0.45em; }
+.pfeil-vor:empty::after,
+.pfeil-zurueck:empty::before { margin: 0; }
+
 .knopf {
   min-height: var(--knopf);
   min-width: var(--knopf);

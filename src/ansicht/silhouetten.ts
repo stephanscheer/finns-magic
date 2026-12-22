@@ -401,4 +401,36 @@ const krebs: Silhouette = {
   },
 };
 
-export const SILHOUETTEN: Record<MonsterBild, Silhouette> = { ratte, schleim, kobold, spinne, golem, skelett, morvan, wolf, keiler, hornisse, krebs };
+/** V108: großer, moosgrüner Troll mit Knubbelnase und Keule */
+const troll: Silhouette = {
+  breite: 360,
+  hoehe: 520,
+  zeichne(ctx) {
+    // Beine & Füße
+    for (const x of [130, 230]) {
+      ellipse(ctx, x, 430, 34, 70, "#4d5e3a");
+      ellipse(ctx, x, 500, 48, 18, "#3a4a2c");
+    }
+    // Bauch & Lendenschurz
+    ellipse(ctx, 180, 300, 120, 130, radial(ctx, 180, 300, 140, "#7d9459", "#3e4d2c"));
+    vieleck(ctx, [[90, 360], [270, 360], [250, 420], [110, 420]], "#6b4a2a");
+    // Arme, Keule
+    linie(ctx, [[70, 240], [40, 380]], 44, "#5d7244");
+    linie(ctx, [[290, 240], [320, 330]], 44, "#5d7244");
+    linie(ctx, [[320, 340], [340, 200]], 22, "#7a5530");
+    ellipse(ctx, 342, 180, 30, 46, "#6a4626");
+    // Kopf mit Ohren, Nase, Hauern
+    ellipse(ctx, 70, 150, 26, 16, "#6d8450", -0.4);
+    ellipse(ctx, 290, 150, 26, 16, "#6d8450", 0.4);
+    ellipse(ctx, 180, 150, 95, 85, radial(ctx, 180, 150, 100, "#8aa264", "#4a5c34"));
+    ellipse(ctx, 180, 168, 28, 24, "#738a50");
+    auge(ctx, 145, 130, 10, "#c9a227");
+    auge(ctx, 215, 130, 10, "#c9a227");
+    vieleck(ctx, [[150, 205], [158, 205], [154, 186]], "#f3eee2");
+    vieleck(ctx, [[202, 205], [210, 205], [206, 186]], "#f3eee2");
+    // Haarbüschel
+    vieleck(ctx, [[150, 72], [180, 40], [210, 72]], "#3a3020");
+  },
+};
+
+export const SILHOUETTEN: Record<MonsterBild, Silhouette> = { ratte, schleim, kobold, spinne, golem, skelett, morvan, wolf, keiler, hornisse, krebs, troll };

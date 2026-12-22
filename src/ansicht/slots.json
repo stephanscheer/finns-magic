@@ -17,7 +17,8 @@
  "atmosphaere": {
   "stadt": {"nebel": [34, 40, 72], "nebelAb": 2.0, "nebelBis": 6.5, "licht": [1.0, 0.95, 0.88]},
   "stein": {"nebel": [0, 0, 0], "nebelAb": 2.8, "nebelBis": 6.0, "licht": [1.0, 0.88, 0.72]},
-  "kristall": {"nebel": [2, 8, 18], "nebelAb": 2.8, "nebelBis": 6.0, "licht": [0.86, 0.95, 1.08]}
+  "kristall": {"nebel": [2, 8, 18], "nebelAb": 2.8, "nebelBis": 6.0, "licht": [0.86, 0.95, 1.08]},
+  "burg": {"nebel": [34, 40, 72], "nebelAb": 2.0, "nebelBis": 6.5, "licht": [1.0, 0.96, 0.9]}
  },
  "objekte": {
   "tiefe0Z": 0.95,
@@ -31,11 +32,12 @@
    "brunnen": {"hoehe": 0.64, "tiefe0": false, "vorne": true},
    "person": {"hoehe": 0.64, "tiefe0": false, "vorne": true},
    "sockel": {"hoehe": 0.56, "tiefe0": false},
-   "teleport": {"breite": 0.7, "hoehe": 0.7, "tiefe0": true}
+   "teleport": {"breite": 0.7, "hoehe": 0.7, "tiefe0": true},
+   "hoehle": {"hoehe": 0.8, "tiefe0": false}
   }
  },
  "monster": {
-  "groesse": {"ratte": 0.4, "schleim": 0.42, "kobold": 0.6, "spinne": 0.3, "golem": 0.78, "skelett": 0.72, "morvan": 0.74, "wolf": 0.48, "keiler": 0.46, "hornisse": 0.34, "krebs": 0.4},
+  "groesse": {"ratte": 0.4, "schleim": 0.42, "kobold": 0.6, "spinne": 0.3, "golem": 0.78, "skelett": 0.72, "morvan": 0.74, "wolf": 0.48, "keiler": 0.46, "hornisse": 0.34, "krebs": 0.4, "troll": 0.8},
   "rand": 0.05,
   "ueberlappung": 0.12,
   "raumExtra": 0.35,

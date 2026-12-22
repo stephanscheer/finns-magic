@@ -36,11 +36,12 @@ export function zeigeGeschichte(app: App, titel: string, folien: Folie[], fertig
 
     const unten = document.createElement("div");
     unten.className = "gs-unten";
-    const zurueck = knopf("◀ Zurück");
+    const zurueck = knopf("Zurück");
+    zurueck.classList.add("pfeil-zurueck");
     const zaehler = document.createElement("div");
     zaehler.className = "gs-zaehler";
-    const weiter = knopf("Weiter ▶");
-    weiter.classList.add("haupt");
+    const weiter = knopf("Weiter");
+    weiter.classList.add("haupt", "pfeil-vor");
 
     let aktuell = 0;
     let satzSpans: HTMLElement[] = [];
@@ -76,7 +77,7 @@ export function zeigeGeschichte(app: App, titel: string, folien: Folie[], fertig
       }
       text.scrollTop = 0;
       zurueck.disabled = i === 0;
-      weiter.textContent = i === folien.length - 1 ? "Fertig ▶" : "Weiter ▶";
+      weiter.textContent = i === folien.length - 1 ? "Fertig" : "Weiter";
       zaehler.textContent = `${i + 1} / ${folien.length}`;
       requestAnimationFrame(pruefeMehr);
       // Folienwechsel stoppt Vorlesen (V36) & prüft Erzähler-Audio für die neue Folie (V70)

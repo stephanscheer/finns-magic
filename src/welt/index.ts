@@ -3,15 +3,27 @@ import { E1 } from "./karten/e1";
 import { E2 } from "./karten/e2";
 import { E3 } from "./karten/e3";
 import { STADT } from "./karten/stadt";
+import { BURG } from "./karten/burg";
+import { VERLIES } from "./karten/verlies";
+import { KOBOLDHOEHLE } from "./karten/koboldhoehle";
+import { SPINNENHOEHLE } from "./karten/spinnenhoehle";
+import { TROLLLOCH_KORN, TROLLLOCH_MUEHLE, TROLLLOCH_WEIDE } from "./karten/trolllocher";
 import { WELT } from "./aussen/welt";
 
-/** Alle Karten (Stadt + E1–E3 + Außenwelt, V101). */
+/** Alle Karten (Stadt + E1–E3 + Außenwelt V101 + Burg & Höhlen V106). */
 export const KARTEN: Record<string, KarteDef> = {
   stadt: STADT,
   e1: E1,
   e2: E2,
   e3: E3,
   welt: WELT,
+  burg: BURG,
+  verlies: VERLIES,
+  koboldhoehle: KOBOLDHOEHLE,
+  spinnenhoehle: SPINNENHOEHLE,
+  "trollloch-korn": TROLLLOCH_KORN,
+  "trollloch-weide": TROLLLOCH_WEIDE,
+  "trollloch-muehle": TROLLLOCH_MUEHLE,
 };
 /** Start eines neuen Spiels: Marktplatz, Blick zur Bürgermeisterin */
 export const START: Pos = { karte: "stadt", x: 7, y: 7, blick: "N" };
@@ -123,4 +135,9 @@ export const GERUECHTE: Geruecht[] = [
   { text: "Neben dem Hebel in der Kristallhalle gibt es einen geheimen Raum.", bis: "e3-truhe-geheim" },
   { text: "Morvan zaubert aus der Ferne. Bringt viele Heiltränke mit!", bis: "morvan-besiegt" },
   { text: "In der Arena übt Kampfmeisterin Runa mit euch. Dort stirbt niemand." },
+  // V106: Burg & Höhlen
+  { text: "Die Zugbrücke der Burg Sturmwacht ist offen. Die Königin sucht mutige Helden." },
+  { text: "In den Hügeln hinter den Kornfeldern wohnen Kobolde in einer Höhle.", bis: "koboldhoehle-haeuptling" },
+  { text: "Im Dämmerhain südlich der Stadt gibt es eine Höhle voller Spinnen.", bis: "spinnenhoehle-riesenspinne" },
+  { text: "In manchen Hügeln wohnen Trolle in kleinen Löchern. Sie sind stark, aber ihre Schätze sind groß." },
 ];

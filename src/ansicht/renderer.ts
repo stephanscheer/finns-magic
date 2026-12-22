@@ -14,6 +14,7 @@ import {
   zeichneHimmel,
   zeichneMauer,
   zeichneSterne,
+  type BodenArt,
   type GelaendeSprite,
 } from "./gelaende";
 
@@ -368,7 +369,10 @@ const PLATZHALTER: Record<Kachelsatz, { wand: Rgb; fuge: Rgb; tuer: Rgb; boden: 
   stein: { wand: [112, 100, 86], fuge: [52, 46, 40], tuer: [104, 64, 34], boden: [78, 72, 64], decke: [58, 54, 50] },
   stadt: { wand: [150, 134, 108], fuge: [70, 45, 26], tuer: [92, 56, 30], boden: [86, 84, 80], decke: [22, 24, 58] },
   kristall: { wand: [56, 62, 110], fuge: [110, 190, 240], tuer: [60, 52, 82], boden: [48, 50, 74], decke: [34, 36, 66] },
+  burg: { wand: [128, 126, 120], fuge: [62, 60, 56], tuer: [96, 62, 34], boden: [96, 94, 88], decke: [22, 24, 58] },
 };
+/** Sätze unter freiem Himmel: Decke = Himmel, nicht in die Tiefe abgedunkelt */
+const HIMMEL_SAETZE: Record<Kachelsatz, boolean> = { stadt: true, burg: true, stein: false, kristall: false };
 function rgb(c: Rgb): string {
   return `rgb(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])})`;
 }
@@ -566,7 +570,7 @@ export class Renderer {
       zeichneHimmel(ctx, sicht.nacht ?? 0);
       this.himmelNacht(sicht.nacht ?? 0);
       zeichneSterne(ctx, sicht.nacht ?? 0);
-      zeichneDraussenBoden(ctx, sicht);
+      zeichneDraussenBoden(ctx, sicht, this.bodenTextur);
       for (const p of gelaende) if (p.tiefe > 3) this.gelaendeFigur(p);
     } else {
       ctx.fillStyle = rgb(SLOTS.atmosphaere[sicht.satz].nebel);
@@ -639,7 +643,7 @@ export class Renderer {
     if (bild && inhalt) {
       ctx.drawImage(bild, inhalt.x, inhalt.y, inhalt.w, inhalt.h, 0, 0, c.width, c.height);
       // Bäume: Grasfleck am Fuß des Bildes ausblenden (der Boden kommt aus dem Gelände)
-      if (p.art === "baum" || p.art === "tanne") {
+      if (p.art === "baum" || p.art === "tanne" || p.art === "birke") {
         const g = ctx.createLinearGradient(0, c.height * 0.93, 0, c.height);
         g.addColorStop(0, "rgba(0,0,0,0)");
         g.addColorStop(1, "rgba(0,0,0,1)");
@@ -668,6 +672,32 @@ export class Renderer {
     this.sprites.set(key, c);
     return c;
   }
+
+  /**
+   * V105: Boden-Textur `img/boden/<art>.webp` als wiederholtes Muster, Tönung eingebrannt (je Renderer gecacht);
+   * fehlt das Bild → null (Farbe)
+   */
+  private readonly bodenMuster = new Map<string, CanvasPattern>();
+  private readonly bodenTextur = (art: BodenArt, toenung: string | undefined): CanvasPattern | null => {
+    const key = `${art}|${toenung ?? ""}`;
+    const vorhanden = this.bodenMuster.get(key);
+    if (vorhanden) return vorhanden;
+    const bild = this.bild(`img/boden/${art}.webp`);
+    if (!bild) return null;
+    let quelle: HTMLImageElement | Leinwand = bild;
+    if (toenung) {
+      const c = leinwand(bild.width, bild.height);
+      const cx = c.getContext("2d");
+      if (!cx) throw new Error("Canvas 2D nicht verfügbar");
+      cx.drawImage(bild, 0, 0);
+      cx.fillStyle = toenung;
+      cx.fillRect(0, 0, c.width, c.height);
+      quelle = c;
+    }
+    const muster = this.ctx.createPattern(quelle, "repeat");
+    if (muster) this.bodenMuster.set(key, muster);
+    return muster;
+  };
 
   /** V101: Dunstfarbe der aktuellen Nacht-Stufe */
   private dunst(): Rgb {
@@ -858,7 +888,7 @@ export class Renderer {
     const g = this.ctx.createLinearGradient(0, horizont, 0, rand);
     g.addColorStop(0, rgb(SLOTS.atmosphaere[satz].nebel));
     g.addColorStop(0.25, rgb(inTiefe(farbe, SLOTS.kamera.z0 + 3, satz)));
-    g.addColorStop(1, rgb(satz === "stadt" && art === "decke" ? farbe : inTiefe(farbe, SLOTS.kamera.z0 - 0.5, satz)));
+    g.addColorStop(1, rgb(HIMMEL_SAETZE[satz] && art === "decke" ? farbe : inTiefe(farbe, SLOTS.kamera.z0 - 0.5, satz)));
     this.ctx.fillStyle = g;
     this.ctx.fillRect(r.x, r.y, r.w, r.h);
   }

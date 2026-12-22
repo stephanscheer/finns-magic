@@ -194,7 +194,7 @@ REGIONEN = [
 ]
 SEKTOR_NAMEN = {
     "E1": "Drachenhorst", "F2": "Frostsee", "J2": "Nordlichtinsel", "A3": "Möweninsel", "C4": "Koboldhügel",
-    "D4": "Sternwarte", "E4": "Schafweide", "D5": "Rübenhof",
+    "D4": "Sternwarte", "E4": "Schafweide", "D5": "Rübenhof", "C5": "Kornfelder", "D6": "Bienenwiese", "E6": "Dämmerhain", "F6": "Mühlenufer",
     "G4": "Graukamm Nord", "G5": "Graukamm Mitte", "G6": "Graukamm Süd", "G8": "Graukamm-Ende", "H5": "Uralter Baum", "F4": "Alte Brücke", "F5": "Silberufer",
     "J6": "Leuchtturminsel", "A7": "Papageieninsel", "F7": "Spiegelsee", "D7": "Hexenturm", "D8": "Versunkener Tempel",
     "I8": "Sonnenpyramide", "E10": "Südinseln", "G10": "Feuerberg", "F9": "Silberdelta",

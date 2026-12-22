@@ -8,6 +8,8 @@ const PERSONEN_BILDER = [
   "hella", "pia", "jost", "ole", "brom", "paul", "ilse", "greta", "bodo", "albrecht", "kai", "runa",
   // V101: Außenwelt (Sonnenwiesen)
   "fritz", "knorz", "lene", "stella", "hanne",
+  // V106: Burg Sturmwacht & Teil 2 der Sonnenwiesen
+  "aurelia", "bertram", "kuno", "grimm", "mia", "emil",
 ];
 
 describe("Stadt Eschenfurt (V68)", () => {

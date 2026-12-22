@@ -10,7 +10,8 @@ export type Richtung = "N" | "O" | "S" | "W";
 /** x wächst nach Osten, y wächst nach Süden. (0,0) = Nordwest-Ecke. */
 export type Pos = { karte: string; x: number; y: number; blick: Richtung };
 export type Schwierigkeit = "leicht" | "normal" | "schwer";
-export type Kachelsatz = "stadt" | "stein" | "kristall";
+/** V106: `burg` = Burg Sturmwacht (graue Quadermauern, Eichentüren, Hofpflaster, Himmel wie die Stadt) */
+export type Kachelsatz = "stadt" | "stein" | "kristall" | "burg";
 
 export type Wert = "kraft" | "klugheit" | "weisheit" | "ausdauer" | "tempo" | "geschick" | "glueck";
 export type Werte = Record<Wert, number>;
@@ -97,7 +98,7 @@ export type ZauberDef = {
 
 export type TodArt = "blut" | "knochen" | "stein" | "schleim" | "rauch" | "kristall";
 /** Grundbilder (FLUX). Varianten = gleiche Grundbilder mit `toenung`. */
-export type MonsterBild = "ratte" | "schleim" | "kobold" | "spinne" | "golem" | "skelett" | "morvan" | "wolf" | "keiler" | "hornisse" | "krebs";
+export type MonsterBild = "ratte" | "schleim" | "kobold" | "spinne" | "golem" | "skelett" | "morvan" | "wolf" | "keiler" | "hornisse" | "krebs" | "troll";
 export type MonsterDef = {
   id: string;
   name: string;
@@ -254,6 +255,8 @@ export type KarteDef = {
   ereignisse: Record<string, Ereignis[]>;
   /** Zufallsbegegnungen; Rate aus Schwierigkeit */
   begegnungen?: { monster: string; anzahl: [number, number] }[];
+  /** V106: Referenz-Heldenstufe für die Balance (Höhlen der Außenwelt); fehlt → nach `ebene` */
+  stufe?: number;
   dunkel?: boolean;
   /**
    * V101: Außenwelt – statt `raster` Gelände je Feld (Zeilen gleicher Länge, Zeichen laut `GELAENDE` in
@@ -357,7 +360,18 @@ export type Karte = {
 /** Was die Ansicht zeichnet. Dynamische Zustände (Tür offen, Tor offen, Geheimtür gefunden) sind schon eingerechnet. */
 export type SichtWand = "offen" | "wand" | "tuer" | "tor";
 /** Gegenstände auf dem Boden einer Zelle, im Sichtfenster gezeichnet (V46). */
-export type SichtObjekt = "truhe" | "truhe-offen" | "truhe-leer" | "treppe-ab" | "treppe-auf" | "brunnen" | "person" | "sockel" | "teleport";
+export type SichtObjekt =
+  | "truhe"
+  | "truhe-offen"
+  | "truhe-leer"
+  | "treppe-ab"
+  | "treppe-auf"
+  | "brunnen"
+  | "person"
+  | "sockel"
+  | "teleport"
+  /** V106: Höhleneingang in der Außenwelt (Treppe von draußen hinab) */
+  | "hoehle";
 /** V77: Person, Brunnen oder Sockel steht an der Wand vor / hinter / links / rechts in ihrer Zelle (relativ zum Blick); ohne Wand „mitte“ */
 export type ObjektLage = "vorne" | "hinten" | "links" | "rechts" | "mitte";
 /** Schmuck an einer Wand der Zelle (V46). */
@@ -391,7 +405,7 @@ export type Sichtfeld = {
   fern?: FernZelle[];
 };
 /** V101: Geländezelle der Fernsicht: Tiefe t, Spalte s (relativ zum Blick), Geländezeichen & fester Zufall */
-export type FernZelle = { t: number; s: number; gelaende: string; zufall: number };
+export type FernZelle = { t: number; s: number; gelaende: string; zufall: number; /** V106: Land direkt am Fluss (Schilf) */ ufer?: true };
 
 // ── Engine → UI: Folgen eines Schritts ───────────────────────────────────
 

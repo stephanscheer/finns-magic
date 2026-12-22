@@ -123,3 +123,29 @@ export function ortVon(kid: string, x: number, y: number): { name: string; feld:
   const sektor = sektorBei(x, y);
   return { name: sektor ? `${sektor.name} (${sektor.id})` : def.name, feld: feldName(x % SEKTOR_GROESSE, y % SEKTOR_GROESSE) };
 }
+
+/**
+ * V107: Wo liegt Karte `kid` in der Außenwelt? Feld des Tors bzw. der Treppe, die (auch über Zwischenkarten,
+ * z. B. Verlies → Burg → Welt) hinaus führt; undefined, wenn kein Weg in die Außenwelt besteht.
+ */
+export function weltOrt(kid: string): { karte: string; x: number; y: number } | undefined {
+  const gesehen = new Set<string>([kid]);
+  const schlange = [kid];
+  while (schlange.length) {
+    const id = schlange.shift()!;
+    const def = KARTEN[id];
+    if (!def) continue;
+    const ziele = [
+      ...(def.tore ?? []).flatMap((t) => (t.ziel ? [t.ziel] : [])),
+      ...Object.values(def.ereignisse).flatMap((liste) => liste.flatMap((e) => (e.art === "treppe" ? [e.ziel] : []))),
+    ];
+    const draussen = ziele.find((z) => KARTEN[z.karte]?.gelaende);
+    if (draussen) return { karte: draussen.karte, x: draussen.x, y: draussen.y };
+    for (const z of ziele) {
+      if (gesehen.has(z.karte)) continue;
+      gesehen.add(z.karte);
+      schlange.push(z.karte);
+    }
+  }
+  return undefined;
+}

@@ -185,8 +185,8 @@ function zeigeHelden(app: App, platz: Platz, schwierigkeit: Schwierigkeit): void
     const reihe = document.createElement("div");
     reihe.className = "knopfreihe st-heldenknoepfe";
     reihe.append(
-      knopf("◀ Zurück", "", () => waehleSchwierigkeit(app, platz)),
-      knopf("Los geht's ▶", "haupt gross", () =>
+      knopf("Zurück", "pfeil-zurueck", () => waehleSchwierigkeit(app, platz)),
+      knopf("Los geht's", "haupt gross pfeil-vor", () =>
         zeigeGeschichte(app, "Wie alles begann", INTRO, () => {
           const seed = crypto.getRandomValues(new Uint32Array(1))[0]!;
           const s = neuesSpiel(platz, schwierigkeit, seed);

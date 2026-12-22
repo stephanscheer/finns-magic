@@ -30,6 +30,16 @@ const GRUSS: Record<Gebaeude, string> = {
   gasthaus: "Setzt euch! Hier gibt es Essen und Neuigkeiten.",
 };
 
+/** V109: Schmiede-Reiter nach Warenart (Kaufen & Verkaufen) */
+type WarenArt = "waffen" | "ruestung" | "sonstiges";
+const WAREN_ARTEN: Record<WarenArt, string> = { waffen: "Waffen", ruestung: "Rüstungen", sonstiges: "Sonstiges" };
+function warenArt(g: Gegenstand): WarenArt {
+  const platz = gegenstandWerte(g).def.platz;
+  if (platz === "nah" || platz === "fern") return "waffen";
+  if (platz === "koerper" || platz === "schild" || platz === "helm") return "ruestung";
+  return "sonstiges";
+}
+
 /** Drei Kartenbilder als Fächer in der Turmduell-Ankündigung (V95) */
 const DUELL_VORSCHAU = ["drache", "burgmauer", "eule"] as const;
 
@@ -38,6 +48,8 @@ export function zeigeGebaeude(app: App, g: Gebaeude, fertig: () => void): void {
   const s = app.spiel!;
   let held = 0;
   let schmiedeReiter: "kaufen" | "verkaufen" = "kaufen";
+  // Stephan: „in der Schmiede zwischen Waffen, Rüstungen und Sonstiges wechseln“
+  let schmiedeArt: WarenArt = "waffen";
   // Schmiede: 1. Besuch würfelt das Sortiment, nach 3 Kämpfen gibt es Nachschub (V49)
   const nachschub = g === "schmiede" && betreteSchmiede(s);
   if (g === "schmiede") app.speichern();
@@ -127,7 +139,18 @@ export function zeigeGebaeude(app: App, g: Gebaeude, fertig: () => void): void {
         }),
         knopf("Rucksack", "", () => zeigeHeldBogen(app, 0, zeichne)),
       );
-      return r;
+      const arten = el("div", "geb-reiter geb-arten");
+      for (const [art, name] of Object.entries(WAREN_ARTEN) as [WarenArt, string][]) {
+        arten.append(
+          knopf(name, schmiedeArt === art ? "aktiv" : "", () => {
+            schmiedeArt = art;
+            zeichne();
+          }),
+        );
+      }
+      const beide = el("div", "geb-reiter-stapel");
+      beide.append(r, arten);
+      return beide;
     }
 
     function zeile(inhalt: HTMLElement, rechts: (HTMLElement | string)[]): HTMLElement {
@@ -147,10 +170,13 @@ export function zeigeGebaeude(app: App, g: Gebaeude, fertig: () => void): void {
     }
 
     function schmiede(liste: HTMLElement): void {
+      const passt = (g: Gegenstand) => warenArt(g) === schmiedeArt;
       if (schmiedeReiter === "kaufen") {
         const waren = s.schmiede!.waren;
         if (!waren.length) liste.append(el("p", "geb-leer", "Ausverkauft! Bald kommt neue Ware."));
+        else if (!waren.some(passt) && schmiedeArt !== "sonstiges") liste.append(el("p", "geb-leer", "Davon ist gerade nichts da."));
         waren.forEach((angebot, i) => {
+          if (!passt(angebot)) return;
           const preis = gegenstandWerte(angebot).preis;
           const k = knopf("Kaufen", "", () => tu(kaufeWare(s, i)));
           k.disabled = s.gold < preis;
@@ -158,6 +184,7 @@ export function zeigeGebaeude(app: App, g: Gebaeude, fertig: () => void): void {
         });
         // Tränke sind immer vorrätig
         for (const trank of schmiedeTraenke(s)) {
+          if (!passt(trank)) continue;
           const preis = gegenstandWerte(trank).preis;
           const k = knopf("Kaufen", "", () => tu(kaufen(s, trank)));
           k.disabled = s.gold < preis;
@@ -165,8 +192,9 @@ export function zeigeGebaeude(app: App, g: Gebaeude, fertig: () => void): void {
         }
         return;
       }
-      if (!s.rucksack.length) liste.append(el("p", "geb-leer", "Der Rucksack ist leer."));
+      if (!s.rucksack.some(passt)) liste.append(el("p", "geb-leer", "Davon ist nichts im Rucksack."));
       s.rucksack.forEach((ding, i) => {
+        if (!passt(ding)) return;
         const preis = verkaufsPreis(ding);
         const k = knopf("Verkaufen", "", () => tu(verkaufen(s, i)));
         k.disabled = preis <= 0;
@@ -278,7 +306,7 @@ export function zeigeGebaeude(app: App, g: Gebaeude, fertig: () => void): void {
         dt.append(
           lese("geb-duell-satz", "Baut euren Turm höher als Rosi!"),
           lese("geb-duell-satz", `Wer gewinnt, bekommt ${KARTEN_GOLD} Gold.`),
-          knopf("Spielen ▶", "haupt gross", () => zeigeKartenspiel(app, () => zeigeGebaeude(app, g, fertig))),
+          knopf("Spielen", "haupt gross pfeil-vor", () => zeigeKartenspiel(app, () => zeigeGebaeude(app, g, fertig))),
         );
       } else {
         dt.append(lese("geb-duell-satz", "Ihr habt gerade gespielt. Kommt morgen wieder!"));

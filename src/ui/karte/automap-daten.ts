@@ -6,9 +6,10 @@ import { AUFTRAEGE } from "../../welt/auftraege";
 import { ereignisseBei, imFeld, kante, kanteAktuell } from "../../engine/welt/karte";
 import { istGesehen } from "../../engine/welt/sicht";
 import { gelaendeBei, istDraussen, istMauer } from "../../engine/welt/aussen";
-import { SEKTOR_GROESSE } from "../../welt/aussen/sektoren";
+import { SEKTOR_GROESSE, SEKTOREN } from "../../welt/aussen/sektoren";
 
-export type MapSymbol = "runter" | "rauf" | "teleport" | "brunnen" | "truhe" | "arena" | Gebaeude;
+/** V107: Truhen erscheinen nicht auf den Karten (Stephan: „sonst findet man die zu schnell“) */
+export type MapSymbol = "runter" | "rauf" | "teleport" | "brunnen" | "arena" | Gebaeude;
 /** `gelaende`: V101 draußen das Geländezeichen der Zelle (Farbe auf der Karte) */
 export type MapZelle = { x: number; y: number; dunkel: boolean; symbol?: MapSymbol; gelaende?: string };
 /** Kante als Strecke in Zellkoordinaten (Ecken), Art wie die Gruppe sie kennt (Geheimtür ungefunden = Wand). */
@@ -39,23 +40,35 @@ function auftraggeberAuf(s: Spielstand, k: Karte): MapGeber[] {
   return aus;
 }
 
-function symbolBei(s: Spielstand, k: Karte, x: number, y: number): MapSymbol | undefined {
+function symbolBei(k: Karte, x: number, y: number): MapSymbol | undefined {
   for (const e of ereignisseBei(k, x, y)) {
     if (e.art === "laden") return e.gebaeude;
     if (e.art === "gespraech" && e.arena) return "arena";
     if (e.art === "teleport") return "teleport";
     if (e.art === "treppe") return karte(e.ziel.karte).def.ebene > k.def.ebene ? "runter" : "rauf";
     if (e.art === "brunnen") return "brunnen";
-    if (e.art === "truhe" && !hatFlag(s, e.flag)) return "truhe";
   }
   return undefined;
 }
 
-/** Standard-Ausschnitt: ganze Karte; V101 draußen der Sektor, in dem die Gruppe steht */
-export function standardBereich(s: Spielstand, k: Karte): Bereich {
-  if (!istDraussen(k)) return { x0: 0, y0: 0, breite: k.breite, hoehe: k.hoehe };
+/**
+ * V107: Weltkarte draußen – alle offenen Sektoren plus ein Sektor Rand ringsum (Burgmauer, Ausblick),
+ * fest für die ganze Partie, damit die Karte beim Erkunden nicht springt.
+ */
+export function weltBereich(k: Karte): Bereich {
   const g = SEKTOR_GROESSE;
-  return { x0: Math.floor(s.pos.x / g) * g, y0: Math.floor(s.pos.y / g) * g, breite: g, hoehe: g };
+  const sx = Object.keys(SEKTOREN).map((id) => id.charCodeAt(0) - 65);
+  const sy = Object.keys(SEKTOREN).map((id) => Number(id.slice(1)) - 1);
+  const x0 = Math.max(0, (Math.min(...sx) - 1) * g);
+  const y0 = Math.max(0, (Math.min(...sy) - 1) * g);
+  const x1 = Math.min(k.breite, (Math.max(...sx) + 2) * g);
+  const y1 = Math.min(k.hoehe, (Math.max(...sy) + 2) * g);
+  return { x0, y0, breite: x1 - x0, hoehe: y1 - y0 };
+}
+
+/** Standard-Ausschnitt: ganze Karte; draußen (V107) der feste Weltausschnitt */
+export function standardBereich(k: Karte): Bereich {
+  return istDraussen(k) ? weltBereich(k) : { x0: 0, y0: 0, breite: k.breite, hoehe: k.hoehe };
 }
 
 /**
@@ -63,7 +76,7 @@ export function standardBereich(s: Spielstand, k: Karte): Bereich {
  * V101 draußen: Zellen mit Gelände; Wände nur an Mauern & Toren; Mauerfelder (Stadt, Haus) neben gesehenen Feldern
  * gelten als gesehen, damit Sonnendorf auf der Karte als Block erscheint.
  */
-export function automapDaten(s: Spielstand, k: Karte, bereich: Bereich = standardBereich(s, k)): AutomapDaten {
+export function automapDaten(s: Spielstand, k: Karte, bereich: Bereich = standardBereich(k)): AutomapDaten {
   const zellen: MapZelle[] = [];
   const kanten: MapKante[] = [];
   const draussen = istDraussen(k);
@@ -84,7 +97,7 @@ export function automapDaten(s: Spielstand, k: Karte, bereich: Bereich = standar
     for (let x = Math.max(0, bereich.x0); x < x1; x++) {
       if (!gesehen(x, y)) continue;
       const z: MapZelle = { x, y, dunkel: k.dunkel[y * k.breite + x]! };
-      const sym = symbolBei(s, k, x, y);
+      const sym = symbolBei(k, x, y);
       if (sym) z.symbol = sym;
       if (draussen) z.gelaende = gelaendeBei(k, x, y);
       zellen.push(z);

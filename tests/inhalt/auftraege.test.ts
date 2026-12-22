@@ -9,8 +9,9 @@ import { AUFTRAEGE } from "../../src/welt/auftraege";
 const woerter = (text: string): number => text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 const ereignisse = (karte: string): Ereignis[] => Object.values(KARTEN[karte]?.ereignisse ?? {}).flat();
 const DUNGEON = ["e1", "e2", "e3"];
-/** V101: Aufträge der Stadt holen Dinge aus den Dungeons, Aufträge draußen aus der Außenwelt */
-const GEBER_KARTE = (geber: string) => (ereignisse("stadt").some((e) => e.art === "gespraech" && e.npc === geber) ? "stadt" : "welt");
+/** V101/V106: Karte, auf der der Geber steht (Stadt, Außenwelt, Burg) */
+const GEBER_KARTE = (geber: string) =>
+  Object.keys(KARTEN).find((k) => ereignisse(k).some((e) => e.art === "gespraech" && e.npc === geber)) ?? "";
 
 describe("Nebenaufträge (V60)", () => {
   it("mindestens 4 Aufträge mit eindeutigen ids und Flags", () => {
@@ -35,11 +36,17 @@ describe("Nebenaufträge (V60)", () => {
     for (const a of AUFTRAEGE) {
       expect(!!a.gegenstand !== !!a.beweis, a.id).toBe(true);
       if (a.beweis) {
-        expect(alle.filter((e) => e.art === "kampf" && e.flag === a.beweis).length, a.id).toBe(1);
+        // V103: Beweis = genau ein fester Kampf oder (Botengang, V106) genau ein Gespräch einer anderen Person
+        const kaempfe = alle.filter((e) => e.art === "kampf" && e.flag === a.beweis).length;
+        const boten = alle.filter(
+          (e) => e.art === "gespraech" && e.npc !== a.geber && e.effekte?.some((f) => "setze" in f && f.setze === a.beweis),
+        ).length;
+        expect(kaempfe + boten, a.id).toBe(1);
         continue;
       }
       expect(GEGENSTAENDE[a.gegenstand ?? ""]?.art, a.id).toBe("quest");
-      const orte = GEBER_KARTE(a.geber) === "stadt" ? DUNGEON : ["welt"];
+      // V60: Stadt-Aufträge holen Dinge aus den Dungeons; sonst aus irgendeiner Karte (Außenwelt, Höhlen)
+      const orte = GEBER_KARTE(a.geber) === "stadt" ? DUNGEON : Object.keys(KARTEN);
       const truhen = orte.flatMap(ereignisse).filter(
         (e) => e.art === "truhe" && e.inhalt.some((b) => "gegenstand" in b && b.gegenstand === a.gegenstand),
       );

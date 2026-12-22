@@ -69,6 +69,51 @@ const sektoren: Sektor[] = [
       { monster: "hornisse", anzahl: [2, 4] },
     ],
   },
+  // V106: Teil 2 der Sonnenwiesen (Burg Sturmwacht F3 ist eine eigene Karte)
+  {
+    id: "C5",
+    name: "Kornfelder",
+    stufe: 1,
+    ebene: 1,
+    begegnungen: [
+      { monster: "kobold", anzahl: [1, 2] },
+      { monster: "wolf", anzahl: [2, 4] },
+      { monster: "keiler", anzahl: [1, 2] },
+    ],
+  },
+  {
+    id: "D6",
+    name: "Bienenwiese",
+    stufe: 1,
+    ebene: 1,
+    begegnungen: [
+      { monster: "hornisse", anzahl: [2, 4] },
+      { monster: "keiler", anzahl: [1, 2] },
+      { monster: "wolf", anzahl: [2, 4] },
+    ],
+  },
+  {
+    id: "E6",
+    name: "Dämmerhain",
+    stufe: 1,
+    ebene: 1,
+    begegnungen: [
+      { monster: "waldspinne", anzahl: [2, 4] },
+      { monster: "wolf", anzahl: [2, 4] },
+      { monster: "leitwolf", anzahl: [1, 2] },
+    ],
+  },
+  {
+    id: "F6",
+    name: "Mühlenufer",
+    stufe: 1,
+    ebene: 1,
+    begegnungen: [
+      { monster: "riesenkrebs", anzahl: [1, 2] },
+      { monster: "hornisse", anzahl: [2, 4] },
+      { monster: "wolf", anzahl: [2, 4] },
+    ],
+  },
 ];
 
 export const SEKTOREN: Record<string, Sektor> = Object.fromEntries(sektoren.map((s) => [s.id, s]));

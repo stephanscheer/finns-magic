@@ -125,9 +125,9 @@ describe("Text-Lint (V22)", () => {
     expect(bilder).toEqual(["intro-1", "intro-2", "intro-3", "intro-4", "ende"]);
   });
 
-  it("das Gasthaus kennt 8–14 Gerüchte", () => {
+  it("das Gasthaus kennt 8–18 Gerüchte", () => {
     expect(GERUECHTE.length).toBeGreaterThanOrEqual(8);
-    expect(GERUECHTE.length).toBeLessThanOrEqual(14);
+    expect(GERUECHTE.length).toBeLessThanOrEqual(18);
   });
 });
 

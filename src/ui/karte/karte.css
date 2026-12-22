@@ -55,6 +55,18 @@
   text-anchor: middle;
   dominant-baseline: central;
 }
+/* V107: Weltkarte – Sektorgrenzen, Sektornamen, Spalten/Zeilen im eigenen Sektor */
+.map-sektor { fill: none; stroke: rgba(233, 220, 192, 0.28); stroke-width: 2; stroke-dasharray: 10 8; pointer-events: none; }
+.map-sektor-name {
+  fill: #fff4dc;
+  stroke: rgba(20, 14, 8, 0.85);
+  stroke-width: 5px;
+  paint-order: stroke;
+  font-size: 30px;
+  font-weight: 700;
+  dominant-baseline: hanging;
+}
+.map-koord.innen { font-size: 12px; fill: #fff4dc; stroke: rgba(20, 14, 8, 0.8); stroke-width: 3px; paint-order: stroke; }
 .map-auftrag {
   font-size: 20px;
   text-anchor: middle;

@@ -4,7 +4,8 @@ export type Aufruf = { name: string; args: unknown[] };
 
 export function fakeCanvas(): { canvas: HTMLCanvasElement; aufrufe: Aufruf[] } {
   const aufrufe: Aufruf[] = [];
-  const gradient = { addColorStop() {} };
+  // Verlauf & Muster (CanvasGradient / CanvasPattern) in einem
+  const gradient = { addColorStop() {}, setTransform() {} };
   const felder: Record<string | symbol, unknown> = {};
   const ctx = new Proxy(felder, {
     get(t, p) {

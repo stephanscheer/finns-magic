@@ -1,6 +1,6 @@
 import type { Gegenstand, Held, HeldZustand, Platz, Seltenheit } from "../../typen";
 import {
-  benutzeGegenstand, gegenstandWerte, istWichtig, kannAnlegen, lege, legeAb, PLAETZE, PLATZ_NAME, RUCKSACK_PLAETZE, verbesserung,
+  benutzeGegenstand, gegenstandWerte, istWichtig, kannAnlegen, lege, legeAb, PLAETZE, PLATZ_NAME, plaetzeVon, RUCKSACK_PLAETZE, verbesserung,
   wegwerfen, WERT_NAME, WERTE_REIHE,
 } from "../../engine/gegenstaende";
 import { klassenName, zauberSchule } from "../../regeln/klassen";
@@ -69,9 +69,9 @@ export function zeigeHeldBogen(app: App, index: number, fertig: () => void): voi
 
     function zeichne(): void {
       kopf.replaceChildren();
-      const zurueck = knopf("◀", "hb-pfeil", () => wechsle(aktiv - 1));
+      const zurueck = knopf("", "hb-pfeil pfeil-zurueck", () => wechsle(aktiv - 1));
       zurueck.setAttribute("aria-label", "Voriger Held");
-      const vor = knopf("▶", "hb-pfeil", () => wechsle(aktiv + 1));
+      const vor = knopf("", "hb-pfeil pfeil-vor", () => wechsle(aktiv + 1));
       vor.setAttribute("aria-label", "Nächster Held");
       const reiter = el("div", "hb-reiter");
       s.gruppe.forEach((held, i) => {
@@ -198,8 +198,10 @@ export function zeigeHeldBogen(app: App, index: number, fertig: () => void): voi
 
       const zielPlatz = auswahl ? gegenstandWerte(auswahl).def.platz : undefined;
       const anlegbar = auswahl && zielPlatz ? kannAnlegen(h, auswahl).ok : false;
+      const moeglich = plaetzeVon(h.klasse);
       for (const p of PLAETZE) {
         const g = h.ausruestung[p];
+        if (!g && !moeglich.includes(p)) continue;
         const b = el("button", `hb-slot${g ? "" : " leer"}`);
         b.type = "button";
         platziere(b, p);

@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 import type { Richtung, Spielstand } from "../../src/typen";
 import { karte, neuesSpiel, setzeFlag } from "../../src/engine/spiel";
 import { bewege } from "../../src/engine/welt/bewegung";
-import { raetselGeloest, untersuche, zufallsBegegnung } from "../../src/engine/welt/ereignisse";
-import { SCHWIMMEN, SEKTOR_ZU, sperre } from "../../src/engine/welt/aussen";
+import { beantworte, raetselGeloest, untersuche, zufallsBegegnung } from "../../src/engine/welt/ereignisse";
+import { SCHWIMMEN, SEKTOR_ZU, sperre, weltOrt } from "../../src/engine/welt/aussen";
+import { hatGegenstand, nimmAuf } from "../../src/engine/gegenstaende";
 import { sichtfeld } from "../../src/engine/welt/sicht";
 import { auftragsStatus } from "../../src/ui/auftraege/status";
 import { AUFTRAEGE } from "../../src/welt/auftraege";
@@ -67,10 +68,47 @@ describe("Außenwelt (V101–V104)", () => {
     expect(wo(s)).toBe("welt 84,60 O");
   });
 
-  it("V101: Burgtor ohne Ziel bleibt zu und sagt warum", () => {
+  it("V106: Burgtor führt in die Burg Sturmwacht und wieder hinaus", () => {
     const s = spiel("welt", 88, 48, "N");
-    expect(texte(bewege(s, "vor"))).toMatch(/Zugbrücke/);
-    expect(wo(s)).toBe("welt 88,48 N");
+    bewege(s, "vor");
+    expect(wo(s)).toBe("burg 8,15 N");
+    bewege(s, "rechts");
+    bewege(s, "rechts");
+    bewege(s, "vor");
+    expect(wo(s)).toBe("welt 88,48 S");
+  });
+
+  it("V106: Höhleneingang – draußen als Höhle sichtbar, Treppe hinein und hinaus; Verlies liegt in der Welt bei der Burg", () => {
+    const s = spiel("welt", 42, 77, "S");
+    const vor = sichtfeld(s, karte("welt")).zellen[2]![2];
+    expect(vor?.objekt).toBe("hoehle");
+    setzeFlag(s, "welt-kobold-wache");
+    bewege(s, "vor");
+    bewege(s, "vor");
+    expect(wo(s)).toBe("koboldhoehle 0,1 S");
+    bewege(s, "rechts");
+    bewege(s, "rechts");
+    bewege(s, "vor");
+    expect(wo(s)).toBe("welt 42,78 N");
+    expect(weltOrt("verlies")).toEqual({ karte: "welt", x: 88, y: 48 });
+  });
+
+  it("V106: Botengang – Mia gibt den Mehlsack, Kuno in der Burg nimmt ihn, Mia belohnt", () => {
+    const a = AUFTRAEGE.find((x) => x.id === "mehl-mia")!;
+    const s = spiel("welt", 86, 88, "N");
+    const geben = untersuche(s).folgen.find((f) => f.art === "frage");
+    if (geben?.art !== "frage") throw new Error("Mia fragt nicht");
+    for (const f of beantworte(s, geben.zelle, geben.index, true).folgen) if (f.art === "fund") f.fund.gegenstaende.forEach((g) => nimmAuf(s, g));
+    expect(hatGegenstand(s, "mehlsack")).toBe(true);
+    expect(auftragsStatus(s, a)).toBe("offen");
+    s.pos = { karte: "burg", x: 1, y: 8, blick: "S" };
+    bewege(s, "vor");
+    untersuche(s);
+    expect(hatGegenstand(s, "mehlsack")).toBe(false);
+    expect(auftragsStatus(s, a)).toBe("gefunden");
+    s.pos = { karte: "welt", x: 86, y: 88, blick: "N" };
+    untersuche(s);
+    expect(s.flags).toContain(a.erledigt);
   });
 
   it("V104: Zufallsbegegnungen kommen aus der Tabelle des Sektors, in der Stadt nie", () => {

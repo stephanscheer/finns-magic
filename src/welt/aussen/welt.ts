@@ -9,10 +9,16 @@ import { WELT_GELAENDE } from "./gelaende";
  * Sonnenwiesen rund um Sonnendorf:
  * - F5 Silberufer: Ankunft vor dem Tor, Fischer Fritz (Angelhaken bei den Riesenkrebsen im Süden), Kiste im Uferwald,
  *   Silberquelle am Ostufer (über die Alte Brücke und den Steg über den Bärenbach)
- * - F4 Alte Brücke: Brückentroll Knorz (Rätsel, V102), Hornissennest mit Stellas Linse, Burgtor (noch zu)
+ * - F4 Alte Brücke: Brückentroll Knorz (Rätsel, V102), Hornissennest mit Stellas Linse, Burgtor (Burg Sturmwacht, V106)
  * - E4 Schafweide: Hirtin Lene, Wolfsrudel in den Hügeln
  * - D4 Sternwarte: Sternenkundlerin Stella, Kiste im Wäldchen
  * - D5 Rübenhof: Bäuerin Hanne, Keiler im Acker, Scherzfragen-Stein
+ *
+ * Teil 2 (V106):
+ * - C5 Kornfelder: Koboldhöhle (Eingang 42,79; Aurelias Krone) mit Kobold-Wache davor, Kiste am Feldrand
+ * - D6 Bienenwiese: Imker Emil, Hornissennest im Wald östlich der Wiese, Kiste im Sumpf
+ * - E6 Dämmerhain: Spinnenhöhle (Eingang 70,90; Riesenspinne für Ritter Bertram), Kiste im Wald
+ * - F6 Mühlenufer: Müllerin Mia an der Mühle (Mehl zu Koch Kuno in die Burg)
  */
 export const WELT: KarteDef = {
   id: "welt",
@@ -24,8 +30,8 @@ export const WELT: KarteDef = {
   tore: [
     // Stadttor Ost von Sonnendorf (Gegenstück in der Stadtkarte)
     { x: 80, y: 68, seite: "W", ziel: { karte: "stadt", x: 15, y: 4, blick: "W" } },
-    // Burg Sturmwacht (Sektor F3) – kommt später
-    { x: 88, y: 48, seite: "N", text: "Die Zugbrücke der Burg ist hochgezogen. Bald geht sie auf!" },
+    // Burg Sturmwacht (Sektor F3, V106; Gegenstück im Südrand der Burgkarte)
+    { x: 88, y: 48, seite: "N", ziel: { karte: "burg", x: 8, y: 15, blick: "N" } },
   ],
   ereignisse: {
     // ── F5 Silberufer ──────────────────────────────────────────────
@@ -153,5 +159,68 @@ export const WELT: KarteDef = {
     ),
     "55,71": [{ art: "kampf", gruppe: [{ monster: "keiler", anzahl: 2 }], flag: "welt-keiler" }],
     "58,75": [{ art: "raetsel", raetsel: "scherz-handtuch", flag: "welt-scherz-handtuch", belohnung: [{ gold: [15, 25] }, { edelsteine: 1 }] }],
+    // ── C5 Kornfelder ──────────────────────────────────────────────
+    "42,78": [
+      { art: "kampf", gruppe: [{ monster: "kobold", anzahl: 1 }, { monster: "riesenratte", anzahl: 2 }], flag: "welt-kobold-wache" },
+      {
+        art: "text",
+        einmal: true,
+        text: ["Im Hügel vor euch ist ein dunkles Loch. Das ist die Koboldhöhle!", "Geht weiter, um hineinzuklettern."],
+      },
+    ],
+    "42,79": [{ art: "treppe", ziel: { karte: "koboldhoehle", x: 0, y: 1, blick: "S" }, text: "Ihr klettert in die Koboldhöhle." }],
+    "44,74": [{ art: "truhe", inhalt: [{ tabelle: "truhe-e1", anzahl: 1 }, { gold: [15, 30] }], flag: "welt-truhe-feldrand" }],
+    // V108: Trolllöcher in den Hügeln (C5, E4, F6)
+    "34,65": [{ art: "treppe", ziel: { karte: "trollloch-korn", x: 1, y: 0, blick: "O" }, text: "Ihr klettert in ein Trollloch." }],
+    "75,48": [{ art: "treppe", ziel: { karte: "trollloch-weide", x: 1, y: 0, blick: "O" }, text: "Ihr klettert in ein Trollloch." }],
+    "80,90": [{ art: "treppe", ziel: { karte: "trollloch-muehle", x: 1, y: 0, blick: "O" }, text: "Ihr klettert in ein Trollloch." }],
+    // ── D6 Bienenwiese ─────────────────────────────────────────────
+    "50,86": auftragsGespraeche(
+      auftrag("bienen-emil"),
+      "emil",
+      {
+        geben: [
+          "Ich bin Emil, der Imker. Meine Bienen machen den besten Honig im ganzen Land.",
+          "Aber große Hornissen jagen sie! Ihr Nest hängt im Wald, gleich östlich.",
+          "Könnt ihr die Hornissen vertreiben?",
+        ],
+        erinnerung: ["Das Nest hängt im Wald östlich meiner Wiese.", "Hornissen sind giftig. Nehmt Gegengift mit!"],
+        abgabe: ["Die Hornissen sind weg! Meine Bienen summen wieder fröhlich.", "Nehmt drei Heiltränke. Sie schmecken nach Honig!"],
+        dank: ["Probiert meinen Honig! Er ist süß wie die Sonne."],
+      },
+      [{ gold: 60 }, { ep: 60 }, { gib: [{ gegenstand: "heiltrank" }, { gegenstand: "heiltrank" }, { gegenstand: "heiltrank" }] }],
+    ),
+    "55,84": [
+      { art: "kampf", gruppe: [{ monster: "hornisse", anzahl: 4 }], flag: "welt-hornissen-emil" },
+      { art: "truhe", inhalt: [{ gold: [15, 30] }, { gegenstand: "gegengift" }], flag: "welt-truhe-hornissen" },
+    ],
+    "58,92": [{ art: "truhe", inhalt: [{ tabelle: "truhe-e1", anzahl: 1 }, { edelsteine: 1 }], flag: "welt-truhe-sumpf" }],
+    // ── E6 Dämmerhain ──────────────────────────────────────────────
+    "70,89": [
+      {
+        art: "text",
+        einmal: true,
+        text: ["Zwischen den Bäumen hängen dicke Spinnennetze.", "Vor euch liegt eine Höhle. Dort wohnt die Riesenspinne!"],
+      },
+    ],
+    "70,90": [{ art: "treppe", ziel: { karte: "spinnenhoehle", x: 1, y: 0, blick: "O" }, text: "Ihr klettert in die Spinnenhöhle." }],
+    "75,84": [{ art: "truhe", inhalt: [{ tabelle: "truhe-e1", anzahl: 1 }, { gold: [20, 35] }], flag: "welt-truhe-daemmerhain" }],
+    // ── F6 Mühlenufer ──────────────────────────────────────────────
+    "86,87": auftragsGespraeche(
+      auftrag("mehl-mia"),
+      "mia",
+      {
+        geben: [
+          "Ich bin Mia, die Müllerin. Mein Mühlrad mahlt das feinste Mehl.",
+          "Koch Kuno in der Burg Sturmwacht braucht dringend Mehl.",
+          "Bringt ihr ihm diesen Sack?",
+        ],
+        erinnerung: ["Die Burg liegt im Norden, hinter der Alten Brücke.", "Kuno steht in der Burgküche."],
+        abgabe: ["Kuno hat das Mehl? Wunderbar!", "Hier ist eure Belohnung. Danke für den langen Weg!"],
+        dank: ["Mein Mühlrad dreht sich und dreht sich."],
+      },
+      [{ gold: 80 }, { ep: 60 }, { gib: [{ gegenstand: "grosser-heiltrank" }, { gegenstand: "grosser-heiltrank" }] }],
+      [{ gib: [{ gegenstand: "mehlsack" }] }],
+    ),
   },
 };

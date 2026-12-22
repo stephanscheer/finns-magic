@@ -104,6 +104,11 @@ const ZEICHNUNG: Record<string, string> = {
 <path d="M19.5 19H28.5L27 24H21Z" fill="#6e4520" stroke="#3a220c" stroke-width="1.2" stroke-linejoin="round"/>
 <path d="M24 3C29 9 31 13 28.5 18C27.5 20 20.5 20 19.5 18C17 13 20 10 22 7C22.5 10 24 11 25 11C25.5 8 25 6 24 3Z" fill="#ff8c2a" stroke="#c4421a" stroke-width="1.2" stroke-linejoin="round"/>
 <path d="M24 9C26.5 12 26.5 15 25 17.5C24 18.5 22.5 18 22 16.5C21.5 14 23 12 24 9Z" fill="#ffe08a"/>`,
+  beutel: `<path d="M15 16Q9 30 12 40Q24 46 36 40Q39 30 33 16Z" fill="#e6d6b0" stroke="#8a6d3f" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M15 16Q24 11 33 16" ${LINIE} stroke="#8a6d3f" stroke-width="2"/>
+<path d="M17 13L24 8L31 13" fill="#e6d6b0" stroke="#8a6d3f" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M14 17H34" ${LINIE} stroke="#b5651d" stroke-width="2.5"/>
+<path d="M19 30Q24 27 29 30" ${LINIE} stroke="#f7f1e2" stroke-width="2"/>`,
   kraut: `<path d="M24 44V14" ${LINIE} stroke="#3d6b2a" stroke-width="3"/>
 <path d="M24 36C14 36 9 29 8 22C16 22 22 27 24 34Z" fill="#5fae3c" stroke="#2c5419" stroke-width="1.5" stroke-linejoin="round"/>
 <path d="M24 30C34 30 39 23 40 16C32 16 26 21 24 28Z" fill="#6cbf5a" stroke="#2c5419" stroke-width="1.5" stroke-linejoin="round"/>

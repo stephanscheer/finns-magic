@@ -69,7 +69,8 @@ export function zeigeRaetsel(app: App, raetselId: string, fertig: (ergebnis: Rae
       ton.spiele("richtig");
       meldung.className = "rt-meldung gut";
       meldung.textContent = "Richtig! Gut gemacht.";
-      const weiter = knopf("Weiter ▶");
+      const weiter = knopf("Weiter");
+      weiter.classList.add("pfeil-vor");
       weiter.classList.add("haupt", "gross");
       weiter.addEventListener("click", () => fertig("geloest"));
       eingabe.className = "rt-eingabe rt-fertig";
