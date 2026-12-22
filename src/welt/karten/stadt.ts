@@ -335,6 +335,8 @@ export const STADT: KarteDef = {
         wenn: { flag: HEIM },
       },
     ],
+    // V96: Scherzfragen-Stein in der Gasse im Westen
+    "1,11": [{ art: "raetsel", raetsel: "scherz-kamm", flag: "stadt-scherz-kamm", belohnung: [{ gold: [15, 25] }, { edelsteine: 1 }] }],
     // Alter Wegstein mit Rätsel (Gegenstand + Gold)
     "1,14": [
       {

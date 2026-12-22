@@ -278,6 +278,7 @@ V92: Edelsteine (Stephan: „wo bekommt man Kristalle her?“): Quellen Truhen, 
 V93: Weiterspielen nach dem Sieg (Stephan: „auch weiterspielen als Option“): Ende → `gewinne` (beendet, Flag `kristall-heim`, Sonnenkristall aus dem Rucksack); Urkunde: Drucken | Zum Start | „Weiterspielen“ → Gruppe auf Marktplatz (`START`), Schonzeit; danach ⊥ 2. Ende (Hella & Sockel), Hella/Pia/Jost/Kai danken, Gerücht „Ganz Sonnendorf feiert euch!“, Sockel in e3 leer
 V94: Aus Gebäuden hinaus (Stephan: „muss mich erst drehen, das nervt“): „Hinaus“ & Weiterspielen eines im Gebäude gespeicherten Stands (Laden-Zelle, ⊥ Kampf) → Gruppe durch die Tür auf die Nachbarzelle, Blick weg vom Haus (Straße)
 V95: Turmduell groß im Gasthaus angekündigt (Stephan: „größer als nur eine Zeile“): oben eigener Kasten mit Kartenfächer (3 Bilder), Titel „🏰 Turmduell mit Wirtin Rosi“, 2 kurze Sätze, großer Knopf „Spielen ▶“; gespielt → blass + „Kommt morgen wieder!“
+V96: Scherzfragen (Stephan: „ein paar schwere Rätsel, auch bei Leicht“): 5 Rätselsteine mit Wortspiel-Fragen, gleiche Frage in allen Schwierigkeiten (leicht Auswahl aus 3, normal/schwer Buchstaben-Kacheln, schwer mehr Ablenker): Kamm (Stadt 1,11), Nase (e1 15,2), Loch (e2 0,13), Flasche (e2 15,5), Buch (e3 0,0); Belohnung Gold + 1–2 Edelsteine; im Dungeon HINFORT (V91)
 
 ## §T Aufgaben
 
@@ -371,6 +372,7 @@ T86|x|Weiterspielen auf der Urkunde, Dank-Texte nach dem Sieg, kein 2. Ende, Tes
 T87|x|Turmduell: Sammelkarten-Rahmen, Symbole in Kartenzeilen, Burgturm & Mauer vor Nachthimmel|V85
 T88|x|Aus Gebäuden mit Blick auf die Straße (Hinaus & Weiterspielen), Test|V94
 T89|x|Turmduell-Ankündigung groß im Gasthaus|V95
+T90|x|5 Scherzfragen-Steine (Stadt, e1–e3)|V96,V17
 
 ## §B Bugs
 

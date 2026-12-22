@@ -160,6 +160,8 @@ export const E3: KarteDef = {
     c: [{ art: "truhe", inhalt: [{ tabelle: "e3", anzahl: 2 }], flag: "e3-truhe-grotte" }],
     // Auftrag Kristallsplitter
     "13,9": [{ art: "truhe", inhalt: [{ gegenstand: "kristallsplitter" }, { edelsteine: 2 }], flag: "e3-truhe-splitter" }],
+    // V96: Scherzfragen-Stein in der Ecke im Nordwesten
+    "0,0": [{ art: "raetsel", raetsel: "scherz-buch", flag: "e3-scherz-buch", belohnung: [{ gold: [70, 100] }, { edelsteine: 2 }] }],
     // Funkelnder Kristall mit Rätsel
     "13,5": [
       {

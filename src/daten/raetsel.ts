@@ -1,15 +1,80 @@
 import type { Raetsel } from "../typen";
 
 /**
+ * V96: Scherzfrage (Stephan: „ein paar schwere Rätsel, auch bei Leicht“) – dieselbe knifflige Frage in allen
+ * Schwierigkeiten; leicht mit drei Antworten zur Auswahl, normal & schwer mit Buchstaben-Kacheln (schwer: mehr Ablenker).
+ */
+function scherzfrage(
+  id: string,
+  frage: string[],
+  wort: string,
+  auswahl: [string, string, string],
+  hilfen: [string, string],
+  ablenker: [string, string, string, string],
+): Raetsel {
+  const vor = "Ein Stein mit einem lachenden Gesicht ruft: „Eine Scherzfrage!“";
+  const gross = wort.toLocaleUpperCase("de");
+  return {
+    id,
+    varianten: {
+      leicht: { frage: [vor, ...frage], typ: "auswahl", loesung: wort, optionen: auswahl, hilfen: [...hilfen, `Die Lösung ist ${wort}.`] },
+      normal: { frage: [vor, ...frage], typ: "wort", loesung: gross, optionen: ablenker.slice(0, 2), hilfen: [...hilfen, `Die Lösung ist ${gross}.`] },
+      schwer: { frage: [vor, ...frage], typ: "wort", loesung: gross, optionen: ablenker, hilfen: [...hilfen, `Die Lösung ist ${gross}.`] },
+    },
+  };
+}
+
+/**
  * Rätsel-Inhalte. Je Rätsel drei Varianten nach Schwierigkeit (V17):
  * leicht = immer Auswahl (gut lösbar beim Lesenlernen); normal & schwer = Typ frei (auswahl | zahl | wort),
  * abwechslungsreich: Reime, Gegenteile, Reihen & Muster, Wochentage, Logik, Anfangsbuchstaben, „Was bin ich?“.
  * Höchstens 3 normal-Varianten sind Rechenaufgaben. Schwerer (Nebenweg, Gold): `mine-stein` (Zahlenreihe)
- * und `kristall-funkeln` (Logik mit mehreren Bedingungen).
+ * und `kristall-funkeln` (Logik mit mehreren Bedingungen); Scherzfragen (V96) in allen Schwierigkeiten knifflig.
  * Hilfen ≥ 2, führen schrittweise hin, die letzte nennt die Lösung (V6).
  * Zahlen bis 100 (leicht bis 20), Wörter in Großbuchstaben, Auswahl enthält die Lösung genau einmal.
  */
 export const RAETSEL: Record<string, Raetsel> = {
+  // V96: Scherzfragen-Steine (Nebenwege, Gold & Edelsteine)
+  "scherz-kamm": scherzfrage(
+    "scherz-kamm",
+    ["Ich habe viele Zähne, aber ich beiße nie.", "Was bin ich?"],
+    "Kamm",
+    ["Hund", "Kamm", "Krokodil"],
+    ["Du brauchst mich für deine Haare.", "Ich reime mich auf Lamm."],
+    ["L", "T", "O", "U"],
+  ),
+  "scherz-nase": scherzfrage(
+    "scherz-nase",
+    ["Ich habe Flügel und kann nicht fliegen.", "Ich habe nur ein Bein und kann doch laufen.", "Was bin ich?"],
+    "Nase",
+    ["Vogel", "Nase", "Stuhl"],
+    ["Ich bin mitten in deinem Gesicht.", "Wenn du Schnupfen hast, laufe ich."],
+    ["R", "O", "L", "I"],
+  ),
+  "scherz-loch": scherzfrage(
+    "scherz-loch",
+    ["Je mehr man von mir wegnimmt, desto größer werde ich.", "Was bin ich?"],
+    "Loch",
+    ["Berg", "Loch", "Kuchen"],
+    ["Man gräbt mich mit einer Schaufel.", "Ein Maulwurf macht viele davon."],
+    ["A", "U", "S", "E"],
+  ),
+  "scherz-flasche": scherzfrage(
+    "scherz-flasche",
+    ["Ich habe einen Hals, aber keinen Kopf.", "Ich habe einen Bauch, aber keine Beine.", "Was bin ich?"],
+    "Flasche",
+    ["Giraffe", "Flasche", "Schlange"],
+    ["In mir ist oft Saft oder Wasser.", "Man macht mich mit einem Korken zu."],
+    ["R", "N", "O", "T"],
+  ),
+  "scherz-buch": scherzfrage(
+    "scherz-buch",
+    ["Ich habe einen Rücken, aber keinen Bauch.", "Ich habe viele Seiten, aber keine Arme.", "Was bin ich?"],
+    "Buch",
+    ["Pferd", "Buch", "Tisch"],
+    ["Du kannst mich lesen.", "In mir stehen Geschichten."],
+    ["A", "L", "E", "R"],
+  ),
   // E1, Pflichtweg: die sprechende Tür
   "keller-tuer": {
     id: "keller-tuer",

@@ -77,6 +77,8 @@ export const E1: KarteDef = {
     ],
     // Sprechender Stein im Weinkeller: Rätsel mit Gold
     "3,7": [{ art: "raetsel", raetsel: "keller-stein", flag: "e1-raetsel-stein", belohnung: [{ gold: [40, 60] }] }],
+    // V96: Scherzfragen-Stein in der Sackgasse im Nordosten
+    "15,2": [{ art: "raetsel", raetsel: "scherz-nase", flag: "e1-scherz-nase", belohnung: [{ gold: [30, 50] }, { edelsteine: 1 }] }],
     u: [
       {
         art: "truhe",

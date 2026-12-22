@@ -160,6 +160,9 @@ export const E2: KarteDef = {
     ],
     // Rechenstein der Zwerge im Lager: Rätsel mit Gold
     "12,0": [{ art: "raetsel", raetsel: "mine-stein", flag: "e2-raetsel-stein", belohnung: [{ gold: [80, 120] }] }],
+    // V96: Scherzfragen-Steine
+    "0,13": [{ art: "raetsel", raetsel: "scherz-loch", flag: "e2-scherz-loch", belohnung: [{ gold: [50, 80] }, { edelsteine: 2 }] }],
+    "15,5": [{ art: "raetsel", raetsel: "scherz-flasche", flag: "e2-scherz-flasche", belohnung: [{ gold: [50, 80] }, { edelsteine: 2 }] }],
     v: [
       {
         art: "truhe",
