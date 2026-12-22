@@ -1,0 +1,157 @@
+[
+ {
+  "stufe": "zu Fuß (Westen)",
+  "anteil": 25,
+  "staedte": [
+   "Burg Sturmwacht",
+   "Eisenfels",
+   "Moorbach",
+   "Sonnendorf",
+   "Windhafen"
+  ],
+  "neueOrte": [
+   "Koboldhöhle",
+   "Hexenturm",
+   "Wegstein Sonnendorf",
+   "Wegstein Windhafen",
+   "Wegstein Eisenfels",
+   "Wegstein Sturmwacht",
+   "Wegstein Moorbach",
+   "Schrein der Ausdauer",
+   "Alte Brücke",
+   "Riesenfußspur",
+   "Sternwarte"
+  ]
+ },
+ {
+  "stufe": "Zwergentunnel (nach der Zwergenmine)",
+  "anteil": 33,
+  "staedte": [
+   "Blattheim",
+   "Burg Sturmwacht",
+   "Eisenfels",
+   "Moorbach",
+   "Sandquell",
+   "Sonnendorf",
+   "Windhafen"
+  ],
+  "neueOrte": [
+   "Zwergentunnel",
+   "Uralter Baum",
+   "Wegstein Blattheim",
+   "Wegstein Sandquell",
+   "Schrein der Treffsicherheit"
+  ]
+ },
+ {
+  "stufe": "Wasserschlauch (Sandquell)",
+  "anteil": 37,
+  "staedte": [
+   "Blattheim",
+   "Burg Sturmwacht",
+   "Eisenfels",
+   "Moorbach",
+   "Sandquell",
+   "Sonnendorf",
+   "Windhafen"
+  ],
+  "neueOrte": [
+   "Sonnenpyramide",
+   "Schrein der Schnelligkeit",
+   "Oase",
+   "Karawane"
+  ]
+ },
+ {
+  "stufe": "Schwimmen (Moorbach)",
+  "anteil": 47,
+  "staedte": [
+   "Blattheim",
+   "Burg Sturmwacht",
+   "Eisenfels",
+   "Moorbach",
+   "Sandquell",
+   "Sonnendorf",
+   "Windhafen"
+  ],
+  "neueOrte": [
+   "Versunkener Tempel",
+   "Leuchtturm",
+   "Schrein des Glücks",
+   "Feenkreis"
+  ]
+ },
+ {
+  "stufe": "Bergsteigen (Eisenfels)",
+  "anteil": 52,
+  "staedte": [
+   "Blattheim",
+   "Burg Sturmwacht",
+   "Eisenfels",
+   "Moorbach",
+   "Sandquell",
+   "Sonnendorf",
+   "Windhafen"
+  ],
+  "neueOrte": [
+   "Schrein der Kraft",
+   "Bärenhöhle"
+  ]
+ },
+ {
+  "stufe": "Fellmantel (Eisenfels)",
+  "anteil": 62,
+  "staedte": [
+   "Blattheim",
+   "Burg Sturmwacht",
+   "Eisenfels",
+   "Moorbach",
+   "Sandquell",
+   "Sonnendorf",
+   "Windhafen"
+  ],
+  "neueOrte": [
+   "Eishöhle",
+   "Drachenhorst",
+   "Wegstein Frostgipfel",
+   "Heiße Quelle"
+  ]
+ },
+ {
+  "stufe": "Boot (Windhafen)",
+  "anteil": 89,
+  "staedte": [
+   "Blattheim",
+   "Burg Sturmwacht",
+   "Eisenfels",
+   "Moorbach",
+   "Sandquell",
+   "Sonnendorf",
+   "Windhafen",
+   "Muschelbucht"
+  ],
+  "neueOrte": [
+   "Schmugglergrotte",
+   "Nordlichtturm",
+   "Schrein der Klugheit",
+   "Wrack der Goldmöwe"
+  ]
+ },
+ {
+  "stufe": "Hitzeschutz (Muschelbucht)",
+  "anteil": 89,
+  "staedte": [
+   "Blattheim",
+   "Burg Sturmwacht",
+   "Eisenfels",
+   "Moorbach",
+   "Sandquell",
+   "Sonnendorf",
+   "Windhafen",
+   "Muschelbucht"
+  ],
+  "neueOrte": [
+   "Schattenfeste"
+  ]
+ }
+]

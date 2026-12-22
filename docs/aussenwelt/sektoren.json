@@ -1,0 +1,4239 @@
+{
+ "felderJeSektor": 16,
+ "sektoren": [
+  {
+   "id": "A1",
+   "name": "Eismeer",
+   "art": "Gegend",
+   "gegend": "Eismeer",
+   "stufe": [
+    8,
+    12
+   ],
+   "orte": [],
+   "zugang": [
+    "Boot",
+    "Fellmantel",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Meer": 214,
+    "Untiefe": 29,
+    "Gipfel": 2,
+    "Schnee": 11
+   },
+   "karte": [
+    "~~~~~~~~~~~~,,AA",
+    "~~~~~~~~~~~~,,**",
+    "~~~~~~~~~~~~,,**",
+    "~~~~~~~~~~~~,,**",
+    "~~~~~~~~~~~~,,**",
+    "~~~~~~~~~~~~,,**",
+    "~~~~~~~~~~~~,,,*",
+    "~~~~~~~~~~~~,,,,",
+    "~~~~~~~~~~~~~,,,",
+    "~~~~~~~~~~~~~~,,",
+    "~~~~~~~~~~~~~~,,",
+    "~~~~~~~~~~~~~~,,",
+    "~~~~~~~~~~~~~~~,",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~"
+   ]
+  },
+  {
+   "id": "B1",
+   "name": "Eismeer",
+   "art": "Gegend",
+   "gegend": "Eismeer",
+   "stufe": [
+    8,
+    12
+   ],
+   "orte": [],
+   "zugang": [
+    "Boot",
+    "Fellmantel",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Meer": 20,
+    "Untiefe": 27,
+    "Gipfel": 16,
+    "Schnee": 187,
+    "Schneeberg": 6
+   },
+   "karte": [
+    "AAAAAAAAAAAAAAAA",
+    "****************",
+    "****************",
+    "****************",
+    "****************",
+    "*************M**",
+    "*************MM*",
+    "*************MMM",
+    "****************",
+    "****************",
+    ",***************",
+    ",,,,,,,*********",
+    ",,,,,,,,,*******",
+    "~~~~~,,,,,******",
+    "~~~~~~~,,,******",
+    "~~~~~~~~,,******"
+   ]
+  },
+  {
+   "id": "C1",
+   "name": "Frostgipfel",
+   "art": "Gegend",
+   "gegend": "Frostgipfel",
+   "stufe": [
+    11,
+    13
+   ],
+   "orte": [],
+   "zugang": [
+    "Fellmantel"
+   ],
+   "gelaende": {
+    "Gipfel": 38,
+    "Schnee": 55,
+    "Schneeberg": 163
+   },
+   "karte": [
+    "AAAAAAAAAAAAAAAA",
+    "****MAAAAAAAAAAA",
+    "***MAAAAMMAAAAAA",
+    "***MMMMMMMMAMMMM",
+    "***MMMMMMMMMMMMM",
+    "***MMMMMMMMMMMMM",
+    "***MMMMMMMMMMMMM",
+    "**MMMMMMMMMMMMMM",
+    "**MMMMMMMMMMMMMM",
+    "***MMMMMMMMMMMMM",
+    "****MMMMMMMMMMMM",
+    "*****MMMMMMMMMMM",
+    "*****MMMMMMMMMMM",
+    "*****MMMMMMMMMMM",
+    "*****MMMMMMMMMMM",
+    "*****MMMMMMMMMMM"
+   ]
+  },
+  {
+   "id": "D1",
+   "name": "Frostgipfel",
+   "art": "Gegend",
+   "gegend": "Frostgipfel",
+   "stufe": [
+    11,
+    13
+   ],
+   "orte": [],
+   "zugang": [],
+   "gelaende": {
+    "Gipfel": 25,
+    "Schneeberg": 231
+   },
+   "karte": [
+    "AAAAAAAAAAAAAAAA",
+    "MMMMMMMMMMMMMMMM",
+    "AMMMMMMMMMMMMMMM",
+    "MMMMMMMMMMMMMMMM",
+    "MMMMMMMMMMMMMMMM",
+    "MMMMMMMMMMMMMMMM",
+    "MMMMMMMMMMMMMMMM",
+    "MMMMMMAMMMMMMMMM",
+    "MMMMMMMMMMMMMMMM",
+    "MMMMMMMMMMMMMMMM",
+    "MMMMMMMMMMMMMMMM",
+    "MMMMMAAMMMMMMMMM",
+    "MMMMMAAMMMMMMMMM",
+    "MMMMMAAMMMMMMMMM",
+    "MMMMMMAMMMMMMMMM",
+    "MMMMMMMMMMMMMMMM"
+   ]
+  },
+  {
+   "id": "E1",
+   "name": "Drachenhorst",
+   "art": "Gegend",
+   "gegend": "Frostgipfel",
+   "stufe": [
+    11,
+    13
+   ],
+   "orte": [
+    {
+     "art": "Dungeon",
+     "name": "Drachenhorst",
+     "feld": [
+      8,
+      7
+     ],
+     "info": "Eiskristall, Drache Frostbart, Stufe 11–13"
+    }
+   ],
+   "zugang": [],
+   "gelaende": {
+    "Gipfel": 31,
+    "Schneeberg": 225
+   },
+   "karte": [
+    "AAAAAAAAAAAAAAAA",
+    "MMMMMMMMMMMMMMMM",
+    "MMMMMMMMMMMMMMMM",
+    "MMMMMMMMMMMMMMMM",
+    "MMMMMMMMMMMMMMMM",
+    "MMMMMMMMMMMMMMMM",
+    "MMMMMMMMMMMMMMMM",
+    "MMMMMMMMMMMMMMMA",
+    "MMMMMMMMMMMMMMMA",
+    "MMMMMMMMMMMMMMAA",
+    "MMMMMMMMMMMMMMAA",
+    "MMMMMMMMMMMMMMAA",
+    "MMMMMMMMMMMMMMAA",
+    "MMMMMMMMMMMMMMAA",
+    "MMMMMMMMMMMMMMAA",
+    "MMMMMMMMMMMMMMMA"
+   ]
+  },
+  {
+   "id": "F1",
+   "name": "Frostgipfel",
+   "art": "Gegend",
+   "gegend": "Frostgipfel",
+   "stufe": [
+    11,
+    13
+   ],
+   "orte": [],
+   "zugang": [
+    "Fellmantel"
+   ],
+   "gelaende": {
+    "Eis (gefrorener See)": 3,
+    "Gipfel": 120,
+    "Schnee": 34,
+    "Schneeberg": 99
+   },
+   "karte": [
+    "AAAAAAAAAAAAAAAA",
+    "MMMMMMMMMMAMMMMM",
+    "MMMMMMMMMMAMMMMM",
+    "MMMMMMMMMMAMMMMM",
+    "MMMMMMMMMAAMMMMM",
+    "MMMMMMMMMAAMMMMM",
+    "AAAMMMAAAAAMMMMM",
+    "AAAAAAAAAAAAAMM*",
+    "AAAAAAAAAAAAA***",
+    "AAAAAAAAAAAAA***",
+    "AAAAAAAAAAAAA***",
+    "AAAAAAAAAAAAA***",
+    "AAAAAMMMMAAA****",
+    "AAAAAMMMMMA*****",
+    "AAAAAMMMMM******",
+    "AAAAAMM___******"
+   ]
+  },
+  {
+   "id": "G1",
+   "name": "Gletscherfeld",
+   "art": "Gegend",
+   "gegend": "Gletscherfeld",
+   "stufe": [
+    10,
+    12
+   ],
+   "orte": [],
+   "zugang": [
+    "Boot",
+    "Fellmantel",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Meer": 5,
+    "Untiefe": 22,
+    "Gipfel": 17,
+    "Schnee": 159,
+    "Schneeberg": 53
+   },
+   "karte": [
+    "AAAAAAAAAAAAAAAA",
+    "MMMMMMMMMMMA****",
+    "MMMMMMMMMMM*****",
+    "MMMMMMMMMM******",
+    "MMMMMMMMM*******",
+    "MMMM************",
+    "MM*************,",
+    "***************,",
+    "**************,,",
+    "**************,,",
+    "**************,,",
+    "*************,,,",
+    "*********M**,,,,",
+    "*********MM*,,,~",
+    "********MM**,,~~",
+    "*********M**,,~~"
+   ]
+  },
+  {
+   "id": "H1",
+   "name": "Nordmeer",
+   "art": "Gegend",
+   "gegend": "Nordmeer",
+   "stufe": [
+    9,
+    12
+   ],
+   "orte": [],
+   "zugang": [
+    "Boot",
+    "Fellmantel",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Meer": 192,
+    "Untiefe": 45,
+    "Gipfel": 7,
+    "Schnee": 9,
+    "Schneeberg": 3
+   },
+   "karte": [
+    "AAAAAAA,,~~~~~~~",
+    "****MMM,,~~~~~~~",
+    "****,,,,,~~~~~~~",
+    "*,,,,,,,,~~~~~~~",
+    ",,,,,,~~~~~~~~~~",
+    ",,,~~~~~~~~~~~~~",
+    ",,~~~~~~~~~~~~~~",
+    ",,~~~~~~~~~~~~~~",
+    ",~~~~~~~~~~~~~~~",
+    ",~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~,,,,,~~~~~~~~",
+    "~,,,,,,,,~~~~~~~"
+   ]
+  },
+  {
+   "id": "I1",
+   "name": "Nordmeer",
+   "art": "Gegend",
+   "gegend": "Nordmeer",
+   "stufe": [
+    9,
+    12
+   ],
+   "orte": [],
+   "zugang": [
+    "Boot",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Meer": 255,
+    "Untiefe": 1
+   },
+   "karte": [
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~,"
+   ]
+  },
+  {
+   "id": "J1",
+   "name": "Nordmeer",
+   "art": "Gegend",
+   "gegend": "Nordmeer",
+   "stufe": [
+    9,
+    12
+   ],
+   "orte": [],
+   "zugang": [
+    "Boot",
+    "Fellmantel",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Meer": 228,
+    "Untiefe": 26,
+    "Schnee": 2
+   },
+   "karte": [
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~,,,,,,~~~~~~~",
+    ",,,,,,,,,,~~~~~~",
+    ",,,,,**,,,,,~~~~"
+   ]
+  },
+  {
+   "id": "A2",
+   "name": "Eismeer",
+   "art": "Gegend",
+   "gegend": "Eismeer",
+   "stufe": [
+    8,
+    12
+   ],
+   "orte": [],
+   "zugang": [
+    "Boot"
+   ],
+   "gelaende": {
+    "Meer": 256
+   },
+   "karte": [
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~"
+   ]
+  },
+  {
+   "id": "B2",
+   "name": "Eiswald",
+   "art": "Gegend",
+   "gegend": "Eiswald",
+   "stufe": [
+    5,
+    7
+   ],
+   "orte": [
+    {
+     "art": "Schrein",
+     "name": "Schrein der Ausdauer",
+     "feld": [
+      8,
+      10
+     ],
+     "info": "Eiswald: Ausdauer +1"
+    }
+   ],
+   "zugang": [
+    "Boot",
+    "Fellmantel",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Meer": 84,
+    "Untiefe": 38,
+    "Wald": 82,
+    "Schnee": 40,
+    "Strand": 10,
+    "Schneeberg": 2
+   },
+   "karte": [
+    "~~~~~~~~,,******",
+    "~~~~~~,,,,******",
+    "~~~~~,,,,,******",
+    "~~~~~,,,********",
+    "~~~~~,,s\"\"\"\"MM**",
+    "~~~~~,,s\"\"\"\"\"\"**",
+    "~~~~~,,s\"\"\"\"\"\"**",
+    "~~~~~,,s\"\"\"\"\"\"\"*",
+    "~~~~~,,s\"\"\"\"\"\"\"*",
+    "~~~~~,,s\"\"\"\"\"\"\"\"",
+    "~~~~~,,s\"\"\"\"\"\"\"\"",
+    "~~~~~,,s\"\"\"\"\"\"\"\"",
+    "~~~~~,,s\"\"\"\"\"\"\"\"",
+    "~~~~~,,s\"\"\"\"\"\"\"\"",
+    "~~~~~,,*\"\"\"\"\"\"\"\"",
+    "~~~~~,,**\"***\"\"\""
+   ]
+  },
+  {
+   "id": "C2",
+   "name": "Frostgipfel",
+   "art": "Gegend",
+   "gegend": "Frostgipfel",
+   "stufe": [
+    11,
+    13
+   ],
+   "orte": [],
+   "zugang": [
+    "Fellmantel"
+   ],
+   "gelaende": {
+    "Wald": 26,
+    "Urwald": 1,
+    "Gipfel": 34,
+    "Schnee": 40,
+    "Schneeberg": 155
+   },
+   "karte": [
+    "*****MMMMMMMMMMM",
+    "****MMMMMMMMAAAA",
+    "****MMMMMMMAAMAA",
+    "****MMMMMMMAAMAA",
+    "****MMMMMMMMMMMM",
+    "****MMMMMMMMMMMM",
+    "*****AMMMMMMMMMM",
+    "**M***MMMMMMMMMM",
+    "**MMM*AMMMMMMMMM",
+    "\"\"*MM*AAMMMMMMMM",
+    "\"\"\"\"\"AAAMMMMMMMM",
+    "\"\"\"\"\"AAAAMMMMMMM",
+    "\"\"\"&\"AAAMMMMMMMM",
+    "\"\"\"\"AAAAMMMMMMMM",
+    "\"\"\"AAAAMMMMMMMMM",
+    "\"\"\"MMMMMMMMMMMMM"
+   ]
+  },
+  {
+   "id": "D2",
+   "name": "Eisenfels",
+   "art": "Stadt",
+   "info": "Zwergenstadt im Berg, Bergführer (Bergsteigen), Fellmäntel",
+   "tore": [
+    [
+     56,
+     32
+    ]
+   ],
+   "orte": [],
+   "zugang": [],
+   "gelaende": {
+    "Stadt (eigene 16×16-Karte)": 256
+   },
+   "karte": [
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS"
+   ]
+  },
+  {
+   "id": "E2",
+   "name": "Frostgipfel",
+   "art": "Gegend",
+   "gegend": "Frostgipfel",
+   "stufe": [
+    11,
+    13
+   ],
+   "orte": [
+    {
+     "art": "Wegstein",
+     "name": "Wegstein Frostgipfel",
+     "feld": [
+      5,
+      7
+     ],
+     "info": ""
+    },
+    {
+     "art": "Brunnen",
+     "name": "Heiße Quelle",
+     "feld": [
+      2,
+      14
+     ],
+     "info": "Frostgipfel: wärmt, Kälte-Schutz für eine Weile"
+    }
+   ],
+   "zugang": [
+    "Fellmantel"
+   ],
+   "gelaende": {
+    "Hügel": 2,
+    "Gipfel": 69,
+    "Schnee": 37,
+    "Schneeberg": 148
+   },
+   "karte": [
+    "MMMMMMMMMMMMMMMM",
+    "MMMMMMMMMMMMMMMA",
+    "MMMMMMMMMMMMMMMA",
+    "MMMMMMMMMMMMMMMA",
+    "MMMMMMMMMMMMMMMA",
+    "MMMMMMMMMMMMMMAA",
+    "MMMMMMMMMMMAAAAA",
+    "MMMMMMMMMMAAAAAA",
+    "MMMMMAAMMMAAAAA*",
+    "MMMMAAAMMMAAAA**",
+    "MMMAAAAAMAAAA***",
+    "***AAAAAAAAA****",
+    "*MMAAAAAAAAA****",
+    "*MMMMMAAAAA*****",
+    "*MMM*MMAAAM*****",
+    "nnM**MMAAAMM****"
+   ]
+  },
+  {
+   "id": "F2",
+   "name": "Frostsee",
+   "art": "Gegend",
+   "gegend": "Gletscherfeld",
+   "stufe": [
+    10,
+    12
+   ],
+   "orte": [
+    {
+     "art": "Dungeon",
+     "name": "Eishöhle",
+     "feld": [
+      8,
+      5
+     ],
+     "info": "unter dem Frostsee, Stufe 10–12"
+    }
+   ],
+   "zugang": [
+    "Fellmantel",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Fluss / See": 13,
+    "Eis (gefrorener See)": 108,
+    "Wiese": 12,
+    "Gipfel": 30,
+    "Schnee": 89,
+    "Schneeberg": 4
+   },
+   "karte": [
+    "AAAAAM_______***",
+    "AAAAA_________**",
+    "AAAA__________**",
+    "AAA____________*",
+    "AAA_____________",
+    "AAA____________*",
+    "AAA___________**",
+    "AA*__________***",
+    "***__________***",
+    "****_________***",
+    "******_____*****",
+    "***************A",
+    "*******---MMM**A",
+    "******----...*..",
+    "******---*****..",
+    "***..---*****..."
+   ]
+  },
+  {
+   "id": "G2",
+   "name": "Gletscherfeld",
+   "art": "Gegend",
+   "gegend": "Gletscherfeld",
+   "stufe": [
+    10,
+    12
+   ],
+   "orte": [],
+   "zugang": [
+    "Boot",
+    "Fellmantel",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Meer": 2,
+    "Untiefe": 12,
+    "Wiese": 12,
+    "Wald": 7,
+    "Gipfel": 6,
+    "Schnee": 211,
+    "Schneeberg": 6
+   },
+   "karte": [
+    "************,,~~",
+    "************,,,,",
+    "************,,,,",
+    "**************,,",
+    "*********M******",
+    "*********MM\"\"\"\"*",
+    "************\"\"\"*",
+    "**************M*",
+    "****************",
+    "****************",
+    "****************",
+    "A***************",
+    "AA**************",
+    "..**************",
+    "...A************",
+    "...AAMM*****...."
+   ]
+  },
+  {
+   "id": "H2",
+   "name": "Nordmeer",
+   "art": "Gegend",
+   "gegend": "Nordmeer",
+   "stufe": [
+    9,
+    12
+   ],
+   "orte": [],
+   "zugang": [
+    "Boot",
+    "Fellmantel",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Meer": 16,
+    "Untiefe": 38,
+    "Wiese": 7,
+    "Urwald": 29,
+    "Schnee": 166
+   },
+   "karte": [
+    ",,,,,*,,,,~~~~~~",
+    ",,,****,,,,~~~~~",
+    ",,******,,,,,~~~",
+    ",********,,,,,~~",
+    "***********,,,,,",
+    "************,,,,",
+    "****************",
+    "****************",
+    "****************",
+    "****************",
+    "****************",
+    "****************",
+    "***********&&&&&",
+    "**********&&&&&&",
+    "*******&&&&&&&&&",
+    ".......&&&&&&&&&"
+   ]
+  },
+  {
+   "id": "I2",
+   "name": "Nordmeer",
+   "art": "Gegend",
+   "gegend": "Nordmeer",
+   "stufe": [
+    9,
+    12
+   ],
+   "orte": [],
+   "zugang": [
+    "Boot",
+    "Fellmantel",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Meer": 141,
+    "Untiefe": 66,
+    "Urwald": 14,
+    "Schnee": 34,
+    "Strand": 1
+   },
+   "karte": [
+    "~~~~~~~~~~~~~~,,",
+    "~~~~~~~~~~~~~,,,",
+    "~~~~~~~~~~~~~,,,",
+    "~~~~~~~~~~~~~,,*",
+    ",,,~~~~~~~~~~,,*",
+    ",,,,,~~~~~~~~,,*",
+    "*,,,,,,~~~~~~,,,",
+    "***,,,,,~~~~~,,,",
+    "*****,,,~~~~~~,,",
+    "******,,~~~~~~,,",
+    "*****,,,~~~~~~~,",
+    "*****,,,~~~~~~~~",
+    "&&***,,~~~~~~~~~",
+    "&&&**,,,~~~~~~~~",
+    "&&&&*,,,~~~~~~~~",
+    "&&&&&s,,,~~~~~~~"
+   ]
+  },
+  {
+   "id": "J2",
+   "name": "Nordlichtinsel",
+   "art": "Gegend",
+   "gegend": "Nordmeer",
+   "stufe": [
+    9,
+    12
+   ],
+   "orte": [
+    {
+     "art": "Dungeon",
+     "name": "Nordlichtturm",
+     "feld": [
+      6,
+      6
+     ],
+     "info": "Insel, Sternenzauberer, Zauber „Wegstein“"
+    },
+    {
+     "art": "Schrein",
+     "name": "Schrein der Klugheit",
+     "feld": [
+      3,
+      3
+     ],
+     "info": "Nordlichtinsel: Intelligenz +1"
+    }
+   ],
+   "zugang": [
+    "Boot",
+    "Fellmantel",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Meer": 84,
+    "Untiefe": 64,
+    "Schnee": 108
+   },
+   "karte": [
+    ",,******,,,,,~~~",
+    ",*********,,,,~~",
+    "***********,,,~~",
+    "************,,~~",
+    "************,,~~",
+    "************,,~~",
+    "************,,~~",
+    "***********,,,~~",
+    ",*********,,,,~~",
+    ",,********,,,~~~",
+    ",,,******,,,~~~~",
+    ",,,,,,,,,,,,~~~~",
+    "~,,,,,,,,,,~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~"
+   ]
+  },
+  {
+   "id": "A3",
+   "name": "Möweninsel",
+   "art": "Gegend",
+   "gegend": "Westmeer",
+   "stufe": [
+    6,
+    9
+   ],
+   "orte": [
+    {
+     "art": "Schrein",
+     "name": "Schrein des Glücks",
+     "feld": [
+      8,
+      8
+     ],
+     "info": "Möweninsel: Glück +1"
+    }
+   ],
+   "zugang": [
+    "Boot",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Meer": 71,
+    "Untiefe": 98,
+    "Wiese": 57,
+    "Strand": 30
+   },
+   "karte": [
+    "~~~~~~~~~~~~~~~~",
+    "~~~~,,,,,,,,,,~~",
+    "~~~,,,,,,,,,,,,~",
+    "~~~,,,ssssss,,,~",
+    "~~,,,s......s,,~",
+    "~~,,,s......s,,~",
+    "~~,,s.......s,,~",
+    "~~,,s.......s,,~",
+    "~~,,s.......s,,,",
+    "~~,,s.......s,,,",
+    "~~,,s.......s,,~",
+    "~~,,s.......s,,~",
+    "~~,,sss...ss,,,~",
+    "~~,,,,,sss,,,,,~",
+    "~~,,,,,,,,,,,,~~",
+    "~~~~~,,,,,,,~~~~"
+   ]
+  },
+  {
+   "id": "B3",
+   "name": "Eiswald",
+   "art": "Gegend",
+   "gegend": "Eiswald",
+   "stufe": [
+    5,
+    7
+   ],
+   "orte": [
+    {
+     "art": "Ort",
+     "name": "Riesenfußspur",
+     "feld": [
+      14,
+      14
+     ],
+     "info": "Rätsel um einen sanften Riesen"
+    }
+   ],
+   "zugang": [
+    "Boot",
+    "Fellmantel",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Meer": 49,
+    "Untiefe": 53,
+    "Wiese": 100,
+    "Wald": 15,
+    "Schnee": 25,
+    "Strand": 14
+   },
+   "karte": [
+    "~~~~~,,*******\"\"",
+    "~~~~,,,*********",
+    "~~~~,,,*********",
+    "~~~~,,s.........",
+    "~~~~,,,s........",
+    "~~~~,,,s........",
+    "~~,,,,,s........",
+    "~~,,,,s.........",
+    ",,,,ss....\"\"\"...",
+    ",,,,s.....\"\"\"...",
+    "~~,,,s.....\"\"...",
+    "~~,,,,s...\"\"\"...",
+    "~~~,,,s.........",
+    "~~~~,,,s\"\"......",
+    "~~~~,,,,s.......",
+    "~~~~~,,,s......."
+   ]
+  },
+  {
+   "id": "C3",
+   "name": "Hügelland",
+   "art": "Gegend",
+   "gegend": "Hügelland",
+   "stufe": [
+    3,
+    6
+   ],
+   "orte": [],
+   "zugang": [
+    "Bergsteigen",
+    "Fellmantel"
+   ],
+   "gelaende": {
+    "Wiese": 110,
+    "Wald": 7,
+    "Hügel": 92,
+    "Berg": 1,
+    "Gipfel": 6,
+    "Schnee": 1,
+    "Schneeberg": 39
+   },
+   "karte": [
+    "\"\"\"MMMMMMMMMMMMM",
+    "\"\"\"MMMMMMMMMMMMA",
+    "*.\"MMMMMMMMMMMAA",
+    "..nMMM.nnn.nA^AA",
+    "..nnnn.nnnnnnnnn",
+    "..nnnn.n.nnnn..n",
+    "...nn.....nn...n",
+    "........n.....nn",
+    ".....n...nnn.nnn",
+    "....n..nnnnnnnnn",
+    "....n.nnnnnnnnnn",
+    ".......nnnnn.nnn",
+    "..............nn",
+    "....nnn...n..n.n",
+    ".............n.n",
+    "....nnnnnnnn..nn"
+   ]
+  },
+  {
+   "id": "D3",
+   "name": "Hügelland",
+   "art": "Gegend",
+   "gegend": "Hügelland",
+   "stufe": [
+    3,
+    6
+   ],
+   "orte": [
+    {
+     "art": "Wegstein",
+     "name": "Wegstein Eisenfels",
+     "feld": [
+      11,
+      3
+     ],
+     "info": ""
+    }
+   ],
+   "zugang": [
+    "Bergsteigen"
+   ],
+   "gelaende": {
+    "Wiese": 27,
+    "Hügel": 145,
+    "Berg": 31,
+    "Gipfel": 9,
+    "Straße": 19,
+    "Schneeberg": 25
+   },
+   "karte": [
+    "MMMMMMMM####nnnn",
+    "AAMMMMMMMMM#nnnn",
+    "AAA^MMMMMMM#nnnn",
+    "AAA^^^^^^^M#nnnn",
+    "n.A^^^^^^^n#nnnn",
+    "nnnn^^^^^nn#nnnn",
+    "nnnnnn^^^n.#nnnn",
+    "nnnnnn.^^nn#nnnn",
+    "nnnnn.n^^nn#nnnn",
+    "nnnnn.nnnn.#nnnn",
+    "nnnnn.nnn..#nnnn",
+    "nnnnnnnnnn.#nnnn",
+    "n^^n.nnnn..#.nnn",
+    "n^nn.n..n.n#.nnn",
+    "n^nnn..nn..#nnnn",
+    "nnnnnn..n..#nnnn"
+   ]
+  },
+  {
+   "id": "E3",
+   "name": "Hügelland",
+   "art": "Gegend",
+   "gegend": "Hügelland",
+   "stufe": [
+    3,
+    6
+   ],
+   "orte": [],
+   "zugang": [
+    "Bergsteigen",
+    "Fellmantel",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Fluss / See": 26,
+    "Wiese": 33,
+    "Wald": 2,
+    "Hügel": 159,
+    "Berg": 5,
+    "Gipfel": 4,
+    "Schnee": 9,
+    "Schneeberg": 18
+   },
+   "karte": [
+    "nnMMnnMAAAM*****",
+    "MMMMMnn*A***....",
+    "MMMMMnnnnnnn....",
+    "nnMMnnMMnnnn....",
+    "nn^^nnnnnnnn...-",
+    "nnnnnnnnnnn...--",
+    "nnnnnnnnnnn.nn--",
+    "nnnnnnnnnn..n---",
+    "nnnnnnnnnn.nn--n",
+    "nnnn.nnnnnnn---n",
+    "nnn.nnnnnnnn--\"\"",
+    "nnnnnnnnnnnn--nn",
+    "nnnnnnnnnn.n--nn",
+    "nn^^nnnnnn.n--.n",
+    "nn^nnnnnnnn.--nn",
+    "..nnnnn...nn---n"
+   ]
+  },
+  {
+   "id": "F3",
+   "name": "Burg Sturmwacht",
+   "art": "Stadt",
+   "info": "Königin Aurelia, Burgverlies, Turnierplatz",
+   "tore": [
+    [
+     88,
+     48
+    ]
+   ],
+   "orte": [],
+   "zugang": [],
+   "gelaende": {
+    "Stadt (eigene 16×16-Karte)": 256
+   },
+   "karte": [
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS"
+   ]
+  },
+  {
+   "id": "G3",
+   "name": "Graukamm",
+   "art": "Gegend",
+   "gegend": "Graukamm",
+   "stufe": [
+    7,
+    9
+   ],
+   "orte": [],
+   "zugang": [
+    "Bergsteigen",
+    "Fellmantel"
+   ],
+   "gelaende": {
+    "Wiese": 60,
+    "Wald": 9,
+    "Berg": 85,
+    "Gipfel": 60,
+    "Schnee": 23,
+    "Schneeberg": 19
+   },
+   "karte": [
+    "...AAMM****.....",
+    "...MMMMM****....",
+    "...MMMMMM****...",
+    "...MMMM^^^******",
+    "...MM^^^^^^*****",
+    "...^^^^^^^^^^^^^",
+    "...^^^^^^^^^^^^^",
+    "...^^^^^^^^^^^^^",
+    "...^^^^^^^^^^AAA",
+    "...^^^AAAAAAAAAA",
+    "...^^^^AAAAAAAAA",
+    "...^^^^AAAAAAAAA",
+    "...^^^^AAAAAAAAA",
+    "...^^^^AAAAAA\"\"\"",
+    "...^^^^AAAAAA\"\"\"",
+    "...^^^^AAAAAA\"\"\""
+   ]
+  },
+  {
+   "id": "H3",
+   "name": "Flüsterwald",
+   "art": "Gegend",
+   "gegend": "Flüsterwald",
+   "stufe": [
+    7,
+    10
+   ],
+   "orte": [],
+   "zugang": [
+    "Bergsteigen",
+    "Fellmantel"
+   ],
+   "gelaende": {
+    "Wiese": 35,
+    "Wald": 26,
+    "Urwald": 126,
+    "Berg": 59,
+    "Gipfel": 3,
+    "Schnee": 7
+   },
+   "karte": [
+    "......&&&&&&&&&&",
+    "......&&&&&&&&&&",
+    "......&&&&&&&&&&",
+    "*..**^^^^&&&&&&&",
+    "****^^^^^&&&&&&&",
+    "^^^^^^^^&&&&&&&&",
+    "^^^^^^^^&&&&&&&&",
+    "^^^^^^^&&&&&&&&&",
+    "A^^^^^^&&&&&&&&&",
+    "A^^^^^&&&&&&&&&&",
+    "A^^^^^\"\"&&&&&&&\"",
+    "^^^^^^\"\"&&&&&\"\"\"",
+    "^^^^^\"&&&&&&....",
+    "\"\"\"\"\"&&&&&&&....",
+    "\"\"\"\"\"&&&&&&&....",
+    "\"\"\"\"\"&&&&&&..\"\"."
+   ]
+  },
+  {
+   "id": "I3",
+   "name": "Elfenküste",
+   "art": "Gegend",
+   "gegend": "Elfenküste",
+   "stufe": [
+    8,
+    10
+   ],
+   "orte": [
+    {
+     "art": "Schrein",
+     "name": "Schrein der Treffsicherheit",
+     "feld": [
+      5,
+      4
+     ],
+     "info": "Flüsterwald: Treffen +1"
+    }
+   ],
+   "zugang": [
+    "Boot",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Meer": 10,
+    "Untiefe": 27,
+    "Wiese": 163,
+    "Wald": 2,
+    "Urwald": 43,
+    "Strand": 11
+   },
+   "karte": [
+    "&&&&&s,,,,~~~~~~",
+    "&&&&&\"s,,,,,~~~~",
+    "&&&&&..s,,,,,,,,",
+    "&&&&....ss,,,,,,",
+    "&&&&......s,,,,s",
+    "&&&&.......ssss.",
+    "&&&&............",
+    "&&&&............",
+    "&&&.............",
+    "&&..............",
+    "\"...............",
+    "................",
+    "................",
+    "................",
+    "...............&",
+    "..............&&"
+   ]
+  },
+  {
+   "id": "J3",
+   "name": "Elfenküste",
+   "art": "Gegend",
+   "gegend": "Elfenküste",
+   "stufe": [
+    8,
+    10
+   ],
+   "orte": [],
+   "zugang": [
+    "Boot",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Meer": 200,
+    "Untiefe": 32,
+    "Wiese": 8,
+    "Urwald": 5,
+    "Strand": 11
+   },
+   "karte": [
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    ",,,,~~~~~~~~~~~~",
+    ",,,,~~~~~~~~~~~~",
+    "ss,,~~~~~~~~~~~~",
+    ".s,,~~~~~~~~~~~~",
+    ".s,,~~~~~~~~~~~~",
+    ".s,,~~~~~~~~~~~~",
+    ".s,,~~~~~~~~~~~~",
+    ".s,,~~~~~~~~~~~~",
+    ".s,,~~~~~~~~~~~~",
+    ".s,,~~~~~~~~~~~~",
+    ".s,,~~~~~~~~~~~~",
+    "&s,,~~~~~~~~~~~~",
+    "&&,,~~~~~~~~~~~~",
+    "&&,,~~~~~~~~~~~~"
+   ]
+  },
+  {
+   "id": "A4",
+   "name": "Westmeer",
+   "art": "Gegend",
+   "gegend": "Westmeer",
+   "stufe": [
+    6,
+    9
+   ],
+   "orte": [],
+   "zugang": [
+    "Boot",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Meer": 243,
+    "Untiefe": 13
+   },
+   "karte": [
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~,",
+    "~~~~~~~~~~~~~~,,",
+    "~~~~~~~~~~~~~~,,",
+    "~~~~~~~~~~~~~~,,",
+    "~~~~~~~~~~~~~~,,",
+    "~~~~~~~~~~~~~~,,",
+    "~~~~~~~~~~~~~~,,"
+   ]
+  },
+  {
+   "id": "B4",
+   "name": "Westküste",
+   "art": "Gegend",
+   "gegend": "Westküste",
+   "stufe": [
+    2,
+    5
+   ],
+   "orte": [],
+   "zugang": [
+    "Boot",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Meer": 29,
+    "Untiefe": 36,
+    "Wiese": 155,
+    "Hügel": 17,
+    "Strand": 19
+   },
+   "karte": [
+    "~~~~~~,,s...n...",
+    "~~~~~~,,s...n...",
+    "~~~~~~,,s.......",
+    "~~~,,,,,s.......",
+    "~~,,,,,,s.......",
+    "~~,,,sss........",
+    "~~,,s...........",
+    "~,,,s...........",
+    "~,,,s...nn......",
+    ",,,s............",
+    ",,,s............",
+    ",ss............n",
+    "s.............nn",
+    "s............nnn",
+    "s............nnn",
+    ",s..........nnnn"
+   ]
+  },
+  {
+   "id": "C4",
+   "name": "Koboldhügel",
+   "art": "Gegend",
+   "gegend": "Hügelland",
+   "stufe": [
+    3,
+    6
+   ],
+   "orte": [
+    {
+     "art": "Dungeon",
+     "name": "Koboldhöhle",
+     "feld": [
+      8,
+      10
+     ],
+     "info": "Stufe 3–5, erster Dungeon draußen"
+    }
+   ],
+   "zugang": [],
+   "gelaende": {
+    "Wiese": 86,
+    "Hügel": 168,
+    "Straße": 2
+   },
+   "karte": [
+    "....nnnnnnnn..nn",
+    "....nnnnnnnn.nnn",
+    "....nnnnnnnnn.nn",
+    "....nnnnnnnnn..n",
+    "....nnnnnnnn....",
+    "....nnnnnnnnnnnn",
+    "....nnnnnnnnnnnn",
+    "...nnnnnnnnnnnnn",
+    "...nnnnnnnnnnnn.",
+    "..nnnnnnnnnnnnn.",
+    ".nnnnnn...n.....",
+    "..nnnnnn.nnn....",
+    "n.nnnnn..nnnn...",
+    "nnnnnnn..nnnn...",
+    ".nnnnnn...nnn.n.",
+    "nnnnnnn...n..n##"
+   ]
+  },
+  {
+   "id": "D4",
+   "name": "Sonnenwiesen",
+   "art": "Gegend",
+   "gegend": "Sonnenwiesen",
+   "stufe": [
+    1,
+    4
+   ],
+   "orte": [
+    {
+     "art": "Ort",
+     "name": "Sternwarte",
+     "feld": [
+      4,
+      4
+     ],
+     "info": "Turm der Sternenkundlerin"
+    }
+   ],
+   "zugang": [],
+   "gelaende": {
+    "Wiese": 171,
+    "Wald": 1,
+    "Hügel": 53,
+    "Straße": 31
+   },
+   "karte": [
+    "nnnnnnnnn..#nnn.",
+    "nnnnnnnnnnn#nn..",
+    "nnnnnnnn...#.n..",
+    "nnnnnnn....#....",
+    "..nnnn.....#....",
+    "n...n......#....",
+    "n.n........#....",
+    "n.......\"..#....",
+    "...........#....",
+    "...........#....",
+    "...........#...n",
+    "...........#...n",
+    "...........#...n",
+    "...........#....",
+    "...........#....",
+    "################"
+   ]
+  },
+  {
+   "id": "E4",
+   "name": "Sonnenwiesen",
+   "art": "Gegend",
+   "gegend": "Sonnenwiesen",
+   "stufe": [
+    1,
+    4
+   ],
+   "orte": [],
+   "zugang": [
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Fluss / See": 14,
+    "Wiese": 200,
+    "Hügel": 26,
+    "Straße": 16
+   },
+   "karte": [
+    "...nn...nnnnn--n",
+    "...n....nnnnn--n",
+    "...n....nnnnn--n",
+    "...nnn.......---",
+    "..............--",
+    "..............--",
+    "...............-",
+    "................",
+    "................",
+    "................",
+    "................",
+    "n...............",
+    "................",
+    "................",
+    "................",
+    "################"
+   ]
+  },
+  {
+   "id": "F4",
+   "name": "Alte Brücke",
+   "art": "Gegend",
+   "gegend": "Sonnenwiesen",
+   "stufe": [
+    1,
+    4
+   ],
+   "orte": [
+    {
+     "art": "Wegstein",
+     "name": "Wegstein Sonnendorf",
+     "feld": [
+      3,
+      15
+     ],
+     "info": ""
+    },
+    {
+     "art": "Wegstein",
+     "name": "Wegstein Sturmwacht",
+     "feld": [
+      6,
+      3
+     ],
+     "info": ""
+    },
+    {
+     "art": "Ort",
+     "name": "Alte Brücke",
+     "feld": [
+      5,
+      12
+     ],
+     "info": "erste Brücke über den Silberfluss"
+    }
+   ],
+   "zugang": [
+    "Bergsteigen",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Fluss / See": 32,
+    "Wiese": 165,
+    "Wald": 7,
+    "Hügel": 19,
+    "Berg": 9,
+    "Straße": 22,
+    "Brücke": 2
+   },
+   "karte": [
+    "nnn...n##.......",
+    "n.....##........",
+    "nnnn..#.........",
+    "nnnnnn#....\"^^^^",
+    "-n..nn#...\"\"\"^^^",
+    "-.n...#...\"\"\".^^",
+    "--....#.........",
+    "--....#.........",
+    "---...#.........",
+    ".---..#.........",
+    "..---.#.........",
+    "..----#.........",
+    "####HH#.........",
+    "#...--..........",
+    "#...---........-",
+    "#...---.....----"
+   ]
+  },
+  {
+   "id": "G4",
+   "name": "Graukamm Nord",
+   "art": "Gegend",
+   "gegend": "Graukamm",
+   "stufe": [
+    7,
+    9
+   ],
+   "orte": [
+    {
+     "art": "Schrein",
+     "name": "Schrein der Kraft",
+     "feld": [
+      7,
+      6
+     ],
+     "info": "Graukamm-Gipfel: Kraft +1 für immer"
+    }
+   ],
+   "zugang": [
+    "Bergsteigen",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Fluss / See": 7,
+    "Wiese": 47,
+    "Wald": 48,
+    "Urwald": 2,
+    "Berg": 146,
+    "Gipfel": 6
+   },
+   "karte": [
+    "&&.^^^^^AAAAA\"\"\"",
+    "...^^^^^^^^^A\"\"\"",
+    "...^^^^^^^^^^\"\"\"",
+    "^^^^^^^^^^^^^\"\"\"",
+    "^^^^^^^^^^^^^\"\"\"",
+    "^^^^^^^^^^^^^\"\"\"",
+    "^^^^^^^^^^^^^\"\"\"",
+    "...^^^^^^^^^^\"\"\"",
+    "....^^^^^^^^^\"\"\"",
+    ".....^^^^^^^^\"\"\"",
+    ".....^^^^^^^^\"\"\"",
+    "......^^^^^^^\"\"\"",
+    "....--^^^^^^^\"\"\"",
+    "..---.^^^^^^^\"\"\"",
+    "--....^^^^^^^\"\"\"",
+    "......^^^^^^^\"\"\""
+   ]
+  },
+  {
+   "id": "H4",
+   "name": "Blattheim",
+   "art": "Stadt",
+   "info": "Elfendorf in den Baumkronen, Elfenseide, Bogenschule",
+   "tore": [
+    [
+     120,
+     64
+    ]
+   ],
+   "orte": [],
+   "zugang": [],
+   "gelaende": {
+    "Stadt (eigene 16×16-Karte)": 256
+   },
+   "karte": [
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS"
+   ]
+  },
+  {
+   "id": "I4",
+   "name": "Flüsterwald",
+   "art": "Gegend",
+   "gegend": "Flüsterwald",
+   "stufe": [
+    7,
+    10
+   ],
+   "orte": [],
+   "zugang": [
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Fluss / See": 11,
+    "Wiese": 74,
+    "Wald": 1,
+    "Urwald": 170
+   },
+   "karte": [
+    "..............&&",
+    ".............&&&",
+    "..........&&&&&&",
+    ".........&&&&&&&",
+    ".....&...&&&&&&&",
+    "....&&&&&&&&&&&&",
+    "....&&&&&&&&&&&&",
+    "....&&&&&&&&&&&&",
+    "....&&&&&&&&&&&&",
+    "...&&&&&&&&&&&&&",
+    ".&&&&&&&&&&&&&&&",
+    "&&&&&&&&&&&&&&&&",
+    "-&&&&&&&&&&&&&&&",
+    "&---&&&&&&&&&&&&",
+    "&&&----&&&&&&&&&",
+    "&&&&&&---&&&\"&&&"
+   ]
+  },
+  {
+   "id": "J4",
+   "name": "Elfenküste",
+   "art": "Gegend",
+   "gegend": "Elfenküste",
+   "stufe": [
+    8,
+    10
+   ],
+   "orte": [],
+   "zugang": [
+    "Boot",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Meer": 173,
+    "Untiefe": 43,
+    "Urwald": 40
+   },
+   "karte": [
+    "&&,,~~~~~~~~~~~~",
+    "&&,,~~~~~~~~~~~~",
+    "&&,,~~~~~~~~~~~~",
+    "&&,,~~~~~~~~~~~~",
+    "&&,,~~~~~~~~~~~~",
+    "&,,,~~~~~~~~~~~~",
+    "&,,,~~~~~~~~~~~~",
+    ",,,,~~~~~~~~~~~~",
+    "&,,,,~~~~~~~~~~~",
+    "&&,,,,~~~~~~~~~~",
+    "&&&,,,~~~~~~~~~~",
+    "&&&&,,~~~~~~~~~~",
+    "&&&&,,,~~~~~~~~~",
+    "&&&&,,,~~~~~~~~~",
+    "&&&&&,,~~~~~~~~~",
+    "&&&&&,,~~~~~~~~~"
+   ]
+  },
+  {
+   "id": "A5",
+   "name": "Westmeer",
+   "art": "Gegend",
+   "gegend": "Westmeer",
+   "stufe": [
+    6,
+    9
+   ],
+   "orte": [],
+   "zugang": [
+    "Boot",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Meer": 220,
+    "Untiefe": 27,
+    "Wiese": 2,
+    "Strand": 7
+   },
+   "karte": [
+    "~~~~~~~~~~~~~~,,",
+    "~~~~~~~~~~~~~~~,",
+    "~~~~~~~~~~~~~~~,",
+    "~~~~~~~~~~~~~~~,",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~,",
+    "~~~~~~~~~~~~~~~,",
+    "~~~~~~~~~~~~~~~,",
+    "~~~~~~~~~~~~~~~,",
+    "~~~~~~~~~~~~~~,,",
+    "~~~~~~~~~~~,,,,,",
+    "~~~~~~~~~~~,,,,,",
+    "~~~~~~~~~~~,,sss",
+    "~~~~~~~~~~~,,ss.",
+    "~~~~~~~~~~~,,ss."
+   ]
+  },
+  {
+   "id": "B5",
+   "name": "Westküste",
+   "art": "Gegend",
+   "gegend": "Westküste",
+   "stufe": [
+    2,
+    5
+   ],
+   "orte": [],
+   "zugang": [
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Untiefe": 23,
+    "Wiese": 144,
+    "Felder": 52,
+    "Wald": 12,
+    "Hügel": 12,
+    "Strand": 13
+   },
+   "karte": [
+    ",s..........nnnn",
+    ",s..........nn..",
+    ",,s.........;;..",
+    ",,,s........;;.n",
+    ",,,,s.......;;..",
+    ",,,s.\"\".....;;;n",
+    ",,,s\"\"\"\"....;;;n",
+    ",,s.\"\"\"....;;n;;",
+    ",s..\"\".....;;;;;",
+    ",s...\".....;;;;;",
+    ",s.........;;;;;",
+    ",s.........;;;;;",
+    "s.........;;;;;;",
+    "...........;;;;;",
+    "...........;;;;;",
+    "............nn.."
+   ]
+  },
+  {
+   "id": "C5",
+   "name": "Sonnenwiesen",
+   "art": "Gegend",
+   "gegend": "Sonnenwiesen",
+   "stufe": [
+    1,
+    4
+   ],
+   "orte": [],
+   "zugang": [],
+   "gelaende": {
+    "Wiese": 73,
+    "Felder": 99,
+    "Hügel": 54,
+    "Straße": 30
+   },
+   "karte": [
+    "nnnnnnn.#######.",
+    "nnnnnnn.#....;;.",
+    "n.nnn..n#.nn;;;.",
+    "n.....nn#.n;;;;.",
+    "nnnnn####;;;;;;.",
+    "nnn###;;;;;;;;..",
+    "nn##;;;;;;;;;...",
+    "###;;;;;;;;;....",
+    "#;;;;;;;;;;;....",
+    "#;;;;;;;;;;;....",
+    "#;;;;;;;;;nn....",
+    "#;;;;;;;n.n.n...",
+    "#;;;;;;.n...n...",
+    "#;;;;;.n...nn...",
+    "#;;;;;.......n..",
+    "#;;;;.nnnnnnnn.."
+   ]
+  },
+  {
+   "id": "D5",
+   "name": "Sonnenwiesen",
+   "art": "Gegend",
+   "gegend": "Sonnenwiesen",
+   "stufe": [
+    1,
+    4
+   ],
+   "orte": [],
+   "zugang": [],
+   "gelaende": {
+    "Wiese": 243,
+    "Wald": 13
+   },
+   "karte": [
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "...............\"",
+    "...............\"",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    ".........\"\"\"....",
+    "........\"\"\"\"\"\"\"\""
+   ]
+  },
+  {
+   "id": "E5",
+   "name": "Sonnendorf",
+   "art": "Stadt",
+   "info": "Startstadt, Keller → Zwergenmine → Kristallhalle",
+   "tore": [
+    [
+     80,
+     68
+    ]
+   ],
+   "orte": [],
+   "zugang": [],
+   "gelaende": {
+    "Stadt (eigene 16×16-Karte)": 256
+   },
+   "karte": [
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS"
+   ]
+  },
+  {
+   "id": "F5",
+   "name": "Silberufer",
+   "art": "Gegend",
+   "gegend": "Sonnenwiesen",
+   "stufe": [
+    1,
+    4
+   ],
+   "orte": [],
+   "zugang": [
+    "Bergsteigen",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Fluss / See": 40,
+    "Wiese": 154,
+    "Wald": 23,
+    "Berg": 34,
+    "Straße": 5
+   },
+   "karte": [
+    "#....-------....",
+    "#....--.........",
+    "#....--.........",
+    "#....---........",
+    "#.....--........",
+    "......--........",
+    "......--........",
+    ".\"....---.......",
+    "\"\".....--.......",
+    "\"\"\"....--....^..",
+    "\"\"\"....--..^^^^^",
+    "\"\"\"....--..^^^^^",
+    "\"\"\"....--..^^^^^",
+    "\"\"\"....--.^^^^^^",
+    "\"\"\"....---^^^^^^",
+    "\"\"......--^^^^^^"
+   ]
+  },
+  {
+   "id": "G5",
+   "name": "Graukamm Mitte",
+   "art": "Gegend",
+   "gegend": "Graukamm",
+   "stufe": [
+    7,
+    9
+   ],
+   "orte": [],
+   "zugang": [
+    "Bergsteigen"
+   ],
+   "gelaende": {
+    "Wiese": 65,
+    "Wald": 19,
+    "Berg": 118,
+    "Gipfel": 54
+   },
+   "karte": [
+    "......^^^^^^^\"\"\"",
+    "......^^^^^^^\"\"\"",
+    ".......^^^^^^\"\"\"",
+    ".......^^^^^^^^^",
+    "........^^^^^^^^",
+    "......\"\"^^^^^^^^",
+    ".....\"\"\"\"AAAAAA^",
+    ".......\"\"\"AAAAA^",
+    ".........\"AAAA^^",
+    "^AAAA....AAAAAA^",
+    "^AAAAAAAAAAAAAA^",
+    "^^AAAAAAAAAAAA^^",
+    "^^^^^^^AA^^^^^^^",
+    "^^^^^^^A^^^^^^^^",
+    "^^^^^^^^^^^^^^^^",
+    "^^^^^^^^^^^^^^^^"
+   ]
+  },
+  {
+   "id": "H5",
+   "name": "Uralter Baum",
+   "art": "Gegend",
+   "gegend": "Flüsterwald",
+   "stufe": [
+    7,
+    10
+   ],
+   "orte": [
+    {
+     "art": "Dungeon",
+     "name": "Zwergentunnel",
+     "feld": [
+      7,
+      10
+     ],
+     "info": "Ostausgang der Zwergenmine: Abkürzung durch den Graukamm"
+    },
+    {
+     "art": "Dungeon",
+     "name": "Uralter Baum",
+     "feld": [
+      12,
+      14
+     ],
+     "info": "Waldkristall, Stufe 8–10"
+    },
+    {
+     "art": "Wegstein",
+     "name": "Wegstein Blattheim",
+     "feld": [
+      9,
+      2
+     ],
+     "info": ""
+    }
+   ],
+   "zugang": [
+    "Bergsteigen"
+   ],
+   "gelaende": {
+    "Wald": 45,
+    "Urwald": 129,
+    "Berg": 62,
+    "Gipfel": 3,
+    "Straße": 17
+   },
+   "karte": [
+    "\"\"\"\"\"\"&##&\"\"\"\"\"\"",
+    "\"\"\"\"\"\"\"#&&&\"\"\"\"\"",
+    "\"\"\"\"\"\"\"#&&&\"\"\"\"\"",
+    "^^^^^^^#&&&\"\"\"\"\"",
+    "^^^^^^^#&&&&\"\"\"\"",
+    "^^^^^^&#&&&&&&&&",
+    "^^^^^&&#&&&&&&&&",
+    "^^^^&&&#&&&&&&&&",
+    "^^^^&&&#&&&&&&&&",
+    "^^^^&&&#&&&&&&&&",
+    "^^^^^&&#&&&&&&&&",
+    "^^^^^&&#&&&&&&&&",
+    "^^^^^&&#&&&&&&&&",
+    "^^^^^&&#&&&&&&&&",
+    "^^^^&&&#&&&&&&&&",
+    "^AAA&&&#&&&&&&&&"
+   ]
+  },
+  {
+   "id": "I5",
+   "name": "Flüsterwald",
+   "art": "Gegend",
+   "gegend": "Flüsterwald",
+   "stufe": [
+    7,
+    10
+   ],
+   "orte": [],
+   "zugang": [
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Untiefe": 9,
+    "Fluss / See": 7,
+    "Wald": 11,
+    "Urwald": 229
+   },
+   "karte": [
+    "\"&&&\"&&&&--\"\"&&&",
+    "\"&&&&&&&&&&--&&&",
+    "\"&&&&&&&&&&&&---",
+    "\"&&&&&&&&&&&&&&&",
+    "\"&&&&&&\"\"&&&&&&&",
+    "&&&&&&&\"&&&&&&&&",
+    "&&&&&&&&&&&&&&&&",
+    "&&&&&&&&&&&&&&&&",
+    "&&&&&&&&&&&&&&&&",
+    "&&&&&&&&&&&&&&&&",
+    "&&&&&&&&&&&&&&&&",
+    "&&&&&&&&&&&&&&&&",
+    "&&&&&&&&&&&&&&&&",
+    "&&&&&&&&&&&&&&&,",
+    "&&&&&&&&&&&&&,,,",
+    "&&&&&&&&&&&,,,,,"
+   ]
+  },
+  {
+   "id": "J5",
+   "name": "Ostmeer",
+   "art": "Gegend",
+   "gegend": "Ostmeer",
+   "stufe": [
+    7,
+    11
+   ],
+   "orte": [],
+   "zugang": [
+    "Boot",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Meer": 173,
+    "Untiefe": 41,
+    "Fluss / See": 5,
+    "Urwald": 37
+   },
+   "karte": [
+    "&&&&&,,~~~~~~~~~",
+    "&&&&&,,~~~~~~~~~",
+    "-&&&&,,~~~~~~~~~",
+    "&----,,~~~~~~~~~",
+    "&&&&&,,~~~~~~~~~",
+    "&&&&&,,~~~~~~~~~",
+    "&&&&,,,~~~~~~~~~",
+    "&&,,,,,~~~~~~~~~",
+    "&&,,,,~~~~~~~~~~",
+    "&,,,~~~~~~~~~~~~",
+    "&,,,~~~~~~~~~~~~",
+    "&,,~~~~~~~~~~~~~",
+    "&,,~~~~~~~~~~~~~",
+    ",,,~~~~~~~~~~~~~",
+    ",,,~~~~~~~~~~~~~",
+    ",~~~~~~~~~~~~~~~"
+   ]
+  },
+  {
+   "id": "A6",
+   "name": "Westmeer",
+   "art": "Gegend",
+   "gegend": "Westmeer",
+   "stufe": [
+    6,
+    9
+   ],
+   "orte": [],
+   "zugang": [
+    "Boot",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Meer": 168,
+    "Untiefe": 37,
+    "Wiese": 23,
+    "Strand": 28
+   },
+   "karte": [
+    "~~~~~~~~~~~,,ss.",
+    "~~~~~~~~~~~,,ss.",
+    "~~~~~~~~~~~,,sss",
+    "~~~~~~~~~~~,,sss",
+    "~~~~~~~~~~~,,sss",
+    "~~~~~~~~~~,,,sss",
+    "~~~~~~~~~~,,,s..",
+    "~~~~~~~~~~,,s...",
+    "~~~~~~~~~~,,s...",
+    "~~~~~~~~~~,,s...",
+    "~~~~~~~~~~,,s...",
+    "~~~~~~~~~~,,,s..",
+    "~~~~~~~~~~,,,s..",
+    "~~~~~~~~~~~,,s..",
+    "~~~~~~~~~~~,,ss.",
+    "~~~~~~~~~~~,,,ss"
+   ]
+  },
+  {
+   "id": "B6",
+   "name": "Windhafen",
+   "art": "Stadt",
+   "info": "Hafen, Werft (Boot), Leuchtfeuer-Gilde",
+   "tore": [
+    [
+     32,
+     88
+    ]
+   ],
+   "orte": [],
+   "zugang": [],
+   "gelaende": {
+    "Stadt (eigene 16×16-Karte)": 256
+   },
+   "karte": [
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS"
+   ]
+  },
+  {
+   "id": "C6",
+   "name": "Westküste",
+   "art": "Gegend",
+   "gegend": "Westküste",
+   "stufe": [
+    2,
+    5
+   ],
+   "orte": [
+    {
+     "art": "Wegstein",
+     "name": "Wegstein Windhafen",
+     "feld": [
+      3,
+      13
+     ],
+     "info": ""
+    }
+   ],
+   "zugang": [
+    "Bergsteigen"
+   ],
+   "gelaende": {
+    "Wiese": 89,
+    "Felder": 4,
+    "Wald": 11,
+    "Hügel": 126,
+    "Berg": 10,
+    "Straße": 16
+   },
+   "karte": [
+    "#;;;.n..nnnnnn..",
+    "#;.nn...nnnnnn..",
+    "#nnnnnn.nnnnn...",
+    "#nnnnnn.nnnnn...",
+    "#nnnnnnn.n\"nn...",
+    "#nn^nnnn.nnn....",
+    "#nn^nnnn.nnn.n..",
+    "#nnnnn..n.n..n..",
+    "#.nnnn..nnnnnn..",
+    "#..\".nnnnnnnnnn.",
+    "#......nn^^^nnnn",
+    "#......\"\"^^^nnnn",
+    "#......\"\"\"^^nnnn",
+    "#..\"...\"\"\"nnnnnn",
+    "#.........nnnnnn",
+    "#.........nnnnnn"
+   ]
+  },
+  {
+   "id": "D6",
+   "name": "Sonnenwiesen",
+   "art": "Gegend",
+   "gegend": "Sonnenwiesen",
+   "stufe": [
+    1,
+    4
+   ],
+   "orte": [],
+   "zugang": [],
+   "gelaende": {
+    "Wiese": 128,
+    "Wald": 75,
+    "Hügel": 12,
+    "Sumpf": 41
+   },
+   "karte": [
+    "........\"\"\"\"\"\"\"\"",
+    "........\"\"\"\"\"\"\"\"",
+    "....\"\"...\"\"\"\"\"\"\"",
+    "....\"\"\"\"\"\"\"\"\"\"\"\"",
+    "....\"\"\"\"\"\"\"\"\"\"\"\"",
+    "....\"\".\"\"\"\"\"\"\"\"\"",
+    "..........\"\"\"\"\"\"",
+    "..........\"\"\"\"\"\"",
+    "...........\"\"\"..",
+    "............%%%%",
+    "n..........%%%%%",
+    "n.........%%%%%%",
+    "n........%%%%%%%",
+    "nnn......%%%%%%%",
+    "nn.......%%%%%%n",
+    "nn.......%%%%%%n"
+   ]
+  },
+  {
+   "id": "E6",
+   "name": "Dämmerhain",
+   "art": "Gegend",
+   "gegend": "Dämmerhain",
+   "stufe": [
+    4,
+    7
+   ],
+   "orte": [],
+   "zugang": [],
+   "gelaende": {
+    "Wiese": 19,
+    "Wald": 201,
+    "Hügel": 33,
+    "Sumpf": 3
+   },
+   "karte": [
+    "\"\"\"\"\"\".....\"\"\"\"\"",
+    "\"\"\"\"\"\"\"....\"\"\"\"\"",
+    "\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"",
+    "\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"",
+    "\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"",
+    "\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"",
+    "\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"n",
+    "\"\"\"\"\"\"\"\"\"\"\"\"\"\"..",
+    "\"\"\"\"\"\"\"\"\"\"\"\"\"\".n",
+    "%nn\"\"\"\"\"\"\"\"\"\"\"nn",
+    "%nn\"\"\"\"\"\"\"\"\"\"\"nn",
+    "%.n\"\"\"\"\"\"\"\"\"\"\"\"n",
+    ".nn\"\"\"\"\"\"\"\"\"\"\"\"\"",
+    "nnnn\"\"\"\"\"\"\"\"\"\"\"\"",
+    "nnnn\"\"\"\"\"\"\"\".\"\"\"",
+    "nnnn.nnnn.nn.n.\""
+   ]
+  },
+  {
+   "id": "F6",
+   "name": "Sonnenwiesen",
+   "art": "Gegend",
+   "gegend": "Sonnenwiesen",
+   "stufe": [
+    1,
+    4
+   ],
+   "orte": [],
+   "zugang": [
+    "Bergsteigen",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Fluss / See": 35,
+    "Wiese": 90,
+    "Wald": 62,
+    "Hügel": 13,
+    "Berg": 53,
+    "Gipfel": 3
+   },
+   "karte": [
+    "\"\".....---A^^^^^",
+    "\"\"\"....--.AA^^^^",
+    "\"\"\"....--..^^^^^",
+    "\"\"\"\"\"\".---\"\"^^^^",
+    "\"\"\"\"\"\"\"\"--\"\".^^^",
+    "\"\".\"\"\"\"\"--.\"..^^",
+    ".n..\"\"..--...^^^",
+    "nn......--...^^^",
+    "nn.......--..^^^",
+    "nn.......--..^^^",
+    "nnn......---.^^^",
+    "nnn\"......--.^^^",
+    "\"\"\"\"\".....--.^^^",
+    "\"\"\"\"\"\"....--.^^^",
+    "\"\"\"\"\"\"\"...--.^^^",
+    "\"\"\"\"\"\"\"....--^^^"
+   ]
+  },
+  {
+   "id": "G6",
+   "name": "Graukamm Süd",
+   "art": "Gegend",
+   "gegend": "Graukamm",
+   "stufe": [
+    7,
+    9
+   ],
+   "orte": [
+    {
+     "art": "Ort",
+     "name": "Bärenhöhle",
+     "feld": [
+      4,
+      4
+     ],
+     "info": "Graukamm-Fuß: Bärenmutter braucht Hilfe"
+    }
+   ],
+   "zugang": [
+    "Bergsteigen",
+    "Wasserschlauch"
+   ],
+   "gelaende": {
+    "Wiese": 2,
+    "Berg": 212,
+    "Gipfel": 18,
+    "Wüste": 24
+   },
+   "karte": [
+    "^^^^^^^^^^^^^^^^",
+    "^^^^^^^^^^^^^^^^",
+    "^^^^^^^^^^^^^^^^",
+    "^^^^^^^^^^^^^^^^",
+    "^^^^^^^^^^^^^^^^",
+    "^^^^^^^^^^^^^^^^",
+    "^^^^^^^^^^^^A^^^",
+    "^^^^^^^^^^^AA^^^",
+    "^^^^^^^^^^AA^^^^",
+    "^^^^^^^^^^^A^^^^",
+    "^^^^^^^^^^^^^.::",
+    "^^^^^^^^^^^A.:::",
+    "^^^^^^^^^^^A::::",
+    "^^^^^^^^^^^:::::",
+    "^^^AA^^^A^^:::::",
+    "^^AAAAAAA^^:::::"
+   ]
+  },
+  {
+   "id": "H6",
+   "name": "Steppe",
+   "art": "Gegend",
+   "gegend": "Steppe",
+   "stufe": [
+    8,
+    10
+   ],
+   "orte": [],
+   "zugang": [
+    "Bergsteigen",
+    "Wasserschlauch"
+   ],
+   "gelaende": {
+    "Wiese": 96,
+    "Urwald": 47,
+    "Berg": 22,
+    "Gipfel": 14,
+    "Wüste": 58,
+    "Straße": 19
+   },
+   "karte": [
+    "^AA&&&&#&&&&&&&&",
+    "AAAA&&&#&&&&&&&&",
+    "AAAA&&&#&&&&&&&&",
+    "^AAAA.&#&&&&&&&&",
+    "^^^^^..#...&&&&.",
+    "^^^^^..#........",
+    "^^^^...#........",
+    "^^^....###......",
+    "^^....:::##.....",
+    "^:::::::::#.....",
+    ":::::::::.#.....",
+    ":::::.::..#.....",
+    ":::::.....#.....",
+    "::::::....#....:",
+    "::::::....#...::",
+    ":::::::...#..:::"
+   ]
+  },
+  {
+   "id": "I6",
+   "name": "Elfenküste",
+   "art": "Gegend",
+   "gegend": "Elfenküste",
+   "stufe": [
+    8,
+    10
+   ],
+   "orte": [],
+   "zugang": [
+    "Boot",
+    "Schwimmen",
+    "Wasserschlauch"
+   ],
+   "gelaende": {
+    "Meer": 6,
+    "Untiefe": 26,
+    "Wiese": 149,
+    "Wald": 2,
+    "Urwald": 53,
+    "Wüste": 11,
+    "Strand": 9
+   },
+   "karte": [
+    "&&&&&&&&&&&,,,,~",
+    "&&&&&&&&&&&,,,,~",
+    "&&&&&&&&&&&&&,,~",
+    "&&&&&&&&&&&&&,,~",
+    "..&&\"\"......&,,~",
+    "............&,,~",
+    "............s,,,",
+    "............s,,,",
+    ".............&,,",
+    "..............s,",
+    "...............s",
+    "...............s",
+    "..............s,",
+    ":::............s",
+    "::::...........s",
+    "::::...........s"
+   ]
+  },
+  {
+   "id": "J6",
+   "name": "Leuchtturminsel",
+   "art": "Gegend",
+   "gegend": "Ostmeer",
+   "stufe": [
+    7,
+    11
+   ],
+   "orte": [
+    {
+     "art": "Dungeon",
+     "name": "Leuchtturm",
+     "feld": [
+      7,
+      12
+     ],
+     "info": "Insel, schwimmend über Untiefen, Stufe 6–8"
+    }
+   ],
+   "zugang": [
+    "Boot",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Meer": 131,
+    "Untiefe": 82,
+    "Hügel": 43
+   },
+   "karte": [
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~,,,,,,,~~~~",
+    ",~~~,,,,,,,,,~~~",
+    ",,~,,,,nnn,,,~~~",
+    ",,~,,,nnnnn,,~~~",
+    ",,,,,nnnnnn,,,~~",
+    ",,,,,nnnnnn,,,~~",
+    ",,,,nnnnnnnn,,~~",
+    ",,,,,nnnnnnn,,~~",
+    ",,,,,nnnnnn,,,~~",
+    ",,,,,,nn,,,,,,~~"
+   ]
+  },
+  {
+   "id": "A7",
+   "name": "Papageieninsel",
+   "art": "Gegend",
+   "gegend": "Westmeer",
+   "stufe": [
+    6,
+    9
+   ],
+   "orte": [
+    {
+     "art": "Dungeon",
+     "name": "Schmugglergrotte",
+     "feld": [
+      7,
+      10
+     ],
+     "info": "Papageieninsel, Schätze, Stufe 6–8"
+    }
+   ],
+   "zugang": [
+    "Boot",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Meer": 76,
+    "Untiefe": 89,
+    "Wald": 60,
+    "Strand": 31
+   },
+   "karte": [
+    "~~~~~~~~~~~,,,,,",
+    "~~~~~~~~~~~~,,,,",
+    "~~~~~~~~~~~~~~,,",
+    "~~~~~~~~~~~~~~~,",
+    "~,,,,,,,,,,,,~~~",
+    "~,,,,,,,,,,,,~~~",
+    "~,,ssssssss,,,~~",
+    ",,,s\"\"\"\"\"\"s,,,~~",
+    ",,,s\"\"\"\"\"\"\"s,,~~",
+    ",,s\"\"\"\"\"\"\"\"s,,,~",
+    ",,s\"\"\"\"\"\"\"\"s,,,~",
+    ",,s\"\"\"\"\"\"\"\"\"s,,~",
+    ",,,s\"\"\"\"\"\"\"\"s,,~",
+    ",,,s\"\"\"\"\"\"\"\"s,,~",
+    "~,,s\"\"\"\"\"\"ss,,,~",
+    "~,,,ssssss,,,,,~"
+   ]
+  },
+  {
+   "id": "B7",
+   "name": "Westküste",
+   "art": "Gegend",
+   "gegend": "Westküste",
+   "stufe": [
+    2,
+    5
+   ],
+   "orte": [],
+   "zugang": [
+    "Boot",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Meer": 17,
+    "Untiefe": 36,
+    "Wiese": 102,
+    "Wald": 31,
+    "Sumpf": 54,
+    "Strand": 16
+   },
+   "karte": [
+    "s......\"..\".....",
+    ",s.\"\"\"\"\"..\"\"\"\"\".",
+    ",,s\"\"\"\"\"\"\".\"\"\"\"\"",
+    ",,s...\"\"\"...\"\"\".",
+    ",,,s...\"........",
+    ",,,,s...........",
+    "~,,,s...........",
+    "~~,,s..........%",
+    "~~,,s...%%%%..%%",
+    "~~,,s...%%%%%%%%",
+    "~~,,,s..%%%%%%%%",
+    "~~,,s....%%%%%%%",
+    "~~,,s.....%%%%%%",
+    "~~,,s.....%%%%%%",
+    "~,,,s.....%%%%%%",
+    "~,,,s.....%%%%%%"
+   ]
+  },
+  {
+   "id": "C7",
+   "name": "Nebelmoor",
+   "art": "Gegend",
+   "gegend": "Nebelmoor",
+   "stufe": [
+    5,
+    8
+   ],
+   "orte": [
+    {
+     "art": "Wegstein",
+     "name": "Wegstein Moorbach",
+     "feld": [
+      5,
+      12
+     ],
+     "info": ""
+    }
+   ],
+   "zugang": [
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Fluss / See": 6,
+    "Wiese": 70,
+    "Wald": 3,
+    "Hügel": 35,
+    "Sumpf": 118,
+    "Straße": 24
+   },
+   "karte": [
+    "#...............",
+    "#.........nnn...",
+    "#........-\"\"n...",
+    "#########%\"nnn..",
+    ".......%#nnnnn..",
+    "...%%%%%#...nnnn",
+    ".%%%%%%%#nn.nnn.",
+    "%%%%%%%%#nn....n",
+    "%%%%%%%%#nnnnnnn",
+    "%-%%--%%#%nnnn..",
+    "%--%%%%%#%%%....",
+    "%%%%%%%%#%%%%%..",
+    "%%%%%%%%#%%%%%%%",
+    "%%%%%%%%#%%%%%%%",
+    "%%%%%%%%#%%%%%%%",
+    "%%%%%%%%#%%%%%%%"
+   ]
+  },
+  {
+   "id": "D7",
+   "name": "Hexenturm",
+   "art": "Gegend",
+   "gegend": "Nebelmoor",
+   "stufe": [
+    5,
+    8
+   ],
+   "orte": [
+    {
+     "art": "Dungeon",
+     "name": "Hexenturm",
+     "feld": [
+      12,
+      4
+     ],
+     "info": "freundliche Hexe Hilde, Tränke & Rätsel"
+    }
+   ],
+   "zugang": [
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Fluss / See": 18,
+    "Wiese": 58,
+    "Wald": 2,
+    "Hügel": 31,
+    "Sumpf": 147
+   },
+   "karte": [
+    ".........%%%%%%n",
+    "nn.....%%%%%%%%n",
+    "nnn...%%%%%%%%%n",
+    ".nn..%%%%%%%%%%n",
+    ".....%%%%%--%%%\"",
+    "nnn..%%%%--%%%%\"",
+    "nnn..%%%-%%%%%%%",
+    "n....%%--%%%%%%%",
+    ".....%%-%%%%%%..",
+    ".....%-%%%%%%%..",
+    "....--%%%%%%%%.n",
+    "...-.%%%%%%%%%nn",
+    "..-%%%%%%%%%%%nn",
+    "%-%%%%%%%%%%-%nn",
+    "--%%%%%%%%%%%nnn",
+    "-%%%%%%%%%%%%nnn"
+   ]
+  },
+  {
+   "id": "E7",
+   "name": "Dämmerhain",
+   "art": "Gegend",
+   "gegend": "Dämmerhain",
+   "stufe": [
+    4,
+    7
+   ],
+   "orte": [],
+   "zugang": [
+    "Bergsteigen"
+   ],
+   "gelaende": {
+    "Wiese": 102,
+    "Wald": 14,
+    "Hügel": 128,
+    "Berg": 12
+   },
+   "karte": [
+    "nnnn..nnnnnnnnn\"",
+    "nnn......nnnnnnn",
+    "nn......nnnnnnnn",
+    "nn.....nnnnnnnnn",
+    "nnn.....n..nnnnn",
+    "nnn..nnn....nnnn",
+    "nn..nnnnnnnn....",
+    "n.nnnnnnnnnnnnnn",
+    "..nnn^^^^nnnnnnn",
+    "..nnn^^^\"\"\"^^^^.",
+    "..nnnn^\"\"\"\"\"\"\"\".",
+    "n..nnn...\"\".....",
+    "nnnn.n..........",
+    "nnnn.n..........",
+    "nnnn............",
+    "nnnnn..........."
+   ]
+  },
+  {
+   "id": "F7",
+   "name": "Spiegelsee",
+   "art": "Gegend",
+   "gegend": "Silbertal",
+   "stufe": [
+    4,
+    7
+   ],
+   "orte": [
+    {
+     "art": "Brunnen",
+     "name": "Feenkreis",
+     "feld": [
+      12,
+      9
+     ],
+     "info": "Spiegelsee-Insel: alle geheilt, Glück"
+    }
+   ],
+   "zugang": [
+    "Bergsteigen",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Fluss / See": 103,
+    "Wiese": 104,
+    "Wald": 14,
+    "Hügel": 25,
+    "Berg": 8,
+    "Gipfel": 2
+   },
+   "karte": [
+    "\"\"..\"\"\"\"...--^^^",
+    "nnnnn\"\"\"...--^^^",
+    "nnnnn\"\"..-------",
+    "nnnnn...--------",
+    "nn.....---------",
+    "nnn....---------",
+    "nnnn...---------",
+    ".n.....---------",
+    "......------\"\"--",
+    ".......-----\"---",
+    "........--------",
+    "........--------",
+    ".........-------",
+    "...........-----",
+    "............A--^",
+    "............A--^"
+   ]
+  },
+  {
+   "id": "G7",
+   "name": "Graukamm",
+   "art": "Gegend",
+   "gegend": "Graukamm",
+   "stufe": [
+    7,
+    9
+   ],
+   "orte": [],
+   "zugang": [
+    "Bergsteigen",
+    "Schwimmen",
+    "Wasserschlauch"
+   ],
+   "gelaende": {
+    "Fluss / See": 21,
+    "Berg": 191,
+    "Gipfel": 16,
+    "Wüste": 28
+   },
+   "karte": [
+    "^AAAAAAA^^^:::::",
+    "^AAAAAA^^^^:::::",
+    "^^^^^AA^^^^^::::",
+    "-^^^^^^^^^^^^:::",
+    "--^^^^^^^^^^^^::",
+    "--^A^^^^^^^^^^^^",
+    "--^^^^^^^^^^^^^^",
+    "---^^^^^^^^^^^^^",
+    "---^^^^^^^^^^^^^",
+    "---^^^^^^^^^^^^^",
+    "--^^^^^^^^^^^^^^",
+    "--^^^^^^^^^^^^^^",
+    "-^^^^^^^^^^^^^^^",
+    "^^^^^^^^^^^^^:::",
+    "^^^^^^^^^^^^^:::",
+    "^^^^^^^^^^^^^:::"
+   ]
+  },
+  {
+   "id": "H7",
+   "name": "Glutsand",
+   "art": "Gegend",
+   "gegend": "Glutsand",
+   "stufe": [
+    9,
+    12
+   ],
+   "orte": [
+    {
+     "art": "Wegstein",
+     "name": "Wegstein Sandquell",
+     "feld": [
+      11,
+      13
+     ],
+     "info": ""
+    },
+    {
+     "art": "Brunnen",
+     "name": "Oase",
+     "feld": [
+      12,
+      8
+     ],
+     "info": "Glutsand: Wasser auffüllen"
+    }
+   ],
+   "zugang": [
+    "Bergsteigen",
+    "Wasserschlauch"
+   ],
+   "gelaende": {
+    "Wiese": 30,
+    "Berg": 18,
+    "Gipfel": 20,
+    "Wüste": 168,
+    "Straße": 20
+   },
+   "karte": [
+    ":::::::...#..:::",
+    "::::::::..#.::::",
+    "::::::::::#:::::",
+    "::::::::::#:::::",
+    "::::::::::#:::::",
+    "::::::::::#:::::",
+    "^:::::::::#:::::",
+    "^^::::::::#:::::",
+    "^^^:::::::#:::::",
+    "^^^:::::::#:::::",
+    "^^^^^^^^A:#:::::",
+    "^AAAAAAAAA##::::",
+    "A:AAAAAAAAA#.:::",
+    ":::::...####..::",
+    ":::::...#.....::",
+    ":::::...#.....::"
+   ]
+  },
+  {
+   "id": "I7",
+   "name": "Glutsand",
+   "art": "Gegend",
+   "gegend": "Glutsand",
+   "stufe": [
+    9,
+    12
+   ],
+   "orte": [
+    {
+     "art": "Schrein",
+     "name": "Schrein der Schnelligkeit",
+     "feld": [
+      13,
+      10
+     ],
+     "info": "Glutsand-Düne: Tempo +1"
+    }
+   ],
+   "zugang": [
+    "Schwimmen",
+    "Wasserschlauch"
+   ],
+   "gelaende": {
+    "Untiefe": 2,
+    "Wiese": 117,
+    "Wüste": 134,
+    "Strand": 3
+   },
+   "karte": [
+    "::::............",
+    "::::............",
+    "::::............",
+    "::::............",
+    "::::............",
+    "::::............",
+    ":::::...........",
+    ":::::...........",
+    "::::::.....:::::",
+    ":::::::..:::::::",
+    "::::::::::::::::",
+    "::::::::::::::..",
+    "::::::::::::....",
+    ":::::::::::.....",
+    ":::::::::::...ss",
+    ":::::::::::..s,,"
+   ]
+  },
+  {
+   "id": "J7",
+   "name": "Ostmeer",
+   "art": "Gegend",
+   "gegend": "Ostmeer",
+   "stufe": [
+    7,
+    11
+   ],
+   "orte": [],
+   "zugang": [
+    "Boot",
+    "Schwimmen",
+    "Wasserschlauch"
+   ],
+   "gelaende": {
+    "Meer": 29,
+    "Untiefe": 78,
+    "Wiese": 82,
+    "Wald": 18,
+    "Gipfel": 8,
+    "Wüste": 9,
+    "Strand": 32
+   },
+   "karte": [
+    "s,,,,,,,,,,,,~~~",
+    "s,,,,,,,,,~~~~~~",
+    ".s,,,,,,~~~~~~~~",
+    "..ss,,,,~~~~~~~~",
+    ".\"\"\"ss,,,,,,~~~~",
+    "\"\"\"\"\"s,,,,,,,,,,",
+    "\"\"\"\"\".ssss,,,,,,",
+    "\":::\".....sssssA",
+    ":::\"...........A",
+    "::.\"......\"....A",
+    ":..............A",
+    "...............A",
+    ".........s.....A",
+    "...ssssss,ss...A",
+    "sss,,,,,,,,,s.sA",
+    ",,,,,,,,,,,,,s,,"
+   ]
+  },
+  {
+   "id": "A8",
+   "name": "Westmeer",
+   "art": "Gegend",
+   "gegend": "Westmeer",
+   "stufe": [
+    6,
+    9
+   ],
+   "orte": [],
+   "zugang": [
+    "Boot",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Meer": 233,
+    "Untiefe": 23
+   },
+   "karte": [
+    "~,,,,,,,,,,,,,~~",
+    "~~,,,,,,,,,,~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~"
+   ]
+  },
+  {
+   "id": "B8",
+   "name": "Nebelmoor",
+   "art": "Gegend",
+   "gegend": "Nebelmoor",
+   "stufe": [
+    5,
+    8
+   ],
+   "orte": [],
+   "zugang": [
+    "Boot",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Meer": 62,
+    "Untiefe": 48,
+    "Wiese": 17,
+    "Sumpf": 124,
+    "Strand": 5
+   },
+   "karte": [
+    "~,,s......%%%%%%",
+    "~,,s......%%%%%%",
+    "~,,,s....%%%%%%%",
+    "~,,,,s.%%%%%%%%%",
+    "~~,,,s%%%%%%%%%%",
+    "~~~,,%%%%%%%%%%%",
+    "~~~,,,%%%%%%%%%%",
+    "~~~,,,%%%%%%%%%%",
+    "~~~~,,%%%%%%%%%%",
+    "~~~~,,,%%%%%%%%%",
+    "~~~~,,,,%%%%%%%%",
+    "~~~~~,,,,%%%%%%%",
+    "~~~~~~,,,,%%%%%%",
+    "~~~~~~~,,,,%%%%%",
+    "~~~~~~~~,,,%%%%%",
+    "~~~~~~~~~,,%%%%%"
+   ]
+  },
+  {
+   "id": "C8",
+   "name": "Moorbach",
+   "art": "Stadt",
+   "info": "Pfahldorf im Moor, Froschkönigin Quaxi (Schwimmen), Moorstiefel",
+   "tore": [
+    [
+     40,
+     111
+    ]
+   ],
+   "orte": [],
+   "zugang": [],
+   "gelaende": {
+    "Stadt (eigene 16×16-Karte)": 256
+   },
+   "karte": [
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS"
+   ]
+  },
+  {
+   "id": "D8",
+   "name": "Versunkener Tempel",
+   "art": "Gegend",
+   "gegend": "Nebelmoor",
+   "stufe": [
+    5,
+    8
+   ],
+   "orte": [
+    {
+     "art": "Dungeon",
+     "name": "Versunkener Tempel",
+     "feld": [
+      9,
+      11
+     ],
+     "info": "Wasserkristall, nur schwimmend, Stufe 7–9"
+    }
+   ],
+   "zugang": [
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Fluss / See": 33,
+    "Wiese": 10,
+    "Wald": 15,
+    "Hügel": 33,
+    "Sumpf": 165
+   },
+   "karte": [
+    "%%%%%%%%%%%%%nnn",
+    "%%%%%%%%%%%%%nnn",
+    "%%%%%%%%%%%%%nnn",
+    "%%%%%%%%%%%%%nnn",
+    "%%%%%%%%%%%%%nn\"",
+    "%%%%%%%%%%nnnnnn",
+    "%%%%%%.nn.nnnnn\"",
+    "%%%%%%.n..nn.\"\"\"",
+    "%%%%%%n...-\"\"\"\"\"",
+    "%%%%%%n-----\"%\"\"",
+    "%%%%%%.------%%\"",
+    "%%%%%%%--n---%%%",
+    "%%%%%%%------%%%",
+    "%%%%%%%------%%%",
+    "%%%%%%%%----%%%%",
+    "%%%%%%%%%%%%%%%\""
+   ]
+  },
+  {
+   "id": "E8",
+   "name": "Dämmerhain",
+   "art": "Gegend",
+   "gegend": "Dämmerhain",
+   "stufe": [
+    4,
+    7
+   ],
+   "orte": [],
+   "zugang": [],
+   "gelaende": {
+    "Wiese": 84,
+    "Wald": 123,
+    "Hügel": 38,
+    "Sumpf": 11
+   },
+   "karte": [
+    "nnnnn...........",
+    "nnnnn...........",
+    "nnnn............",
+    "nn.nnn..........",
+    "nn.nnnnn........",
+    "nnn.nnnnnnnnn...",
+    "\"\"\"\"\"\"\"\"\"\"\"\"\"\"..",
+    "\".\"\"\"\"\"\"\"\"\"\"\"\"\".",
+    "\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"",
+    "\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"",
+    "\"\"\"\"\"\"\"\"\"\"\"\"\"\"\".",
+    "\"\"\"\"\"\"\"\"\"\"\"\"\"...",
+    "%\"\"\"\"\"\"\"\"\"\"\"....",
+    "%%\"\"\"\"\"\"\"\"\"\"....",
+    "%%%%\"\"\"\"\"\"\".....",
+    "\"%%%%\"\"\"\"\"\"....."
+   ]
+  },
+  {
+   "id": "F8",
+   "name": "Silbertal",
+   "art": "Gegend",
+   "gegend": "Silbertal",
+   "stufe": [
+    4,
+    7
+   ],
+   "orte": [],
+   "zugang": [
+    "Bergsteigen",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Fluss / See": 37,
+    "Wiese": 168,
+    "Wald": 1,
+    "Berg": 46,
+    "Gipfel": 4
+   },
+   "karte": [
+    "............A--^",
+    "............A--^",
+    ".............--^",
+    "............---^",
+    "............--^^",
+    "...........---^^",
+    "...........--^^^",
+    "..........---A^^",
+    "..........--A^^^",
+    "\".........--^^^^",
+    ".........---^^^^",
+    ".........--.^^^^",
+    ".........--.^^^^",
+    ".........--.^^^^",
+    "........---^^^^^",
+    "........--.^^^^^"
+   ]
+  },
+  {
+   "id": "G8",
+   "name": "Graukamm-Ende",
+   "art": "Gegend",
+   "gegend": "Graukamm",
+   "stufe": [
+    7,
+    9
+   ],
+   "orte": [],
+   "zugang": [
+    "Bergsteigen",
+    "Schwimmen",
+    "Wasserschlauch"
+   ],
+   "gelaende": {
+    "Untiefe": 1,
+    "Wiese": 8,
+    "Berg": 153,
+    "Gipfel": 54,
+    "Wüste": 39,
+    "Strand": 1
+   },
+   "karte": [
+    "^^^^^^^^^^^^^:::",
+    "^^^^^^^^^^^^^:::",
+    "^^^^^^^^^^^^^:::",
+    "^^^^^^^^^^^^^:::",
+    "^^^^^^^^^^^^^:::",
+    "^^^^^^^^^^^^^:::",
+    "^^^^^^^^^^^^^::.",
+    "^^^^^^^^^^^AA::.",
+    "^^^^^^^^^^AAA:..",
+    "^^^^^^^^^^AAA:..",
+    "^^^^^^^^^^AAA:::",
+    "^^^^^^^AAAAAA:::",
+    "^^^^^AAAAAAAA:::",
+    "^^^AAAAAAAAAA:::",
+    "^^^AAAAAAAAAA:::",
+    "^^^AAAAAAAAA,s.."
+   ]
+  },
+  {
+   "id": "H8",
+   "name": "Sandquell",
+   "art": "Stadt",
+   "info": "Oasenstadt, Karawanen, Wasserschläuche",
+   "tore": [
+    [
+     120,
+     111
+    ]
+   ],
+   "orte": [],
+   "zugang": [],
+   "gelaende": {
+    "Stadt (eigene 16×16-Karte)": 256
+   },
+   "karte": [
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS"
+   ]
+  },
+  {
+   "id": "I8",
+   "name": "Sonnenpyramide",
+   "art": "Gegend",
+   "gegend": "Glutsand",
+   "stufe": [
+    9,
+    12
+   ],
+   "orte": [
+    {
+     "art": "Dungeon",
+     "name": "Sonnenpyramide",
+     "feld": [
+      9,
+      10
+     ],
+     "info": "Sandkristall, Stufe 9–11"
+    },
+    {
+     "art": "Ort",
+     "name": "Karawane",
+     "feld": [
+      2,
+      4
+     ],
+     "info": "wandernde Händler"
+    }
+   ],
+   "zugang": [
+    "Boot",
+    "Schwimmen",
+    "Wasserschlauch"
+   ],
+   "gelaende": {
+    "Meer": 14,
+    "Untiefe": 55,
+    "Wiese": 3,
+    "Wüste": 158,
+    "Strand": 26
+   },
+   "karte": [
+    ":::::::::::.s,,,",
+    ":::::::::::.s,,,",
+    ":::::::::::s,,,~",
+    ":::::::::::s,,,~",
+    ":::::::::::s,,,,",
+    ":::::::::::s,,,,",
+    "::::::::::::s,,,",
+    ":::::::::::::s,s",
+    ":::::::::::::s,,",
+    "::::::::::sssss,",
+    ":::::::::s,,,,,,",
+    ":::::::::s,,,,,,",
+    ":::::::::s,,~~~~",
+    ":::::::::s,,~~~~",
+    "::::.sssss,,~~,,",
+    "::::s,,,,s,,~~,,"
+   ]
+  },
+  {
+   "id": "J8",
+   "name": "Ostmeer",
+   "art": "Gegend",
+   "gegend": "Ostmeer",
+   "stufe": [
+    7,
+    11
+   ],
+   "orte": [],
+   "zugang": [
+    "Boot",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Meer": 181,
+    "Untiefe": 71,
+    "Wiese": 1,
+    "Strand": 3
+   },
+   "karte": [
+    ",,,,,~~~~~,,,,,,",
+    "~~~~~~~~~~~,,,,,",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    ",,,~~~~~~~~~~~~~",
+    ",,,,~~~~~~~~~~~~",
+    "s,,,~~~~~~~~~~~~",
+    ".s,,~~~~~~~~~~~~",
+    "s,,,~~~~~~~~~~~~",
+    ",,,,~~~~~~~~~~~~",
+    ",,,~~~~~~~~~~~~~",
+    ",~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    ",,,,,,,,,,,,,,,,",
+    ",,,,,,,,,,,,,,,,"
+   ]
+  },
+  {
+   "id": "A9",
+   "name": "Westmeer",
+   "art": "Gegend",
+   "gegend": "Westmeer",
+   "stufe": [
+    6,
+    9
+   ],
+   "orte": [],
+   "zugang": [
+    "Boot"
+   ],
+   "gelaende": {
+    "Meer": 256
+   },
+   "karte": [
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~"
+   ]
+  },
+  {
+   "id": "B9",
+   "name": "Westmeer",
+   "art": "Gegend",
+   "gegend": "Westmeer",
+   "stufe": [
+    6,
+    9
+   ],
+   "orte": [],
+   "zugang": [
+    "Boot",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Meer": 147,
+    "Untiefe": 78,
+    "Sumpf": 31
+   },
+   "karte": [
+    "~~~~~~~~~,,%%%%%",
+    "~~~~~~~~,,,%%%%%",
+    "~~~~~~~,,,,%%%%%",
+    "~~~~~~~,,,%%,,,,",
+    "~~~~~~~,,%,,,,,,",
+    "~~~~~~~,,,,,,,,,",
+    "~~~~~~~,,,,,,,,,",
+    "~~~~~~~~~~~,,,,%",
+    "~~~~~~~~~~~,,,%%",
+    "~~~~~~~~~~~,,%%%",
+    "~~~~~~~~~~~,,%%%",
+    "~~~~~~~~~~~,,%%,",
+    "~~~~~~~~~~~,,%,,",
+    "~~~~~~~~~,,,,,,,",
+    "~~~~~~~~~,,,,,,,",
+    "~~~~~~~~~,,%,,~~"
+   ]
+  },
+  {
+   "id": "C9",
+   "name": "Nebelmoor",
+   "art": "Gegend",
+   "gegend": "Nebelmoor",
+   "stufe": [
+    5,
+    8
+   ],
+   "orte": [],
+   "zugang": [
+    "Boot",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Meer": 3,
+    "Untiefe": 34,
+    "Fluss / See": 7,
+    "Wald": 44,
+    "Sumpf": 165,
+    "Strand": 3
+   },
+   "karte": [
+    "%%%%%-%%%%%%%%%%",
+    "%%%%-%%%%%%%%%%%",
+    "%%%-%%%%%%%%%%%%",
+    ",,,,,%%%%%%%%%%%",
+    ",,,,,%%%%%%%%%%%",
+    ",,,,%%%%%%%%\"\"%%",
+    "%-%-%%%%%%%%\"\"\"%",
+    "%%%%%%%%%%%%\"\"\"\"",
+    "%-%%%%%%%%%%%\"\"\"",
+    "-%%%%%%%%%%%%\"\"\"",
+    "%%%%%%%%%%%%\"\"\"\"",
+    ",,,%%%%%%%%%\"\"\"\"",
+    ",,,%%%%%%%\"\"\"\"\"\"",
+    ",,,,%%%%%%\"\"\"\"\"s",
+    "~,,,,%%%%%\"\"\"\"s,",
+    "~~,,,%%\"\"\"\"\"\"s,,"
+   ]
+  },
+  {
+   "id": "D9",
+   "name": "Dämmerhain",
+   "art": "Gegend",
+   "gegend": "Dämmerhain",
+   "stufe": [
+    4,
+    7
+   ],
+   "orte": [],
+   "zugang": [
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Untiefe": 16,
+    "Wiese": 33,
+    "Wald": 142,
+    "Sumpf": 55,
+    "Strand": 10
+   },
+   "karte": [
+    "%%%%%%%%%%%%\"\"\"\"",
+    "%%%%%%%%%%%\"\"\"\"\"",
+    "%%%%%%%%%%%\"\"\"\"\"",
+    "%%%%%%%%%\"\"\"\"\"\"\"",
+    "%%%%%\"\"\"\"\"\"\"\"\"\"\"",
+    "%%%\"\"\"\"\"\"\"\"\"\"\"\"\"",
+    "%%%\"\"\"\"\"\"\"\"\"\"\"..",
+    "%\"\"\"\"\"\"\"\"\"\"\"\"...",
+    "\"\"\"\"\"\"\"\"\"\"\"\"....",
+    "\"\"\"\"\"\"\"\"\"\"\"\"....",
+    "\"\"\"\"\"\"\"\"\"\"\".....",
+    "\"\"\"\"\".\"\"\"\"\".....",
+    "\"\"\"\"\"\"\"\"\"\"....ss",
+    "ss\"\"\"..\"\"\"\".ss,,",
+    ",,s\"\"..\"\"\"\"s,,,,",
+    ",,,s\"\"\"\"\"\"s,,,,,"
+   ]
+  },
+  {
+   "id": "E9",
+   "name": "Silbertal",
+   "art": "Gegend",
+   "gegend": "Silbertal",
+   "stufe": [
+    4,
+    7
+   ],
+   "orte": [],
+   "zugang": [
+    "Boot",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Meer": 35,
+    "Untiefe": 62,
+    "Wiese": 111,
+    "Wald": 23,
+    "Sumpf": 2,
+    "Strand": 23
+   },
+   "karte": [
+    "\"\"\"%%\"\"\"\"\"\".....",
+    "\"\"\"\"\"...........",
+    "\"\"\"\"............",
+    "\"\"\".............",
+    "\"\"..............",
+    "............sss.",
+    "........ssss,,,s",
+    ".......s,,,,,,,,",
+    "......s,,,,,,,,,",
+    "......s,,,,~~~~~",
+    ".......s,,,,~~~~",
+    "..s.....s,,,~~~~",
+    "ss,ssss..s,,~~~~",
+    ",,,,,,,ss,,,~~~~",
+    ",,,,,,,,,,,,~~~~",
+    "~~~~~,,,,,,~~~~~"
+   ]
+  },
+  {
+   "id": "F9",
+   "name": "Silberdelta",
+   "art": "Gegend",
+   "gegend": "Silbertal",
+   "stufe": [
+    4,
+    7
+   ],
+   "orte": [],
+   "zugang": [
+    "Bergsteigen",
+    "Boot",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Meer": 40,
+    "Untiefe": 82,
+    "Fluss / See": 27,
+    "Wiese": 61,
+    "Wald": 3,
+    "Berg": 21,
+    "Strand": 22
+   },
+   "karte": [
+    "........--.^^^^^",
+    "........--.^^^^^",
+    "........--s,^^^^",
+    ".......---,,^^^^",
+    ".......--s,,,^^^",
+    ".......--s,,,,,,",
+    "sss....--.s,,,,,",
+    ",,,s.\"\"--..s,,~~",
+    ",,,,s\"---..s,,~~",
+    "~,,,,s---..s,,~~",
+    "~~,,,s---..s,,~~",
+    "~~~,,s,,,ss,,,~~",
+    "~~~,,,,,,,s,,,~~",
+    "~~~,,,,,,,,,,~~,",
+    "~~~~~,,,ss,,,~~,",
+    "~~~~~,,-s,,,~~,,"
+   ]
+  },
+  {
+   "id": "G9",
+   "name": "Südmeer",
+   "art": "Gegend",
+   "gegend": "Südmeer",
+   "stufe": [
+    8,
+    12
+   ],
+   "orte": [],
+   "zugang": [
+    "Bergsteigen",
+    "Boot",
+    "Hitzeschutz",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Meer": 65,
+    "Untiefe": 92,
+    "Wiese": 4,
+    "Berg": 50,
+    "Gipfel": 10,
+    "Strand": 5,
+    "Vulkan": 30
+   },
+   "karte": [
+    "^^^AAAA^AAA,,s..",
+    "^^^^^AA^^^A,,s..",
+    "^^^^^^^^^^^,,sss",
+    "^^^^^^^^^^^,,,,,",
+    "^^^^^^^^^^^,,,,,",
+    ",,,,,,^^^^,,,~~~",
+    ",,,,,,,,^,,,,~~~",
+    "~~~~,,,,,,,,~~~~",
+    "~~~~~~,,,,,~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~,,,,,,,,,,,,,~~",
+    ",,,,,,,,,,,,,,~~",
+    ",,,vvvvvvvvv,,~~",
+    ",,vvvvvvvvvv,,,~",
+    ",vvvvvvvvvvv,,,,"
+   ]
+  },
+  {
+   "id": "H9",
+   "name": "Glutsand",
+   "art": "Gegend",
+   "gegend": "Glutsand",
+   "stufe": [
+    9,
+    12
+   ],
+   "orte": [],
+   "zugang": [
+    "Boot",
+    "Schwimmen",
+    "Wasserschlauch"
+   ],
+   "gelaende": {
+    "Meer": 76,
+    "Untiefe": 53,
+    "Wiese": 2,
+    "Wüste": 98,
+    "Strand": 27
+   },
+   "karte": [
+    ".:::::::::::::::",
+    ".:::::::::::::::",
+    "ssssssssssss::::",
+    ",,,,,,,,,,,,s:::",
+    ",,,,,,,,,,,s::::",
+    "~~~~~~~~~,,s::::",
+    "~~~~~~~~~,,s::::",
+    "~~~~~~~~~,,s::::",
+    "~~~~~~~~~,,s::::",
+    "~~~~~~~~~,,s::::",
+    "~~~~~~,,,,,s::::",
+    "~~~~~,,,,,,s::::",
+    "~~~~~,,,sss:::::",
+    "~~~~~,,s::::::::",
+    "~~~~~,,s::::::::",
+    "~~~~~,,s::::::::"
+   ]
+  },
+  {
+   "id": "I9",
+   "name": "Ostmeer",
+   "art": "Gegend",
+   "gegend": "Ostmeer",
+   "stufe": [
+    7,
+    11
+   ],
+   "orte": [],
+   "zugang": [
+    "Boot",
+    "Schwimmen",
+    "Wasserschlauch"
+   ],
+   "gelaende": {
+    "Meer": 32,
+    "Untiefe": 96,
+    "Wüste": 97,
+    "Strand": 31
+   },
+   "karte": [
+    "::::s,,,,,,,~~,,",
+    "::::s,,,,,,,~~,,",
+    "::::s,,,,,,,~~,,",
+    "::::s,,,ss,,~~,,",
+    "::::s,ss:s,,~~,,",
+    "::::s,s::s,,~~,,",
+    "::::s,,s:s,,~~,,",
+    ":::::s,s:s,,~~,,",
+    ":::::s,s:s,,~~,,",
+    ":::::s,,ss,,~~,,",
+    "::::::s,,,,,~~,,",
+    ":::::::s,,,,~~,,",
+    "::::::::s,,,~~,,",
+    ":::::::::s,,~~,,",
+    ":::::::::s,,~~,,",
+    ":::::::::s,,~~,,"
+   ]
+  },
+  {
+   "id": "J9",
+   "name": "Muschelbucht",
+   "art": "Stadt",
+   "info": "Inselstadt (nur mit Boot), Feuerfeste Umhänge (Hitzeschutz)",
+   "tore": [],
+   "orte": [],
+   "zugang": [],
+   "gelaende": {
+    "Stadt (eigene 16×16-Karte)": 256
+   },
+   "karte": [
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS"
+   ]
+  },
+  {
+   "id": "A10",
+   "name": "Westmeer",
+   "art": "Gegend",
+   "gegend": "Westmeer",
+   "stufe": [
+    6,
+    9
+   ],
+   "orte": [],
+   "zugang": [
+    "Boot"
+   ],
+   "gelaende": {
+    "Meer": 256
+   },
+   "karte": [
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~"
+   ]
+  },
+  {
+   "id": "B10",
+   "name": "Westmeer",
+   "art": "Gegend",
+   "gegend": "Westmeer",
+   "stufe": [
+    6,
+    9
+   ],
+   "orte": [],
+   "zugang": [
+    "Boot",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Meer": 246,
+    "Untiefe": 10
+   },
+   "karte": [
+    "~~~~~~~~~,,,,,~~",
+    "~~~~~~~~~,,,,,~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~"
+   ]
+  },
+  {
+   "id": "C10",
+   "name": "Südmeer",
+   "art": "Gegend",
+   "gegend": "Südmeer",
+   "stufe": [
+    8,
+    12
+   ],
+   "orte": [],
+   "zugang": [
+    "Boot",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Meer": 192,
+    "Untiefe": 42,
+    "Wald": 12,
+    "Sumpf": 3,
+    "Strand": 7
+   },
+   "karte": [
+    "~~~,,,%\"\"\"\"\"\"s,,",
+    "~~~,,,%\"\"\"\"\"s,,,",
+    "~~~~,,,%ss\"ss,,,",
+    "~~~~,,,,,,s,,,,~",
+    "~~~~~,,,,,,,,,,~",
+    "~~~~~~~~,,,,,~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~"
+   ]
+  },
+  {
+   "id": "D10",
+   "name": "Südmeer",
+   "art": "Gegend",
+   "gegend": "Südmeer",
+   "stufe": [
+    8,
+    12
+   ],
+   "orte": [],
+   "zugang": [
+    "Boot",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Meer": 151,
+    "Untiefe": 73,
+    "Wald": 15,
+    "Strand": 17
+   },
+   "karte": [
+    ",,,s\"\"\"\"\"s,,,,~~",
+    "~,,,s\"\"\"\"s,,,~,,",
+    "~,,,s\"\"\"s,,,~~,,",
+    "~~,,s\"\"\"s,,,~,,,",
+    "~~,,sssss,,~~,,,",
+    "~~,,,,,,,,,~~,,s",
+    "~~,,,,,,,,,~~,,s",
+    "~~~~~~~~~~~~~,,s",
+    "~~~~~~~~~~~~~,,s",
+    "~~~~~~~~~~~~~,,,",
+    "~~~~~~~~~~~~~,,,",
+    "~~~~~~~~~~~~~~,,",
+    "~~~~~~~~~~~~~~~,",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~"
+   ]
+  },
+  {
+   "id": "E10",
+   "name": "Südinseln",
+   "art": "Gegend",
+   "gegend": "Südmeer",
+   "stufe": [
+    8,
+    12
+   ],
+   "orte": [
+    {
+     "art": "Ort",
+     "name": "Wrack der Goldmöwe",
+     "feld": [
+      2,
+      6
+     ],
+     "info": "Südinsel: Schatzkarte"
+    }
+   ],
+   "zugang": [
+    "Boot",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Meer": 96,
+    "Untiefe": 93,
+    "Wiese": 10,
+    "Wald": 31,
+    "Strand": 26
+   },
+   "karte": [
+    ",,,,,~~~~~~~~~~~",
+    ",,,,,,,~~~~~~~~~",
+    ",,s,,,,,~~~~~~~~",
+    "ss\"ss,,,~~~~~~~~",
+    "s\"\"\"\"s,,~~~~~~~~",
+    "\"\"\"\"\"s,,,~~~~~~~",
+    "\"\"\"\"\"s,,,~~,,,,,",
+    "\"\"\"\"\"\"s,,~,,,,,,",
+    "\"\"\"\"\"\"s,,~,,,sss",
+    "s\"\"\"\"s,,,~,,s...",
+    ",ssss,,,,~,,s...",
+    ",,,,,,,,~~,,,s..",
+    ",,,,,,,~~~,,,s..",
+    "~~~~~~~~~~~,,,ss",
+    "~~~~~~~~~~~,,,,,",
+    "~~~~~~~~~~~~,,,,"
+   ]
+  },
+  {
+   "id": "F10",
+   "name": "Südmeer",
+   "art": "Gegend",
+   "gegend": "Südmeer",
+   "stufe": [
+    8,
+    12
+   ],
+   "orte": [],
+   "zugang": [
+    "Boot",
+    "Hitzeschutz",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Meer": 159,
+    "Untiefe": 79,
+    "Wiese": 5,
+    "Strand": 7,
+    "Vulkan": 6
+   },
+   "karte": [
+    "~~~~~,,,s,,,~~,,",
+    "~~~~~,,,,,,~~,,,",
+    "~~~~~~,,,,,~~,,,",
+    "~~~~~~~~~~~~~,,v",
+    "~~~~~~~~~~~~~,,v",
+    "~~~~~~~~~~~~~,,v",
+    ",,,~~~~~~~~~~,,v",
+    ",,,,~~~~~~~~~,,v",
+    "s,,,,~~~~~~~~,,v",
+    ".s,,,~~~~~~~~,,,",
+    "..s,,~~~~~~~~,,,",
+    "..s,,~~~~~~~~~,,",
+    "ss,,,~~~~~~~~~,,",
+    ",,,,,~~~~~~~~~~~",
+    ",,,,~~~~~~~~~~~~",
+    ",,~~~~~~~~~~~~~~"
+   ]
+  },
+  {
+   "id": "G10",
+   "name": "Feuerberg",
+   "art": "Gegend",
+   "gegend": "Feuerberg",
+   "stufe": [
+    14,
+    16
+   ],
+   "orte": [
+    {
+     "art": "Dungeon",
+     "name": "Schattenfeste",
+     "feld": [
+      6,
+      8
+     ],
+     "info": "Feuerberg, Schattenfürst Nox, Stufe 14–16"
+    }
+   ],
+   "zugang": [
+    "Boot",
+    "Hitzeschutz",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Meer": 37,
+    "Untiefe": 62,
+    "Gipfel": 22,
+    "Vulkan": 135
+   },
+   "karte": [
+    ",vvvvvvvvvvvv,,,",
+    "vvvvvAAAAvvvvv,,",
+    "vvvvAAAAAvvvvv,,",
+    "vvvvAAAAAvvvvv,,",
+    "vvvvAAAAAvvvvv,,",
+    "vvvvvAAAvvvvvv,,",
+    "vvvvvvvvvvvvvv,,",
+    "vvvvvvvvvvvvvvv,",
+    "vvvvvvvvvvvvvvv,",
+    "vvvvvvvvvvvvv,,,",
+    "vvvvvvvvvvv,,,,,",
+    ",,,vvvvv,,,,,,,~",
+    ",,,,vv,,,,,,,~~~",
+    "~,,,,,,,,,~~~~~~",
+    "~~,,,,,,~~~~~~~~",
+    "~~~~~~~~~~~~~~~~"
+   ]
+  },
+  {
+   "id": "H10",
+   "name": "Südmeer",
+   "art": "Gegend",
+   "gegend": "Südmeer",
+   "stufe": [
+    8,
+    12
+   ],
+   "orte": [],
+   "zugang": [
+    "Boot",
+    "Schwimmen",
+    "Wasserschlauch"
+   ],
+   "gelaende": {
+    "Meer": 173,
+    "Untiefe": 39,
+    "Wüste": 31,
+    "Strand": 13
+   },
+   "karte": [
+    "~~~~~,,s::::::::",
+    "~~~~~,,s::::::::",
+    "~~~~~,,s::::::::",
+    "~~~~~,,s:::::::s",
+    "~~~~~,,ssssssss,",
+    ",~~~~,,,,,,,,,,,",
+    ",~~~~,,,,,,,,,,,",
+    ",~~~~~~~~~~~~~~~",
+    ",~~~~~~~~~~~~~~~",
+    ",~~~~~~~~~~~~~~~",
+    ",~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~"
+   ]
+  },
+  {
+   "id": "I10",
+   "name": "Ostmeer",
+   "art": "Gegend",
+   "gegend": "Ostmeer",
+   "stufe": [
+    7,
+    11
+   ],
+   "orte": [],
+   "zugang": [
+    "Boot",
+    "Schwimmen",
+    "Wasserschlauch"
+   ],
+   "gelaende": {
+    "Meer": 169,
+    "Untiefe": 44,
+    "Wüste": 32,
+    "Strand": 11
+   },
+   "karte": [
+    ":::::::::s,,~~,,",
+    ":::::::::s,,~~,,",
+    "::::::::s,,,~~~~",
+    "ss:::::s,,,,~~~~",
+    ",,sss:s,,,,~~~~~",
+    ",,,,,s,,,,~~~~~~",
+    ",,,,,,,,,~~~~~~~",
+    "~~~,,,,,~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~"
+   ]
+  },
+  {
+   "id": "J10",
+   "name": "Ostmeer",
+   "art": "Gegend",
+   "gegend": "Ostmeer",
+   "stufe": [
+    7,
+    11
+   ],
+   "orte": [],
+   "zugang": [
+    "Boot",
+    "Schwimmen"
+   ],
+   "gelaende": {
+    "Meer": 224,
+    "Untiefe": 32
+   },
+   "karte": [
+    ",,,,,,,,,,,,,,,,",
+    ",,,,,,,,,,,,,,,,",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~"
+   ]
+  }
+ ]
+}

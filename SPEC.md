@@ -381,6 +381,7 @@ T91|x|Erfahrung für gelöste Rätsel, Test|V97,V19
 T92|x|Bremer-Stadtmusikanten-Rätsel, Gerücht als Tipp, ein Gerücht je Tag, Test|V99
 T93|x|Kampfgeräusche verfeinert, Hall, generative Hintergrundmusik je Ort, Einstellung Musik, Tests|V98,V39
 T94|x|Gerüchte mit Ablauf-Flag, gelöste Geheimnisse übersprungen, Test|V100,V99
+T95|x|Außenwelt geplant (Stufe 2): 10×10 Sektoren à 16×16, Sonnendorf = E5, Gelände-Sperren (Schwimmen, Bergsteigen, Boot, Fellmantel, Wasserschlauch, Hitzeschutz), 8 Städte, 13 Dungeons; Generator `scripts/aussenwelt.py` → `docs/aussenwelt/` (Karte, Sektoren-JSON, Fortschritt-Prüfung)|§G
 
 ## §B Bugs
 

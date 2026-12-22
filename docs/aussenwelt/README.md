@@ -1,0 +1,163 @@
+# Außenwelt „Leuchtland“ (Planung)
+
+Große Übersicht für die Welt außerhalb von Sonnendorf. Noch nicht im Spiel – Grundlage zum späteren Aufteilen in einzelne Karten.
+
+![Außenwelt](welt.png)
+
+- **Größe:** 10 × 10 Sektoren (Spalten **A–J** von West nach Ost, Reihen **1–10** von Nord nach Süd), je 16 × 16 Felder → 160 × 160 Felder.
+- **Sonnendorf** ist Sektor **E5** – genau die bestehende Stadtkarte. Das Stadttor Ost (Stadtfeld 15,4) führt auf Weltfeld (80,68) in Sektor F5.
+- Erzeugt mit `python3 scripts/aussenwelt.py` (fester Seed → immer dieselbe Welt). Grobkarte, Städte, Flüsse, Inseln, Straßen und Orte stehen als Tabellen oben im Skript; ändern und neu erzeugen.
+
+## Dateien
+
+| Datei | Inhalt |
+|---|---|
+| `welt.png` | Übersichtskarte mit Gitter, Städten, Dungeons, Schreinen, Wegsteinen |
+| `welt.txt` | 160 Zeilen × 160 Zeichen Gelände (Legende unten) |
+| `sektoren.json` | je Sektor: `id`, `name`, Gegend, Stufe, Orte (Feld im Sektor), nötige Fähigkeiten, Geländezählung, **16 Zeilen Karte** |
+| `fortschritt.json` | geprüfter Spielverlauf: welcher Anteil der Welt mit welcher Fähigkeit erreichbar ist |
+
+## Geschichte
+
+Morvan ist besiegt – aber er war nur ein Diener. Sein Meister, der **Schattenfürst Nox**, hat die vier **Elementkristalle** von Leuchtland gestohlen und versteckt. Ohne sie wird das Land langsam grau. Finn und seine Freunde ziehen los, holen die Kristalle zurück und stellen Nox in seiner **Schattenfeste auf dem Feuerberg**. Nox wird nicht zerstört, sondern verbannt (kein Gruseln, kein Game Over).
+
+| Kristall | Versteck | Wächter |
+|---|---|---|
+| Waldkristall | Uralter Baum (H5) | verzauberte Wurzelwesen |
+| Sandkristall | Sonnenpyramide (I8) | Sandgolem |
+| Wasserkristall | Versunkener Tempel (D8) | Riesenkrake (freundlich, wenn befreit) |
+| Eiskristall | Drachenhorst (E1) | Drache **Frostbart** – grummelig, lässt mit sich reden |
+
+## Gegenden
+
+| Gegend | Sektoren | Stufe | Stimmung |
+|---|---|---|---|
+| Sonnenwiesen | C5 D4 D5 D6 E4 F4 F5 F6 | 1–4 | Wiesen, Felder, Alte Brücke, Silberfluss |
+| Westküste | B4 B5 B7 C6 | 2–5 | Klippen, Strand, Möwen |
+| Hügelland | C3 D3 E3 C4 | 3–6 | Kobolde, Bergpass nach Eisenfels |
+| Dämmerhain | D9 E6 E7 E8 | 4–7 | dichter Wald, Hexenturm |
+| Silbertal | E9 F7 F8 F9 | 4–7 | Spiegelsee mit Feeninsel, Flussdelta |
+| Nebelmoor | B8 C7 C9 D7 D8 | 5–8 | Sumpf, Irrlichter, Pfahldorf Moorbach |
+| Eiswald | B2 B3 | 5–7 | verschneite Tannen |
+| Graukamm | G3–G8 | 7–9 | Gebirgskette, trennt West und Ost |
+| Flüsterwald | H3 H5 I4 I5 | 7–10 | Elfenwald, Uralter Baum |
+| Elfenküste | I3 I6 J3 J4 | 8–10 | Ostküste, Leuchtturm |
+| Steppe | H6 | 8–10 | Karawanenstraße |
+| Glutsand | H7 H9 I7 I8 | 9–12 | Wüste, Oase, Sonnenpyramide |
+| Gletscherfeld | F2 G1 G2 | 10–12 | Frostsee (gefroren), Eishöhle |
+| Frostgipfel | C1 C2 D1 E1 E2 F1 | 11–13 | Schneeberge, Drachenhorst |
+| Meere | A, Teile von B/H/I/J, Reihe 10 | 6–12 | Seeschlangen, Piraten-Papageien, Riesenkrabben |
+| Feuerberg | G10 | 14–16 | Vulkaninsel, Schattenfeste |
+
+## Städte
+
+| Sektor | Stadt | Besonderes |
+|---|---|---|
+| E5 | **Sonnendorf** | Startstadt; Keller → Zwergenmine → Kristallhalle |
+| F3 | **Burg Sturmwacht** | Königin Aurelia, Burgverlies, Turnierplatz, Hauptquest-Geber |
+| B6 | **Windhafen** | Hafen, **Werft: Boot**, Seefahrer-Gerüchte |
+| D2 | **Eisenfels** | Zwergenstadt im Fels, **Bergführer: Bergsteigen**, **Fellmäntel** |
+| C8 | **Moorbach** | Pfahldorf, Froschkönigin Quaxi bringt **Schwimmen** bei, Moorstiefel |
+| H4 | **Blattheim** | Elfendorf in den Baumkronen, Elfenseide (für das Boot), Bogenschule |
+| H8 | **Sandquell** | Oasenstadt, **Wasserschläuche**, Karawanen |
+| J9 | **Muschelbucht** | Inselstadt (nur mit Boot), **Feuerfeste Umhänge** |
+
+Jede Stadt bekommt später eine eigene 16 × 16-Karte wie Sonnendorf (Gasthaus, Tempel, Schmied, Gilde, Laden, Wegstein-Platz).
+
+## Fähigkeiten & Spielverlauf
+
+Gelände sperrt Gegenden, bis die Gruppe etwas gelernt oder gekauft hat. Das Skript prüft die Reihenfolge ab Sonnendorfs Tor (Flutfüllung über erlaubtes Gelände):
+
+| Schritt | öffnet | Welt erreichbar | neu erreichbar |
+|---|---|---|---|
+| zu Fuß | Wiese, Wald, Hügel, Sumpf, Straßen, Brücken | 25 % | Burg, Windhafen, Eisenfels (Passstraße), Moorbach, Koboldhöhle, Hexenturm |
+| Zwergentunnel | Ostausgang der Zwergenmine (nach dem bestehenden Dungeon) | 33 % | Blattheim, Sandquell, Uralter Baum |
+| Wasserschlauch (Sandquell) | Wüste | 37 % | Sonnenpyramide, Oase, Karawane |
+| Schwimmen (Moorbach) | Flüsse, Seen, Untiefen | 47 % | Versunkener Tempel, Möweninsel, Leuchtturm, Feenkreis |
+| Bergsteigen (Eisenfels) | Berge | 52 % | Graukamm, Schrein der Kraft, Bärenhöhle |
+| Fellmantel (Eisenfels) | Schnee, Schneeberge | 62 % | Frostsee, Eishöhle, Drachenhorst |
+| Boot (Windhafen) | Meer | 89 % | Papageieninsel, Nordlichtinsel, Südinseln, Muschelbucht |
+| Hitzeschutz (Muschelbucht) | Vulkan | 89 % | Schattenfeste (Tor öffnet erst mit allen vier Kristallen) |
+
+Die restlichen 11 % sind Gipfel – nie betretbar.
+
+- **Boot:** Die Werft in Windhafen baut es, sobald die Gruppe Elfenseide (Segel) aus Blattheim bringt.
+- **Sumpf** ist betretbar, macht ohne Moorstiefel aber ab und zu „Igitt, Moorwasser!“ (kleiner Schaden).
+- **Straßen sind sicher:** Die Karawanenstraße führt durch die Wüste nach Sandquell – auch ohne Wasserschlauch.
+
+## Dungeons
+
+| Dungeon | Sektor | Stufe | Zugang |
+|---|---|---|---|
+| Keller → Zwergenmine → Kristallhalle | E5 | 1–6 | schon im Spiel |
+| Koboldhöhle | C4 | 3–5 | zu Fuß |
+| Burgverlies | F3 (in der Burg) | 4–6 | Quest der Königin |
+| Hexenturm (Hexe Hilde, freundlich) | D7 | 5–8 | zu Fuß |
+| Versunkener Tempel | D8 | 7–9 | Schwimmen |
+| Leuchtturm | J6 | 6–8 | Schwimmen |
+| Schmugglergrotte | A7 | 6–8 | Boot |
+| Uralter Baum | H5 | 8–10 | Zwergentunnel |
+| Sonnenpyramide | I8 | 9–11 | Wasserschlauch |
+| Eishöhle (unter dem Frostsee) | F2 | 10–12 | Fellmantel |
+| Nordlichtturm (Zauber „Wegstein“) | J2 | 10–12 | Boot |
+| Drachenhorst | E1 | 11–13 | Bergsteigen + Fellmantel |
+| Schattenfeste | G10 | 14–16 | Boot + Hitzeschutz + 4 Kristalle |
+
+## Orte draußen
+
+- **Wegsteine** (blaue Rauten): einmal berührt, kann man zwischen ihnen reisen. Je Stadt einer, dazu Frostgipfel.
+- **Schreine** (gelb): einmal pro Held +1 auf einen Wert für immer – Kraft (Graukamm), Klugheit (Nordlichtinsel), Glück (Möweninsel), Ausdauer (Eiswald), Schnelligkeit (Glutsand), Treffen (Flüsterwald).
+- **Brunnen & Quellen** (grün): Feenkreis (alle geheilt), Heiße Quelle (Kälteschutz für eine Weile), Oase (Wasser auffüllen).
+- **Besondere Orte** (weiß): Alte Brücke, Riesenfußspur (Rätsel um einen sanften Riesen), Sternwarte, Bärenhöhle (Bärenmutter braucht Hilfe), Karawane (wandernde Händler), Wrack der Goldmöwe (Schatzkarte).
+- Später dazu: Lagerfeuer zum Rasten, Schatzkisten, Rätselsteine wie in der Stadt.
+
+## Sektoren
+
+| | A | B | C | D | E | F | G | H | I | J |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | Eismeer | Eismeer | Frostgipfel | Frostgipfel | Drachenhorst | Frostgipfel | Gletscherfeld | Nordmeer | Nordmeer | Nordmeer |
+| 2 | Eismeer | Eiswald | Frostgipfel | **Eisenfels** | Frostgipfel | Frostsee | Gletscherfeld | Nordmeer | Nordmeer | Nordlichtinsel |
+| 3 | Möweninsel | Eiswald | Hügelland | Hügelland | Hügelland | **Burg Sturmwacht** | Graukamm | Flüsterwald | Elfenküste | Elfenküste |
+| 4 | Westmeer | Westküste | Koboldhügel | Sonnenwiesen | Sonnenwiesen | Alte Brücke | Graukamm Nord | **Blattheim** | Flüsterwald | Elfenküste |
+| 5 | Westmeer | Westküste | Sonnenwiesen | Sonnenwiesen | **Sonnendorf** | Silberufer | Graukamm Mitte | Uralter Baum | Flüsterwald | Ostmeer |
+| 6 | Westmeer | **Windhafen** | Westküste | Sonnenwiesen | Dämmerhain | Sonnenwiesen | Graukamm Süd | Steppe | Elfenküste | Leuchtturminsel |
+| 7 | Papageieninsel | Westküste | Nebelmoor | Hexenturm | Dämmerhain | Spiegelsee | Graukamm | Glutsand | Glutsand | Ostmeer |
+| 8 | Westmeer | Nebelmoor | **Moorbach** | Versunkener Tempel | Dämmerhain | Silbertal | Graukamm-Ende | **Sandquell** | Sonnenpyramide | Ostmeer |
+| 9 | Westmeer | Westmeer | Nebelmoor | Dämmerhain | Silbertal | Silberdelta | Südmeer | Glutsand | Ostmeer | **Muschelbucht** |
+| 10 | Westmeer | Westmeer | Südmeer | Südmeer | Südinseln | Südmeer | Feuerberg | Südmeer | Ostmeer | Ostmeer |
+
+## Legende `welt.txt`
+
+| Zeichen | Gelände | betreten mit |
+|---|---|---|
+| `~` | Meer | Boot |
+| `,` | Untiefe | Schwimmen |
+| `-` | Fluss / See | Schwimmen (Brücken frei) |
+| `_` | Eis (gefrorener See) | – |
+| `.` | Wiese | – |
+| `;` | Felder | – |
+| `"` | Wald | – |
+| `&` | Urwald | – (langsam) |
+| `n` | Hügel | – |
+| `^` | Berg | Bergsteigen |
+| `M` | Schneeberg | Bergsteigen + Fellmantel |
+| `A` | Gipfel | nie |
+| `*` | Schnee | Fellmantel |
+| `%` | Sumpf | – (Moorwasser ohne Moorstiefel) |
+| `:` | Wüste | Wasserschlauch |
+| `s` | Strand | – |
+| `v` | Vulkan | Hitzeschutz |
+| `#` | Straße | – |
+| `H` | Brücke | – |
+| `S` | Stadt | eigene Karte, Eingang nur über die Tore |
+
+## Später umsetzen
+
+- **Sektor = Karte:** Jeder Sektor wird eine 16 × 16-Karte wie heute. Statt Wänden sperrt das Gelände (Feld-Art statt Wand-Kante). Am Rand geht es nahtlos in den Nachbarsektor.
+- **Ansicht:** draußen Himmel, Horizont und Gelände-Wände (Bäume, Felsen, Wasser) statt Mauern; Tag und Nacht gibt es schon.
+- **Fähigkeiten** sind Flags der Gruppe (`schwimmen`, `bergsteigen`, `boot`, …). Gesperrtes Feld → kurzer Satz, z. B. „Hier ist tiefes Wasser. Ihr braucht ein Boot.“
+- **Boot:** Fahrzeug-Zustand; an Untiefen und Küsten ein- und aussteigen.
+- **Begegnungen** je Gegend und Stufe, wie die Dungeon-Begegnungen (V16 gilt weiter).
+- **Weltkarte:** Automap auf zwei Ebenen – Sektor und große Übersicht mit bereits gesehenen Feldern.
+- **Speicherstand:** aktueller Sektor + Feld; erkundete Felder je Sektor.
+- **Reihenfolge:** zuerst Sonnenwiesen (E4, F4, F5, D5) + Burg Sturmwacht, dann Schritt für Schritt nach außen.
