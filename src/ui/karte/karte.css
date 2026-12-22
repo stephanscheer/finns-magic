@@ -18,6 +18,13 @@
 .map-form-stab { stroke: #c08a4a; stroke-width: 4.5; stroke-linecap: round; }
 .map-form-spitze { stroke: #e9dcc0; stroke-width: 4; stroke-linecap: round; }
 .map-form-funke { fill: #fff4c8; }
+.map-form-metall { fill: #b9c2cc; stroke: #2a1d10; stroke-width: 1.2; stroke-linejoin: round; }
+.map-form-holz { fill: #c08a4a; stroke: #2a1d10; stroke-width: 1; }
+.map-form-bier { fill: #e3a637; stroke: #2a1d10; stroke-width: 1.2; }
+.map-form-reif { stroke: #7a4f1c; stroke-width: 1.6; }
+.map-form-henkel { fill: none; stroke: #2a1d10; stroke-width: 5; }
+.map-form-henkel.innen { stroke: #e3a637; stroke-width: 2.6; }
+.map-form-schaum { fill: #fff8e6; stroke: #2a1d10; stroke-width: 1.1; stroke-linejoin: round; }
 .map-legende-form { width: 1.2em; height: 1.2em; vertical-align: -0.2em; }
 .map-symbol.teleport { fill: #8fc8ff; }
 .map-pfeil { fill: #ff6a3d; stroke: #fff; stroke-width: 1.5; }

@@ -15,8 +15,9 @@ function stern(cx: number, cy: number, aussen: number, innen: number): string {
 }
 
 /**
- * Gezeichnete Symbole (eindeutiger als Schriftzeichen, Stephan: „richtiges Kreuz“, „Zauberstab“), um (0,0) in einer
- * 32er-Zelle: Tempel = lateinisches Kreuz, Magiergilde = Zauberstab mit Stern (V90).
+ * Gezeichnete Symbole (eindeutiger als Schriftzeichen, Stephan: „richtiges Kreuz“, „Zauberstab“, „Schmiede größer“,
+ * „Gasthaus besser“), um (0,0) in einer 32er-Zelle (V90): Tempel = lateinisches Kreuz, Magiergilde = Zauberstab mit Stern,
+ * Schmiede = Amboss mit Hammer, Gasthaus = Bierkrug mit Schaum.
  */
 const KREUZ = `<path class="map-form-gold" d="M-2.6,-12 H2.6 V-6.5 H8 V-1.5 H2.6 V12 H-2.6 V-1.5 H-8 V-6.5 H-2.6 Z"/>`;
 const ZAUBERSTAB =
@@ -25,8 +26,20 @@ const ZAUBERSTAB =
   `<polygon class="map-form-gold" points="${stern(5, -5, 8.5, 3.6)}"/>` +
   `<circle class="map-form-funke" cx="-5" cy="-9" r="1.6"/><circle class="map-form-funke" cx="11" cy="6" r="1.4"/>`;
 
+const AMBOSS =
+  `<polygon class="map-form-metall" points="-13,0 7,0 13,-3 13,2 6,4 3,4 3,8 8,12 -8,12 -3,8 -3,4 -9,4"/>` +
+  `<g transform="rotate(-40 2 -6)">` +
+  `<rect class="map-form-holz" x="0.5" y="-10" width="3" height="13" rx="1"/>` +
+  `<rect class="map-form-metall" x="-4.5" y="-14" width="13" height="5.5" rx="1"/></g>`;
+const BIERKRUG =
+  `<path class="map-form-henkel" d="M6,-3 H9 A3.5,3.5 0 0 1 12.5,0.5 V4.5 A3.5,3.5 0 0 1 9,8 H6"/>` +
+  `<path class="map-form-henkel innen" d="M6,-3 H9 A3.5,3.5 0 0 1 12.5,0.5 V4.5 A3.5,3.5 0 0 1 9,8 H6"/>` +
+  `<rect class="map-form-bier" x="-9" y="-5" width="15" height="17" rx="2"/>` +
+  `<line class="map-form-reif" x1="-9" y1="0" x2="6" y2="0"/><line class="map-form-reif" x1="-9" y1="7" x2="6" y2="7"/>` +
+  `<path class="map-form-schaum" d="M-10,-4 A3.6,3.6 0 0 1 -6,-10 A4.2,4.2 0 0 1 2,-11 A3.6,3.6 0 0 1 7,-4 Z"/>`;
+
 /** Kleines gezeichnetes Symbol für die Legende */
-export function symbolBild(art: "tempel" | "gilde"): string {
+export function symbolBild(art: "tempel" | "gilde" | "schmiede" | "gasthaus"): string {
   return `<svg class="map-legende-form" viewBox="-14 -14 28 28" aria-hidden="true">${SYMBOL[art].form}</svg>`;
 }
 
@@ -37,11 +50,11 @@ const SYMBOL: Record<MapSymbol, { name: string } & ({ zeichen: string; form?: ne
   teleport: { zeichen: "✦", name: "Teleporter" },
   brunnen: { zeichen: "◎", name: "Brunnen" },
   truhe: { zeichen: "▣", name: "Truhe" },
-  schmiede: { zeichen: "⚒", name: "Schmiede" },
+  schmiede: { form: AMBOSS, name: "Schmiede" },
   gilde: { form: ZAUBERSTAB, name: "Magiergilde" },
   tempel: { form: KREUZ, name: "Tempel" },
   training: { zeichen: "⚔", name: "Trainingshalle" },
-  gasthaus: { zeichen: "♨", name: "Gasthaus" },
+  gasthaus: { form: BIERKRUG, name: "Gasthaus" },
   arena: { zeichen: "🏆", name: "Arena" },
 };
 const DREHUNG = { N: 0, O: 90, S: 180, W: 270 } as const;
