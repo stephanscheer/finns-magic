@@ -2160,6 +2160,166 @@
     7
    ],
    "gewaehlt": 7
+  },
+  {
+   "id": "zauber-funke",
+   "art": "zauber",
+   "figuren": [],
+   "szene": "magic spell icon painting, bright orange sparks bursting from an open hand, centered, dark vignette background, no text, no letters",
+   "seeds": [
+    7
+   ],
+   "gewaehlt": 7
+  },
+  {
+   "id": "zauber-licht",
+   "art": "zauber",
+   "figuren": [],
+   "szene": "magic spell icon painting, a glowing white orb of light floating in a dark stone corridor, centered, dark vignette background, no text, no letters",
+   "seeds": [
+    7
+   ],
+   "gewaehlt": 7
+  },
+  {
+   "id": "zauber-schlaf",
+   "art": "zauber",
+   "figuren": [],
+   "szene": "magic spell icon painting, soft purple sleepy mist with floating little stars and a crescent moon, centered, dark vignette background, no text, no letters",
+   "seeds": [
+    7
+   ],
+   "gewaehlt": 7
+  },
+  {
+   "id": "zauber-schutzschild",
+   "art": "zauber",
+   "figuren": [],
+   "szene": "magic spell icon painting, a translucent golden magic shield glowing in the dark, centered, dark vignette background, no text, no letters",
+   "seeds": [
+    7
+   ],
+   "gewaehlt": 7
+  },
+  {
+   "id": "zauber-eispfeil",
+   "art": "zauber",
+   "figuren": [],
+   "szene": "magic spell icon painting, a sharp arrow made of blue ice flying with a frosty trail, centered, dark vignette background, no text, no letters",
+   "seeds": [
+    7
+   ],
+   "gewaehlt": 7
+  },
+  {
+   "id": "zauber-oeffnen",
+   "art": "zauber",
+   "figuren": [],
+   "szene": "magic spell icon painting, a glowing golden key turning in an old iron lock, blue magic sparkles, centered, dark vignette background, no text, no letters",
+   "seeds": [
+    7
+   ],
+   "gewaehlt": 7
+  },
+  {
+   "id": "zauber-blitz",
+   "art": "zauber",
+   "figuren": [],
+   "szene": "magic spell icon painting, a forked lightning bolt crackling with bright blue light, centered, dark vignette background, no text, no letters",
+   "seeds": [
+    7
+   ],
+   "gewaehlt": 7
+  },
+  {
+   "id": "zauber-heimweg",
+   "art": "zauber",
+   "figuren": [],
+   "szene": "magic spell icon painting, a swirling blue magic portal, a small village visible inside it, centered, dark vignette background, no text, no letters",
+   "seeds": [
+    7
+   ],
+   "gewaehlt": 7
+  },
+  {
+   "id": "zauber-feuerball",
+   "art": "zauber",
+   "figuren": [],
+   "szene": "magic spell icon painting, a huge blazing fireball flying through the air, centered, dark vignette background, no text, no letters",
+   "seeds": [
+    7
+   ],
+   "gewaehlt": 7
+  },
+  {
+   "id": "zauber-heilen",
+   "art": "zauber",
+   "figuren": [],
+   "szene": "magic spell icon painting, two hands glowing with soft green healing light, centered, dark vignette background, no text, no letters",
+   "seeds": [
+    7
+   ],
+   "gewaehlt": 7
+  },
+  {
+   "id": "zauber-segen",
+   "art": "zauber",
+   "figuren": [],
+   "szene": "magic spell icon painting, golden rays of light shining down through the clouds, centered, dark vignette background, no text, no letters",
+   "seeds": [
+    7
+   ],
+   "gewaehlt": 7
+  },
+  {
+   "id": "zauber-entgiften",
+   "art": "zauber",
+   "figuren": [],
+   "szene": "magic spell icon painting, a small bottle of green poison turning into clear sparkling water, centered, dark vignette background, no text, no letters",
+   "seeds": [
+    7
+   ],
+   "gewaehlt": 7
+  },
+  {
+   "id": "zauber-aufwecken",
+   "art": "zauber",
+   "figuren": [],
+   "szene": "magic spell icon painting, a bright golden sun rising, waking light streaming over a sleeping meadow, centered, dark vignette background, no text, no letters",
+   "seeds": [
+    7
+   ],
+   "gewaehlt": 7
+  },
+  {
+   "id": "zauber-sonnenstrahl",
+   "art": "zauber",
+   "figuren": [],
+   "szene": "magic spell icon painting, a powerful beam of golden sunlight shooting down from the sky, centered, dark vignette background, no text, no letters",
+   "seeds": [
+    7
+   ],
+   "gewaehlt": 7
+  },
+  {
+   "id": "zauber-gruppenheilung",
+   "art": "zauber",
+   "figuren": [],
+   "szene": "magic spell icon painting, a circle of soft green healing light with floating sparkles, centered, dark vignette background, no text, no letters",
+   "seeds": [
+    7
+   ],
+   "gewaehlt": 7
+  },
+  {
+   "id": "zauber-erwecken",
+   "art": "zauber",
+   "figuren": [],
+   "szene": "magic spell icon painting, a golden phoenix rising from glowing embers, centered, dark vignette background, no text, no letters",
+   "seeds": [
+    7
+   ],
+   "gewaehlt": 7
   }
  ]
 }

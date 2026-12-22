@@ -1,5 +1,4 @@
 import type { Gegenstand, Held, HeldZustand, Platz, Seltenheit } from "../../typen";
-import { ZAUBER } from "../../daten/zauber";
 import {
   benutzeGegenstand, gegenstandWerte, istWichtig, kannAnlegen, lege, legeAb, PLAETZE, PLATZ_NAME, RUCKSACK_PLAETZE, verbesserung,
   wegwerfen, WERT_NAME, WERTE_REIHE,
@@ -12,13 +11,13 @@ import { ton } from "../../ton/ton";
 import { symbol } from "../symbole";
 import type { App } from "../app";
 import { figurEl, platziere, PLATZ_SYMBOL } from "./figur";
+import { zeigeZauberbuch } from "../zauber/zauberbuch";
 import { AUFTRAEGE } from "../../welt/auftraege";
 import { badgeEl, el, gegenstandZeile, heldMarken, iconEl, knopf, kurzWerte, passtFuer, vergleichTabelle } from "./gegenstand";
 import "./heldbogen.css";
 
 export const ZUSTAND_NAME: Record<HeldZustand, string> = { vergiftet: "vergiftet", schlaeft: "schläft", bewusstlos: "bewusstlos", tot: "tot" };
 const SELTENHEIT_NAME: Record<Seltenheit, string> = { 1: "gewöhnlich", 2: "gut", 3: "selten", 4: "sagenhaft" };
-const EINSATZ_NAME = { kampf: "im Kampf", erkundung: "beim Erkunden", beide: "immer" } as const;
 const WISCH_MIN = 70;
 
 /**
@@ -37,6 +36,8 @@ export function zeigeHeldBogen(app: App, index: number, fertig: () => void): voi
   /** Namensfeld offen (V56) */
   let nameAendern = false;
   let detailZu: (() => void) | null = null;
+  /** V87: offenes Zauberbuch über dem Bogen */
+  let buchZu: (() => void) | null = null;
 
   app.dialog((fenster, schliessen) => {
     fenster.classList.add("hb-dialog");
@@ -178,14 +179,15 @@ export function zeigeHeldBogen(app: App, index: number, fertig: () => void): voi
         box.append(el("p", "hb-leer", `${h.name} kann nicht zaubern.`));
         return box;
       }
-      if (!h.zauber.length) box.append(el("p", "hb-leer", "Noch keine Zauber."));
-      for (const id of h.zauber) {
-        const z = ZAUBER[id]!;
-        const e = el("div", "hb-zauberzeile");
-        const kosten = `${z.zp} ZP${z.edelsteine ? ` + ${z.edelsteine} Edelstein${z.edelsteine > 1 ? "e" : ""}` : ""}`;
-        e.append(el("div", "gg-name", z.name), el("div", "gg-werte", `Stufe ${z.stufe} · ${kosten} · ${EINSATZ_NAME[z.einsatz]}`), el("div", "gg-werte", z.text));
-        box.append(e);
-      }
+      // V87: eigenes Buch statt Liste
+      const n = h.zauber.length;
+      const b = el("button", "hb-buch");
+      b.type = "button";
+      b.append(el("span", "hb-buch-bild", "📖"), el("span", "hb-buch-text", n ? `Zauberbuch öffnen · ${n} Zauber` : "Zauberbuch öffnen · noch leer"));
+      b.addEventListener("click", () => {
+        buchZu = zeigeZauberbuch(app, { held: app.spiel!.gruppe.indexOf(h), modus: "ansehen", zu: () => (buchZu = null) });
+      });
+      box.append(b);
       return box;
     }
 
@@ -401,6 +403,14 @@ export function zeigeHeldBogen(app: App, index: number, fertig: () => void): voi
       // Tippen im Namensfeld nicht abfangen (das Feld behandelt Enter/Esc selbst)
       if (ev.key === "Tab" || ev.target instanceof HTMLInputElement) return;
       ev.stopImmediatePropagation();
+      // V87: offenes Zauberbuch liegt oben – Esc schließt zuerst das Buch, sonst keine Tasten
+      if (buchZu) {
+        if (ev.key === "Escape") {
+          ev.preventDefault();
+          buchZu();
+        }
+        return;
+      }
       if (ev.key === "Escape") {
         ev.preventDefault();
         if (detailZu) detailZu();

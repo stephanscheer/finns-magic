@@ -15,6 +15,7 @@ import { sichtfeld } from "../../engine/welt/sicht";
 import { ton } from "../../ton/ton";
 import type { App } from "../app";
 import { zeigeFund } from "../fund/fund";
+import { zeigeZauberbuch } from "../zauber/zauberbuch";
 import { arenaEnde } from "../../engine/arena";
 import { portraetLeiste } from "../portraets";
 import "./kampf.css";
@@ -376,31 +377,20 @@ export function zeigeKampf(app: App, kampf: KampfStart, fertig: (e: KampfErgebni
       });
     };
 
+    // V87: Zauberbuch des aktiven Helden, Reiter „Kampf“
     const zauberWahl = () => {
       const i = aktiverHeld(k, s);
       if (i === null) return;
-      const h = s.gruppe[i]!;
-      app.dialog((d, schliessen) => {
-        d.classList.add("kampf-dialog");
-        const h2 = document.createElement("h2");
-        h2.textContent = `${h.name} zaubert – ${h.zp} ZP`;
-        const liste = document.createElement("div");
-        liste.className = "kampf-liste";
-        for (const id of h.zauber) {
-          const def = ZAUBER[id];
-          if (!def) continue;
-          // Ziel-Held wird erst danach gewählt → hier nur Zauber selbst prüfen
-          const grund = def.ziel === "held" ? pruefeOhneZiel(i, id) : zauberGrund(k, s, i, id);
-          const kosten = `${def.zp} ZP${def.edelsteine ? ` · ${def.edelsteine} 💎` : ""}`;
-          liste.append(
-            eintrag(def.name, kosten, grund, () => {
-              schliessen();
-              if (def.ziel !== "held") return aktion({ art: "zaubern", zauber: id, ziel });
-              heldWahl(`${def.name}: Wen?`, (j) => zielGrund(s, def, j), (j) => aktion({ art: "zaubern", zauber: id, ziel, zielHeld: j }));
-            }, def.text),
-          );
-        }
-        d.append(h2, liste, zurueckReihe(schliessen));
+      zeigeZauberbuch(app, {
+        held: i,
+        modus: "kampf",
+        // Ziel-Held wird erst danach gewählt → hier nur Zauber selbst prüfen
+        grund: (_, id) => (ZAUBER[id]!.ziel === "held" ? pruefeOhneZiel(i, id) : zauberGrund(k, s, i, id)),
+        zaubere: (_, id) => {
+          const def = ZAUBER[id]!;
+          if (def.ziel !== "held") return aktion({ art: "zaubern", zauber: id, ziel });
+          heldWahl(`${def.name}: Wen?`, (j) => zielGrund(s, def, j), (j) => aktion({ art: "zaubern", zauber: id, ziel, zielHeld: j }));
+        },
       });
     };
     const pruefeOhneZiel = (i: number, id: string): string | null => {

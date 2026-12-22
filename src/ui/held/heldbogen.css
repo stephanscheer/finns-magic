@@ -69,7 +69,24 @@
 .hb-tabelle td.schlechter { color: var(--schlecht); }
 .hb-grund { color: var(--pergament-dunkel); font-size: 0.85em; }
 
-.hb-zauberzeile { padding: 6px 0; border-top: 1px solid rgba(125, 100, 64, 0.5); }
+.hb-buch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 2px solid #2a0d07;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #6b2a1c, #3e150d 60%, #5a2216);
+  box-shadow: inset 0 0 0 2px rgba(232, 185, 79, 0.45), 0 3px 8px rgba(0, 0, 0, 0.5);
+  color: #f6e9c8;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.hb-buch:hover, .hb-buch:focus-visible { box-shadow: inset 0 0 0 2px #e8b94f, 0 3px 8px rgba(0, 0, 0, 0.5); }
+.hb-buch-bild { font-size: 1.8em; }
 .hb-leer { margin: 4px 0; color: var(--pergament-dunkel); }
 
 /* ── Figur mit Plätzen (V53) ─────────────────────────────────────── */

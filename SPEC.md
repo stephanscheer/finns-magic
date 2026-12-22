@@ -269,6 +269,7 @@ V83: Arena (Stephan: „Raum zum Trainieren“): Hof in Sonnendorf (6–10, 2–
 V84: Zug-Reihenfolge leicht & normal fest, ⊥ Tempo (Stephan: „verstehen die Kids eh nicht“): Helden der Reihe nach (1. Held beginnt), dann Monster (Aufstellung), Endgegner-2.-Zug zuletzt; schwer V29
 V85: Turmduell im Gasthaus (Stephan: „wie Arcomage, einmal am Tag, Gold bei Sieg“): eigenes Kartenspiel nach Arcomage-Regeln (⊥ arcomage-hd/Original-Karten: Bilder & Texte © Ubisoft, Repo öffentlich), deutsch, `src/daten/karten.ts` (≥ 20 eigene Karten, Farbe = Rohstoff 🧱 Steine | 💎 Edelsteine | 🐺 Tiere, Text ≤ 4 Wörter je Zeile), Engine pur & geseedet `src/engine/kartenspiel.ts`; Turm & Mauer, Schaden erst Mauer; Zug = Produktion → 1 Karte spielen (bezahlbar) | abwerfen → nachziehen; Sieg: Turm ≥ 50 | gegnerischer Turm 0; Gegnerin Wirtin Rosi (Stellungs-KI), Rosis Start je Schwierigkeit schwächer → einfach spielendes Kind gewinnt leicht ≥ 75 %, normal 55–80 %, schwer 35–60 %, ≤ 25 eigene Züge; einmal je Spieltag (V86): Start setzt `kartenTag` (Aufgeben/Neuladen zählt), Gasthaus zeigt dann nur „Ihr habt gerade gespielt. Kommt morgen wieder!“; Sieg + 50 Gold; Karten mit Bild (FLUX `img/karte/<id>.webp`), ✚ spielen | ✕ wegwerfen je Karte (Tablet), Turm & Mauer als SVG (Dach, Fahne, Zinnen), Mauer beider Seiten zur Mitte
 V86: Spielzeit (Stephan: „Tag und Nacht, Zeit pro Schritt“): `zeit` Minuten seit Tag 1 0:00 (fehlt → Tag 1, 8:00); Schritt + 5 min, Drehen 0; Rast = Schlaf bis nächsten Morgen 8:00 (vor 8 Uhr: selber Kalendertag) + Meldung „Tag n beginnt“; Nacht 20–6 Uhr → draußen (Ebene 0) Sicht dunkler; Anzeige ☀️/🌙 „Tag n · hh:mm“ über den Vorräten
+V87: Zauberbuch als Buch (Stephan: „eigenes Buch wie in HoMM3“): Ledereinband, 2 Pergamentseiten; links Kopf (Porträt, ZP, Edelsteine) + Bilder ∀ Zauber der Schule (gelernt farbig, ungelernt blass + 🔒 „Stufe n“), rechts gewählter Zauber groß (FLUX `img/zauber/<id>.webp`), Text, Einsatz, Kosten, Grund rot, „✨ Zaubern“; Lesezeichen = Zauberer (Erkundung), Reiter Alle | ⚔️ Kampf | 🧭 Erkunden (Start je Kontext); gleiche Komponente für Held-Bogen (nur lesen), Kampf (aktiver Held) & Erkundung; Esc/✕ schließt; hoch: Seiten untereinander
 
 ## §T Aufgaben
 
@@ -352,6 +353,7 @@ T76|x|Rätsel kreativer (Reime, Reihen, Logik, Wochentage, Anfangsbuchstaben), 2
 T77|x|Feste Zug-Reihenfolge leicht/normal, Tests|V84,V29
 T78|x|Turmduell im Gasthaus: Karten, Engine & KI, Bildschirm (quer/hoch), Sperre Rast/50 Schritte, Gold, Balance-Test|V85,V1,V22
 T79|x|Spielzeit & Tag/Nacht, Turmduell einmal je Tag, Kartenbilder (FLUX), ✚/✕ je Karte, SVG-Turm & -Mauer, Mauer zur Mitte|V86,V85
+T80|x|Zauberbuch-Komponente (Buch, Lesezeichen, Reiter), 16 Zauberbilder (FLUX), Einbau Held-Bogen/Kampf/Erkundung|V87,V18
 
 ## §B Bugs
 
