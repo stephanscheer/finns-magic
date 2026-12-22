@@ -85,6 +85,8 @@ export function bewege(s: Spielstand, b: Bewegung): Schrittergebnis {
   // V55: Schonzeit zählt je Schritt herunter; solange sie läuft, keine Zufallsbegegnung
   const schonzeit = (s.ruhe ?? 0) > 0;
   if (schonzeit) s.ruhe = s.ruhe! - 1;
+  // V85: Turmduell wieder frei nach 50 Schritten
+  if (s.kartenPause) s.kartenPause--;
   const schonBetreten = istBesucht(s, k, ziel.x, ziel.y);
   markiereBesucht(s, k);
   markiereGesehen(s, k);

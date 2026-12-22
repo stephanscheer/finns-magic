@@ -157,6 +157,8 @@ export type Spielstand = {
   ruhe?: number;
   /** je Karte: String Länge breite*hoehe, "1" = schon betreten (V55: halbe Zufallsrate) */
   besucht?: Record<string, string>;
+  /** V85: Schritte bis zum nächsten Turmduell im Gasthaus; fehlt/0 = frei, Rast → 0 */
+  kartenPause?: number;
   gildeMitglied: boolean;
   /** Zufälliges Sortiment der Schmiede (V49); fehlt → beim 1. Besuch gewürfelt */
   schmiede?: { waren: Gegenstand[]; kaempfeBeiNachschub: number };

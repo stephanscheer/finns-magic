@@ -267,6 +267,7 @@ V81: Objekt-/Personenbild lädt noch → nichts zeichnen (⊥ kurz fremdes Bild 
 V82: Erledigte Aufträge: Geber-Marke 📜 bleibt auf Karte & Minikarte, ausgegraut (grau, blass) + grüner Haken ✓, Titel „<Wer> (erledigt)“, Legende „✓ erledigt“; offene wie V64
 V83: Arena (Stephan: „Raum zum Trainieren“): Hof in Sonnendorf (6–10, 2–3, Eingang N bei 6,1), Kampfmeisterin Runa (eigenes Bild, Ostwand 10,2, Karte 🏆); Ansprechen → Auswahl `ARENA_KAEMPFE` (Leiter: 1. offen, nächster nach 1. Sieg im vorigen, gewonnene ✓ wiederholbar); Kampf auf `ARENA_START` (9,2 W, 3 frei voraus); ⊥ Tod (höchstens bewusstlos), ⊥ Beute, ⊥ Tempel/Goldverlust; danach Bewusstlose 1 LP; EP wie normal; Preis (Gold + teils Gegenstand) nur beim 1. Sieg; Balance V16 bei empfohlener `stufe` (normal ≥ 80 %, schwer 50–90 %)
 V84: Zug-Reihenfolge leicht & normal fest, ⊥ Tempo (Stephan: „verstehen die Kids eh nicht“): Helden der Reihe nach (1. Held beginnt), dann Monster (Aufstellung), Endgegner-2.-Zug zuletzt; schwer V29
+V85: Turmduell im Gasthaus (Stephan: „wie Arcomage, einmal am Tag, Gold bei Sieg“): eigenes Kartenspiel nach Arcomage-Regeln (⊥ arcomage-hd/Original-Karten: Bilder & Texte © Ubisoft, Repo öffentlich), deutsch, `src/daten/karten.ts` (≥ 20 eigene Karten, Farbe = Rohstoff 🧱 Steine | 💎 Edelsteine | 🐺 Tiere, Text ≤ 4 Wörter je Zeile), Engine pur & geseedet `src/engine/kartenspiel.ts`; Turm & Mauer, Schaden erst Mauer; Zug = Produktion → 1 Karte spielen (bezahlbar) | abwerfen → nachziehen; Sieg: Turm ≥ 50 | gegnerischer Turm 0; Gegnerin Wirtin Rosi (Stellungs-KI), Rosis Start je Schwierigkeit schwächer → einfach spielendes Kind gewinnt leicht ≥ 75 %, normal 55–80 %, schwer 35–60 %, ≤ 25 eigene Züge; Start setzt Sperre `kartenPause` = 50 Schritte (Aufgeben/Neuladen zählt), Rast → frei; Sieg + 50 Gold
 
 ## §T Aufgaben
 
@@ -348,6 +349,7 @@ T74|x|Personen versperren Zelle + Nischen in Stadt, Vision-Freistellung Menschen
 T75|x|Arena: Hof + Runa (FLUX), Auswahl-Dialog, Leiter & Preise, kein Tod/Tempel, Balance je Kampf, Tests|V83,V16,V66
 T76|x|Rätsel kreativer (Reime, Reihen, Logik, Wochentage, Anfangsbuchstaben), 2 schwerere, Text-Lint|V17,V6,V22
 T77|x|Feste Zug-Reihenfolge leicht/normal, Tests|V84,V29
+T78|x|Turmduell im Gasthaus: Karten, Engine & KI, Bildschirm (quer/hoch), Sperre Rast/50 Schritte, Gold, Balance-Test|V85,V1,V22
 
 ## §B Bugs
 

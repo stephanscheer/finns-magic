@@ -55,6 +55,19 @@
 .geb-gelernt { color: var(--gut); white-space: nowrap; }
 .geb-leer { color: var(--pergament-dunkel); }
 .geb-spende, .geb-geruecht { margin-top: var(--abstand); }
+/* V85: Turmduell-Zeile im Gasthaus */
+.geb-duell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: var(--abstand);
+  padding: 8px 10px;
+  border: 1px solid var(--gold-dunkel);
+  border-radius: 10px;
+  background: rgba(232, 185, 79, 0.08);
+}
+.geb-duell .gg-werte { margin: 2px 0 0; }
 .geb-spende p { margin: 0 0 8px; }
 .geb-geruecht-text {
   margin: var(--abstand) 0 0;

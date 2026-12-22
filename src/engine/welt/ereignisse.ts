@@ -493,6 +493,8 @@ export function raste(s: Spielstand): Schrittergebnis {
   }
   const hatteLicht = s.licht > 0;
   s.licht = 0;
+  // V85: nach der Rast ist ein neuer Tag → Turmduell wieder frei
+  s.kartenPause = 0;
   const meldungen: Meldung[] = [{ text: "Ihr rastet und schlaft. Alle sind erholt.", ton: "heilen" }];
   if (hatteLicht && istDunkel(s, aktuelleKarte(s))) meldungen.push({ text: "Das Licht ist aus!" });
   if (gift) meldungen.push({ text: "Gift verhindert die volle Heilung." });

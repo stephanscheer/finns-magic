@@ -27,8 +27,8 @@ const SCHRITT_MS = 160;
 const ENDE_MS = 1400;
 const ENDGEGNER_BLENDE_MS = 600;
 type KampfTempo = Einstellungen["kampfTempo"];
-/** V62: Faktor auf alle Kampf-Pausen & Effekte */
-const TEMPO: Record<KampfTempo, { faktor: number; zeichen: string; name: string }> = {
+/** V62: Faktor auf alle Kampf-Pausen & Effekte (auch Turmduell, V85) */
+export const TEMPO: Record<KampfTempo, { faktor: number; zeichen: string; name: string }> = {
   normal: { faktor: 1, zeichen: "▶", name: "normal" },
   schnell: { faktor: 0.5, zeichen: "⏩", name: "schnell" },
   blitz: { faktor: 0.25, zeichen: "⚡", name: "blitz" },

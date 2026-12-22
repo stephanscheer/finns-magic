@@ -11,6 +11,8 @@ import { ton } from "../../ton/ton";
 import type { App } from "../app";
 import { el, gegenstandZeile, heldMarken, iconVon, knopf } from "../held/gegenstand";
 import { ZUSTAND_NAME, zeigeHeldBogen } from "../held/heldbogen";
+import { KARTEN_GOLD, kartenPause } from "../../engine/kartenspiel";
+import { GEGNERIN, zeigeKartenspiel } from "./kartenspiel";
 import "./gebaeude.css";
 
 const TITEL: Record<Gebaeude, string> = {
@@ -263,6 +265,17 @@ export function zeigeGebaeude(app: App, g: Gebaeude, fertig: () => void): void {
       const fk = knopf("Kaufen", "", () => tu(kaufen(s, GASTHAUS_FACKEL)));
       fk.disabled = s.gold < fackelPreis;
       liste.append(zeile(ware(GASTHAUS_FACKEL), [`${fackelPreis} Gold`, fk]));
+
+      // V85: Turmduell mit Wirtin Rosi – nach jedem Spiel gesperrt bis zur Rast oder 50 Schritten
+      const duell = el("div", "geb-duell");
+      const dt = el("div", "gg-text");
+      const pause = kartenPause(s);
+      dt.append(el("div", "gg-name", `Turmduell mit ${GEGNERIN}`));
+      dt.append(lese("gg-werte", pause ? `Heute schon gespielt. Wieder nach einer Rast oder in ${pause} Schritten.` : `Ein Kartenspiel. Wer gewinnt, bekommt ${KARTEN_GOLD} Gold.`));
+      const dk = knopf("Spielen", "haupt", () => zeigeKartenspiel(app, () => zeigeGebaeude(app, g, fertig)));
+      dk.disabled = pause > 0;
+      duell.append(dt, dk);
+      liste.append(duell);
 
       const gerueche = el("div", "geb-geruecht");
       gerueche.append(knopf("Gerücht hören", "haupt", () => {
