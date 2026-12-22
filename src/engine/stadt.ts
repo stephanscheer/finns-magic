@@ -283,8 +283,12 @@ export function kaufeProviant(s: Spielstand): Ergebnis {
 
 /** V99: heute schon ein Gerücht gehört? Dann dieses (sonst null). */
 export function geruechtHeute(s: Spielstand): string | null {
-  return s.geruechtTag === tagVon(s) && s.geruechtNr !== undefined ? (GERUECHTE[s.geruechtNr] ?? null) : null;
+  if (s.geruechtTag !== tagVon(s) || s.geruechtNr === undefined) return null;
+  return s.geruechtNr < 0 ? KEINE_GERUECHTE : (GERUECHTE[s.geruechtNr]?.text ?? null);
 }
+
+/** V100: alle Tipps erledigt → das erzählt man sich dann */
+export const KEINE_GERUECHTE = "Heute gibt es nichts Neues. Ihr habt alle Geheimnisse gefunden!";
 
 /**
  * Gerücht im Gasthaus. V99: eins je Spieltag, der Reihe nach (Tipps vom Keller bis zur Kristallhalle, danach von vorn);
@@ -295,7 +299,16 @@ export function hoereGeruecht(s: Spielstand): string {
   if (s.flags.includes("morvan-besiegt")) return "Alle reden nur von euch! Bringt den Kristall zu Hella.";
   const heute = geruechtHeute(s);
   if (heute) return heute;
-  s.geruechtNr = s.geruechtNr === undefined ? 0 : (s.geruechtNr + 1) % GERUECHTE.length;
+  // V100: nächstes Gerücht der Reihe, dessen Geheimnis noch nicht gelöst ist (`bis`-Flag fehlt)
+  const ab = s.geruechtNr === undefined || s.geruechtNr < 0 ? 0 : s.geruechtNr + 1;
   s.geruechtTag = tagVon(s);
-  return GERUECHTE[s.geruechtNr]!;
+  s.geruechtNr = -1;
+  for (let k = 0; k < GERUECHTE.length; k++) {
+    const nr = (ab + k) % GERUECHTE.length;
+    const g = GERUECHTE[nr]!;
+    if (g.bis && s.flags.includes(g.bis)) continue;
+    s.geruechtNr = nr;
+    return g.text;
+  }
+  return KEINE_GERUECHTE;
 }

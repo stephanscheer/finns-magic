@@ -282,6 +282,7 @@ V96: Scherzfragen (Stephan: „ein paar schwere Rätsel, auch bei Leicht“): 5 
 V97: Rätsel gelöst → Erfahrung (Stephan: „auch Erfahrung, wenn ich ein Rätsel löse“): jeder lebende Held + `RAETSEL_EP` je Ebene (Stadt 5, e1 10, e2 25, e3 50), Fenster „Rätsel gelöst! Jeder bekommt n Erfahrung.“ (+ „… kann jetzt trainieren!“) vor dem Fund; gilt ∀ Rätsel (Tor & Stein)
 V98: Klang (Stephan: „Kampfsound zu simpel, leises Geplänkel; Stadt freundlich, Dungeon dunkler“): weiter ⊥ Audiodateien (V39), alles Web-Audio-Synthese; Kampfgeräusche geschichtet (Hieb = Sausen, Treffer = Schlag + Metallklirren, Schuss = Sehne + Sausen + Tock, Krit mit Nachklang), je Abspielen ±6 % Tonhöhe, Hall (Faltung, Rausch-Antwort) je Ort; Hintergrundmusik `src/ton/musik.ts` generativ (nie gleich): Stadt C-Dur Laute/Flöte/Flächen/Trommel, nachts ruhig ohne Trommel; Dungeon d-Moll Brummen, Glocken, Tropfen, Grollen; Kristallhalle tiefer; Kampf a-Moll Trommeln & Bass; Überblenden 1,5 s; Musik ≈ 10 dB unter Geräuschen; Einstellung „Musik“ an/aus (Eltern-Menü, Standard an); Start-/Stadt-/Kampf-Bildschirm setzen die Stimmung
 V99: Sprechende Tür (keller-tuer, Stephan: „Katze zu leicht – Bremer Stadtmusikanten“): alle Stufen „Wie viele Beine haben die Bremer Stadtmusikanten zusammen?“ = 14 (leicht Auswahl 12|14|16, normal/schwer Zahl); Tipp = 1. Gerücht („Esel, Hund, Katze, Hahn“); Gasthaus: 1 Gerücht je Spieltag, der Reihe nach (`geruechtTag`, `geruechtNr`), am selben Tag dasselbe + „Morgen gibt es ein neues Gerücht.“
+V100: Gerüchte verfallen (Stephan: „Rätsel gelöst → Gerücht soll nicht mehr auftauchen“): `Geruecht = { text, bis? }`, `bis` = Flag des Geheimnisses (Tor-Rätsel, Schlüssel-/Geheimtruhe, Hebel, Morvan); gesetzt → Gerücht übersprungen, nächstes offenes der Reihe; ∀ `bis` ∈ Flags der Karten (Test)
 
 ## §T Aufgaben
 
@@ -379,6 +380,7 @@ T90|x|5 Scherzfragen-Steine (Stadt, e1–e3)|V96,V17
 T91|x|Erfahrung für gelöste Rätsel, Test|V97,V19
 T92|x|Bremer-Stadtmusikanten-Rätsel, Gerücht als Tipp, ein Gerücht je Tag, Test|V99
 T93|x|Kampfgeräusche verfeinert, Hall, generative Hintergrundmusik je Ort, Einstellung Musik, Tests|V98,V39
+T94|x|Gerüchte mit Ablauf-Flag, gelöste Geheimnisse übersprungen, Test|V100,V99
 
 ## §B Bugs
 

@@ -4,6 +4,7 @@ import { bewege } from "../../src/engine/welt/bewegung";
 import { gewinne, untersuche, weiterspielen } from "../../src/engine/welt/ereignisse";
 import { sichtfeld } from "../../src/engine/welt/sicht";
 import { geruechtHeute, hoereGeruecht } from "../../src/engine/stadt";
+import { GERUECHTE, KARTEN } from "../../src/welt";
 
 describe("Heimkehr mit dem Sonnenkristall (V89)", () => {
   const vorHella = () => {
@@ -56,6 +57,28 @@ describe("Heimkehr mit dem Sonnenkristall (V89)", () => {
     expect(geruechtHeute(s)).toBeNull();
     const zweites = hoereGeruecht(s);
     expect(zweites).not.toBe(erstes);
+  });
+
+  it("Gerüchte (V100): gelöste Rätsel & gefundene Geheimnisse kommen nicht mehr; jedes `bis`-Flag gibt es in den Karten", () => {
+    const s = neuesSpiel(1, "normal", 3);
+    s.flags.push("tor:e1:8,11,N", "e1-truhe-schluessel");
+    const erstes = hoereGeruecht(s);
+    expect(erstes).not.toMatch(/Bremer|Vorratsraum/);
+    expect(erstes).toMatch(/Klopft an die Wände/);
+
+    const flags = new Set<string>();
+    for (const k of Object.values(KARTEN)) {
+      for (const liste of Object.values(k.ereignisse)) for (const e of liste) if ("flag" in e && e.flag) flags.add(e.flag);
+    }
+    for (const g of GERUECHTE) if (g.bis) expect(flags.has(g.bis), g.bis).toBe(true);
+
+    for (const g of GERUECHTE) if (g.bis) s.flags.push(g.bis);
+    s.zeit = (s.zeit ?? 8 * 60) + 24 * 60;
+    const texte = new Set(Array.from({ length: 10 }, () => {
+      s.zeit! += 24 * 60;
+      return hoereGeruecht(s);
+    }));
+    expect([...texte].every((t) => !GERUECHTE.some((g) => g.bis && g.text === t))).toBe(true);
   });
 
   it("Weiterspielen nach dem Ende (V93): Kristall ist daheim, Marktplatz, Hella dankt, kein zweites Ende", () => {

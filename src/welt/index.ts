@@ -1,4 +1,4 @@
-import type { Folie, KarteDef, Pos } from "../typen";
+import type { Folie, Geruecht, KarteDef, Pos } from "../typen";
 import { E1 } from "./karten/e1";
 import { E2 } from "./karten/e2";
 import { E3 } from "./karten/e3";
@@ -102,20 +102,23 @@ export const ENDE: Folie[] = [
   },
 ];
 
-/** Gasthaus-Gerüchte (Hinweise auf Dungeon-Geheimnisse), je 1–2 kurze Sätze */
-export const GERUECHTE: string[] = [
+/**
+ * Gasthaus-Gerüchte (Hinweise auf Dungeon-Geheimnisse), je 1–2 kurze Sätze.
+ * V100: `bis` = Flag, ab dem das Gerücht nicht mehr kommt (Rätsel gelöst, Truhe geleert, Hebel gezogen …).
+ */
+export const GERUECHTE: Geruecht[] = [
   // V99: Tipp für das Rätsel der sprechenden Tür – kommt als erstes Gerücht
-  "Die sprechende Tür im Keller fragt nach den Bremer Stadtmusikanten. Das sind ein Esel, ein Hund, eine Katze und ein Hahn.",
-  "Im Vorratsraum im alten Keller liegt ein Schlüssel in einer Truhe.",
-  "Klopft an die Wände! Neben dem Kellerschlüssel ist eine Wand gar keine Wand.",
-  "Pestratten sind giftig. Ein Gegengift oder {hagen}s Zauber hilft.",
-  "In der Mine öffnet ein Hebel im Osten ein großes Gitter.",
-  "Die Mine ist stockdunkel. Nehmt Fackeln mit oder zaubert Licht!",
-  "Der Schlüssel der Mine liegt in einem Stollen ganz im Westen.",
-  "Kobold-Schützen schießen von weitem. Schießt zurück, bevor sie näher kommen!",
-  "Hinter einer Wand in der Mine soll eine Schatzkammer der Zwerge sein.",
-  "In der Kristallhalle ist ein Schlüssel hinter einem Gitter. Den Hebel findet ihr in der großen Halle.",
-  "Neben dem Hebel in der Kristallhalle gibt es einen geheimen Raum.",
-  "Morvan zaubert aus der Ferne. Bringt viele Heiltränke mit!",
-  "In der Arena übt Kampfmeisterin Runa mit euch. Dort stirbt niemand.",
+  { text: "Die sprechende Tür im Keller fragt nach den Bremer Stadtmusikanten. Das sind ein Esel, ein Hund, eine Katze und ein Hahn.", bis: "tor:e1:8,11,N" },
+  { text: "Im Vorratsraum im alten Keller liegt ein Schlüssel in einer Truhe.", bis: "e1-truhe-schluessel" },
+  { text: "Klopft an die Wände! Neben dem Kellerschlüssel ist eine Wand gar keine Wand.", bis: "e1-truhe-geheim" },
+  { text: "Pestratten sind giftig. Ein Gegengift oder {hagen}s Zauber hilft." },
+  { text: "In der Mine öffnet ein Hebel im Osten ein großes Gitter.", bis: "e2-hebel" },
+  { text: "Die Mine ist stockdunkel. Nehmt Fackeln mit oder zaubert Licht!" },
+  { text: "Der Schlüssel der Mine liegt in einem Stollen ganz im Westen.", bis: "e2-truhe-schluessel" },
+  { text: "Kobold-Schützen schießen von weitem. Schießt zurück, bevor sie näher kommen!" },
+  { text: "Hinter einer Wand in der Mine soll eine Schatzkammer der Zwerge sein.", bis: "e2-truhe-geheim" },
+  { text: "In der Kristallhalle ist ein Schlüssel hinter einem Gitter. Den Hebel findet ihr in der großen Halle.", bis: "e3-truhe-schluessel" },
+  { text: "Neben dem Hebel in der Kristallhalle gibt es einen geheimen Raum.", bis: "e3-truhe-geheim" },
+  { text: "Morvan zaubert aus der Ferne. Bringt viele Heiltränke mit!", bis: "morvan-besiegt" },
+  { text: "In der Arena übt Kampfmeisterin Runa mit euch. Dort stirbt niemand." },
 ];

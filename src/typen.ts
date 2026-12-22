@@ -212,6 +212,9 @@ export type ArenaKampf = {
   preis: Beute[];
 };
 
+/** Gasthaus-Gerücht; `bis` = Flag, ab dem es nicht mehr erzählt wird (V100) */
+export type Geruecht = { text: string; bis?: string };
+
 export type Einstellungen = {
   schriftGroesse: "normal" | "gross" | "riesig";
   vorlesen: boolean;

@@ -47,7 +47,7 @@ function alleFenster(): Fenster[] {
     }
   }
   liste.push(...folienFenster("Intro", INTRO), ...folienFenster("Ende", ENDE));
-  GERUECHTE.forEach((g, i) => liste.push({ wo: `Gerücht ${i + 1}`, text: [g] }));
+  GERUECHTE.forEach((g, i) => liste.push({ wo: `Gerücht ${i + 1}`, text: [g.text] }));
   for (const [ergebnis, text] of Object.entries(ARENA_TEXTE)) liste.push({ wo: `Arena ${ergebnis}`, text });
   for (const k of ARENA_KAEMPFE) liste.push({ wo: `Arena ${k.id}`, text: [k.name, k.gegner] });
   for (const r of Object.values(RAETSEL)) {
