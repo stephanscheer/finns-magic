@@ -5,15 +5,41 @@ import "./karte.css";
 
 /** Zellgröße in SVG-Einheiten */
 const Z = 32;
-const SYMBOL: Record<MapSymbol, { zeichen: string; name: string }> = {
+/** Stern als Polygon-Punkte (Spitze oben) um (cx, cy) */
+function stern(cx: number, cy: number, aussen: number, innen: number): string {
+  return Array.from({ length: 10 }, (_, i) => {
+    const r = i % 2 ? innen : aussen;
+    const w = (Math.PI / 5) * i - Math.PI / 2;
+    return `${(cx + r * Math.cos(w)).toFixed(1)},${(cy + r * Math.sin(w)).toFixed(1)}`;
+  }).join(" ");
+}
+
+/**
+ * Gezeichnete Symbole (eindeutiger als Schriftzeichen, Stephan: „richtiges Kreuz“, „Zauberstab“), um (0,0) in einer
+ * 32er-Zelle: Tempel = lateinisches Kreuz, Magiergilde = Zauberstab mit Stern (V90).
+ */
+const KREUZ = `<path class="map-form-gold" d="M-2.6,-12 H2.6 V-6.5 H8 V-1.5 H2.6 V12 H-2.6 V-1.5 H-8 V-6.5 H-2.6 Z"/>`;
+const ZAUBERSTAB =
+  `<line class="map-form-stab" x1="-11" y1="12" x2="3" y2="-2"/>` +
+  `<line class="map-form-spitze" x1="-11" y1="12" x2="-8" y2="9"/>` +
+  `<polygon class="map-form-gold" points="${stern(5, -5, 8.5, 3.6)}"/>` +
+  `<circle class="map-form-funke" cx="-5" cy="-9" r="1.6"/><circle class="map-form-funke" cx="11" cy="6" r="1.4"/>`;
+
+/** Kleines gezeichnetes Symbol für die Legende */
+export function symbolBild(art: "tempel" | "gilde"): string {
+  return `<svg class="map-legende-form" viewBox="-14 -14 28 28" aria-hidden="true">${SYMBOL[art].form}</svg>`;
+}
+
+/** Schriftzeichen oder gezeichnete Form (`form`, SVG um (0,0)) */
+const SYMBOL: Record<MapSymbol, { name: string } & ({ zeichen: string; form?: never } | { form: string; zeichen?: never })> = {
   runter: { zeichen: "▼", name: "Treppe hinab" },
   rauf: { zeichen: "▲", name: "Treppe hinauf" },
   teleport: { zeichen: "✦", name: "Teleporter" },
   brunnen: { zeichen: "◎", name: "Brunnen" },
   truhe: { zeichen: "▣", name: "Truhe" },
   schmiede: { zeichen: "⚒", name: "Schmiede" },
-  gilde: { zeichen: "★", name: "Magiergilde" },
-  tempel: { zeichen: "✚", name: "Tempel" },
+  gilde: { form: ZAUBERSTAB, name: "Magiergilde" },
+  tempel: { form: KREUZ, name: "Tempel" },
   training: { zeichen: "⚔", name: "Trainingshalle" },
   gasthaus: { zeichen: "♨", name: "Gasthaus" },
   arena: { zeichen: "🏆", name: "Arena" },
@@ -36,7 +62,9 @@ export function karteSvg(s: Spielstand, k: Karte, umkreis?: number): string {
     if (!z.symbol) continue;
     const sym = SYMBOL[z.symbol];
     teile.push(
-      `<text class="map-symbol ${z.symbol}" x="${z.x * Z + Z / 2}" y="${z.y * Z + Z / 2}"><title>${sym.name}</title>${sym.zeichen}</text>`,
+      sym.form
+        ? `<g class="map-form" transform="translate(${z.x * Z + Z / 2} ${z.y * Z + Z / 2})"><title>${sym.name}</title>${sym.form}</g>`
+        : `<text class="map-symbol ${z.symbol}" x="${z.x * Z + Z / 2}" y="${z.y * Z + Z / 2}"><title>${sym.name}</title>${sym.zeichen}</text>`,
     );
   }
   for (const kt of d.kanten) {

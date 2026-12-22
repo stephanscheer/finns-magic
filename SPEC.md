@@ -271,6 +271,8 @@ V85: Turmduell im Gasthaus (Stephan: „wie Arcomage, einmal am Tag, Gold bei Si
 V86: Spielzeit (Stephan: „Tag und Nacht, Zeit pro Schritt“): `zeit` Minuten seit Tag 1 0:00 (fehlt → Tag 1, 8:00); Schritt + 5 min, Drehen 0; Rast = Schlaf bis nächsten Morgen 8:00 (vor 8 Uhr: selber Kalendertag) + Meldung „Tag n beginnt“; draußen (Ebene 0) Himmel dunkler je Uhrzeit (Stephan: „22–6 h dunkel“): Dämmerung 18–22 steigt, Nacht 22–6 voll, Morgen 6–8 hell werdend; Himmel stark, Szene leicht abgedunkelt (Renderer, `Sichtfeld.nacht`); 🌙 22–6 Uhr; Anzeige ☀️/🌙 „Tag n · hh:mm“ über den Vorräten
 V87: Zauberbuch als Buch (Stephan: „eigenes Buch wie in HoMM3“): Ledereinband, 2 Pergamentseiten; links Kopf (Porträt, ZP, Edelsteine) + Bilder ∀ Zauber der Schule (gelernt farbig, ungelernt blass + 🔒 „Stufe n“), rechts gewählter Zauber groß (FLUX `img/zauber/<id>.webp`), Text, Einsatz, Kosten, Grund rot, „✨ Zaubern“; Lesezeichen = Zauberer (Erkundung), Reiter Alle | ⚔️ Kampf | 🧭 Erkunden (Start je Kontext); gleiche Komponente für Held-Bogen (nur lesen), Kampf (aktiver Held) & Erkundung; Esc/✕ schließt; hoch: Seiten untereinander
 V88: Heimweg (Stephan: „erspart langes Zurücklaufen“): ⊥ Edelsteine; im Dungeon → Stadt (`START`) & merkt Ort in `rueckweg`; in der Stadt → zurück an `rueckweg` (danach gelöscht), ohne `rueckweg` ⊥ zaubern („Ihr wart noch an keinem anderen Ort.“); vorher Nachfrage mit Ziel („… bringt euch zurück: <Karte>, Feld F7. Wollt ihr dorthin?“ Ja, los! | Lieber nicht → Buch); Ankunft: Schonzeit, Karte gesehen
+V89: Sieg über Morvan (Flag `morvan-besiegt`; Stephan: „Hella will noch den Kristall, obwohl ich ihn habe“): Ende auch bei Hella – ✋ → „Ist das der Sonnenkristall? …“ → Ende-Geschichte ab Sonnendorf-Folie (`ENDE_HEIMKEHR`, Bild bleibt) → Urkunde; Sockel in e3 bleibt 2. Weg; Leute (Pia, Jost, Kai) & Gasthaus-Gerüchte ⊥ Morvan-Dunkelheit, schicken zu Hella
+V90: Karten-Symbole Tempel & Magiergilde gezeichnet (SVG, ⊥ Schriftzeichen; Stephan: „richtiges Kreuz“, „eindeutiger Zauberstab“): Tempel = lateinisches Kreuz, Gilde = Zauberstab mit Stern; gleich in Legende
 
 ## §T Aufgaben
 
@@ -356,6 +358,8 @@ T78|x|Turmduell im Gasthaus: Karten, Engine & KI, Bildschirm (quer/hoch), Sperre
 T79|x|Spielzeit & Tag/Nacht, Turmduell einmal je Tag, Kartenbilder (FLUX), ✚/✕ je Karte, SVG-Turm & -Mauer, Mauer zur Mitte|V86,V85
 T80|x|Zauberbuch-Komponente (Buch, Lesezeichen, Reiter), 16 Zauberbilder (FLUX), Einbau Held-Bogen/Kampf/Erkundung|V87,V18
 T81|x|Heimweg hin & zurück, ohne Edelsteine, Nachfrage mit Ziel, Tests|V88,V18
+T82|x|Ende bei Hella nach Morvans Sieg, Sieg-Texte der Leute & Gerüchte, Tests|V89
+T83|x|Kreuz & Zauberstab als Karten-Symbole (Karte, Minikarte, Legende)|V90,V10
 
 ## §B Bugs
 
