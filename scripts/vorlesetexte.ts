@@ -18,7 +18,8 @@ import { normalisiereVorlesetext, vorleseId } from "../src/ui/stimme";
 /** wie `STANDARD_NAMEN` in src/ui/app.ts (V56) */
 const NAMEN: Record<string, string> = { torvik: "Torvik", lysa: "Lysa", hagen: "Hagen", mira: "Mira" };
 
-export type Vorlesetext = { id: string; hash: string; text: string };
+/** `saetze` = Satz-Zerlegung wie im Spiel; `stimmen.py` spricht satzweise (XTTS halluziniert bei langen Stücken). */
+export type Vorlesetext = { id: string; hash: string; text: string; saetze: string[] };
 
 function namen(text: string): string {
   return text.replace(/\{(torvik|lysa|hagen|mira)\}/g, (_, id: string) => NAMEN[id]!);
@@ -29,12 +30,13 @@ export function vorlesetexte(): { texte: Vorlesetext[]; brunnenLang: string[] } 
   const schon = new Set<string>();
   const neu = (id: string, absaetze: readonly string[]) => {
     // genau der Text einer Äußerung: Sätze aller Absätze, mit Leerzeichen verbunden (wie `Vorleser`/`bildeTeile`)
-    const text = normalisiereVorlesetext(absaetze.flatMap((a) => zerlegeSaetze(namen(a))).join(" "));
+    const saetze = absaetze.flatMap((a) => zerlegeSaetze(namen(a))).map(normalisiereVorlesetext).filter(Boolean);
+    const text = normalisiereVorlesetext(saetze.join(" "));
     if (!text) return;
     const hash = vorleseId(text);
     if (schon.has(hash)) return; // gleicher Text an zwei Stellen → ein Audio
     schon.add(hash);
-    texte.push({ id, hash, text });
+    texte.push({ id, hash, text, saetze });
   };
   const folien = (praefix: string, f: readonly Folie[], immer: boolean) => {
     if (!immer && !istLangerText(f.flatMap((x) => x.text.map(namen)))) return;

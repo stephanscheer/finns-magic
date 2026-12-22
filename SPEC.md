@@ -327,7 +327,7 @@ T67|.|Helden-Figuren je Körperrüstung, FLUX-Gegenstandsbilder für alle Grundt
 T68|x|Stadtkarte verwinkelt, Positions-Rettung alter Stände|V68
 T69|x|Neue & bessere Gegenstände, Materialien, Zusätze, Verteilung|V69,V16,V32
 T70|x|Steingolem entschärfen, Balance-Referenz prüfen|V16,V40
-T71|.|Stimmen-Pipeline: Texte exportieren, XTTS-v2 erzeugen, Opus + index.json, Abspielen mit Rückfall|V70,V36
+T71|x|Stimmen-Pipeline: Texte exportieren, XTTS-v2 erzeugen, Opus + index.json, Abspielen mit Rückfall|V70,V36
 T72|x|Vorlesen kostet 2 Gold je Folie, Intro gratis, Eltern-Preis|V71
 T73|x|Stadttor + Torwache + Bild|V72,V66
 
