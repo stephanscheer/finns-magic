@@ -298,6 +298,10 @@ describe("Renderer", () => {
     const nah = objektRechteck(0, 0, "person", "hella", "vorne");
     expect(nah.h).toBeGreaterThan(HOEHE * 0.6);
     for (const lage of ["links", "rechts", "hinten"] as const) expect(objektRechteck(0, 0, "person", "hella", lage).h).toBe(0);
+    // Brunnen & Sockel genauso; ohne Wand (Zellmitte) auf der eigenen Zelle nicht im Bild
+    expect(objektRechteck(0, 0, "brunnen", undefined, "vorne").h).toBeGreaterThan(HOEHE * 0.6);
+    expect(objektRechteck(0, 0, "sockel", undefined, "vorne").h).toBeGreaterThan(HOEHE * 0.5);
+    expect(objektRechteck(0, 0, "sockel").h).toBe(0);
     const mitte = (r: { x: number; w: number }) => r.x + r.w / 2;
     const vorne = objektRechteck(1, 0, "person", "hella", "vorne");
     expect(mitte(objektRechteck(1, 0, "person", "hella", "links"))).toBeLessThan(mitte(vorne));

@@ -1,4 +1,4 @@
-import { loescheSpiel, PLAETZE, platzInfo, type Platz } from "../../engine/speicher";
+import { exportiereSpiel, importiereSpiel, loescheSpiel, PLAETZE, platzInfo, type Platz } from "../../engine/speicher";
 import { aktuelleKarte } from "../../engine/spiel";
 import { markiereGesehen } from "../../engine/welt/sicht";
 import { maxLp, maxZp } from "../../regeln/formeln";
@@ -124,15 +124,65 @@ function plaetzeTeil(app: App, schliessen: () => void): HTMLElement {
             ? `Platz ${p}: unlesbar`
             : `Platz ${p}: Stufe ${info.stufe}, ${info.ort}, ${spielzeitText(info.spielzeitSek)}`;
       zeile.append(text);
+      const knoepfe = document.createElement("div");
+      knoepfe.className = "em-platz-knoepfe";
+      if (info !== null && !("fehler" in info)) knoepfe.append(knopf("Sichern", "", () => sichere(p)));
+      knoepfe.append(
+        knopf("Laden", "", () =>
+          info === null
+            ? waehleDatei(p)
+            : frage(app, `Platz ${p} mit einer Datei überschreiben? Der Stand dort geht verloren.`, "Überschreiben", "gefahr", () => waehleDatei(p)),
+        ),
+      );
       if (info !== null) {
-        zeile.append(
+        knoepfe.append(
           knopf("Löschen", "gefahr", () =>
             frage(app, `Platz ${p} wirklich löschen? Das geht nicht rückgängig.`, "Löschen", "gefahr", () => loesche(p)),
           ),
         );
       }
+      zeile.append(knoepfe);
       liste.append(zeile);
     }
+  };
+  // V79: Spielstand als Datei herunterladen (laufendes Spiel vorher speichern)
+  const sichere = (p: Platz) => {
+    if (app.spiel?.platz === p) app.speichern();
+    const roh = exportiereSpiel(app.ablage, p);
+    if (roh === null) return;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([roh], { type: "application/json" }));
+    a.download = `finns-magic-platz${p}-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+    app.hinweis(`Platz ${p} gesichert.`);
+  };
+  // V79: Datei wählen → prüfen → in den Platz schreiben; läuft dort gerade das Spiel → zum Start (Weiterspielen lädt den neuen Stand)
+  const waehleDatei = (p: Platz) => {
+    const eingabe = document.createElement("input");
+    eingabe.type = "file";
+    eingabe.accept = ".json,application/json";
+    eingabe.addEventListener("change", () => {
+      const datei = eingabe.files?.[0];
+      if (!datei) return;
+      void datei.text().then((roh) => {
+        const aktiv = app.spiel?.platz === p;
+        if (!importiereSpiel(app.ablage, p, roh)) {
+          app.hinweis("Diese Datei ist kein Spielstand.");
+          return;
+        }
+        // Start neu zeichnen bzw. laufendes Spiel dieses Platzes verlassen (sonst überschreibt Autosave die Datei)
+        if (aktiv || !app.spiel) {
+          app.spiel = null;
+          schliessen();
+          app.nachHause();
+        } else zeichne();
+        app.hinweis(`Spielstand in Platz ${p} geladen.`);
+      });
+    });
+    eingabe.click();
   };
   // V30: nur dieser Platz; läuft gerade genau dieses Spiel → zurück zum Start
   const loesche = (p: Platz) => {
@@ -148,7 +198,10 @@ function plaetzeTeil(app: App, schliessen: () => void): HTMLElement {
     app.hinweis(`Platz ${p} gelöscht.`);
   };
   zeichne();
-  teil.append(liste, notiz("Spielstände bleiben nur auf diesem Gerät."));
+  teil.append(
+    liste,
+    notiz("Spielstände liegen nur auf diesem Gerät. „Sichern“ lädt eine Datei herunter; mit „Laden“ kommt sie auf ein anderes Gerät."),
+  );
   return teil;
 }
 

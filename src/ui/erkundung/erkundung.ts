@@ -416,7 +416,7 @@ export function zeigeErkundung(app: App): void {
         const objekt = zelle.objekt;
         if (!objekt) continue;
         // V66: eigenes Personenbild → Antipp-Feld passt zum gezeichneten Bild
-        const r = objektRechteck(t, v, objekt, zelle.person, zelle.personLage);
+        const r = objektRechteck(t, v, objekt, zelle.person, zelle.objektLage);
         if (p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h) {
           verarbeite(tippeObjekt(s, t, v, objekt));
           return;

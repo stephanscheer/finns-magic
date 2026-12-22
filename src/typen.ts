@@ -312,8 +312,8 @@ export type Karte = {
 export type SichtWand = "offen" | "wand" | "tuer" | "tor";
 /** Gegenstände auf dem Boden einer Zelle, im Sichtfenster gezeichnet (V46). */
 export type SichtObjekt = "truhe" | "truhe-offen" | "truhe-leer" | "treppe-ab" | "treppe-auf" | "brunnen" | "person" | "sockel" | "teleport";
-/** V77: Person steht an der Wand vor / hinter / links / rechts in ihrer Zelle (relativ zum Blick der Gruppe) */
-export type PersonLage = "vorne" | "hinten" | "links" | "rechts";
+/** V77: Person, Brunnen oder Sockel steht an der Wand vor / hinter / links / rechts in ihrer Zelle (relativ zum Blick) */
+export type ObjektLage = "vorne" | "hinten" | "links" | "rechts";
 /** Schmuck an einer Wand der Zelle (V46). */
 export type WandDeko = "hebel" | "hebel-unten" | "inschrift";
 export type SichtZelle = {
@@ -324,8 +324,8 @@ export type SichtZelle = {
   objekt?: SichtObjekt;
   /** bei objekt "person": Bild-id (V66) */
   person?: string;
-  /** bei objekt "person": Wand, an der sie steht, relativ zum Blick (V77) */
-  personLage?: PersonLage;
+  /** Person, Brunnen, Sockel: Wand, an der das Objekt steht, relativ zum Blick (V77); fehlt → Zellmitte */
+  objektLage?: ObjektLage;
   deko?: Partial<Record<"vorne" | "links" | "rechts", WandDeko>>;
 };
 export type Sichtfeld = {

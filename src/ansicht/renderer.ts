@@ -1,4 +1,4 @@
-import type { Kachelsatz, MonsterBild, PersonLage, SichtObjekt, SichtWand, Sichtfeld, WandDeko } from "../typen";
+import type { Kachelsatz, MonsterBild, ObjektLage, SichtObjekt, SichtWand, Sichtfeld, WandDeko } from "../typen";
 import { DEKO_FORMEN, OBJEKT_FORMEN, schattieren } from "./objekte";
 import slotsJson from "./slots.json";
 import { SILHOUETTEN } from "./silhouetten";
@@ -113,16 +113,16 @@ function objektZ(tiefe: number, objekt?: SichtObjekt): number {
   return SLOTS.kamera.z0 + tiefe - 0.5;
 }
 
-/** V77: Abstand einer Person von der Wand, an der sie steht (Zellbreite 1) */
+/** V77: Abstand eines Wand-Objekts (Person, Brunnen, Sockel) von seiner Wand (Zellbreite 1) */
 const WANDABSTAND = 0.2;
 
 /**
- * Standpunkt (quer x, Tiefe z) eines Objekts. Person mit Lage (V77) steht an ihrer Wand: vorne knapp vor der
- * Wand gegenüber (auch in der eigenen Zelle → von Angesicht zu Angesicht), hinten an der Vorderkante,
+ * Standpunkt (quer x, Tiefe z) eines Objekts. Mit Lage (V77) steht es an seiner Wand: vorne knapp vor der
+ * Wand gegenüber (auch in der eigenen Zelle → direkt vor der Gruppe), hinten an der Vorderkante,
  * links/rechts an der Seitenwand. null = nicht im Bild (neben oder hinter der Gruppe).
  */
-function standort(tiefe: number, spalte: number, objekt?: SichtObjekt, lage?: PersonLage): { x: number; z: number } | null {
-  if (objekt !== "person" || !lage) return { x: spalte, z: objektZ(tiefe, objekt) };
+function standort(tiefe: number, spalte: number, objekt?: SichtObjekt, lage?: ObjektLage): { x: number; z: number } | null {
+  if (!objekt || !lage) return { x: spalte, z: objektZ(tiefe, objekt) };
   const z0 = SLOTS.kamera.z0;
   if (lage === "vorne") return { x: spalte, z: z0 + tiefe - WANDABSTAND };
   if (tiefe === 0) return null;
@@ -164,7 +164,7 @@ function seitenverhaeltnis(objekt: SichtObjekt, person?: string): number {
 }
 
 /** Ungeschnittenes Bildschirm-Rechteck eines Objekts, genau wie gezeichnet (Unterkante = Boden der Standtiefe) */
-function objektBox(tiefe: number, spalte: number, objekt?: SichtObjekt, person?: string, lage?: PersonLage): Rechteck {
+function objektBox(tiefe: number, spalte: number, objekt?: SichtObjekt, person?: string, lage?: ObjektLage): Rechteck {
   const k = SLOTS.kamera;
   const ort = standort(tiefe, spalte, objekt, lage);
   if (!ort) return { x: k.mitteX, y: k.mitteY, w: 0, h: 0 };
@@ -176,8 +176,8 @@ function objektBox(tiefe: number, spalte: number, objekt?: SichtObjekt, person?:
     return { x: x - feld / 2, y: unten - feld, w: feld, h: feld };
   }
   const mass = SLOTS.objekte.formen[objekt];
-  // hohe Objekte stehen in ihrer Zelle; ist die Gruppe dort, sind sie nicht im Bild (V57) – außer Person an der Wand vorn (V77)
-  if (tiefe === 0 && !mass.tiefe0 && !(objekt === "person" && lage === "vorne")) return { x, y: unten, w: 0, h: 0 };
+  // hohe Objekte stehen in ihrer Zelle; ist die Gruppe dort, sind sie nicht im Bild (V57) – außer an der Wand vorn (V77)
+  if (tiefe === 0 && !mass.tiefe0 && lage !== "vorne") return { x, y: unten, w: 0, h: 0 };
   if (OBJEKT_FORMEN[objekt].flach) {
     const breite = mass.breite ?? mass.hoehe;
     const [x0, nah] = projiziere(spalte - breite / 2, -k.halbeHoehe, z - mass.hoehe / 2);
@@ -261,7 +261,7 @@ function bildInhalt(img: HTMLImageElement): Inhalt {
  * Bildschirm-Rechteck (Canvas-Koordinaten, aufs Bild geschnitten) eines Objekts in Zelle (tiefe 0–3, spalte −2..+2)
  * → Objekt antippen (V48). Mit `objekt` genau die gezeichnete Fläche, sonst ein allgemeines Feld um die Zellmitte.
  */
-export function objektRechteck(tiefe: number, spalte: number, objekt?: SichtObjekt, person?: string, lage?: PersonLage): Rechteck {
+export function objektRechteck(tiefe: number, spalte: number, objekt?: SichtObjekt, person?: string, lage?: ObjektLage): Rechteck {
   const b = objektBox(tiefe, spalte, objekt, person, lage);
   const x0 = Math.max(0, b.x);
   const y0 = Math.max(0, b.y);
@@ -355,7 +355,7 @@ const SPRITE_HOEHE: Record<1 | 2 | 3, number> = { 1: 460, 2: 280, 3: 200 };
 
 type Leinwand = HTMLCanvasElement;
 type WandTeil = { art: "wand"; id: string; slot: Slot; textur: SichtWand; deko?: WandDeko };
-type ObjektTeil = { art: "objekt"; objekt: SichtObjekt; tiefe: number; spalte: number; person?: string; lage?: PersonLage };
+type ObjektTeil = { art: "objekt"; objekt: SichtObjekt; tiefe: number; spalte: number; person?: string; lage?: ObjektLage };
 /** Sprite-Höhe im Cache je Tiefe */
 const OBJEKT_HOEHE = [700, 300, 200, 150];
 
@@ -577,9 +577,9 @@ export class Renderer {
           if (wand !== "tor") neu.push([x0, x1]);
         }
         if (zelle.objekt) {
-          const r = objektRechteck(t, s, zelle.objekt, zelle.person, zelle.personLage);
+          const r = objektRechteck(t, s, zelle.objekt, zelle.person, zelle.objektLage);
           if (r.w > 0 && r.h > 0 && !istBedeckt(r.x, r.x + r.w)) {
-            teile.push({ art: "objekt", objekt: zelle.objekt, tiefe: t, spalte: s, person: zelle.person, lage: zelle.personLage });
+            teile.push({ art: "objekt", objekt: zelle.objekt, tiefe: t, spalte: s, person: zelle.person, lage: zelle.objektLage });
           }
         }
       }

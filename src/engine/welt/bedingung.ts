@@ -28,16 +28,16 @@ export function personBei(s: Spielstand, k: Karte, x: number, y: number): string
 }
 
 /**
- * V77: Wand, an der die Person ihrer Zelle steht: `wand` aus dem Gespräch, sonst in einer Sackgasse die Rückwand
- * (gegenüber dem einzigen Zugang), sonst die erste geschlossene Wand (N, O, S, W). Personen stehen nie frei im Weg.
+ * V77: Wand, an der Person, Brunnen oder Sockel ihrer Zelle stehen: `wand` aus dem Gespräch, sonst in einer Sackgasse
+ * die Rückwand (gegenüber dem einzigen Zugang), sonst die erste geschlossene Wand (N, O, S, W); keine Wand → null (Zellmitte).
  */
-export function personWand(k: Karte, x: number, y: number): Richtung {
+export function objektWand(k: Karte, x: number, y: number): Richtung | null {
   const liste = ereignisseBei(k, x, y);
   for (const e of liste) if (e.art === "gespraech" && e.wand) return e.wand;
   const zu = RICHTUNGEN.filter((r) => kante(k, x, y, r) === "wand");
   const offen = RICHTUNGEN.filter((r) => kante(k, x, y, r) !== "wand");
   if (offen.length === 1 && zu.includes(gegenueber(offen[0]!))) return gegenueber(offen[0]!);
-  return zu[0] ?? "N";
+  return zu[0] ?? null;
 }
 
 /** Rätsel an einer Tür/einem Tor (Flag = Kanten-Flag): läuft beim Betreten bzw. am Tor; sonst Rätselstein (✋/Antippen, V57). */

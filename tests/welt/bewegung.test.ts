@@ -316,11 +316,11 @@ describe("Personen & Rätselsteine nur auf Antippen (V57)", () => {
 
   it("Person steht an ihrer Wand (V77): Lage relativ zum Blick, auf ihrer Zelle zur Wand gedreht von vorn", () => {
     const s = spiel(0, 0, "O", "testhella"); // Hella auf 1,0 zwischen Nord- und Südwand → steht an der Nordwand
-    expect(sichtfeld(s, aktuelleKarte(s)).zellen[1]![2]).toMatchObject({ objekt: "person", personLage: "links" });
+    expect(sichtfeld(s, aktuelleKarte(s)).zellen[1]![2]).toMatchObject({ objekt: "person", objektLage: "links" });
     s.pos = { ...s.pos, x: 1, blick: "N" };
-    expect(sichtfeld(s, aktuelleKarte(s)).zellen[0]![2]).toMatchObject({ objekt: "person", personLage: "vorne" });
+    expect(sichtfeld(s, aktuelleKarte(s)).zellen[0]![2]).toMatchObject({ objekt: "person", objektLage: "vorne" });
     s.pos.blick = "S";
-    expect(sichtfeld(s, aktuelleKarte(s)).zellen[0]![2]).toMatchObject({ objekt: "person", personLage: "hinten" });
+    expect(sichtfeld(s, aktuelleKarte(s)).zellen[0]![2]).toMatchObject({ objekt: "person", objektLage: "hinten" });
   });
 
   it("Person auch vor dem Auftrag im Bild (Geschichte zählt), Antippen davor spricht sie an", () => {

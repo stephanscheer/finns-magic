@@ -125,9 +125,9 @@ export const STADT: KarteDef = {
       {
         geben: [
           "Ihr wollt in den Keller? Nehmt meine Heiltränke mit!",
-          "Bringt mir bitte Leuchtmoos mit. Es wächst in einem Versteck im Westen der Keller.",
+          "Bringt mir bitte Leuchtmoos mit. Es wächst im Keller, in einem Versteck ganz im Westen.",
         ],
-        erinnerung: ["Habt ihr mein Leuchtmoos schon gefunden?", "Sucht im Westen der alten Keller."],
+        erinnerung: ["Habt ihr mein Leuchtmoos schon gefunden?", "Sucht im alten Keller, ganz im Westen."],
         abgabe: ["Oh, das Moos leuchtet so schön!", "Danke! Hier ist Gold und zwei starke Heiltränke."],
         dank: ["Mit dem Moos koche ich neue Tränke.", "Kommt bald wieder!"],
       },
@@ -142,7 +142,7 @@ export const STADT: KarteDef = {
           "Ich bin Paul, der Bäcker. Ich habe meinen Ring im Keller verloren!",
           "Bitte bringt ihn mir zurück. Er liegt bestimmt in einer Truhe.",
         ],
-        erinnerung: ["Habt ihr meinen Ring gefunden?", "Er muss im Osten der alten Keller sein."],
+        erinnerung: ["Habt ihr meinen Ring gefunden?", "Er muss im alten Keller sein, ganz im Osten."],
         abgabe: ["Mein Ring! Ich bin so froh!", "Hier ist eure Belohnung. Danke!"],
         dank: ["Ich backe euch bald einen großen Kuchen!"],
       },

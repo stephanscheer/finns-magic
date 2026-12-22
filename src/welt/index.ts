@@ -101,7 +101,7 @@ export const ENDE: Folie[] = [
 
 /** Gasthaus-Gerüchte (Hinweise auf Dungeon-Geheimnisse), je 1–2 kurze Sätze */
 export const GERUECHTE: string[] = [
-  "Im Vorratsraum der Keller liegt ein Schlüssel in einer Truhe.",
+  "Im Vorratsraum im alten Keller liegt ein Schlüssel in einer Truhe.",
   "Klopft an die Wände! Neben dem Kellerschlüssel ist eine Wand gar keine Wand.",
   "Die sprechende Tür im Keller liebt Rätsel. Sie lässt nur Kluge durch.",
   "Pestratten sind giftig. Ein Gegengift oder {hagen}s Zauber hilft.",

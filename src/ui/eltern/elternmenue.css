@@ -56,4 +56,5 @@
   gap: 8px;
 }
 .em-platz span { min-width: 0; overflow-wrap: anywhere; }
+.em-platz-knoepfe { display: flex; flex-wrap: wrap; gap: 6px; }
 .dialog.em-frage p { margin-top: 0; }

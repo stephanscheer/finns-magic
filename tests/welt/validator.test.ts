@@ -9,7 +9,7 @@ import { GEGENSTAENDE } from "../../src/daten/gegenstaende";
 import { MONSTER } from "../../src/daten/monster";
 import { RAETSEL } from "../../src/daten/raetsel";
 import { ZAUBER } from "../../src/daten/zauber";
-import { personWand } from "../../src/engine/welt/bedingung";
+import { objektWand } from "../../src/engine/welt/bedingung";
 import { ereignisseBei, gegenueber, istBegehbar, istRandTor, kante, kantenFlag, parseKarte, RICHTUNGEN, schritt } from "../../src/engine/welt/karte";
 import { KARTEN, START, TEMPEL } from "../../src/welt/index";
 import { AUFTRAEGE } from "../../src/welt/auftraege";
@@ -285,8 +285,9 @@ describe("Karten-Validator", () => {
     // V77: jede Person steht an einer echten Wand (oder vor dem Stadttor), nie frei im Weg
     for (const z of alleEreignisse()) {
       if (z.e.art !== "gespraech") continue;
-      const art = kante(z.k, z.x, z.y, personWand(z.k, z.x, z.y));
-      if (art !== "wand" && art !== "tor") fehler.push(`${wo(z)} Person an "${art}"`);
+      const wand = objektWand(z.k, z.x, z.y);
+      const art = wand && kante(z.k, z.x, z.y, wand);
+      if (art !== "wand" && art !== "tor") fehler.push(`${wo(z)} Person an "${art ?? "keiner Wand"}"`);
     }
     for (const z of alleEreignisse()) {
       if (z.e.art !== "hebel") continue;

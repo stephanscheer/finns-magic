@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { neuesSpiel } from "../../src/engine/spiel";
 import {
+  exportiereSpiel,
+  importiereSpiel,
   ladeEinstellungen,
   ladeSpiel,
   loescheSpiel,
@@ -40,6 +42,24 @@ describe("Spielstände (V11, V12, V30)", () => {
     speichereSpiel(a, s);
     const l = ladeSpiel(a, 2);
     expect(l && "stand" in l && l.stand).toEqual(s);
+  });
+
+  it("V79: Sichern & Laden per Datei – auch in einen anderen Platz; kaputte Datei ändert nichts", () => {
+    const a = ablage();
+    const s = neuesSpiel(1, "normal", 5);
+    s.gold = 321;
+    speichereSpiel(a, s);
+    const datei = exportiereSpiel(a, 1)!;
+    const b = ablage();
+    expect(importiereSpiel(b, 3, datei)).toBe(true);
+    const l = ladeSpiel(b, 3);
+    if (!l || !("stand" in l)) throw new Error("nicht geladen");
+    expect(l.stand).toEqual({ ...s, platz: 3 });
+    for (const kaputt of ["", "kein json", JSON.stringify({ v: 1 }), JSON.stringify({ ...s, v: 2 })]) {
+      expect(importiereSpiel(b, 3, kaputt)).toBe(false);
+    }
+    expect(ladeSpiel(b, 3)).toEqual(l);
+    expect(exportiereSpiel(b, 2)).toBeNull();
   });
 
   it("V41: alter Stand mit Held.inventar → alles im Rucksack, nichts verloren, nicht unlesbar", () => {

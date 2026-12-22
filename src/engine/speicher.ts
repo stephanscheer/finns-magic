@@ -72,6 +72,22 @@ function istSpielstand(x: unknown): x is Spielstand {
 export function ladeSpiel(a: Ablage, platz: Platz): Ladeergebnis {
   const roh = a.getItem(spielSchluessel(platz));
   if (roh === null) return null;
+  return leseSpielstand(roh, platz);
+}
+
+/** V79: Spielstand eines Platzes als Datei-Inhalt (JSON wie gespeichert); leer → null */
+export function exportiereSpiel(a: Ablage, platz: Platz): string | null {
+  return a.getItem(spielSchluessel(platz));
+}
+
+/** V79: Spielstand-Datei in einen Platz übernehmen (gleiche Prüfung & Migration wie Laden); ungültig | Speicher voll → false */
+export function importiereSpiel(a: Ablage, platz: Platz, roh: string): boolean {
+  const l = leseSpielstand(roh, platz);
+  return !("fehler" in l) && speichereSpiel(a, l.stand);
+}
+
+/** Rohtext → Spielstand für `platz` inkl. Migrationen alter Stände; kaputt → { fehler } (V12) */
+function leseSpielstand(roh: string, platz: Platz): { stand: Spielstand } | { fehler: "unlesbar" } {
   let daten: unknown;
   try {
     daten = JSON.parse(roh);
