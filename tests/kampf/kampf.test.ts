@@ -9,12 +9,35 @@ import { istBegehbar, kanteAktuell, schritt } from "../../src/engine/welt/karte"
 import type { Spielstand } from "../../src/typen";
 import { kampfStart, testStand } from "./hilfe";
 
-describe("Initiative (V29)", () => {
-  it("Reihenfolge nach Tempo, Gleichstand Held vor Monster", () => {
+describe("Initiative (V29, V84)", () => {
+  it("leicht & normal: feste Reihenfolge – Helden der Reihe nach, dann die Monster, ohne Tempo", () => {
+    for (const sw of ["leicht", "normal"] as const) {
+      for (let seed = 1; seed <= 10; seed++) {
+        const s = testStand(sw, seed);
+        // Höhlenspinne (Tempo 14) ist schneller als Tom (12), Ben & Ida – handelt trotzdem nach allen Helden
+        const k = starteKampf(s, kampfStart([{ monster: "hoehlenspinne", anzahl: 2 }, { monster: "koboldschuetze", anzahl: 1 }], seed));
+        weiter(k, s);
+        expect(k.reihenfolge).toEqual([
+          { art: "held", index: 0 }, { art: "held", index: 1 }, { art: "held", index: 2 }, { art: "held", index: 3 },
+          ...k.monster.filter((m) => m.entfernung <= 3).map((m) => ({ art: "monster", nr: m.nr })),
+        ]);
+        expect(aktiverHeld(k, s)).toBe(0);
+      }
+    }
+  });
+
+  it("normal: Endgegner handelt zweimal, der 2. Zug kommt zuletzt", () => {
+    const s = testStand("normal");
+    const k = starteKampf(s, kampfStart([{ monster: "morvan", anzahl: 1 }], 5, { endgegner: true }));
+    weiter(k, s);
+    expect(k.reihenfolge.slice(4)).toEqual([{ art: "monster", nr: 0 }, { art: "monster", nr: 0 }]);
+  });
+
+  it("schwer: Reihenfolge nach Tempo, Gleichstand Held vor Monster", () => {
     // Koboldschütze hat Tempo 12 wie Torvik und Mira
     expect(MONSTER.koboldschuetze!.tempo).toBe(12);
     for (let seed = 1; seed <= 20; seed++) {
-      const s = testStand("normal", seed);
+      const s = testStand("schwer", seed);
       const k = starteKampf(s, kampfStart([{ monster: "koboldschuetze", anzahl: 2 }, { monster: "schleim", anzahl: 1 }], seed));
       weiter(k, s);
       const tempo = k.reihenfolge.map((t) => (t.art === "held" ? effektiveWerte(s.gruppe[t.index]!).tempo : MONSTER[k.monster[t.nr]!.def]!.tempo));
@@ -35,12 +58,12 @@ describe("Initiative (V29)", () => {
     weiter(k, s);
     const helden = k.reihenfolge.flatMap((t) => (t.art === "held" ? [t.index] : []));
     expect(helden).not.toContain(2);
-    // Lysa ist dran und schläft plötzlich ein → sie wird übersprungen
-    expect(aktiverHeld(k, s)).toBe(1);
-    s.gruppe[1]!.zustaende = ["schlaeft"];
+    // Tom ist dran (feste Reihenfolge, V84) und schläft plötzlich ein → er wird übersprungen
+    expect(aktiverHeld(k, s)).toBe(0);
+    s.gruppe[0]!.zustaende = ["schlaeft"];
     expect(aktiverHeld(k, s)).toBeNull();
     weiter(k, s);
-    expect(aktiverHeld(k, s)).not.toBe(1);
+    expect(aktiverHeld(k, s)).toBe(1);
   });
 });
 
@@ -132,12 +155,12 @@ describe("Nah- & Fernkampf (V29, V33)", () => {
     const s = testStand();
     const k = starteKampf(s, kampfStart([{ monster: "steingolem", anzahl: 1 }]));
     weiter(k, s);
-    s.gruppe[0]!.zustaende = ["schlaeft"];
+    s.gruppe[1]!.zustaende = ["schlaeft"];
     s.gruppe[2]!.lp = -1;
     s.gruppe[2]!.zustaende = ["bewusstlos"];
     const ev = handle(k, s, { art: "schiessen", ziel: 0 });
     const schuetzen = ev.flatMap((e) => (e.art === "schuss" ? [e.held] : []));
-    expect([...schuetzen].sort()).toEqual([1, 3]);
+    expect([...schuetzen].sort()).toEqual([0, 3]);
   });
 
   it("ohne jede Fernwaffe ist Schießen nicht möglich", () => {

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { RAETSEL } from "../../src/daten/raetsel";
 import type { Ereignis, Folie } from "../../src/typen";
 import { ENDE, GERUECHTE, INTRO, KARTEN } from "../../src/welt";
+import { ARENA_KAEMPFE, ARENA_TEXTE } from "../../src/welt/arena";
 
 /** V22 Text-Lint: Satz ≤ 16 Wörter, Textfenster/Folie ≤ 60 Wörter, Knopf ≤ 4 Wörter. */
 
@@ -47,6 +48,8 @@ function alleFenster(): Fenster[] {
   }
   liste.push(...folienFenster("Intro", INTRO), ...folienFenster("Ende", ENDE));
   GERUECHTE.forEach((g, i) => liste.push({ wo: `Gerücht ${i + 1}`, text: [g] }));
+  for (const [ergebnis, text] of Object.entries(ARENA_TEXTE)) liste.push({ wo: `Arena ${ergebnis}`, text });
+  for (const k of ARENA_KAEMPFE) liste.push({ wo: `Arena ${k.id}`, text: [k.name, k.gegner] });
   for (const r of Object.values(RAETSEL)) {
     for (const [stufe, v] of Object.entries(r.varianten)) {
       liste.push({ wo: `Rätsel ${r.id} ${stufe} Frage`, text: v.frage });
@@ -122,9 +125,9 @@ describe("Text-Lint (V22)", () => {
     expect(bilder).toEqual(["intro-1", "intro-2", "intro-3", "intro-4", "ende"]);
   });
 
-  it("das Gasthaus kennt 8–12 Gerüchte", () => {
+  it("das Gasthaus kennt 8–14 Gerüchte", () => {
     expect(GERUECHTE.length).toBeGreaterThanOrEqual(8);
-    expect(GERUECHTE.length).toBeLessThanOrEqual(12);
+    expect(GERUECHTE.length).toBeLessThanOrEqual(14);
   });
 });
 
@@ -148,7 +151,7 @@ describe("Rätsel (V6)", () => {
   it("Lösungen sind mit Knöpfen, Ziffernblock oder Buchstaben-Kacheln eingebbar", () => {
     for (const { wo, stufe, v } of varianten) {
       if (v.typ === "auswahl") {
-        expect(v.optionen, wo).toContain(v.loesung);
+        expect(v.optionen?.filter((o) => o === v.loesung), wo).toHaveLength(1);
       } else if (v.typ === "zahl") {
         expect(v.loesung, wo).toMatch(/^\d+$/);
         expect(Number(v.loesung), wo).toBeLessThanOrEqual(stufe === "leicht" ? 20 : 100);
@@ -157,6 +160,12 @@ describe("Rätsel (V6)", () => {
         for (const b of v.optionen ?? []) expect(b, wo).toMatch(/^[A-ZÄÖÜ]$/);
       }
     }
+  });
+
+  it("leicht ist immer Auswahl, normal höchstens 3 Zahl-Rätsel (V17)", () => {
+    const rs = Object.values(RAETSEL);
+    for (const r of rs) expect(r.varianten.leicht.typ, r.id).toBe("auswahl");
+    expect(rs.filter((r) => r.varianten.normal.typ === "zahl").length).toBeLessThanOrEqual(3);
   });
 
   it("jedes Rätsel in den Karten existiert", () => {

@@ -61,7 +61,7 @@ Stufe 1 (dieses Spec): 1 Stadt, 1 Dungeon m. 3 Ebenen, Endgegner, Spielzeit ≈ 
   - Zufallsbeute: Truhen & besiegte Monster → Wurf auf Beutetabelle der Ebene (Gold, Edelsteine, Tränke, Rollen, Ausrüstung). Gegenstand = Grundtyp + ? Material (Eisen, Stahl, Silber … → Schaden/Rüstung +) + ? Zusatz (z. B. „Flammen-“, „der Stärke“ → Bonus). Seltenheit 1–4 steigt m. Ebene. Gefunden = sofort bekannt (⊥ Identifizieren). Stärke Zufallsbeute begrenzt je Ebene → Balance bleibt.
   - Fernkampf wie MM5: Fernwaffen (Kurzbogen, Langbogen, Armbrust, Schleuder, Wurfdolch, Wurfaxt) ⊥ Munition. „Schießen“ = ∀ Helden m. Fernwaffe schießen auf gewähltes Monster in Entfernung 2–3; direkt davor (Entfernung 1) ⊥ Fernangriff (Stephan 2026-12-21). Nahkampf nur Entfernung 1. Monster nähern sich pro Runde → Fernkampf lohnt vor Nahkampf. ∃ Monster m. eigenem Fernangriff (Schützen, Zauberer) → bleiben auf Abstand.
   - Stadt-Gebäude: Schmiede (kaufen/verkaufen), Magiergilde (Zauber), Tempel (heilen, wiederbeleben, entgiften, Spende → Segen), Trainingshalle (Stufe), Gasthaus (Proviant, Gerüchte/Hinweise).
-  - Kampf rundenbasiert, Reihenfolge nach Tempo (Helden & Monster gemischt). Monster in Entfernung 1–3, bis 3 nebeneinander, kommen pro Runde näher. Aktionen je Held: Angreifen (Entf. 1), Zaubern, Benutzen, Abwehren, Fliehen; Gruppen-Aktion „Schießen“ (s. o.); Gruppen-Aktionen „Vorgehen“ / „Zurückweichen“ (Stephan 2026-12-21: im Kampf gehen, um näher ranzukommen oder Abstand zu gewinnen; Gruppe bewegt sich 1 Feld auf der Karte, Monster-Entfernung −1 / +1); „Schnellkampf“ = Standardaktion ∀ Helden (Entf. 1 → Angreifen, sonst Schießen). Ziel per Antippen.
+  - Kampf rundenbasiert, Reihenfolge leicht/normal fest (Helden der Reihe nach, dann Monster), schwer nach Tempo (Helden & Monster gemischt). Monster in Entfernung 1–3, bis 3 nebeneinander, kommen pro Runde näher. Aktionen je Held: Angreifen (Entf. 1), Zaubern, Benutzen, Abwehren, Fliehen; Gruppen-Aktion „Schießen“ (s. o.); Gruppen-Aktionen „Vorgehen“ / „Zurückweichen“ (Stephan 2026-12-21: im Kampf gehen, um näher ranzukommen oder Abstand zu gewinnen; Gruppe bewegt sich 1 Feld auf der Karte, Monster-Entfernung −1 / +1); „Schnellkampf“ = Standardaktion ∀ Helden (Entf. 1 → Angreifen, sonst Schießen). Ziel per Antippen.
   - Erkundung: Türen, verschlossene Türen (Schlüssel | Dieb knackt | Zauber „Öffnen“ | aufbrechen m. Kraft), Geheimtüren, Fallen, Truhen, Hebel, Treppen, Teleporter, Brunnen (zeitweise Boni), Inschriften, Dunkelzonen (Zauber „Licht“), NPCs.
   - Rast überall außerhalb Kampf: kostet Proviant, heilt LP/ZP; ⊥ Zufallsbegegnung beim Rasten (Stephan 2026-12-21).
   - Zufallsbegegnungen im Dungeon + feste Begegnungen.
@@ -199,7 +199,7 @@ V13: localStorage wirft → ⊥ leere Seite; Spiel läuft, Hinweis sichtbar
 V14: Laufzeit ⊥ Netzwerk-Requests außer eigene statische Assets
 V15: ⊥ Game Over: Gruppe ∀ tot|bewusstlos → Tempel Sonnendorf, LP 1 | wiederbelebt nach Schwierigkeit, Goldverlust laut Tabelle; ⊥ Verlust von Gegenständen/EP
 V16: Balance (`npm run balance`, Referenzgruppe = 4 feste Helden m. erwarteter Stufe je Ebene & nur garantierter Ausrüstung (Start, feste Funde, bezahlbare Ladenware), ⊥ Zufallsbeute; Rast zw. Kämpfen): Siegquote ∀ feste Begegnung leicht ≥ 95 %, normal ≥ 80 %, schwer 50–90 %; Endgegner gleiche Schwellen
-V17: Schwierigkeit wirkt nur über Faktoren aus `schwierigkeit.ts` & Rätsel-Variante; Wechsel mitten im Spiel → ab nächster Begegnung/Rätsel
+V17: Schwierigkeit wirkt nur über Faktoren aus `schwierigkeit.ts` & Rätsel-Variante (leicht = immer Auswahl; normal/schwer Typ frei auswahl|zahl|wort, abwechslungsreich: Reime, Reihen, Logik, Wochentage, Anfangsbuchstaben …; normal ≤ 3 Zahl-Rätsel; ≥ 1–2 schwerere auf Nebenwegen, Stephan: „nur einfache Mathe-Aufgaben“); Wechsel mitten im Spiel → ab nächster Begegnung/Rätsel
 V18: Anlegen nur wenn Klasse ∈ `klassen` & ∀ `braucht` erfüllt (Werte inkl. Boni der übrigen Ausrüstung, Stufe); Zweihand ⊥ Schild; Zauber nur eigene Schule ab Mindeststufe; Zaubern prüft ZP & Edelsteine vor Abzug
 V19: Stufenaufstieg nur in Trainingshalle, nur wenn EP ≥ Schwelle & Gold ≥ Kosten
 V20: Gold/Edelsteine/Proviant ≥ 0; Verkaufspreis < Kaufpreis; Rucksack ≤ 40 → voll → Hinweis, ⊥ Gegenstand verloren (auch beim Ablegen/Tauschen)
@@ -211,7 +211,7 @@ V25: Touch-Ziele ≥ 48×48 px (Steuerkreuz ≥ 64 px bei Höhe > 720 px), Absta
 V26: ∀ Bildschirm (Start, Gruppe, Intro, Erkundung, Karte, Held-Bogen, Kampf, Gebäude, Rätsel, Eltern-Menü, Ende, `eltern.html`) × Geräte (Tab S5e quer/hoch, Fire 7/HD 8/HD 10, Tab A 8", iPad mini, iPhone 16 hoch/quer, Android-Handy) → ⊥ waagrechter Überlauf, ⊥ Überlappung, Steuerkreuz & Aktionsknöpfe ohne Scrollen sichtbar, Safe Areas frei
 V27: ∀ Bildschirm Leiste m. Home & Zahnrad sichtbar; Android-Zurück ⊥ schließt App aus dem Spiel; Eltern-Menü nur per 3 s Halten
 V28: Offline nach 1. Laden: Flugmodus → Spiel startet, alle Bilder da; Precache gesamt ≤ 40 MB
-V29: Kampf: Reihenfolge nach Tempo (Gleichstand → Held vor Monster, dann Seed); bewusstlos/tot/schlafend ⊥ handelt; Nahkampf nur Entfernung 1
+V29: Kampf: Reihenfolge schwer nach Tempo (Gleichstand → Held vor Monster, dann Seed), leicht/normal V84; bewusstlos/tot/schlafend ⊥ handelt; Nahkampf nur Entfernung 1
 V30: 3 Spielstand-Plätze unabhängig; Löschen eines Platzes ⊥ berührt andere
 V31: Neues Spiel → ∀ Held Startwerte & Startausrüstung exakt laut `helden.ts`, unabhängig von Seed & Schwierigkeit
 V32: Zufallsbeute: ∀ Beutetabelle-Eintrag ∃ (Grundtyp, Material, Zusatz); Seltenheit ≤ Maximum der Ebene; ∀ Ebene ∀ Held ≥ 1 Ausrüstungs-Eintrag, den er benutzen kann; Wurf nur über Seed-RNG → gespeichert als `Gegenstand`-Instanz
@@ -265,6 +265,8 @@ V79: Spielstand als Datei (Eltern-Menü, je Platz): „Sichern“ → Download `
 V80: Steuerspalte ∀ Formate untereinander: Kompass & Vorräte oben, Minikarte, Steuerkreuz, Aktionen (Stephan); breites Querformat (≥ 16:9, Höhe > 560 px): Kreuzgröße aus Höhe (nutzt sie ganz), Spalte = Inhaltsbreite, Sicht (16:10) & Spalte dicht nebeneinander mittig, übrige Breite an den Außenrändern ⊥ Lücke dazwischen
 V81: Objekt-/Personenbild lädt noch → nichts zeichnen (⊥ kurz fremdes Bild `person.webp` | Ersatzform); Rückfall erst nach Fehlschlag; Start lädt nach Stadtwänden ∀ Personen-, Objekt- & Monsterbilder vor
 V82: Erledigte Aufträge: Geber-Marke 📜 bleibt auf Karte & Minikarte, ausgegraut (grau, blass) + grüner Haken ✓, Titel „<Wer> (erledigt)“, Legende „✓ erledigt“; offene wie V64
+V83: Arena (Stephan: „Raum zum Trainieren“): Hof in Sonnendorf (6–10, 2–3, Eingang N bei 6,1), Kampfmeisterin Runa (eigenes Bild, Ostwand 10,2, Karte 🏆); Ansprechen → Auswahl `ARENA_KAEMPFE` (Leiter: 1. offen, nächster nach 1. Sieg im vorigen, gewonnene ✓ wiederholbar); Kampf auf `ARENA_START` (9,2 W, 3 frei voraus); ⊥ Tod (höchstens bewusstlos), ⊥ Beute, ⊥ Tempel/Goldverlust; danach Bewusstlose 1 LP; EP wie normal; Preis (Gold + teils Gegenstand) nur beim 1. Sieg; Balance V16 bei empfohlener `stufe` (normal ≥ 80 %, schwer 50–90 %)
+V84: Zug-Reihenfolge leicht & normal fest, ⊥ Tempo (Stephan: „verstehen die Kids eh nicht“): Helden der Reihe nach (1. Held beginnt), dann Monster (Aufstellung), Endgegner-2.-Zug zuletzt; schwer V29
 
 ## §T Aufgaben
 
@@ -343,6 +345,9 @@ T71|x|Stimmen-Pipeline: Texte exportieren, XTTS-v2 erzeugen, Opus + index.json, 
 T72|x|Vorlesen kostet 2 Gold je Folie, Intro gratis, Eltern-Preis|V71
 T73|x|Stadttor + Torwache + Bild|V72,V66
 T74|x|Personen versperren Zelle + Nischen in Stadt, Vision-Freistellung Menschen, Esc verlässt Gebäude, einfache Heldennamen + 4 Stimmen neu|V73,V74,V75,V56,V70
+T75|x|Arena: Hof + Runa (FLUX), Auswahl-Dialog, Leiter & Preise, kein Tod/Tempel, Balance je Kampf, Tests|V83,V16,V66
+T76|x|Rätsel kreativer (Reime, Reihen, Logik, Wochentage, Anfangsbuchstaben), 2 schwerere, Text-Lint|V17,V6,V22
+T77|x|Feste Zug-Reihenfolge leicht/normal, Tests|V84,V29
 
 ## §B Bugs
 

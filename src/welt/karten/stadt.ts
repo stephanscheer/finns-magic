@@ -4,6 +4,7 @@ import { auftrag, auftragsGespraeche } from "../auftraege";
 /**
  * Sonnendorf (V68): verwinkelte Gassen, kleine Plätze (Marktplatz, Tempelplatz, Gasthof, Schmiedeplatz),
  * Sackgassen; kein gerader Gang länger als 5 Felder. Gebäude: Tür D, dahinter eine Zelle mit `laden`.
+ * Arena (V83): offener Hof (6–10, 2–3), Eingang von Norden bei (6,1), Kampfmeisterin Runa an der Ostwand (10,2).
  * Keller-Eingang im Südosten → e1. Stadttor `T` im Ostrand (15,4) bleibt in Stufe 1 zu.
  * Ereignisse über Koordinaten "x,y".
  */
@@ -17,11 +18,11 @@ export const STADT: KarteDef = {
     "############|.|###|.|############",
     "####+-+-+-+-+ +###+ +-+-+########",
     "####|.|. . . .|###|. . .|########",
-    "####+D+ +-+-+-+###+-+-+ +-+-+####",
-    "####|. .|#############|. .D.|####",
-    "##+-+ + +-+-+#########+ + +-+-+##",
-    "##|. . . . .|#########|. . . .|##",
-    "##+ +-+-+-+ +-+-+#####+-+ +-+ +-+",
+    "####+D+ +-+-+ +-+-+-+-+ +-+-+####",
+    "####|. .|###|. . . . .|. .D.|####",
+    "##+-+ + +-+-+ + + + + + + +-+-+##",
+    "##|. . . . .|. . . . .|. . . .|##",
+    "##+ +-+-+-+ +-+-+-+-+-+-+ +-+ +-+",
     "##|.|#####|. . .|#######|.|#|.|.T",
     "+-+ +-+###+D+-+ +###+-+-+ +#+ + +",
     "|. . .|###|.|#|.|###|. . .|#|. .|",
@@ -216,6 +217,17 @@ export const STADT: KarteDef = {
         npc: "Wache Ole",
         bild: "ole",
         text: ["Hier geht es in den alten Keller.", "Unten quieken Ratten. Seid vorsichtig!"],
+      },
+    ],
+    // Arena (V83): Kampfmeisterin Runa; Ansprechen öffnet die Auswahl der Übungskämpfe
+    "10,2": [
+      {
+        art: "gespraech",
+        npc: "Kampfmeisterin Runa",
+        bild: "runa",
+        wand: "O",
+        arena: true,
+        text: ["Willkommen in der Arena! Hier übt ihr das Kämpfen.", "Hier stirbt niemand. Wer zum ersten Mal gewinnt, bekommt einen Preis."],
       },
     ],
     "11,6": [

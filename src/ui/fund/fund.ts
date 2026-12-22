@@ -12,8 +12,9 @@ type Posten = { g: Gegenstand; drin: boolean; liegt: boolean };
 /**
  * Fund-Fenster: Gold & Edelsteine gutschreiben, Gegenstände direkt in den gemeinsamen Rucksack.
  * Passt nicht alles hinein → wählen, was liegen bleibt; Schlüssel/Quest-Dinge nie liegen lassen (V20). Speichert.
+ * `titel`: Überschrift (Arena-Preis: „Euer Preis!“).
  */
-export function zeigeFund(app: App, fund: Fund, fertig: () => void): void {
+export function zeigeFund(app: App, fund: Fund, fertig: () => void, titel = "Gefunden!"): void {
   const s = app.spiel!;
   if (!fund.gold && !fund.edelsteine && !fund.gegenstaende.length) {
     fertig();
@@ -41,7 +42,7 @@ export function zeigeFund(app: App, fund: Fund, fertig: () => void): void {
     fenster.classList.add("fund-dialog");
 
     function zeichne(): void {
-      fenster.replaceChildren(el("h2", "fund-titel", "Gefunden!"));
+      fenster.replaceChildren(el("h2", "fund-titel", titel));
       const schatz = el("div", "fund-schatz");
       if (fund.gold) {
         const z = el("div", "fund-muenzen");

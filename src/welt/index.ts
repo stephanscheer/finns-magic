@@ -113,4 +113,5 @@ export const GERUECHTE: string[] = [
   "In der Kristallhalle ist ein Schlüssel hinter einem Gitter. Den Hebel findet ihr in der großen Halle.",
   "Neben dem Hebel in der Kristallhalle gibt es einen geheimen Raum.",
   "Morvan zaubert aus der Ferne. Bringt viele Heiltränke mit!",
+  "In der Arena übt Kampfmeisterin Runa mit euch. Dort stirbt niemand.",
 ];

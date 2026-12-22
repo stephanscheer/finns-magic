@@ -18,8 +18,9 @@ const GIFT_SCHADEN = 1;
 const AUFWACH_CHANCE = 0.5;
 
 /**
- * Neue Runde: Gift (nie unter 1 LP), Schlafende wachen evtl. auf, Wartende rücken nach,
- * Reihenfolge nach Tempo (V29: Gleichstand → Held vor Monster, dann Seed). Endgegner handelt 2× je Runde.
+ * Neue Runde: Gift (nie unter 1 LP), Schlafende wachen evtl. auf, Wartende rücken nach.
+ * Reihenfolge: leicht & normal fest (V84: Helden der Reihe nach, dann Monster, 2. Zug des Endgegners zuletzt);
+ * schwer nach Tempo (V29: Gleichstand → Held vor Monster, dann Seed). Endgegner handelt 2× je Runde.
  */
 function neueRunde(k: Kampf, s: Spielstand, ev: KampfEreignis[]): void {
   k.runde++;
@@ -36,7 +37,16 @@ function neueRunde(k: Kampf, s: Spielstand, ev: KampfEreignis[]): void {
     }
   });
   nachruecken(k, ev);
+  k.zug = 0;
+  k.fertig = s.gruppe.map(() => false);
 
+  if (!k.faktoren.tempoReihenfolge) {
+    const helden: Teilnehmer[] = s.gruppe.flatMap((h, i) => (kannHandeln(h) ? [{ art: "held" as const, index: i }] : []));
+    const monster = sichtbareMonster(k);
+    const zweiterZug = monster.filter((m) => MONSTER[m.def]!.endgegner);
+    k.reihenfolge = [...helden, ...[...monster, ...zweiterZug].map((m): Teilnehmer => ({ art: "monster", nr: m.nr }))];
+    return;
+  }
   type Eintrag = { t: Teilnehmer; tempo: number; typ: number; los: number };
   const liste: Eintrag[] = [];
   s.gruppe.forEach((h, i) => {
@@ -49,8 +59,6 @@ function neueRunde(k: Kampf, s: Spielstand, ev: KampfEreignis[]): void {
   }
   liste.sort((a, b) => b.tempo - a.tempo || a.typ - b.typ || a.los - b.los);
   k.reihenfolge = liste.map((e) => e.t);
-  k.zug = 0;
-  k.fertig = s.gruppe.map(() => false);
 }
 
 /** Held, der gerade entscheiden muss; null = Kampf vorbei oder (intern) kein Held dran. */

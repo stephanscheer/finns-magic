@@ -1,0 +1,22 @@
+/* V83: Arena-Auswahl (Dialog) */
+.arena-dialog { width: min(640px, 100%); display: flex; flex-direction: column; overflow: hidden; }
+.arena-gruss p { margin: 0 0 0.4em; }
+/* Liste scrollt, Gruß & „Jetzt nicht“ bleiben sichtbar */
+.arena-liste { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: var(--abstand) 0; padding-right: 4px; }
+.arena-zeile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid rgba(125, 100, 64, 0.5);
+}
+.arena-zeile:last-child { border-bottom: none; }
+.arena-info { flex: 1; min-width: 0; }
+.arena-name { font-weight: 700; line-height: 1.2; }
+.arena-gegner { line-height: 1.3; }
+.arena-hinweis { font-size: 0.82em; color: var(--pergament-dunkel); line-height: 1.3; }
+.arena-zeile.offen .arena-hinweis { color: var(--gold); }
+.arena-zeile.gewonnen .arena-name { color: var(--gut); }
+.arena-zeile.zu { opacity: 0.6; }
+.arena-zeile .knopf { flex: none; }

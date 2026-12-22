@@ -2,6 +2,7 @@ import type { Folge, KampfStart, Meldung, Richtung } from "../../typen";
 import type { App } from "../app";
 import { objektRechteck } from "../../ansicht/renderer";
 import { erzeugeSichtfenster } from "../../ansicht/sichtfenster";
+import { arenaKampf } from "../../engine/arena";
 import { aktuelleKarte, gruppeBesiegt, gruppeImTempel } from "../../engine/spiel";
 import { bewege, schrittZurueck, type Bewegung, type LetzterSchritt, type Schrittergebnis } from "../../engine/welt/bewegung";
 import { beantworte, beginneSchonzeit, hinweisVorne, personDa, raetselGeloest, raste, RAST_PROVIANT, tippeObjekt, untersuche } from "../../engine/welt/ereignisse";
@@ -15,11 +16,13 @@ import { zeigeHeldBogen } from "../held/heldbogen";
 import { zeigeKampf } from "../kampf/kampf";
 import { zeigeAuftraege } from "../auftraege/auftraege";
 import { auftragsStatus } from "../auftraege/status";
+import { ARENA_KAEMPFE, ARENA_TEXTE } from "../../welt/arena";
 import { AUFTRAEGE } from "../../welt/auftraege";
 import { zeigeAutomap } from "../karte/automap";
 import { karteSvg } from "../karte/karte-svg";
 import { portraetLeiste } from "../portraets";
 import { zeigeRaetsel } from "../raetsel/raetsel";
+import { zeigeArena } from "../stadt/arena";
 import { zeigeGebaeude } from "../stadt/gebaeude";
 import { vorlesenKnopf, zerlegeSaetze } from "../vorlesen";
 import { zeigeZauberErkundung } from "../zauber/zaubermenue";
@@ -65,6 +68,15 @@ function starteKampf(app: App, kampf: KampfStart): void {
   zeigeKampf(app, kampf, (ergebnis) => {
     // V55: nach jedem Kampf-Ende (Sieg, Flucht, Niederlage) Schonzeit
     beginneSchonzeit(s);
+    // V83: Arena – kein Tempel, Gruppe bleibt im Hof; Runa sagt etwas dazu
+    if (kampf.arena !== undefined) {
+      const meister = ergebnis === "sieg" && kampf.arena === ARENA_KAEMPFE.length - 1;
+      warteschlange = [{ art: "text", text: ARENA_TEXTE[meister ? "meister" : ergebnis] }];
+      letzterSchritt = null;
+      app.speichern();
+      zeigeErkundung(app);
+      return;
+    }
     if (ergebnis === "niederlage") {
       niederlage(app);
       return;
@@ -328,6 +340,13 @@ export function zeigeErkundung(app: App): void {
           return;
         case "kampf":
           starteKampf(app, f.kampf);
+          return;
+        case "arena":
+          zeigeArena(app, f.text, (nr) => {
+            if (nr === null) return weiter();
+            warteschlange = [];
+            starteKampf(app, arenaKampf(s, nr));
+          });
           return;
         case "fund":
           extern((fertig) => zeigeFund(app, f.fund, fertig));

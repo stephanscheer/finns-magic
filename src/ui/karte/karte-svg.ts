@@ -16,6 +16,7 @@ const SYMBOL: Record<MapSymbol, { zeichen: string; name: string }> = {
   tempel: { zeichen: "✚", name: "Tempel" },
   training: { zeichen: "⚔", name: "Trainingshalle" },
   gasthaus: { zeichen: "♨", name: "Gasthaus" },
+  arena: { zeichen: "🏆", name: "Arena" },
 };
 const DREHUNG = { N: 0, O: 90, S: 180, W: 270 } as const;
 /** Platz links/oben für die Koordinaten-Beschriftung der großen Karte */

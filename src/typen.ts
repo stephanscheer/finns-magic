@@ -184,8 +184,24 @@ export type KampfStart = {
   rucksack?: Gegenstand[];
   /** Position bei Kampfbeginn (Gruppe kann im Kampf gehen) */
   pos?: Pos;
+  /** V83: Arena-Kampf (Index in `ARENA_KAEMPFE`): niemand stirbt, keine Beute, Preis beim 1. Sieg */
+  arena?: number;
 };
 export type KampfErgebnis = "sieg" | "flucht" | "niederlage";
+/** V83: Übungskampf in der Arena; Leiter = Reihenfolge, Preis nur beim 1. Sieg */
+export type ArenaKampf = {
+  id: string;
+  /** ≤ 3 Wörter */
+  name: string;
+  /** Gegner für Kinder, z. B. „3 Riesenratten“ */
+  gegner: string;
+  gruppe: MonsterGruppe;
+  /** empfohlene Stufe (Balance V16 bei dieser Stufe) */
+  stufe: number;
+  /** Ebene für Beute-Werte des Preises */
+  ebene: number;
+  preis: Beute[];
+};
 
 export type Einstellungen = {
   schriftGroesse: "normal" | "gross" | "riesig";
@@ -265,6 +281,8 @@ type EreignisArt =
       wand?: Richtung;
       /** V78: Text endet mit einer Frage → „Ja, wir helfen!“ wendet `effekte` an, „Jetzt nicht“ nichts */
       frage?: true;
+      /** V83: Kampfmeisterin der Arena → Ansprechen öffnet die Kampf-Auswahl (Text steht darüber) */
+      arena?: true;
     }
   | { art: "geschichte"; folien: Folie[]; flag?: string }
   | { art: "ende" };
@@ -349,6 +367,8 @@ export type Folge =
   | { art: "raetsel"; zelle: string; index: number }
   /** V78: Gespräch mit Frage (Auftrag annehmen?) → Antwort über `beantworte` */
   | { art: "frage"; text: string[]; zelle: string; index: number }
+  /** V83: Arena-Auswahl mit dem Gruß der Kampfmeisterin */
+  | { art: "arena"; text: string[] }
   | { art: "ende" };
 
 export type Geraeusch =

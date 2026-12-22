@@ -21,6 +21,7 @@ import { karte } from "../src/engine/spiel";
 import { RICHTUNGEN, gegenueber, istBegehbar, kante, schritt } from "../src/engine/welt/karte";
 import { HELDEN_VORLAGEN, erzeugeHeld } from "../src/regeln/helden";
 import { KARTEN } from "../src/welt";
+import { ARENA_KAEMPFE, ARENA_START } from "../src/welt/arena";
 
 export const LAEUFE = 400;
 const SCHWIERIGKEITEN: Schwierigkeit[] = ["leicht", "normal", "schwer"];
@@ -30,8 +31,8 @@ const SCHWELLE: Record<Schwierigkeit, [number, number]> = { leicht: [0.95, 1], n
 const STUFE: Record<number, number> = { 1: 1, 2: 2, 3: 4 };
 const STUFE_ENDGEGNER = 5;
 
-/** Begegnung an einer oder mehreren Stellen; gewertet wird die schlechteste Stelle. */
-export type Begegnung = { name: string; ebene: number; gruppe: MonsterGruppe; endgegner: boolean; orte: Pos[] };
+/** Begegnung an einer oder mehreren Stellen; gewertet wird die schlechteste Stelle. `stufe`: eigene Referenz (Arena, V83). */
+export type Begegnung = { name: string; ebene: number; gruppe: MonsterGruppe; endgegner: boolean; orte: Pos[]; stufe?: number };
 
 /** Langer Gang (3 freie Felder voraus) für Referenz-Begegnungen ohne eigene Karte */
 const GANG: Pos = { karte: "e1", x: 7, y: 1, blick: "O" };
@@ -104,11 +105,15 @@ export function begegnungen(): Begegnung[] {
   for (const r of REFERENZ) {
     if (!liste.some((b) => b.ebene === r.ebene && b.endgegner === r.endgegner)) liste.push(r);
   }
+  // V83: Arena-Kämpfe bei ihrer empfohlenen Stufe am Kampfplatz
+  for (const a of ARENA_KAEMPFE) {
+    liste.push({ name: `arena:${a.id}`, ebene: a.ebene, gruppe: a.gruppe, endgegner: false, orte: [ARENA_START], stufe: a.stufe });
+  }
   return liste;
 }
 
 export function referenzStufe(b: Begegnung): number {
-  return b.endgegner ? STUFE_ENDGEGNER : STUFE[b.ebene] ?? 1;
+  return b.stufe ?? (b.endgegner ? STUFE_ENDGEGNER : STUFE[b.ebene] ?? 1);
 }
 
 function stand(b: Begegnung, pos: Pos, sw: Schwierigkeit, seed: number, versatz: number): Spielstand {

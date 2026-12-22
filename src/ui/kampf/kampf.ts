@@ -15,6 +15,7 @@ import { sichtfeld } from "../../engine/welt/sicht";
 import { ton } from "../../ton/ton";
 import type { App } from "../app";
 import { zeigeFund } from "../fund/fund";
+import { arenaEnde } from "../../engine/arena";
 import { portraetLeiste } from "../portraets";
 import "./kampf.css";
 
@@ -47,7 +48,7 @@ export function zeigeKampf(app: App, kampf: KampfStart, fertig: (e: KampfErgebni
   const k = starteKampf(s, kampf);
   app.speichern();
 
-  app.zeige(kampf.endgegner ? "Endkampf" : "Kampf", (el) => {
+  app.zeige(kampf.endgegner ? "Endkampf" : kampf.arena !== undefined ? "Arena" : "Kampf", (el) => {
     el.classList.add("kampf");
     let aktiv = true;
 
@@ -455,6 +456,18 @@ export function zeigeKampf(app: App, kampf: KampfStart, fertig: (e: KampfErgebni
       zielMarke.hidden = true;
       zielInfo.textContent = "";
       const ergebnis = k.ergebnis!;
+      // V83: Arena – keine Beute; Bewusstlose stehen auf, 1. Sieg bringt den Preis
+      if (kampf.arena !== undefined) {
+        const preis = arenaEnde(s, kampf.arena, ergebnis);
+        app.speichern();
+        eilig = false;
+        await warte(ergebnis === "sieg" ? TEXT_MS : ENDE_MS);
+        if (!aktiv) return;
+        if (!preis) return fertig(ergebnis);
+        await effekt(() => sf.effekte.beute());
+        if (aktiv) zeigeFund(app, preis, () => fertig(ergebnis), "Euer Preis!");
+        return;
+      }
       if (ergebnis !== "sieg") {
         app.speichern();
         eilig = false;

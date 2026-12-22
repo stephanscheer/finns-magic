@@ -1,8 +1,13 @@
 import type { Raetsel } from "../typen";
 
 /**
- * Rätsel-Inhalte. Je Rätsel drei Varianten (V17): leicht = Auswahl, normal = Zahl, schwer = Wort.
- * Hilfen ≥ 2, die letzte nennt die Lösung (V6). Rechnen bis 100 (leicht bis 20), Wörter in Großbuchstaben.
+ * Rätsel-Inhalte. Je Rätsel drei Varianten nach Schwierigkeit (V17):
+ * leicht = immer Auswahl (gut lösbar beim Lesenlernen); normal & schwer = Typ frei (auswahl | zahl | wort),
+ * abwechslungsreich: Reime, Gegenteile, Reihen & Muster, Wochentage, Logik, Anfangsbuchstaben, „Was bin ich?“.
+ * Höchstens 3 normal-Varianten sind Rechenaufgaben. Schwerer (Nebenweg, Gold): `mine-stein` (Zahlenreihe)
+ * und `kristall-funkeln` (Logik mit mehreren Bedingungen).
+ * Hilfen ≥ 2, führen schrittweise hin, die letzte nennt die Lösung (V6).
+ * Zahlen bis 100 (leicht bis 20), Wörter in Großbuchstaben, Auswahl enthält die Lösung genau einmal.
  */
 export const RAETSEL: Record<string, Raetsel> = {
   // E1, Pflichtweg: die sprechende Tür
@@ -19,11 +24,12 @@ export const RAETSEL: Record<string, Raetsel> = {
       normal: {
         frage: [
           "Die Tür spricht: „Ich lasse euch durch, wenn ihr klug seid.“",
-          "Im Keller sind 12 Ratten. 5 laufen weg. Wie viele sind noch da?",
+          "Ergänze meinen Reim: „Die kleine Maus wohnt in einem …“",
         ],
-        typ: "zahl",
-        loesung: "7",
-        hilfen: ["Rechne 12 minus 5.", "Zähle von 5 hoch bis 12.", "Die Lösung ist 7."],
+        typ: "wort",
+        loesung: "HAUS",
+        optionen: ["M", "L"],
+        hilfen: ["Das Wort reimt sich auf Maus.", "Darin wohnt man. Es hat ein Dach.", "Die Lösung ist HAUS."],
       },
       schwer: {
         frage: [
@@ -49,10 +55,13 @@ export const RAETSEL: Record<string, Raetsel> = {
         hilfen: ["Das Tier sagt Miau.", "Die Lösung ist Katze."],
       },
       normal: {
-        frage: ["Auf einem alten Fass steht eine Frage.", "In 3 Kisten sind je 5 Äpfel. Wie viele Äpfel sind das?"],
+        frage: [
+          "Auf einem alten Fass steht eine Frage.",
+          "Neben dem Fass schlafen 2 Katzen und 1 Huhn. Wie viele Beine sind das zusammen?",
+        ],
         typ: "zahl",
-        loesung: "15",
-        hilfen: ["Rechne 5 plus 5 plus 5.", "Die Lösung ist 15."],
+        loesung: "10",
+        hilfen: ["Eine Katze hat 4 Beine. Ein Huhn hat 2 Beine.", "Rechne 4 plus 4 plus 2.", "Die Lösung ist 10."],
       },
       schwer: {
         frage: [
@@ -84,25 +93,30 @@ export const RAETSEL: Record<string, Raetsel> = {
       normal: {
         frage: [
           "Ein alter Stein spricht: „Löst mein Rätsel. Dann gibt es Gold!“",
-          "Im Keller liegen 9 Flaschen. Ihr findet noch 8 dazu. Wie viele sind es?",
+          "Heute ist Montag. Welcher Tag ist übermorgen?",
         ],
-        typ: "zahl",
-        loesung: "17",
-        hilfen: ["Rechne 9 plus 8.", "Erst 9 plus 1 ist 10, dann noch 7 dazu.", "Die Lösung ist 17."],
+        typ: "auswahl",
+        loesung: "Mittwoch",
+        optionen: ["Dienstag", "Mittwoch", "Donnerstag"],
+        hilfen: ["Übermorgen ist der Tag nach morgen.", "Morgen ist Dienstag. Welcher Tag kommt danach?", "Die Lösung ist Mittwoch."],
       },
       schwer: {
         frage: [
           "Ein alter Stein spricht: „Löst mein Rätsel. Dann gibt es Gold!“",
-          "Ich bin ein Tier mit langem Hals. Ich fresse Blätter von hohen Bäumen. Wer bin ich?",
+          "Gestern war Sonntag. Welcher Tag ist morgen?",
         ],
         typ: "wort",
-        loesung: "GIRAFFE",
-        optionen: ["L", "O"],
-        hilfen: ["Ich habe braune Flecken.", "Das Wort fängt mit G an.", "Die Lösung ist GIRAFFE."],
+        loesung: "DIENSTAG",
+        optionen: ["R", "U"],
+        hilfen: [
+          "Wenn gestern Sonntag war, dann ist heute Montag.",
+          "Morgen ist der Tag nach Montag.",
+          "Die Lösung ist DIENSTAG.",
+        ],
       },
     },
   },
-  // E2, Nebenweg: der Rechenstein der Zwerge im Lager (Gold)
+  // E2, Nebenweg: der Rechenstein der Zwerge im Lager (Gold) – schwerer: Zahlenreihe
   "mine-stein": {
     id: "mine-stein",
     varianten: {
@@ -116,21 +130,30 @@ export const RAETSEL: Record<string, Raetsel> = {
       normal: {
         frage: [
           "Auf einem Zwergenstein steht: „Wer das weiß, bekommt Gold.“",
-          "Ein Zwerg trägt 4 Säcke. In jedem Sack sind 10 Goldstücke. Wie viele sind es?",
+          "Ein Zwerg legt Goldhaufen: 1, 1, 2, 3, 5. Wie viele Goldstücke hat der nächste Haufen?",
         ],
         typ: "zahl",
-        loesung: "40",
-        hilfen: ["Rechne 10 plus 10 plus 10 plus 10.", "Die Lösung ist 40."],
+        loesung: "8",
+        hilfen: [
+          "Schau dir immer zwei Zahlen nebeneinander an.",
+          "Zähle die zwei Zahlen davor zusammen. 1 plus 2 ist 3. 2 plus 3 ist 5.",
+          "Jetzt rechne 3 plus 5.",
+          "Die Lösung ist 8.",
+        ],
       },
       schwer: {
         frage: [
           "Auf einem Zwergenstein steht: „Wer das weiß, bekommt Gold.“",
-          "Ich bin das Werkzeug der Zwerge. Ich habe einen Stiel und eine Spitze aus Eisen.",
+          "Ein Zwerg legt Goldhaufen: 2, 3, 5, 8, 13. Wie viele Goldstücke hat der nächste Haufen?",
         ],
-        typ: "wort",
-        loesung: "SPITZHACKE",
-        optionen: ["M", "U"],
-        hilfen: ["Damit schlägt man Steine aus dem Berg.", "Das Wort fängt mit SP an.", "Die Lösung ist SPITZHACKE."],
+        typ: "zahl",
+        loesung: "21",
+        hilfen: [
+          "Schau dir immer die zwei Zahlen davor an.",
+          "2 plus 3 ist 5. 3 plus 5 ist 8. 5 plus 8 ist 13.",
+          "Jetzt rechne 8 plus 13.",
+          "Die Lösung ist 21.",
+        ],
       },
     },
   },
@@ -147,22 +170,24 @@ export const RAETSEL: Record<string, Raetsel> = {
       },
       normal: {
         frage: [
-          "Das Zwergentor brummt: „Rechnet für mich!“",
-          "Ein Zwerg hat 20 Edelsteine. Er verschenkt 8. Wie viele hat er noch?",
+          "Das Zwergentor brummt: „Sagt mir, was wir suchen!“",
+          "Nimm von jedem Wort den ersten Buchstaben: Gans, Oma, Lampe, Dach.",
         ],
-        typ: "zahl",
-        loesung: "12",
-        hilfen: ["Rechne 20 minus 8.", "Erst 20 minus 10, dann 2 dazu.", "Die Lösung ist 12."],
+        typ: "wort",
+        loesung: "GOLD",
+        optionen: ["E", "R"],
+        hilfen: ["Gans gibt G. Oma gibt O.", "Dann kommt L von Lampe und D von Dach.", "Die Lösung ist GOLD."],
       },
       schwer: {
         frage: [
-          "Das Zwergentor brummt: „Sagt mir, wer ich bin!“",
-          "Ich bin groß, hart und grau. Zwerge schlagen mit der Hacke auf mich. Was bin ich?",
+          "Das Zwergentor brummt: „Sagt mir, was wir suchen!“",
+          "Nimm von jedem Wort den ersten Buchstaben.",
+          "Esel, Dach, Ente, Lampe, Sonne, Tasse, Eis, Igel, Nase.",
         ],
         typ: "wort",
-        loesung: "FELSEN",
-        optionen: ["B", "U"],
-        hilfen: ["Ich bin ein sehr großer Stein.", "Das Wort fängt mit F an.", "Die Lösung ist FELSEN."],
+        loesung: "EDELSTEIN",
+        optionen: ["R", "U"],
+        hilfen: ["Esel gibt E. Dach gibt D. Ente gibt E.", "Das Wort fängt mit EDEL an.", "Die Lösung ist EDELSTEIN."],
       },
     },
   },
@@ -180,11 +205,13 @@ export const RAETSEL: Record<string, Raetsel> = {
       normal: {
         frage: [
           "Die Truhe hat ein Schloss mit einer Frage.",
-          "Eine Lore fährt 25 Meter. Dann fährt sie noch 25 Meter. Wie weit fährt sie?",
+          "Edelsteine liegen in einer Reihe: rot, rot, blau, rot, rot, blau, rot, rot.",
+          "Welche Farbe kommt als Nächstes?",
         ],
-        typ: "zahl",
-        loesung: "50",
-        hilfen: ["Rechne 25 plus 25.", "Die Lösung ist 50."],
+        typ: "auswahl",
+        loesung: "Blau",
+        optionen: ["Rot", "Blau", "Grün"],
+        hilfen: ["Sprich die Reihe laut. Hörst du das Muster?", "Nach zwei roten kommt immer ein blauer.", "Die Lösung ist Blau."],
       },
       schwer: {
         frage: [
@@ -212,11 +239,12 @@ export const RAETSEL: Record<string, Raetsel> = {
       normal: {
         frage: [
           "Auf einem alten Wegstein steht eine Frage.",
-          "Sonnendorf hat 34 Häuser. Es werden 12 neue gebaut. Wie viele sind es dann?",
+          "Das Gegenteil von groß ist klein. Was ist das Gegenteil von hell?",
         ],
-        typ: "zahl",
-        loesung: "46",
-        hilfen: ["Rechne 34 plus 12.", "Erst 34 plus 10, dann noch 2 dazu.", "Die Lösung ist 46."],
+        typ: "wort",
+        loesung: "DUNKEL",
+        optionen: ["A", "S"],
+        hilfen: ["In der Nacht ohne Licht ist es nicht hell.", "Das Wort fängt mit D an.", "Die Lösung ist DUNKEL."],
       },
       schwer: {
         frage: [
@@ -230,7 +258,7 @@ export const RAETSEL: Record<string, Raetsel> = {
       },
     },
   },
-  // E3, Nebenweg: der funkelnde Kristall in der Grotte
+  // E3, Nebenweg: der funkelnde Kristall in der Grotte – schwerer: Logik mit mehreren Bedingungen
   "kristall-funkeln": {
     id: "kristall-funkeln",
     varianten: {
@@ -242,20 +270,37 @@ export const RAETSEL: Record<string, Raetsel> = {
         hilfen: ["Im Winter ist der See davon bedeckt.", "Die Lösung ist Eis."],
       },
       normal: {
-        frage: ["Ein Kristall funkelt und fragt:", "Ein Golem hat 60 Steine. Er verliert 15. Wie viele hat er noch?"],
-        typ: "zahl",
-        loesung: "45",
-        hilfen: ["Rechne 60 minus 15.", "Erst 60 minus 10, dann noch 5 weg.", "Die Lösung ist 45."],
+        frage: [
+          "Ein Kristall funkelt und fragt:",
+          "Es gibt einen roten, einen blauen und einen grünen Kristall.",
+          "Der rote ist größer als der blaue. Der grüne ist größer als der rote.",
+          "Welcher Kristall ist am größten?",
+        ],
+        typ: "auswahl",
+        loesung: "Grün",
+        optionen: ["Rot", "Blau", "Grün"],
+        hilfen: [
+          "Male drei Kreise und schreibe die Farben dazu.",
+          "Der rote ist größer als der blaue. Der grüne ist noch größer als der rote.",
+          "Die Lösung ist Grün.",
+        ],
       },
       schwer: {
         frage: [
           "Ein Kristall funkelt und fragt:",
-          "Ich bin bunt und stehe am Himmel, wenn Sonne und Regen zusammen kommen.",
+          "Es gibt vier Kristalle: rot, blau, grün und gelb.",
+          "Der rote ist größer als der blaue. Der grüne ist kleiner als der blaue.",
+          "Der gelbe ist größer als der rote. Welcher Kristall ist am größten?",
         ],
-        typ: "wort",
-        loesung: "REGENBOGEN",
-        optionen: ["L", "U"],
-        hilfen: ["Ich habe sieben Farben.", "Das Wort fängt mit REGEN an.", "Die Lösung ist REGENBOGEN."],
+        typ: "auswahl",
+        loesung: "Gelb",
+        optionen: ["Rot", "Blau", "Grün", "Gelb"],
+        hilfen: [
+          "Fang beim kleinsten an. Der grüne ist kleiner als der blaue.",
+          "Nach dem grünen kommt der blaue. Dann kommt der rote.",
+          "Der gelbe ist noch größer als der rote.",
+          "Die Lösung ist Gelb.",
+        ],
       },
     },
   },
@@ -273,21 +318,22 @@ export const RAETSEL: Record<string, Raetsel> = {
       normal: {
         frage: [
           "Das Tor zum Thron flüstert: „Nur Kluge dürfen hinein.“",
-          "Morvan hat 45 Kristalle. Ihr nehmt ihm 20 weg. Wie viele hat er noch?",
+          "Ich gehe am Morgen auf und am Abend unter. Ohne mich ist es Nacht. Was bin ich?",
         ],
-        typ: "zahl",
-        loesung: "25",
-        hilfen: ["Rechne 45 minus 20.", "Erst 45 minus 10, dann noch einmal minus 10.", "Die Lösung ist 25."],
+        typ: "wort",
+        loesung: "SONNE",
+        optionen: ["M", "D"],
+        hilfen: ["Ich bin hell, warm und gelb.", "Das Wort fängt mit S an.", "Die Lösung ist SONNE."],
       },
       schwer: {
         frage: [
           "Das Tor zum Thron flüstert: „Nur Kluge dürfen hinein.“",
-          "Ich glitzere und funkle. Morvan hat mich gestohlen. Ich bin der Sonnen…?",
+          "Ich habe vier Beine, aber ich laufe nie. Ein König sitzt auf mir. Was bin ich?",
         ],
         typ: "wort",
-        loesung: "KRISTALL",
-        optionen: ["E", "N"],
-        hilfen: ["Ihr sucht mich schon die ganze Zeit.", "Das Wort fängt mit K an.", "Die Lösung ist KRISTALL."],
+        loesung: "THRON",
+        optionen: ["S", "U"],
+        hilfen: ["Ich bin ein sehr schöner, großer Stuhl.", "Das Wort fängt mit TH an.", "Die Lösung ist THRON."],
       },
     },
   },
@@ -305,11 +351,12 @@ export const RAETSEL: Record<string, Raetsel> = {
       normal: {
         frage: [
           "Ein großer Spiegel aus Kristall fragt:",
-          "Links stehen 18 Kerzen. Rechts stehen auch 18 Kerzen. Wie viele sind es zusammen?",
+          "Ein Wort bleibt gleich, wenn man es rückwärts liest. Welches Wort ist es?",
         ],
-        typ: "zahl",
-        loesung: "36",
-        hilfen: ["Rechne 18 plus 18.", "Erst 18 plus 20, dann 2 weg.", "Die Lösung ist 36."],
+        typ: "auswahl",
+        loesung: "OTTO",
+        optionen: ["MAUS", "OTTO", "BAUM"],
+        hilfen: ["Lies jedes Wort von hinten nach vorne.", "Bei einem Wort kommt dasselbe Wort heraus.", "Die Lösung ist OTTO."],
       },
       schwer: {
         frage: [

@@ -6,7 +6,7 @@ import { AUFTRAEGE } from "../../welt/auftraege";
 import { ereignisseBei, kanteAktuell } from "../../engine/welt/karte";
 import { istGesehen } from "../../engine/welt/sicht";
 
-export type MapSymbol = "runter" | "rauf" | "teleport" | "brunnen" | "truhe" | Gebaeude;
+export type MapSymbol = "runter" | "rauf" | "teleport" | "brunnen" | "truhe" | "arena" | Gebaeude;
 export type MapZelle = { x: number; y: number; dunkel: boolean; symbol?: MapSymbol };
 /** Kante als Strecke in Zellkoordinaten (Ecken), Art wie die Gruppe sie kennt (Geheimtür ungefunden = Wand). */
 export type MapKante = { x1: number; y1: number; x2: number; y2: number; art: Exclude<WandArt, "offen" | "geheim"> };
@@ -39,6 +39,7 @@ function auftraggeberAuf(s: Spielstand, k: Karte): MapGeber[] {
 function symbolBei(s: Spielstand, k: Karte, x: number, y: number): MapSymbol | undefined {
   for (const e of ereignisseBei(k, x, y)) {
     if (e.art === "laden") return e.gebaeude;
+    if (e.art === "gespraech" && e.arena) return "arena";
     if (e.art === "teleport") return "teleport";
     if (e.art === "treppe") return karte(e.ziel.karte).def.ebene > k.def.ebene ? "runter" : "rauf";
     if (e.art === "brunnen") return "brunnen";

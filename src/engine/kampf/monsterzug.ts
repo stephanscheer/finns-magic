@@ -10,11 +10,14 @@ const GIFT_CHANCE = 0.4;
 const SCHLAF_CHANCE = 0.2;
 const MONSTER_KRIT = 0.05;
 
-/** Schaden am Helden: weckt Schlafende; LP ≤ 0 → bewusstlos, LP ≤ −Ausdauer → tot (SPEC §C). */
+/**
+ * Schaden am Helden: weckt Schlafende; LP ≤ 0 → bewusstlos, LP ≤ −Ausdauer → tot (SPEC §C).
+ * V83: in der Arena stirbt niemand – höchstens bewusstlos.
+ */
 export function schadeHeld(s: Spielstand, i: number, schaden: number, ev: KampfEreignis[]): void {
   const h = s.gruppe[i]!;
   h.lp -= schaden;
-  if (h.lp <= -effektiveWerte(h).ausdauer) {
+  if (h.lp <= -effektiveWerte(h).ausdauer && s.kampf?.arena === undefined) {
     h.zustaende = ["tot"];
     ev.push({ art: "heldZustand", held: i, zustand: "tot", text: `${h.name} ist tot. Der Tempel kann helfen.` });
     return;

@@ -1897,6 +1897,19 @@
    ],
    "gewaehlt": 101,
    "schwelle": 8
+  },
+  {
+   "id": "person-runa",
+   "art": "objekt",
+   "gruppe": "personen",
+   "figuren": [],
+   "szene": "wide full-length shot of a strong woman around forty, arena fight master, dark hair in a single braid, friendly confident smile, brown leather armor with metal shoulder pads, leather boots, a short wooden practice sword hanging from her belt, hands resting on her hips, realistic proportions, natural-sized eyes, the whole figure fits in the frame with empty space above the head and below the boots, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    303,
+    404
+   ],
+   "gewaehlt": 404,
+   "schwelle": 8
   }
  ]
 }

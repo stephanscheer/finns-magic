@@ -343,6 +343,11 @@ function sprich(s: Spielstand, k: Karte, x: number, y: number): Schrittergebnis 
     const id = ereignisId(k, zelle, i);
     if (e.art === "gespraech") {
       setzeFlag(s, `gelesen:${id}`);
+      // V83: Kampfmeisterin → Arena-Auswahl, ihr Gruß steht darüber
+      if (e.arena) {
+        aus.folgen.push({ art: "arena", text: gespraechText(e) });
+        return;
+      }
       // V78: Frage (Auftrag annehmen?) – Effekte erst nach „Ja“ über `beantworte`
       if (e.frage && e.effekte?.length && !hatFlag(s, `gespraech:${id}`)) {
         aus.folgen.push({ art: "frage", text: gespraechText(e), zelle, index: i });
