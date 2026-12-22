@@ -161,6 +161,9 @@ export type Spielstand = {
   zeit?: number;
   /** V85: Spieltag des letzten Turmduells (einmal je Tag) */
   kartenTag?: number;
+  /** V99: ein Gerücht je Spieltag – Tag und Nummer des zuletzt gehörten (nächster Tag → nächstes Gerücht) */
+  geruechtTag?: number;
+  geruechtNr?: number;
   /** V88: Ort, an dem „Heimweg“ zuletzt aus einem Dungeon in die Stadt gebracht hat (Rückweg aus der Stadt) */
   rueckweg?: Pos;
   gildeMitglied: boolean;

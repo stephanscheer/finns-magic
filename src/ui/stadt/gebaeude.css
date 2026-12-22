@@ -94,6 +94,7 @@
   .geb-duell-text { align-items: center; }
 }
 .geb-spende p { margin: 0 0 8px; }
+.geb-geruecht-morgen { margin: 6px 0 0; color: var(--pergament-dunkel); font-size: 0.9em; }
 .geb-geruecht-text {
   margin: var(--abstand) 0 0;
   padding: 10px 14px;

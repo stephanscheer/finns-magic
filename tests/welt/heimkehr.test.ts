@@ -3,7 +3,7 @@ import { aktuelleKarte, neuesSpiel, setzeFlag } from "../../src/engine/spiel";
 import { bewege } from "../../src/engine/welt/bewegung";
 import { gewinne, untersuche, weiterspielen } from "../../src/engine/welt/ereignisse";
 import { sichtfeld } from "../../src/engine/welt/sicht";
-import { hoereGeruecht } from "../../src/engine/stadt";
+import { geruechtHeute, hoereGeruecht } from "../../src/engine/stadt";
 
 describe("Heimkehr mit dem Sonnenkristall (V89)", () => {
   const vorHella = () => {
@@ -44,6 +44,18 @@ describe("Heimkehr mit dem Sonnenkristall (V89)", () => {
       expect(t).not.toMatch(/nie richtig hell|Holt ihr die Sonne|fehlt/);
     }
     expect(hoereGeruecht(s)).toMatch(/Hella/);
+  });
+
+  it("Gerüchte (V99): eins je Spieltag, der Reihe nach, zuerst der Tipp zu den Bremer Stadtmusikanten", () => {
+    const s = neuesSpiel(1, "normal", 3);
+    const erstes = hoereGeruecht(s);
+    expect(erstes).toMatch(/Bremer Stadtmusikanten.*Esel.*Hund.*Katze.*Hahn/);
+    expect(hoereGeruecht(s)).toBe(erstes);
+    expect(geruechtHeute(s)).toBe(erstes);
+    s.zeit = (s.zeit ?? 8 * 60) + 24 * 60;
+    expect(geruechtHeute(s)).toBeNull();
+    const zweites = hoereGeruecht(s);
+    expect(zweites).not.toBe(erstes);
   });
 
   it("Weiterspielen nach dem Ende (V93): Kristall ist daheim, Marktplatz, Hella dankt, kein zweites Ende", () => {

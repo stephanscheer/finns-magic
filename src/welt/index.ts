@@ -104,9 +104,10 @@ export const ENDE: Folie[] = [
 
 /** Gasthaus-Gerüchte (Hinweise auf Dungeon-Geheimnisse), je 1–2 kurze Sätze */
 export const GERUECHTE: string[] = [
+  // V99: Tipp für das Rätsel der sprechenden Tür – kommt als erstes Gerücht
+  "Die sprechende Tür im Keller fragt nach den Bremer Stadtmusikanten. Das sind ein Esel, ein Hund, eine Katze und ein Hahn.",
   "Im Vorratsraum im alten Keller liegt ein Schlüssel in einer Truhe.",
   "Klopft an die Wände! Neben dem Kellerschlüssel ist eine Wand gar keine Wand.",
-  "Die sprechende Tür im Keller liebt Rätsel. Sie lässt nur Kluge durch.",
   "Pestratten sind giftig. Ein Gegengift oder {hagen}s Zauber hilft.",
   "In der Mine öffnet ein Hebel im Osten ein großes Gitter.",
   "Die Mine ist stockdunkel. Nehmt Fackeln mit oder zaubert Licht!",

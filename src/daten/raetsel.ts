@@ -79,32 +79,28 @@ export const RAETSEL: Record<string, Raetsel> = {
   "keller-tuer": {
     id: "keller-tuer",
     varianten: {
+      // V99 (Stephan: „Katze zu leicht – Bremer Stadtmusikanten“): Tipp im Gasthaus (1. Gerücht)
       leicht: {
-        frage: ["Die Tür spricht: „Ich lasse euch durch, wenn ihr klug seid.“", "Wie viele Beine hat eine Katze?"],
+        frage: ["Die Tür spricht: „Ich lasse euch durch, wenn ihr klug seid.“", "Wie viele Beine haben die Bremer Stadtmusikanten zusammen?"],
         typ: "auswahl",
-        loesung: "4",
-        optionen: ["2", "4", "6"],
-        hilfen: ["Denk an eine Katze, die läuft.", "Die Lösung ist 4."],
+        loesung: "14",
+        optionen: ["12", "14", "16"],
+        hilfen: ["Es sind ein Esel, ein Hund, eine Katze und ein Hahn.", "Drei Tiere haben 4 Beine. Der Hahn hat 2.", "Die Lösung ist 14."],
       },
       normal: {
-        frage: [
-          "Die Tür spricht: „Ich lasse euch durch, wenn ihr klug seid.“",
-          "Ergänze meinen Reim: „Die kleine Maus wohnt in einem …“",
-        ],
-        typ: "wort",
-        loesung: "HAUS",
-        optionen: ["M", "L"],
-        hilfen: ["Das Wort reimt sich auf Maus.", "Darin wohnt man. Es hat ein Dach.", "Die Lösung ist HAUS."],
+        frage: ["Die Tür spricht: „Ich lasse euch durch, wenn ihr klug seid.“", "Wie viele Beine haben die Bremer Stadtmusikanten zusammen?"],
+        typ: "zahl",
+        loesung: "14",
+        hilfen: ["Es sind ein Esel, ein Hund, eine Katze und ein Hahn.", "Drei Tiere haben 4 Beine. Der Hahn hat 2.", "Die Lösung ist 14."],
       },
       schwer: {
         frage: [
           "Die Tür spricht: „Ich lasse euch durch, wenn ihr klug seid.“",
-          "Ich falle vom Himmel und mache alles nass. Was bin ich?",
+          "Die Bremer Stadtmusikanten stehen aufeinander. Wie viele Beine haben sie zusammen?",
         ],
-        typ: "wort",
-        loesung: "REGEN",
-        optionen: ["T", "S"],
-        hilfen: ["Dann braucht man einen Schirm.", "Das Wort fängt mit R an.", "Die Lösung ist REGEN."],
+        typ: "zahl",
+        loesung: "14",
+        hilfen: ["Im Gasthaus weiß man, welche Tiere es sind.", "Esel, Hund und Katze haben je 4 Beine. Der Hahn hat 2.", "Die Lösung ist 14."],
       },
     },
   },

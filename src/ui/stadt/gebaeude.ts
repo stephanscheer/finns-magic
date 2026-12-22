@@ -2,7 +2,7 @@ import type { Gebaeude, Gegenstand, Geraeusch } from "../../typen";
 import { gegenstandWerte, RUCKSACK_PLAETZE, verkaufsPreis } from "../../engine/gegenstaende";
 import { zauberSchule } from "../../regeln/klassen";
 import {
-  AUFTRAG_GEHOERT, betreteSchmiede, EDELSTEIN_PREIS, kaufeEdelstein, GASTHAUS_FACKEL, entgiftenPreis, gildeBeitreten, GILDE_BEITRAG, gildeZauber, heilenPreis, hoereGeruecht, istTot, kannZauberKaufen,
+  AUFTRAG_GEHOERT, betreteSchmiede, EDELSTEIN_PREIS, geruechtHeute, kaufeEdelstein, GASTHAUS_FACKEL, entgiftenPreis, gildeBeitreten, GILDE_BEITRAG, gildeZauber, heilenPreis, hoereGeruecht, istTot, kannZauberKaufen,
   kaufen, kaufeProviant, kaufeWare, kaufeZauber, PROVIANT_PAKET, PROVIANT_PREIS, schmiedeTraenke, SPENDE, spenden, tempelEntgiften,
   tempelHeilen, tempelWiederbeleben, trainiere, trainingsStand, verkaufen, wiederbelebenPreis, type Ergebnis,
 } from "../../engine/stadt";
@@ -302,16 +302,19 @@ export function zeigeGebaeude(app: App, g: Gebaeude, fertig: () => void): void {
       fk.disabled = s.gold < fackelPreis;
       liste.append(zeile(ware(GASTHAUS_FACKEL), [`${fackelPreis} Gold`, fk]));
 
+      // V99: ein Gerücht je Spieltag; heute schon gehört → es steht da, neues gibt es morgen
       const gerueche = el("div", "geb-geruecht");
-      gerueche.append(knopf("Gerücht hören", "haupt", () => {
-        geruecht = hoereGeruecht(s);
-        app.speichern();
-        zeichne();
-      }));
-      if (geruecht) {
+      const heute = geruecht ?? geruechtHeute(s);
+      if (heute) {
         const p = el("p", "geb-geruecht-text");
-        p.append("„", app.lesetext(geruecht), "“");
-        gerueche.append(p);
+        p.append("„", app.lesetext(heute), "“");
+        gerueche.append(p, lese("geb-geruecht-morgen", "Morgen gibt es ein neues Gerücht."));
+      } else {
+        gerueche.append(knopf("Gerücht hören", "haupt", () => {
+          geruecht = hoereGeruecht(s);
+          app.speichern();
+          zeichne();
+        }));
       }
       liste.append(gerueche);
     }

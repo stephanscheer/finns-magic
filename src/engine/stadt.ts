@@ -6,8 +6,9 @@ import { SCHWIERIGKEIT } from "../regeln/schwierigkeit";
 import { GERUECHTE, KARTEN } from "../welt/index";
 import { zauberSchule } from "../regeln/klassen";
 import { gegenstandWerte, gewichtet, grundtyp, nimmAuf, passtZu, PLAETZE, veredle, verbrauche, verkaufsPreis } from "./gegenstaende";
-import { waehle, wurf } from "./rng";
+import { wurf } from "./rng";
 import { KRISTALL_HEIM } from "./welt/ereignisse";
+import { tagVon } from "./zeit";
 
 /** Ergebnis einer Stadt-Aktion: `text` für die Anzeige, bei Fehlschlag ein kindgerechter Grund. */
 export type Ergebnis = { ok: true; text: string } | { ok: false; grund: string };
@@ -280,9 +281,21 @@ export function kaufeProviant(s: Spielstand): Ergebnis {
   return { ok: true, text: `${PROVIANT_PAKET} Proviant gekauft.` };
 }
 
-/** Zufälliges Gerücht (Seed-RNG, V1); nach Morvans Niederlage (V89) reden alle nur vom Sieg. */
+/** V99: heute schon ein Gerücht gehört? Dann dieses (sonst null). */
+export function geruechtHeute(s: Spielstand): string | null {
+  return s.geruechtTag === tagVon(s) && s.geruechtNr !== undefined ? (GERUECHTE[s.geruechtNr] ?? null) : null;
+}
+
+/**
+ * Gerücht im Gasthaus. V99: eins je Spieltag, der Reihe nach (Tipps vom Keller bis zur Kristallhalle, danach von vorn);
+ * am selben Tag wieder dasselbe. Nach Morvans Niederlage (V89) reden alle nur vom Sieg.
+ */
 export function hoereGeruecht(s: Spielstand): string {
   if (s.flags.includes(KRISTALL_HEIM)) return "Ganz Sonnendorf feiert euch! Die Sonne scheint wieder.";
   if (s.flags.includes("morvan-besiegt")) return "Alle reden nur von euch! Bringt den Kristall zu Hella.";
-  return waehle(s, GERUECHTE);
+  const heute = geruechtHeute(s);
+  if (heute) return heute;
+  s.geruechtNr = s.geruechtNr === undefined ? 0 : (s.geruechtNr + 1) % GERUECHTE.length;
+  s.geruechtTag = tagVon(s);
+  return GERUECHTE[s.geruechtNr]!;
 }
