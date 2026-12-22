@@ -4,6 +4,7 @@ import { betrete, tuerEreignis, zufallsBegegnung } from "./ereignisse";
 import { erfuellt } from "./bedingung";
 import { ereignisseBei, gegenueber, istBegehbar, istRandTor, kanteAktuell, kantenFlag, linksVon, rechtsVon, schritt, zellSchluessel } from "./karte";
 import { istBesucht, istDunkel, markiereBesucht, markiereGesehen } from "./sicht";
+import { MINUTEN_JE_SCHRITT, vergehe } from "../zeit";
 
 export type Bewegung = "vor" | "zurueck" | "links" | "rechts" | "seitLinks" | "seitRechts";
 /** Ergebnis eines Schritts/einer Handlung: Meldungen (Text + Geräusch; leerer Text = nur Geräusch) und Folgen für die UI. */
@@ -42,8 +43,9 @@ function torRaetsel(s: Spielstand, x: number, y: number, r: Richtung): Folge[] {
   return [];
 }
 
-/** Zeit vergeht: Licht & zeitweise Boni zählen herunter, Gift kostet 1 LP je Schritt (nie unter 1 LP). */
+/** Zeit vergeht: Uhr läuft (V86), Licht & zeitweise Boni zählen herunter, Gift kostet 1 LP je Schritt (nie unter 1 LP). */
 function schrittZeit(s: Spielstand): void {
+  vergehe(s, MINUTEN_JE_SCHRITT);
   if (s.licht > 0) s.licht--;
   for (const h of s.gruppe) {
     for (const b of h.boni) b.schritte--;
@@ -85,8 +87,6 @@ export function bewege(s: Spielstand, b: Bewegung): Schrittergebnis {
   // V55: Schonzeit zählt je Schritt herunter; solange sie läuft, keine Zufallsbegegnung
   const schonzeit = (s.ruhe ?? 0) > 0;
   if (schonzeit) s.ruhe = s.ruhe! - 1;
-  // V85: Turmduell wieder frei nach 50 Schritten
-  if (s.kartenPause) s.kartenPause--;
   const schonBetreten = istBesucht(s, k, ziel.x, ziel.y);
   markiereBesucht(s, k);
   markiereGesehen(s, k);

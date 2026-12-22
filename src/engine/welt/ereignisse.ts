@@ -9,6 +9,7 @@ import { ereignisseBei, gegenueber, kante, kanteAktuell, kantenFlag, schritt, ze
 import { istDunkel, markiereBesucht, markiereGesehen } from "./sicht";
 import type { Schrittergebnis } from "./bewegung";
 import { erfuellt, istTorRaetsel, personBei, truheOffenFlag } from "./bedingung";
+import { schlafe, tagVon } from "../zeit";
 
 export const RAST_PROVIANT = 1;
 /** V55: Schonzeit (Schritte ohne Zufallsbegegnung) nach Kampf-Ende/Flucht und Treppe/Teleport */
@@ -493,9 +494,9 @@ export function raste(s: Spielstand): Schrittergebnis {
   }
   const hatteLicht = s.licht > 0;
   s.licht = 0;
-  // V85: nach der Rast ist ein neuer Tag → Turmduell wieder frei
-  s.kartenPause = 0;
-  const meldungen: Meldung[] = [{ text: "Ihr rastet und schlaft. Alle sind erholt.", ton: "heilen" }];
+  // V86: Rast = Schlaf bis zum nächsten Morgen
+  schlafe(s);
+  const meldungen: Meldung[] = [{ text: `Ihr schlaft bis zum Morgen. Tag ${tagVon(s)} beginnt. Alle sind erholt.`, ton: "heilen" }];
   if (hatteLicht && istDunkel(s, aktuelleKarte(s))) meldungen.push({ text: "Das Licht ist aus!" });
   if (gift) meldungen.push({ text: "Gift verhindert die volle Heilung." });
   if (s.gruppe.some((h) => h.zustaende.includes("tot"))) meldungen.push({ text: "Tote Helden kann nur der Tempel retten." });

@@ -1910,6 +1910,256 @@
    ],
    "gewaehlt": 404,
    "schwelle": 8
+  },
+  {
+   "id": "karte-ziegel",
+   "art": "karte",
+   "figuren": [],
+   "szene": "a single red clay brick lying on a stone floor, close-up, warm light, single clear subject in the center, no text, no letters",
+   "seeds": [
+    7
+   ],
+   "gewaehlt": 7
+  },
+  {
+   "id": "karte-zaun",
+   "art": "karte",
+   "figuren": [],
+   "szene": "a sturdy wooden plank fence in a green meadow, sunny, single clear subject in the center, no text, no letters",
+   "seeds": [
+    7
+   ],
+   "gewaehlt": 7
+  },
+  {
+   "id": "karte-steinmauer",
+   "art": "karte",
+   "figuren": [],
+   "szene": "a solid grey stone wall with mortar joints, front view, single clear subject in the center, no text, no letters",
+   "seeds": [
+    7
+   ],
+   "gewaehlt": 7
+  },
+  {
+   "id": "karte-burgmauer",
+   "art": "karte",
+   "figuren": [],
+   "szene": "a tall medieval castle wall with battlements and a flag, front view, single clear subject in the center, no text, no letters",
+   "seeds": [
+    7
+   ],
+   "gewaehlt": 7
+  },
+  {
+   "id": "karte-riesenmauer",
+   "art": "karte",
+   "figuren": [],
+   "szene": "an enormous fortress wall reaching into the clouds, tiny trees at its foot, single clear subject in the center, no text, no letters",
+   "seeds": [
+    7
+   ],
+   "gewaehlt": 7
+  },
+  {
+   "id": "karte-steinbruch",
+   "art": "karte",
+   "figuren": [],
+   "szene": "a stone quarry with cut stone blocks, pickaxes and a wooden crane, single clear subject in the center, no text, no letters",
+   "seeds": [
+    7
+   ],
+   "gewaehlt": 7
+  },
+  {
+   "id": "karte-maurer",
+   "art": "karte",
+   "figuren": [],
+   "szene": "a friendly dwarf mason with a trowel building a small stone tower, single clear subject in the center, no text, no letters",
+   "seeds": [
+    7
+   ],
+   "gewaehlt": 7
+  },
+  {
+   "id": "karte-steinschlag",
+   "art": "karte",
+   "figuren": [],
+   "szene": "large boulders tumbling down a mountain slope, dust clouds, single clear subject in the center, no text, no letters",
+   "seeds": [
+    7
+   ],
+   "gewaehlt": 7
+  },
+  {
+   "id": "karte-erdbeben",
+   "art": "karte",
+   "figuren": [],
+   "szene": "an earthquake cracking the ground, a stone wall crumbling apart, single clear subject in the center, no text, no letters",
+   "seeds": [
+    7
+   ],
+   "gewaehlt": 7
+  },
+  {
+   "id": "karte-funkel",
+   "art": "karte",
+   "figuren": [],
+   "szene": "a small sparkling blue gemstone on dark velvet, glowing softly, single clear subject in the center, no text, no letters",
+   "seeds": [
+    7
+   ],
+   "gewaehlt": 7
+  },
+  {
+   "id": "karte-zauberstein",
+   "art": "karte",
+   "figuren": [],
+   "szene": "a round stone with a glowing blue magic rune, floating sparks, single clear subject in the center, no text, no letters",
+   "seeds": [
+    7
+   ],
+   "gewaehlt": 7
+  },
+  {
+   "id": "karte-magierturm",
+   "art": "karte",
+   "figuren": [],
+   "szene": "a slender wizard tower with a glowing window at dusk, single clear subject in the center, no text, no letters",
+   "seeds": [
+    7
+   ],
+   "gewaehlt": 7
+  },
+  {
+   "id": "karte-kristallturm",
+   "art": "karte",
+   "figuren": [],
+   "szene": "a tall shining crystal tower glowing blue under a starry sky, single clear subject in the center, no text, no letters",
+   "seeds": [
+    7
+   ],
+   "gewaehlt": 7
+  },
+  {
+   "id": "karte-zauberschule",
+   "art": "karte",
+   "figuren": [],
+   "szene": "a magic school room with floating books and blue sparks, no people, single clear subject in the center, no text, no letters",
+   "seeds": [
+    7
+   ],
+   "gewaehlt": 7
+  },
+  {
+   "id": "karte-blitz",
+   "art": "karte",
+   "figuren": [],
+   "szene": "a bright lightning bolt striking the top of a stone tower at night, single clear subject in the center, no text, no letters",
+   "seeds": [
+    7
+   ],
+   "gewaehlt": 7
+  },
+  {
+   "id": "karte-sternschnuppe",
+   "art": "karte",
+   "figuren": [],
+   "szene": "a bright falling star streaking across the night sky toward a castle tower, single clear subject in the center, no text, no letters",
+   "seeds": [
+    7
+   ],
+   "gewaehlt": 7
+  },
+  {
+   "id": "karte-schatz",
+   "art": "karte",
+   "figuren": [],
+   "szene": "a small open wooden chest full of gold coins and red bricks, warm light, single clear subject in the center, no text, no letters",
+   "seeds": [
+    7
+   ],
+   "gewaehlt": 7
+  },
+  {
+   "id": "karte-ratte",
+   "art": "karte",
+   "figuren": [],
+   "szene": "a cheeky brown rat standing on its hind legs, mischievous but cute, single clear subject in the center, no text, no letters",
+   "seeds": [
+    7
+   ],
+   "gewaehlt": 7
+  },
+  {
+   "id": "karte-wolf",
+   "art": "karte",
+   "figuren": [],
+   "szene": "a grey wolf howling on a rock under the moon, single clear subject in the center, no text, no letters",
+   "seeds": [
+    7
+   ],
+   "gewaehlt": 7
+  },
+  {
+   "id": "karte-baer",
+   "art": "karte",
+   "figuren": [],
+   "szene": "a big brown bear standing up on its hind legs and roaring, single clear subject in the center, no text, no letters",
+   "seeds": [
+    7
+   ],
+   "gewaehlt": 7
+  },
+  {
+   "id": "karte-troll",
+   "art": "karte",
+   "figuren": [],
+   "szene": "a big green troll with a wooden club, friendly-silly face, single clear subject in the center, no text, no letters",
+   "seeds": [
+    7
+   ],
+   "gewaehlt": 7
+  },
+  {
+   "id": "karte-drache",
+   "art": "karte",
+   "figuren": [],
+   "szene": "a red dragon breathing fire, wings spread wide, single clear subject in the center, no text, no letters",
+   "seeds": [
+    7
+   ],
+   "gewaehlt": 7
+  },
+  {
+   "id": "karte-stall",
+   "art": "karte",
+   "figuren": [],
+   "szene": "a big wooden barn with a goat, a horse and a dog in front of it, single clear subject in the center, no text, no letters",
+   "seeds": [
+    7
+   ],
+   "gewaehlt": 7
+  },
+  {
+   "id": "karte-dieb",
+   "art": "karte",
+   "figuren": [],
+   "szene": "a sneaky thief in a dark hood running away with a sack, seen from the side, single clear subject in the center, no text, no letters",
+   "seeds": [
+    7
+   ],
+   "gewaehlt": 7
+  },
+  {
+   "id": "karte-eule",
+   "art": "karte",
+   "figuren": [],
+   "szene": "a wise owl with large eyes sitting on a branch, holding a shiny blue gem, single clear subject in the center, no text, no letters",
+   "seeds": [
+    7
+   ],
+   "gewaehlt": 7
   }
  ]
 }

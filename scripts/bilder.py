@@ -12,6 +12,7 @@
                                                figur         → scripts/freistellen.py → public/img/<id>.webp (Alpha)
                                                gegenstand    → scripts/freistellen.py → public/img/gegenstand/<defId>.webp
                                                                (256×256, Alpha; Feld `ziele` = mehrere defIds)
+                                               karte         → public/img/karte/<kartenId>.webp (384×288, Turmduell V85)
 
   BILDER_PAUSE=60 python3 scripts/bilder.py alle   mit Abkühlpause (Sekunden) nach jedem Bild
 """
@@ -35,8 +36,9 @@ MAX_BYTES = 300_000
 MODELL = "mflux-community/flux-1-schnell-mflux-q8"
 # FLUX braucht Vielfache von 64
 GROESSE = {"textur": (768, 768), "monster": (768, 1024), "objekt": (768, 768), "figur": (768, 1024),
-           "gegenstand": (512, 512), "portraet": (1216, 768), "bild": (1216, 768)}
-KATEGORIEN = ("textur", "monster", "objekt", "figur", "gegenstand", "portraet", "bild")
+           "gegenstand": (512, 512), "portraet": (1216, 768), "bild": (1216, 768), "karte": (768, 576)}
+KATEGORIEN = ("textur", "monster", "objekt", "figur", "gegenstand", "portraet", "bild", "karte")
+KARTE_GROESSE = (384, 288)
 
 
 def prompt(bild: dict) -> str:
@@ -158,6 +160,10 @@ def export(ids: list[str]) -> None:
             ziel = TEXTUREN / satz / f"{teil}.png"
             ziel.parent.mkdir(parents=True, exist_ok=True)
             Image.open(quelle).convert("RGB").save(ziel, optimize=True)
+        elif art == "karte":
+            ziel = IMG / "karte" / f"{bild['id'].removeprefix('karte-')}.webp"
+            ziel.parent.mkdir(parents=True, exist_ok=True)
+            Image.open(quelle).convert("RGB").resize(KARTE_GROESSE, Image.LANCZOS).save(ziel, "WEBP", quality=78, method=6)
         elif art in ("monster", "objekt", "figur", "gegenstand"):
             # Schlüssel-Einstellungen je Motiv: name:schwelle:kalt:leuchten (leer = Standard)
             werte = ":".join(str(bild.get(k, "")) for k in ("schwelle", "kalt", "leuchten")).rstrip(":")

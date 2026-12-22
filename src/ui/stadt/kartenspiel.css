@@ -25,35 +25,13 @@
 }
 .duell-seite.dran { border-color: var(--gold); box-shadow: 0 0 12px rgba(232, 185, 79, 0.35); }
 .duell-name { font-weight: 700; color: var(--gold); text-align: center; }
-.duell-bau { flex: 1; min-height: 70px; display: flex; justify-content: center; align-items: flex-end; gap: 12px; }
-.duell-saeule {
-  position: relative;
-  width: 38%;
-  max-width: 70px;
-  height: 100%;
-  border: 1px solid rgba(125, 100, 64, 0.6);
-  border-radius: 6px 6px 2px 2px;
-  background: rgba(0, 0, 0, 0.3);
-  overflow: hidden;
-}
-.duell-saeule.mauer { width: 24%; max-width: 44px; }
-.duell-fuellung { position: absolute; left: 0; right: 0; bottom: 0; transition: height 0.4s ease; }
-.duell-saeule.turm .duell-fuellung {
-  background: repeating-linear-gradient(0deg, #8d7b62 0 10px, #6f604c 10px 11px);
-  border-top: 6px solid #a8946f;
-}
-.rosi .duell-saeule.turm .duell-fuellung { background: repeating-linear-gradient(0deg, #7f6e8f 0 10px, #625470 10px 11px); border-top-color: #9b89ad; }
-.duell-saeule.mauer .duell-fuellung { background: repeating-linear-gradient(90deg, #8a4b34 0 14px, #6b3826 14px 16px); }
-.duell-zahl {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 4px;
-  text-align: center;
-  font-weight: 700;
-  text-shadow: 0 1px 3px #000;
-}
-.duell-bau-text { display: flex; justify-content: center; gap: 12px; font-size: 0.8em; color: var(--pergament-dunkel); }
+.duell-bau { flex: 1; min-height: 80px; display: flex; justify-content: center; align-items: flex-end; }
+.duell-bau-svg { width: 100%; height: 100%; display: block; }
+/* Werte unter dem Bau; bei Rosi gespiegelt (Mauer zur Mitte) */
+.duell-bau-text { display: flex; justify-content: space-around; gap: 12px; font-weight: 700; }
+.rosi .duell-bau-text { flex-direction: row-reverse; }
+.duell-wert.turm { color: #f0d9a8; }
+.duell-wert.mauer { color: #e3a184; }
 .duell-vorrat { display: flex; justify-content: space-around; gap: 4px; }
 .duell-rohstoff {
   display: flex;
@@ -69,43 +47,58 @@
 .duell-werk { font-size: 0.75em; color: var(--gold); }
 .duell-mitte { align-items: center; justify-content: center; text-align: center; }
 .duell-mitte-wer { font-size: 0.85em; color: var(--pergament-dunkel); }
-.duell-mitte .duell-karte { width: min(150px, 80%); }
+.duell-mitte .duell-karte { width: min(170px, 80%); }
 .duell-meldung { margin: 0; line-height: 1.35; }
 
 .duell-hand { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+/* Karte: Bild (Kosten oben rechts), Name, kurzer Text, darunter ✚ spielen | ✕ wegwerfen */
 .duell-karte {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  min-height: 108px;
-  padding: 8px 6px;
+  align-items: stretch;
+  gap: 3px;
+  padding: 5px;
   border: 2px solid rgba(0, 0, 0, 0.5);
   border-radius: 10px;
   color: #fff6e3;
-  font: inherit;
-  cursor: pointer;
   text-align: center;
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
 }
 .duell-karte.steine { background: linear-gradient(#a8523a, #6e2f20); }
 .duell-karte.edelsteine { background: linear-gradient(#3e6db3, #213f73); }
 .duell-karte.tiere { background: linear-gradient(#4f8f43, #2c5a24); }
-.duell-karte:disabled { cursor: default; }
-.duell-hand .duell-karte:disabled { opacity: 0.55; }
-.duell-karte.zu-teuer { filter: grayscale(0.7) brightness(0.75); }
-.duell-karte.abwerfen { outline: 3px dashed var(--gold); outline-offset: 2px; filter: none; }
-.duell-karte:not(:disabled):hover, .duell-karte:focus-visible { border-color: var(--gold); }
+.duell-karte-bild {
+  position: relative;
+  height: clamp(64px, 15vh, 124px);
+  border-radius: 6px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.35);
+}
+.duell-karte-bild img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.duell-karte-kosten {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  padding: 1px 7px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.6);
+  font-weight: 700;
+}
+.duell-karte.zu-teuer .duell-karte-bild { filter: grayscale(0.8) brightness(0.6); cursor: help; }
+.duell-karte.zu-teuer .duell-karte-kosten { color: #ff9b8a; }
 .duell-karte-name { font-weight: 700; line-height: 1.15; }
-.duell-karte-text { flex: 1; display: flex; flex-direction: column; justify-content: center; font-size: 0.9em; line-height: 1.25; }
-.duell-karte-kosten { align-self: flex-end; padding: 1px 7px; border-radius: 10px; background: rgba(0, 0, 0, 0.35); font-weight: 700; }
+.duell-karte-text { display: flex; flex-direction: column; font-size: 0.82em; line-height: 1.2; opacity: 0.9; }
+.duell-karte-knoepfe { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.duell-karte-knoepfe .knopf { min-height: 44px; padding: 0; font-size: 1.5em; font-weight: 700; line-height: 1; }
+.duell-spielen:not(:disabled) { background: linear-gradient(#4f9a43, #2c6224); border-color: #9fdc8f; }
+.duell-weg:not(:disabled) { background: linear-gradient(#9a3b33, #5e1f1a); border-color: #e59a8f; }
 .duell-fuss { display: flex; justify-content: center; gap: var(--abstand); flex-wrap: wrap; }
-.duell-fuss .knopf.aktiv { border-color: var(--gold); background: linear-gradient(#7a5a22, #4d3812); }
 
 @media (orientation: portrait) {
   .duell-feld { grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr) auto; }
   .duell-mitte { grid-column: 1 / -1; grid-row: 2; }
   .duell-mitte .duell-karte { display: none; }
   .duell-hand { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
-  .duell-karte { min-height: 96px; padding: 6px 3px; font-size: 0.85em; }
+  .duell-karte { padding: 3px; font-size: 0.8em; }
+  .duell-karte-knoepfe .knopf { min-height: 40px; font-size: 1.3em; }
 }

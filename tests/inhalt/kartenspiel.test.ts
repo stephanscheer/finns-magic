@@ -1,15 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { KARTE, KARTEN } from "../../src/daten/karten";
 import {
-  bezahlbar, duellEnde, HAND, KARTEN_GOLD, KARTEN_PAUSE, kartenPause, kiAktion, neuesDuell, starteDuell, TURM_ZIEL, zug,
+  bezahlbar, duellEnde, HAND, KARTEN_GOLD, kartenFrei, kiAktion, neuesDuell, starteDuell, TURM_ZIEL, zug,
   type Duell, type DuellAktion,
 } from "../../src/engine/kartenspiel";
 import { neuesSpiel } from "../../src/engine/spiel";
 import { bewege } from "../../src/engine/welt/bewegung";
 import { raste } from "../../src/engine/welt/ereignisse";
+import { istNacht, MINUTEN_JE_SCHRITT, tagVon, uhrzeit } from "../../src/engine/zeit";
 import type { Schwierigkeit } from "../../src/typen";
 
-/** V85: Turmduell im Gasthaus – Regeln, Sperre (Rast | 50 Schritte), Gold, Gewinnchance für Kinder. */
+/** V85/V86: Turmduell im Gasthaus – Regeln, einmal je Spieltag, Gold, Gewinnchance für Kinder; Spielzeit. */
 
 /** Hand der Seite `dran` mit genau diesen Karten, genug Vorrat */
 function mitHand(d: Duell, ...ids: string[]): void {
@@ -120,24 +121,48 @@ describe("Turmduell-Balance (V85)", () => {
   });
 });
 
-describe("Turmduell im Spielstand (V85)", () => {
-  it("nach einem Spiel gesperrt; frei nach 50 Schritten oder nach einer Rast; Sieg bringt Gold", () => {
+describe("Spielzeit (V86)", () => {
+  it("Start Tag 1, 8:00; jeder Schritt kostet Zeit, Drehen nicht; nachts ab 20 Uhr", () => {
     const s = neuesSpiel(1, "normal", 5);
-    expect(kartenPause(s)).toBe(0);
+    delete s.zeit;
+    expect([tagVon(s), uhrzeit(s), istNacht(s)]).toEqual([1, "8:00", false]);
+    s.pos = { karte: "stadt", x: 7, y: 7, blick: "S" };
+    bewege(s, "rechts");
+    expect(uhrzeit(s)).toBe("8:00");
+    bewege(s, "links");
+    bewege(s, "vor");
+    expect(uhrzeit(s)).toBe(`8:0${MINUTEN_JE_SCHRITT}`);
+    s.zeit = 20 * 60;
+    expect(istNacht(s)).toBe(true);
+  });
+
+  it("Rast = Schlaf bis zum nächsten Morgen um 8 Uhr (nach Mitternacht: derselbe Kalendertag)", () => {
+    const s = neuesSpiel(1, "normal", 5);
+    s.zeit = 14 * 60;
+    raste(s);
+    expect([tagVon(s), uhrzeit(s)]).toEqual([2, "8:00"]);
+    s.zeit = 24 * 60 + 23 * 60; // Tag 2, 23:00
+    raste(s);
+    expect([tagVon(s), uhrzeit(s)]).toEqual([3, "8:00"]);
+    s.zeit = 3 * 24 * 60 + 2 * 60; // Tag 4, 2:00
+    raste(s);
+    expect([tagVon(s), uhrzeit(s)]).toEqual([4, "8:00"]);
+  });
+});
+
+describe("Turmduell im Spielstand (V85, V86)", () => {
+  it("einmal je Spieltag; Schritte allein reichen nicht, nach der Rast (neuer Tag) wieder frei; Sieg bringt Gold", () => {
+    const s = neuesSpiel(1, "normal", 5);
+    expect(kartenFrei(s)).toBe(true);
     const d = starteDuell(s);
-    expect(kartenPause(s)).toBe(KARTEN_PAUSE);
+    expect(kartenFrei(s)).toBe(false);
     expect(() => starteDuell(s)).toThrow();
 
-    // Marktplatz: vor & zurück gehen zählt jeden Schritt
     s.pos = { karte: "stadt", x: 7, y: 7, blick: "S" };
-    for (let i = 0; i < KARTEN_PAUSE - 1; i++) bewege(s, i % 2 ? "zurueck" : "vor");
-    expect(kartenPause(s)).toBe(1);
-    bewege(s, "zurueck");
-    expect(kartenPause(s)).toBe(0);
-
-    starteDuell(s);
+    for (let i = 0; i < 60; i++) bewege(s, i % 2 ? "zurueck" : "vor");
+    expect(kartenFrei(s)).toBe(false);
     raste(s);
-    expect(kartenPause(s)).toBe(0);
+    expect(kartenFrei(s)).toBe(true);
 
     const gold = s.gold;
     d.sieger = 1;

@@ -1,6 +1,7 @@
 import type { Schwierigkeit, Spielstand } from "../typen";
 import { KARTE, KARTEN, type Karte, type KartenEffekt, type Rohstoff } from "../daten/karten";
 import { chance, waehle, zufall } from "./rng";
+import { tagVon } from "./zeit";
 
 /**
  * V85: Turmduell im Gasthaus (Arcomage-Art, eigene Karten). Pur & DOM-frei, eigener Seed-Zustand (V1).
@@ -10,8 +11,6 @@ import { chance, waehle, zufall } from "./rng";
 export const TURM_ZIEL = 50;
 export const HAND = 5;
 export const ROHSTOFFE: Rohstoff[] = ["steine", "edelsteine", "tiere"];
-/** Schritte bis zum nächsten Spiel (eine Rast hebt die Sperre sofort auf) */
-export const KARTEN_PAUSE = 50;
 export const KARTEN_GOLD = 50;
 
 export type DuellSeite = {
@@ -175,15 +174,15 @@ export function kiAktion(d: Duell, sw: Schwierigkeit): DuellAktion {
 
 // ── Anbindung an den Spielstand ──────────────────────────────────────────
 
-/** Schritte bis zum nächsten Spiel; 0 = frei */
-export function kartenPause(s: Spielstand): number {
-  return Math.max(0, s.kartenPause ?? 0);
+/** Einmal je Spieltag (V86): heute schon gespielt → erst morgen wieder. */
+export function kartenFrei(s: Spielstand): boolean {
+  return s.kartenTag !== tagVon(s);
 }
 
-/** Spiel beginnt: Sperre setzt sofort (Abbrechen/Neuladen zählt als gespielt). */
+/** Spiel beginnt: zählt sofort als heutiges Spiel (Abbrechen/Neuladen auch). */
 export function starteDuell(s: Spielstand): Duell {
-  if (kartenPause(s) > 0) throw new Error("Turmduell noch gesperrt");
-  s.kartenPause = KARTEN_PAUSE;
+  if (!kartenFrei(s)) throw new Error("Turmduell heute schon gespielt");
+  s.kartenTag = tagVon(s);
   return neuesDuell(Math.floor(zufall(s) * 0xffffffff) | 0, s.schwierigkeit);
 }
 
