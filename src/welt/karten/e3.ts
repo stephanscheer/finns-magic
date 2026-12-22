@@ -220,7 +220,13 @@ export const E3: KarteDef = {
         text: ["Ein leerer Sockel aus Gold.", "Hier gehört der Sonnenkristall hin."],
         wenn: { nicht: { flag: "morvan-besiegt" } },
       },
-      { art: "ende", wenn: { flag: "morvan-besiegt" } },
+      // V93: nach dem Ende (Weiterspielen) nur noch ein leerer Sockel
+      { art: "ende", wenn: { alle: [{ flag: "morvan-besiegt" }, { nicht: { flag: "kristall-heim" } }] } },
+      {
+        art: "text",
+        text: ["Der Sockel ist leer.", "Der Sonnenkristall strahlt jetzt in Sonnendorf."],
+        wenn: { flag: "kristall-heim" },
+      },
     ],
   },
   begegnungen: [

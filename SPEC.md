@@ -275,6 +275,7 @@ V89: Sieg über Morvan (Flag `morvan-besiegt`; Stephan: „Hella will noch den K
 V90: Karten-Symbole Tempel & Magiergilde gezeichnet (SVG, ⊥ Schriftzeichen; Stephan: „richtiges Kreuz“, „eindeutiger Zauberstab“): Tempel = lateinisches Kreuz, Gilde = Zauberstab mit Stern, Schmiede = Amboss mit Hammer, Gasthaus = Bierkrug mit Schaum (Stephan: „Schmiede größer, Gasthaus besser“), Zellen-füllend; gleich in Legende
 V91: Rätselstein im Dungeon (Rätsel ⊥ Tor; Stephan: „falsch → HINFORT, wieder am Anfang“): Warnung „Vorsicht! Wer falsch antwortet, fliegt hinaus.“; 1. falsche Antwort → „HINFORT!“ (groß, 1,6 s) → Gruppe an Anfang der Ebene (Ziel der Treppe von oben), Schonzeit, Dialog „HINFORT! Ein Wirbel trägt euch zurück an den Anfang.“; Rätsel bleibt offen (⊥ Hilfen beim Stein); Tor-Rätsel (Pflichtweg) & Stadt ⊥ Strafe, Hilfen wie V6
 V92: Edelsteine (Stephan: „wo bekommt man Kristalle her?“): Quellen Truhen, Rätselsteine, Monster, Endgegner + Magiergilde verkauft Mitgliedern 1 Edelstein je 30 Gold (Zeile über den Zaubern, ∀ Held)
+V93: Weiterspielen nach dem Sieg (Stephan: „auch weiterspielen als Option“): Ende → `gewinne` (beendet, Flag `kristall-heim`, Sonnenkristall aus dem Rucksack); Urkunde: Drucken | Zum Start | „Weiterspielen“ → Gruppe auf Marktplatz (`START`), Schonzeit; danach ⊥ 2. Ende (Hella & Sockel), Hella/Pia/Jost/Kai danken, Gerücht „Ganz Sonnendorf feiert euch!“, Sockel in e3 leer
 
 ## §T Aufgaben
 
@@ -364,6 +365,7 @@ T82|x|Ende bei Hella nach Morvans Sieg, Sieg-Texte der Leute & Gerüchte, Tests|
 T83|x|Kreuz & Zauberstab als Karten-Symbole (Karte, Minikarte, Legende)|V90,V10
 T84|x|HINFORT beim Rätselstein: Engine (Anfang der Ebene), Rätsel-Ansicht (Warnung, HINFORT-Anzeige), Tests|V91,V6
 T85|x|Edelsteine in der Magiergilde kaufen, Test|V92
+T86|x|Weiterspielen auf der Urkunde, Dank-Texte nach dem Sieg, kein 2. Ende, Test|V93,V89
 
 ## §B Bugs
 

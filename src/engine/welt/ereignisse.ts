@@ -1,5 +1,5 @@
 import type { Effekt, Ereignis, Folge, Fund, Held, Karte, KampfStart, Meldung, MonsterGruppe, Pos, Richtung, SichtObjekt, Spielstand, Wert } from "../../typen";
-import { KARTEN } from "../../welt/index";
+import { KARTEN, START } from "../../welt/index";
 import { chance, waehle, wurf } from "../rng";
 import { effektiveWerte, entdeckChance, epFuerStufe, kannHandeln, maxLp, maxZp } from "../../regeln/formeln";
 import { auftragZuFlag } from "./auftraege";
@@ -505,6 +505,23 @@ export function raste(s: Spielstand): Schrittergebnis {
   if (gift) meldungen.push({ text: "Gift verhindert die volle Heilung." });
   if (s.gruppe.some((h) => h.zustaende.includes("tot"))) meldungen.push({ text: "Tote Helden kann nur der Tempel retten." });
   return { meldungen, folgen: [] };
+}
+
+/** V93: Flag „Sonnenkristall ist wieder auf dem Turm“ – danach reden die Leute anders, das Ende kommt nicht noch einmal */
+export const KRISTALL_HEIM = "kristall-heim";
+
+/** V93: Spiel gewonnen (vor der Ende-Geschichte): Kristall daheim, raus aus dem Rucksack, Startbildschirm zeigt „Geschafft“. */
+export function gewinne(s: Spielstand): void {
+  s.beendet = true;
+  setzeFlag(s, KRISTALL_HEIM);
+  entferneGegenstand(s, "sonnenkristall");
+}
+
+/** V93: Weiterspielen nach der Urkunde – die Gruppe steht auf dem Marktplatz von Sonnendorf. */
+export function weiterspielen(s: Spielstand): void {
+  s.pos = { ...START };
+  markiereGesehen(s, aktuelleKarte(s));
+  beginneSchonzeit(s);
 }
 
 /** V91: Rätselstein im Dungeon (kein Tor-Rätsel am Pflichtweg) – falsche Antwort schickt die Gruppe HINFORT. */

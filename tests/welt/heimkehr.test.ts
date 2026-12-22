@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { aktuelleKarte, neuesSpiel, setzeFlag } from "../../src/engine/spiel";
 import { bewege } from "../../src/engine/welt/bewegung";
-import { untersuche } from "../../src/engine/welt/ereignisse";
+import { gewinne, untersuche, weiterspielen } from "../../src/engine/welt/ereignisse";
 import { sichtfeld } from "../../src/engine/welt/sicht";
 import { hoereGeruecht } from "../../src/engine/stadt";
 
@@ -44,5 +44,22 @@ describe("Heimkehr mit dem Sonnenkristall (V89)", () => {
       expect(t).not.toMatch(/nie richtig hell|Holt ihr die Sonne|fehlt/);
     }
     expect(hoereGeruecht(s)).toMatch(/Hella/);
+  });
+
+  it("Weiterspielen nach dem Ende (V93): Kristall ist daheim, Marktplatz, Hella dankt, kein zweites Ende", () => {
+    const s = vorHella();
+    setzeFlag(s, "morvan-besiegt");
+    s.rucksack.push({ def: "sonnenkristall" });
+    s.pos = { karte: "e3", x: 1, y: 1, blick: "N" };
+    gewinne(s);
+    expect(s.beendet).toBe(true);
+    expect(s.rucksack.some((g) => g.def === "sonnenkristall")).toBe(false);
+    weiterspielen(s);
+    expect(s.pos).toEqual({ karte: "stadt", x: 7, y: 7, blick: "N" });
+    s.pos.blick = "S";
+    expect(untersuche(s).folgen).toEqual([
+      { art: "text", text: ["Bürgermeisterin Hella sagt:", "Danke, ihr Helden! Sonnendorf strahlt wieder.", "Ruht euch aus. Oder kämpft in der Arena!"] },
+    ]);
+    expect(hoereGeruecht(s)).toMatch(/feiert/);
   });
 });

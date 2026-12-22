@@ -400,8 +400,6 @@ export function zeigeErkundung(app: App): void {
         }
         case "ende":
           warteschlange = [];
-          s.beendet = true;
-          app.speichern();
           zeigeEnde(app, f.heimkehr);
           return;
       }

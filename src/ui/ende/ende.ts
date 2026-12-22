@@ -1,5 +1,7 @@
 import type { Spielstand } from "../../typen";
 import { ENDE, ENDE_HEIMKEHR } from "../../welt/index";
+import { gewinne, weiterspielen } from "../../engine/welt/ereignisse";
+import { zeigeErkundung } from "../erkundung/erkundung";
 import type { App } from "../app";
 import { bildMitPlatzhalter } from "../geschichte/bild";
 import { zeigeGeschichte } from "../geschichte/geschichte";
@@ -9,7 +11,7 @@ import "./ende.css";
 /** Ende: Abschluss-Geschichte (zeigeGeschichte) → Urkunde. V89: `heimkehr` (bei Hella) → Geschichte ab der Heimkehr. */
 export function zeigeEnde(app: App, heimkehr = false): void {
   const s = app.spiel!;
-  s.beendet = true;
+  gewinne(s);
   app.speichern();
   // Heimkehr: Geschichte ab Sonnendorf, das Ende-Bild der ersten Folie bleibt
   const folien = heimkehr ? [{ ...ENDE[ENDE_HEIMKEHR]!, bild: ENDE[0]!.bild }, ...ENDE.slice(ENDE_HEIMKEHR + 1)] : ENDE;
@@ -75,7 +77,18 @@ function zeigeUrkunde(app: App, s: Spielstand): void {
     start.className = "knopf haupt";
     start.textContent = "Zum Start";
     start.addEventListener("click", () => app.nachHause());
-    knoepfe.append(drucken, start);
+    // V93: nach dem Sieg weiter durch die Welt ziehen (Arena, Turmduell, Rätsel …)
+    const weiter = document.createElement("button");
+    weiter.type = "button";
+    weiter.className = "knopf haupt";
+    weiter.textContent = "Weiterspielen";
+    weiter.addEventListener("click", () => {
+      weiterspielen(s);
+      app.speichern();
+      zeigeErkundung(app);
+    });
+    start.classList.remove("haupt");
+    knoepfe.append(drucken, start, weiter);
     rechts.append(werte, knoepfe);
 
     urkunde.append(links, rechts);

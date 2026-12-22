@@ -10,6 +10,10 @@ import { auftrag, auftragsGespraeche } from "../auftraege";
  */
 /** V89: Flag des Endgegner-Kampfs (e3) – danach reden die Leute vom Sieg, Hella führt zum Ende */
 const SIEG = "morvan-besiegt";
+/** V93: Flag nach dem Ende (Kristall wieder auf dem Turm, `KRISTALL_HEIM`) – Weiterspielen: die Leute danken */
+const HEIM = "kristall-heim";
+/** Morvan besiegt, Kristall aber noch nicht bei Hella */
+const SIEG_OFFEN = { alle: [{ flag: SIEG }, { nicht: { flag: HEIM } }] };
 
 export const STADT: KarteDef = {
   id: "stadt",
@@ -84,9 +88,17 @@ export const STADT: KarteDef = {
         bild: "hella",
         wand: "S",
         text: ["Ist das der Sonnenkristall? Ihr habt es geschafft!", "Kommt, wir bringen ihn auf den Turm."],
-        wenn: { flag: SIEG },
+        wenn: SIEG_OFFEN,
       },
-      { art: "ende", heimkehr: true, wenn: { flag: SIEG } },
+      { art: "ende", heimkehr: true, wenn: SIEG_OFFEN },
+      {
+        art: "gespraech",
+        npc: "Bürgermeisterin Hella",
+        bild: "hella",
+        wand: "S",
+        text: ["Danke, ihr Helden! Sonnendorf strahlt wieder.", "Ruht euch aus. Oder kämpft in der Arena!"],
+        wenn: { flag: HEIM },
+      },
       {
         art: "geschichte",
         flag: "auftrag",
@@ -229,7 +241,14 @@ export const STADT: KarteDef = {
         npc: "Kind Pia",
         bild: "pia",
         text: ["Ihr habt den Sonnenkristall? Juhu!", "Bringt ihn schnell zu Hella auf den Marktplatz!"],
-        wenn: { flag: SIEG },
+        wenn: SIEG_OFFEN,
+      },
+      {
+        art: "gespraech",
+        npc: "Kind Pia",
+        bild: "pia",
+        text: ["Die Sonne ist wieder da!", "Endlich kann ich draußen spielen. Danke!"],
+        wenn: { flag: HEIM },
       },
     ],
     "15,12": [
@@ -267,7 +286,14 @@ export const STADT: KarteDef = {
         npc: "Nachtwächter Jost",
         bild: "jost",
         text: ["Ihr habt Morvan besiegt? Unglaublich!", "Bringt den Kristall zu Hella auf den Marktplatz. Dann wird es hell."],
-        wenn: { flag: SIEG },
+        wenn: SIEG_OFFEN,
+      },
+      {
+        art: "gespraech",
+        npc: "Nachtwächter Jost",
+        bild: "jost",
+        text: ["Endlich ist es wieder hell in Sonnendorf.", "Jetzt habe ich nachts kaum noch Arbeit!"],
+        wenn: { flag: HEIM },
       },
     ],
     // Sackgassen
@@ -298,7 +324,15 @@ export const STADT: KarteDef = {
         bild: "kai",
         wand: "O",
         text: ["Ihr habt den Sonnenkristall! Toll gemacht!", "Bringt ihn erst zu Hella auf den Marktplatz."],
-        wenn: { flag: SIEG },
+        wenn: SIEG_OFFEN,
+      },
+      {
+        art: "gespraech",
+        npc: "Torwache Kai",
+        bild: "kai",
+        wand: "O",
+        text: ["Danke, ihr Helden! Draußen ist es jetzt ruhiger.", "Bald öffne ich das Tor für neue Abenteuer."],
+        wenn: { flag: HEIM },
       },
     ],
     // Alter Wegstein mit Rätsel (Gegenstand + Gold)
