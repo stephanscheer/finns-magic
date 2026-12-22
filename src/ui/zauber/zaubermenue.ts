@@ -1,6 +1,6 @@
 import type { Meldung } from "../../typen";
 import { ZAUBER } from "../../daten/zauber";
-import { kannZaubern, wirkeZauberErkundung, zielGrund } from "../../engine/zauber";
+import { heimwegZiel, kannZaubern, wirkeZauberErkundung, zielGrund } from "../../engine/zauber";
 import { zauberSchule } from "../../regeln/klassen";
 import { ton } from "../../ton/ton";
 import type { App } from "../app";
@@ -29,9 +29,48 @@ export function zeigeZauberErkundung(app: App, fertig: () => void): void {
         const p = kannZaubern(s, i, id, "erkundung");
         return p.ok ? null : p.grund;
       },
-      zaubere: (i, id) => (ZAUBER[id]!.ziel === "held" ? zielWahl(i, id) : wirke(i, id)),
+      zaubere: (i, id) => {
+        if (ZAUBER[id]!.ziel === "held") return zielWahl(i, id);
+        if (ZAUBER[id]!.effekt === "heimweg") return heimwegFrage(i, id);
+        wirke(i, id);
+      },
       zu: fertig,
     });
+
+  // V88: Heimweg – zeigen, wohin es geht, und nachfragen
+  const heimwegFrage = (i: number, id: string) => {
+    const ziel = heimwegZiel(s);
+    if (!ziel) return wirke(i, id);
+    app.dialog((d, schliessen) => {
+      d.classList.add("kampf-dialog", "zauber-dialog");
+      const h2 = document.createElement("h2");
+      h2.textContent = "🌀 Heimweg";
+      const p = document.createElement("p");
+      p.className = "zauber-ergebnis";
+      p.append(app.lesetext(ziel.frage));
+      const reihe = document.createElement("div");
+      reihe.className = "knopfreihe";
+      const nein = document.createElement("button");
+      nein.type = "button";
+      nein.className = "knopf";
+      nein.textContent = "Lieber nicht";
+      nein.addEventListener("click", () => {
+        schliessen();
+        buch();
+      });
+      const ja = document.createElement("button");
+      ja.type = "button";
+      ja.className = "knopf haupt";
+      ja.textContent = "Ja, los!";
+      ja.addEventListener("click", () => {
+        schliessen();
+        wirke(i, id);
+      });
+      reihe.append(nein, ja);
+      d.append(h2, p, reihe);
+      ja.focus();
+    });
+  };
 
   // Für wen?
   const zielWahl = (i: number, id: string) => {

@@ -32,8 +32,8 @@ export const ZAUBER: Record<string, ZauberDef> = {
     text: "Ein Blitz trifft eine ganze Reihe Monster.", effekt: "blitz",
   },
   heimweg: {
-    id: "heimweg", name: "Heimweg", schule: "arkan", stufe: 5, zp: 6, edelsteine: 1, einsatz: "erkundung", ziel: "keins", preis: 400,
-    text: "Bringt die Gruppe sofort zurück in die Stadt.", effekt: "heimweg",
+    id: "heimweg", name: "Heimweg", schule: "arkan", stufe: 5, zp: 6, einsatz: "erkundung", ziel: "keins", preis: 400,
+    text: "Bringt euch in die Stadt. In der Stadt: zurück an den Ort, an dem ihr wart.", effekt: "heimweg",
   },
   feuerball: {
     id: "feuerball", name: "Feuerball", schule: "arkan", stufe: 5, zp: 8, edelsteine: 2, einsatz: "kampf", ziel: "alleMonster", preis: 400,

@@ -270,6 +270,7 @@ V84: Zug-Reihenfolge leicht & normal fest, ⊥ Tempo (Stephan: „verstehen die 
 V85: Turmduell im Gasthaus (Stephan: „wie Arcomage, einmal am Tag, Gold bei Sieg“): eigenes Kartenspiel nach Arcomage-Regeln (⊥ arcomage-hd/Original-Karten: Bilder & Texte © Ubisoft, Repo öffentlich), deutsch, `src/daten/karten.ts` (≥ 20 eigene Karten, Farbe = Rohstoff 🧱 Steine | 💎 Edelsteine | 🐺 Tiere, Text ≤ 4 Wörter je Zeile), Engine pur & geseedet `src/engine/kartenspiel.ts`; Turm & Mauer, Schaden erst Mauer; Zug = Produktion → 1 Karte spielen (bezahlbar) | abwerfen → nachziehen; Sieg: Turm ≥ 50 | gegnerischer Turm 0; Gegnerin Wirtin Rosi (Stellungs-KI), Rosis Start je Schwierigkeit schwächer → einfach spielendes Kind gewinnt leicht ≥ 75 %, normal 55–80 %, schwer 35–60 %, ≤ 25 eigene Züge; einmal je Spieltag (V86): Start setzt `kartenTag` (Aufgeben/Neuladen zählt), Gasthaus zeigt dann nur „Ihr habt gerade gespielt. Kommt morgen wieder!“; Sieg + 50 Gold; Karten mit Bild (FLUX `img/karte/<id>.webp`), ✚ spielen | ✕ wegwerfen je Karte (Tablet), Turm & Mauer als SVG (Dach, Fahne, Zinnen), Mauer beider Seiten zur Mitte
 V86: Spielzeit (Stephan: „Tag und Nacht, Zeit pro Schritt“): `zeit` Minuten seit Tag 1 0:00 (fehlt → Tag 1, 8:00); Schritt + 5 min, Drehen 0; Rast = Schlaf bis nächsten Morgen 8:00 (vor 8 Uhr: selber Kalendertag) + Meldung „Tag n beginnt“; draußen (Ebene 0) Himmel dunkler je Uhrzeit (Stephan: „22–6 h dunkel“): Dämmerung 18–22 steigt, Nacht 22–6 voll, Morgen 6–8 hell werdend; Himmel stark, Szene leicht abgedunkelt (Renderer, `Sichtfeld.nacht`); 🌙 22–6 Uhr; Anzeige ☀️/🌙 „Tag n · hh:mm“ über den Vorräten
 V87: Zauberbuch als Buch (Stephan: „eigenes Buch wie in HoMM3“): Ledereinband, 2 Pergamentseiten; links Kopf (Porträt, ZP, Edelsteine) + Bilder ∀ Zauber der Schule (gelernt farbig, ungelernt blass + 🔒 „Stufe n“), rechts gewählter Zauber groß (FLUX `img/zauber/<id>.webp`), Text, Einsatz, Kosten, Grund rot, „✨ Zaubern“; Lesezeichen = Zauberer (Erkundung), Reiter Alle | ⚔️ Kampf | 🧭 Erkunden (Start je Kontext); gleiche Komponente für Held-Bogen (nur lesen), Kampf (aktiver Held) & Erkundung; Esc/✕ schließt; hoch: Seiten untereinander
+V88: Heimweg (Stephan: „erspart langes Zurücklaufen“): ⊥ Edelsteine; im Dungeon → Stadt (`START`) & merkt Ort in `rueckweg`; in der Stadt → zurück an `rueckweg` (danach gelöscht), ohne `rueckweg` ⊥ zaubern („Ihr wart noch an keinem anderen Ort.“); vorher Nachfrage mit Ziel („… bringt euch zurück: <Karte>, Feld F7. Wollt ihr dorthin?“ Ja, los! | Lieber nicht → Buch); Ankunft: Schonzeit, Karte gesehen
 
 ## §T Aufgaben
 
@@ -354,6 +355,7 @@ T77|x|Feste Zug-Reihenfolge leicht/normal, Tests|V84,V29
 T78|x|Turmduell im Gasthaus: Karten, Engine & KI, Bildschirm (quer/hoch), Sperre Rast/50 Schritte, Gold, Balance-Test|V85,V1,V22
 T79|x|Spielzeit & Tag/Nacht, Turmduell einmal je Tag, Kartenbilder (FLUX), ✚/✕ je Karte, SVG-Turm & -Mauer, Mauer zur Mitte|V86,V85
 T80|x|Zauberbuch-Komponente (Buch, Lesezeichen, Reiter), 16 Zauberbilder (FLUX), Einbau Held-Bogen/Kampf/Erkundung|V87,V18
+T81|x|Heimweg hin & zurück, ohne Edelsteine, Nachfrage mit Ziel, Tests|V88,V18
 
 ## §B Bugs
 

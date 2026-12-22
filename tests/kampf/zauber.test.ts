@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { kannZaubern, wirkeZauberErkundung } from "../../src/engine/zauber";
+import { heimwegZiel, kannZaubern, wirkeZauberErkundung } from "../../src/engine/zauber";
 import { ZAUBER } from "../../src/daten/zauber";
 import { testStand } from "./hilfe";
 
@@ -49,17 +49,40 @@ describe("kannZaubern (V18)", () => {
 
     mira.stufe = 7;
     mira.zp = 30;
-    mira.zauber.push("heimweg");
-    expect(kannZaubern(s, MIRA, "heimweg", "erkundung")).toEqual({ ok: false, grund: "1 Edelstein nötig." });
-    wirkeZauberErkundung(s, MIRA, "heimweg");
-    expect(mira.zp).toBe(30);
-    expect(s.pos.karte).toBe("e1");
+    mira.zauber.push("feuerball");
+    expect(kannZaubern(s, MIRA, "feuerball", "kampf")).toEqual({ ok: false, grund: "2 Edelsteine nötig." });
+  });
 
-    s.edelsteine = 1;
+  it("Heimweg (V88): kostet keine Edelsteine; Dungeon → Stadt merkt den Ort, aus der Stadt geht es dorthin zurück", () => {
+    const s = testStand();
+    const mira = s.gruppe[MIRA]!;
+    mira.stufe = 7;
+    mira.zp = 30;
+    mira.zauber.push("heimweg");
+    expect(ZAUBER.heimweg!.edelsteine ?? 0).toBe(0);
+    const ort = { ...s.pos };
+    expect(heimwegZiel(s)!.frage).toMatch(/Sonnendorf/);
     wirkeZauberErkundung(s, MIRA, "heimweg");
     expect(mira.zp).toBe(30 - ZAUBER.heimweg!.zp);
     expect(s.edelsteine).toBe(0);
     expect(s.pos.karte).toBe("stadt");
+    expect(s.rueckweg).toEqual(ort);
+
+    expect(heimwegZiel(s)!.frage).toBe("Heimweg bringt euch zurück: Alte Keller, Feld H2. Wollt ihr dorthin?");
+    const r = wirkeZauberErkundung(s, MIRA, "heimweg");
+    expect(r[0]!.text).toMatch(/Alte Keller, Feld H2/);
+    expect(s.pos).toEqual(ort);
+    expect(s.rueckweg).toBeUndefined();
+  });
+
+  it("Heimweg in der Stadt ohne gemerkten Ort geht nicht", () => {
+    const s = testStand();
+    const mira = s.gruppe[MIRA]!;
+    mira.stufe = 7;
+    mira.zp = 30;
+    mira.zauber.push("heimweg");
+    s.pos = { karte: "stadt", x: 7, y: 7, blick: "N" };
+    expect(kannZaubern(s, MIRA, "heimweg", "erkundung")).toEqual({ ok: false, grund: "Ihr wart noch an keinem anderen Ort." });
   });
 
   it("bewusstlose Helden zaubern nicht", () => {

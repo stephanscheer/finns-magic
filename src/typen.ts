@@ -161,6 +161,8 @@ export type Spielstand = {
   zeit?: number;
   /** V85: Spieltag des letzten Turmduells (einmal je Tag) */
   kartenTag?: number;
+  /** V88: Ort, an dem „Heimweg“ zuletzt aus einem Dungeon in die Stadt gebracht hat (Rückweg aus der Stadt) */
+  rueckweg?: Pos;
   gildeMitglied: boolean;
   /** Zufälliges Sortiment der Schmiede (V49); fehlt → beim 1. Besuch gewürfelt */
   schmiede?: { waren: Gegenstand[]; kaempfeBeiNachschub: number };

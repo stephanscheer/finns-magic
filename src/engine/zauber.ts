@@ -1,8 +1,11 @@
-import type { Held, Meldung, Spielstand, ZauberDef } from "../typen";
+import type { Held, Meldung, Pos, Spielstand, ZauberDef } from "../typen";
+import { feldName } from "../regeln/feld";
+import { beginneSchonzeit } from "./welt/ereignisse";
+import { markiereGesehen } from "./welt/sicht";
 import { LICHT_SCHRITTE, ZAUBER, ZAUBER_WIRKUNG } from "../daten/zauber";
 import { kannHandeln, maxLp } from "../regeln/formeln";
 import { SCHUL_NAME, zauberSchule } from "../regeln/klassen";
-import { START } from "../welt";
+import { KARTEN, START } from "../welt";
 import { wurf, type MitRng } from "./rng";
 import { aktuelleKarte, setzeFlag } from "./spiel";
 import { tuerEreignis } from "./welt/ereignisse";
@@ -25,9 +28,25 @@ export function kannZaubern(s: Spielstand, held: number, zauber: string, kontext
     return { ok: false, grund: def.einsatz === "kampf" ? "Nur im Kampf." : "Nicht im Kampf." };
   }
   if (h.zp < def.zp) return { ok: false, grund: `Zu wenig Zauberpunkte. ${def.zp} nötig.` };
+  if (def.effekt === "heimweg" && !heimwegZiel(s)) return { ok: false, grund: "Ihr wart noch an keinem anderen Ort." };
   const steine = def.edelsteine ?? 0;
   if (s.edelsteine < steine) return { ok: false, grund: steine === 1 ? "1 Edelstein nötig." : `${steine} Edelsteine nötig.` };
   return { ok: true };
+}
+
+/**
+ * V88: Ziel von „Heimweg“: im Dungeon → Stadt; in der Stadt → gemerkter Ort (sonst null).
+ * `frage` für die Nachfrage vor dem Zaubern, `ankunft` danach.
+ */
+export function heimwegZiel(s: Spielstand): { pos: Pos; frage: string; ankunft: string } | null {
+  if (s.pos.karte !== START.karte) {
+    const stadt = KARTEN[START.karte]!.name;
+    return { pos: { ...START }, frage: `Heimweg bringt euch nach ${stadt}. Wollt ihr dorthin?`, ankunft: `Ihr seid in ${stadt}!` };
+  }
+  const r = s.rueckweg;
+  if (!r || !KARTEN[r.karte]) return null;
+  const ort = `${KARTEN[r.karte]!.name}, Feld ${feldName(r.x, r.y)}`;
+  return { pos: { ...r }, frage: `Heimweg bringt euch zurück: ${ort}. Wollt ihr dorthin?`, ankunft: `Ihr seid wieder da: ${ort}.` };
 }
 
 /** Zieht ZP & Edelsteine ab (nach erfolgreicher Prüfung). */
@@ -153,11 +172,17 @@ export function wirkeZauberErkundung(s: Spielstand, held: number, zauber: string
       setzeFlag(s, kantenFlag("offen", k.def.id, x, y, blick));
       return [{ text: "Klick! Die Tür ist offen.", ton }];
     }
-    case "heimweg":
-      if (s.pos.karte === START.karte) return [{ text: "Ihr seid schon in der Stadt.", ton: "falsch" }];
+    case "heimweg": {
+      // V88: aus dem Dungeon in die Stadt (Ort merken), aus der Stadt zurück dorthin
+      const ziel = heimwegZiel(s)!;
       zahleZauber(s, held, def);
-      s.pos = { ...START };
-      return [{ text: "Ein Wirbel aus Licht. Ihr seid in der Stadt!", ton }];
+      if (s.pos.karte === START.karte) delete s.rueckweg;
+      else s.rueckweg = { ...s.pos };
+      s.pos = { ...ziel.pos };
+      markiereGesehen(s, aktuelleKarte(s));
+      beginneSchonzeit(s);
+      return [{ text: `Ein Wirbel aus Licht. ${ziel.ankunft}`, ton }];
+    }
     default: {
       zahleZauber(s, held, def);
       const m: Meldung[] = wirkeAufHelden(s, s, held, def, zielHeld).map((w) => ({ text: w.text }));
