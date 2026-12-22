@@ -273,6 +273,8 @@ V87: Zauberbuch als Buch (Stephan: „eigenes Buch wie in HoMM3“): Ledereinban
 V88: Heimweg (Stephan: „erspart langes Zurücklaufen“): ⊥ Edelsteine; im Dungeon → Stadt (`START`) & merkt Ort in `rueckweg`; in der Stadt → zurück an `rueckweg` (danach gelöscht), ohne `rueckweg` ⊥ zaubern („Ihr wart noch an keinem anderen Ort.“); vorher Nachfrage mit Ziel („… bringt euch zurück: <Karte>, Feld F7. Wollt ihr dorthin?“ Ja, los! | Lieber nicht → Buch); Ankunft: Schonzeit, Karte gesehen
 V89: Sieg über Morvan (Flag `morvan-besiegt`; Stephan: „Hella will noch den Kristall, obwohl ich ihn habe“): Ende auch bei Hella – ✋ → „Ist das der Sonnenkristall? …“ → Ende-Geschichte ab Sonnendorf-Folie (`ENDE_HEIMKEHR`, Bild bleibt) → Urkunde; Sockel in e3 bleibt 2. Weg; Leute (Pia, Jost, Kai) & Gasthaus-Gerüchte ⊥ Morvan-Dunkelheit, schicken zu Hella
 V90: Karten-Symbole Tempel & Magiergilde gezeichnet (SVG, ⊥ Schriftzeichen; Stephan: „richtiges Kreuz“, „eindeutiger Zauberstab“): Tempel = lateinisches Kreuz, Gilde = Zauberstab mit Stern; gleich in Legende
+V91: Rätselstein im Dungeon (Rätsel ⊥ Tor; Stephan: „falsch → HINFORT, wieder am Anfang“): Warnung „Vorsicht! Wer falsch antwortet, fliegt hinaus.“; 1. falsche Antwort → „HINFORT!“ (groß, 1,6 s) → Gruppe an Anfang der Ebene (Ziel der Treppe von oben), Schonzeit, Dialog „HINFORT! Ein Wirbel trägt euch zurück an den Anfang.“; Rätsel bleibt offen (⊥ Hilfen beim Stein); Tor-Rätsel (Pflichtweg) & Stadt ⊥ Strafe, Hilfen wie V6
+V92: Edelsteine (Stephan: „wo bekommt man Kristalle her?“): Quellen Truhen, Rätselsteine, Monster, Endgegner + Magiergilde verkauft Mitgliedern 1 Edelstein je 30 Gold (Zeile über den Zaubern, ∀ Held)
 
 ## §T Aufgaben
 
@@ -360,6 +362,8 @@ T80|x|Zauberbuch-Komponente (Buch, Lesezeichen, Reiter), 16 Zauberbilder (FLUX),
 T81|x|Heimweg hin & zurück, ohne Edelsteine, Nachfrage mit Ziel, Tests|V88,V18
 T82|x|Ende bei Hella nach Morvans Sieg, Sieg-Texte der Leute & Gerüchte, Tests|V89
 T83|x|Kreuz & Zauberstab als Karten-Symbole (Karte, Minikarte, Legende)|V90,V10
+T84|x|HINFORT beim Rätselstein: Engine (Anfang der Ebene), Rätsel-Ansicht (Warnung, HINFORT-Anzeige), Tests|V91,V6
+T85|x|Edelsteine in der Magiergilde kaufen, Test|V92
 
 ## §B Bugs
 

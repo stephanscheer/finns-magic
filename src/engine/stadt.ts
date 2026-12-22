@@ -124,6 +124,17 @@ export function gildeBeitreten(s: Spielstand): Ergebnis {
   return { ok: true, text: "Willkommen in der Gilde!" };
 }
 
+/** V92: Edelsteine für starke Zauber (Feuerball, Erwecken) – für Mitglieder jederzeit zu kaufen */
+export const EDELSTEIN_PREIS = 30;
+
+export function kaufeEdelstein(s: Spielstand): Ergebnis {
+  if (!s.gildeMitglied) return { ok: false, grund: "Nur für Mitglieder." };
+  if (s.gold < EDELSTEIN_PREIS) return ZU_WENIG_GOLD;
+  s.gold -= EDELSTEIN_PREIS;
+  s.edelsteine++;
+  return { ok: true, text: "1 Edelstein gekauft." };
+}
+
 /** Zauber der eigenen Schule, nach Stufe sortiert (leer für Barbar & Dieb). */
 export function gildeZauber(h: Held): ZauberDef[] {
   const schule = zauberSchule(h.klasse);

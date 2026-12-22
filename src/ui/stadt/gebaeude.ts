@@ -2,7 +2,7 @@ import type { Gebaeude, Gegenstand, Geraeusch } from "../../typen";
 import { gegenstandWerte, RUCKSACK_PLAETZE, verkaufsPreis } from "../../engine/gegenstaende";
 import { zauberSchule } from "../../regeln/klassen";
 import {
-  AUFTRAG_GEHOERT, betreteSchmiede, GASTHAUS_FACKEL, entgiftenPreis, gildeBeitreten, GILDE_BEITRAG, gildeZauber, heilenPreis, hoereGeruecht, istTot, kannZauberKaufen,
+  AUFTRAG_GEHOERT, betreteSchmiede, EDELSTEIN_PREIS, kaufeEdelstein, GASTHAUS_FACKEL, entgiftenPreis, gildeBeitreten, GILDE_BEITRAG, gildeZauber, heilenPreis, hoereGeruecht, istTot, kannZauberKaufen,
   kaufen, kaufeProviant, kaufeWare, kaufeZauber, PROVIANT_PAKET, PROVIANT_PREIS, schmiedeTraenke, SPENDE, spenden, tempelEntgiften,
   tempelHeilen, tempelWiederbeleben, trainiere, trainingsStand, verkaufen, wiederbelebenPreis, type Ergebnis,
 } from "../../engine/stadt";
@@ -180,6 +180,14 @@ export function zeigeGebaeude(app: App, g: Gebaeude, fertig: () => void): void {
         liste.append(k);
         return;
       }
+      // V92: Edelsteine für starke Zauber
+      const stein = el("div", "gg-text");
+      stein.append(el("div", "gg-name", "Edelstein"), el("div", "gg-werte", "Für starke Zauber wie Feuerball."));
+      const steinKnopf = knopf("Kaufen", "", () => tu(kaufeEdelstein(s), "muenzen"));
+      steinKnopf.disabled = s.gold < EDELSTEIN_PREIS;
+      const steinZeile = zeile(stein, [`${EDELSTEIN_PREIS} Gold`, steinKnopf]);
+      steinZeile.prepend(iconVon("edelstein"));
+      liste.append(steinZeile);
       const h = s.gruppe[held]!;
       if (!zauberSchule(h.klasse)) {
         liste.append(el("p", "geb-leer", `${h.name} kann nicht zaubern.`));

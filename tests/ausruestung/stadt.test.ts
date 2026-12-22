@@ -3,7 +3,7 @@ import { ZAUBER } from "../../src/daten/zauber";
 import { GEGENSTAENDE } from "../../src/daten/gegenstaende";
 import { gegenstandWerte, passtZu, RUCKSACK_PLAETZE, seltenheitVon, verkaufsPreis } from "../../src/engine/gegenstaende";
 import {
-  AUFTRAG_GEHOERT, betreteSchmiede, gildeBeitreten, heilenPreis, kaufen, kaufeProviant, kaufeWare, kaufeZauber, schmiedeTraenke, spenden,
+  AUFTRAG_GEHOERT, betreteSchmiede, gildeBeitreten, kaufeEdelstein, heilenPreis, kaufen, kaufeProviant, kaufeWare, kaufeZauber, schmiedeTraenke, spenden,
   tempelEntgiften, tempelHeilen, tempelWiederbeleben, trainiere, verkaufen, wuerfleSchmiede,
 } from "../../src/engine/stadt";
 import { epFuerStufe, maxLp, trainingsKosten } from "../../src/regeln/formeln";
@@ -171,6 +171,19 @@ describe("Magiergilde (V18)", () => {
     expect(kaufeZauber(s, MIRA, hohe.id).ok).toBe(true);
     expect(s.gruppe[MIRA]!.zauber).toContain(hohe.id);
     expect(s.gold).toBe(950 - hohe.preis);
+  });
+
+  it("Edelsteine (V92): nur Mitglieder, je 30 Gold, nicht ohne Gold", () => {
+    const s = stand();
+    s.edelsteine = 0;
+    expect(kaufeEdelstein(s)).toEqual({ ok: false, grund: "Nur für Mitglieder." });
+    gildeBeitreten(s);
+    s.gold = 61;
+    expect(kaufeEdelstein(s).ok).toBe(true);
+    expect(kaufeEdelstein(s).ok).toBe(true);
+    expect(kaufeEdelstein(s).ok).toBe(false);
+    expect(s.edelsteine).toBe(2);
+    expect(s.gold).toBe(1);
   });
 });
 
