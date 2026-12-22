@@ -200,7 +200,7 @@ export function zeigeHeldBogen(app: App, index: number, fertig: () => void): voi
         const g = h.ausruestung[p];
         const b = el("button", `hb-slot${g ? "" : " leer"}`);
         b.type = "button";
-        platziere(b, h.id, p);
+        platziere(b, p);
         if (g) {
           b.append(iconEl(g));
           b.setAttribute("aria-label", `${PLATZ_NAME[p]}: ${gegenstandWerte(g).name}`);
