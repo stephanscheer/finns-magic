@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { aktuelleKarte, neuesSpiel } from "../../src/engine/spiel";
-import { ebenenAnfang, raetselFalsch, raetselHinfort } from "../../src/engine/welt/ereignisse";
+import { ebenenAnfang, RAETSEL_EP, raetselFalsch, raetselGeloest, raetselHinfort } from "../../src/engine/welt/ereignisse";
 
 describe("HINFORT beim Rätselstein (V91)", () => {
   it("falsche Antwort am Wochentag-Stein im Keller → zurück an den Anfang, Rätsel bleibt offen", () => {
@@ -21,6 +21,17 @@ describe("HINFORT beim Rätselstein (V91)", () => {
     const i = k.ereignisse[zelle]!.findIndex((e) => e.art === "raetsel");
     expect(raetselFalsch(s, zelle, i)).toEqual([]);
     expect(s.pos).toMatchObject({ karte: "e2", x: 14, y: 2 });
+  });
+
+  it("gelöst (V97): jeder Held bekommt Erfahrung nach Ebene, Rätselstein gibt dazu Beute", () => {
+    const s = neuesSpiel(1, "normal", 3);
+    s.pos = { karte: "e1", x: 3, y: 7, blick: "N" };
+    const vorher = s.gruppe.map((h) => h.ep);
+    const r = raetselGeloest(s, "3,7", 0);
+    expect(s.gruppe.map((h) => h.ep)).toEqual(vorher.map((ep) => ep + RAETSEL_EP[1]));
+    expect(r.meldungen[0]!.text).toBe(`Jeder bekommt ${RAETSEL_EP[1]} Erfahrung.`);
+    expect(r.fund).not.toBeNull();
+    expect(s.flags).toContain("e1-raetsel-stein");
   });
 
   it("jede Dungeon-Ebene hat einen Anfang (Treppe von oben)", () => {

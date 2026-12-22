@@ -118,15 +118,7 @@ function wendeEffekteAn(s: Spielstand, k: Karte, effekte: Effekt[]): Schritterge
       s.gold = Math.max(0, s.gold + e.gold);
       meldungen.push({ text: e.gold >= 0 ? `Ihr bekommt ${e.gold} Gold.` : `Ihr zahlt ${-e.gold} Gold.`, ton: "muenzen" });
     } else if ("ep" in e) {
-      meldungen.push({ text: `Jeder bekommt ${e.ep} Erfahrung.` });
-      for (const h of s.gruppe) {
-        if (h.zustaende.includes("tot")) continue;
-        const vorher = h.ep;
-        h.ep += e.ep;
-        // Stufenaufstieg-Hinweis: Schwelle gerade erreicht → Training möglich (V19)
-        const schwelle = epFuerStufe(h.stufe);
-        if (vorher < schwelle && h.ep >= schwelle) meldungen.push({ text: `${h.name} kann jetzt trainieren!`, ton: "stufe" });
-      }
+      meldungen.push(...gibErfahrung(s, e.ep));
     } else {
       // V50: Tote heilt nur Erwecken/Tempel-Wiederbeleben
       for (const h of s.gruppe) {
@@ -557,13 +549,30 @@ export function raetselFalsch(s: Spielstand, zelle: string, index: number): Folg
   return [{ art: "text", text: ["HINFORT!", "Ein Wirbel trägt euch zurück an den Anfang."] }];
 }
 
-/** Rätsel gelöst: Flag setzen, Belohnung würfeln (leer → null). */
-export function raetselGeloest(s: Spielstand, zelle: string, index: number): Fund | null {
+/** Jeder lebende Held bekommt `ep` Erfahrung; Hinweis, wer jetzt trainieren kann (V19). */
+export function gibErfahrung(s: Spielstand, ep: number): Meldung[] {
+  const meldungen: Meldung[] = [{ text: `Jeder bekommt ${ep} Erfahrung.` }];
+  for (const h of s.gruppe) {
+    if (h.zustaende.includes("tot")) continue;
+    const vorher = h.ep;
+    h.ep += ep;
+    const schwelle = epFuerStufe(h.stufe);
+    if (vorher < schwelle && h.ep >= schwelle) meldungen.push({ text: `${h.name} kann jetzt trainieren!`, ton: "stufe" });
+  }
+  return meldungen;
+}
+
+/** V97: Erfahrung je gelöstem Rätsel nach Ebene (Stadt, Keller, Mine, Kristallhalle) – etwa ein bis zwei Kämpfe */
+export const RAETSEL_EP = [5, 10, 25, 50] as const;
+
+/** Rätsel gelöst: Flag setzen, Erfahrung (V97) für alle, Belohnung würfeln (keine → `fund` null). */
+export function raetselGeloest(s: Spielstand, zelle: string, index: number): { fund: Fund | null; meldungen: Meldung[] } {
   const k = aktuelleKarte(s);
   const e = k.ereignisse[zelle]?.[index];
   if (e?.art !== "raetsel") throw new Error(`kein Rätsel bei ${zelle}#${index}`);
   setzeFlag(s, e.flag);
-  if (!e.belohnung?.length) return null;
+  const meldungen = gibErfahrung(s, RAETSEL_EP[Math.min(k.def.ebene, RAETSEL_EP.length - 1)]!);
+  if (!e.belohnung?.length) return { fund: null, meldungen };
   s.statistik.funde++;
-  return wuerfleBeute(s, e.belohnung, ebeneVon(k));
+  return { fund: wuerfleBeute(s, e.belohnung, ebeneVon(k)), meldungen };
 }

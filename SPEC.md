@@ -279,6 +279,7 @@ V93: Weiterspielen nach dem Sieg (Stephan: „auch weiterspielen als Option“):
 V94: Aus Gebäuden hinaus (Stephan: „muss mich erst drehen, das nervt“): „Hinaus“ & Weiterspielen eines im Gebäude gespeicherten Stands (Laden-Zelle, ⊥ Kampf) → Gruppe durch die Tür auf die Nachbarzelle, Blick weg vom Haus (Straße)
 V95: Turmduell groß im Gasthaus angekündigt (Stephan: „größer als nur eine Zeile“): oben eigener Kasten mit Kartenfächer (3 Bilder), Titel „🏰 Turmduell mit Wirtin Rosi“, 2 kurze Sätze, großer Knopf „Spielen ▶“; gespielt → blass + „Kommt morgen wieder!“
 V96: Scherzfragen (Stephan: „ein paar schwere Rätsel, auch bei Leicht“): 5 Rätselsteine mit Wortspiel-Fragen, gleiche Frage in allen Schwierigkeiten (leicht Auswahl aus 3, normal/schwer Buchstaben-Kacheln, schwer mehr Ablenker): Kamm (Stadt 1,11), Nase (e1 15,2), Loch (e2 0,13), Flasche (e2 15,5), Buch (e3 0,0); Belohnung Gold + 1–2 Edelsteine; im Dungeon HINFORT (V91)
+V97: Rätsel gelöst → Erfahrung (Stephan: „auch Erfahrung, wenn ich ein Rätsel löse“): jeder lebende Held + `RAETSEL_EP` je Ebene (Stadt 5, e1 10, e2 25, e3 50), Fenster „Rätsel gelöst! Jeder bekommt n Erfahrung.“ (+ „… kann jetzt trainieren!“) vor dem Fund; gilt ∀ Rätsel (Tor & Stein)
 
 ## §T Aufgaben
 
@@ -373,6 +374,7 @@ T87|x|Turmduell: Sammelkarten-Rahmen, Symbole in Kartenzeilen, Burgturm & Mauer 
 T88|x|Aus Gebäuden mit Blick auf die Straße (Hinaus & Weiterspielen), Test|V94
 T89|x|Turmduell-Ankündigung groß im Gasthaus|V95
 T90|x|5 Scherzfragen-Steine (Stadt, e1–e3)|V96,V17
+T91|x|Erfahrung für gelöste Rätsel, Test|V97,V19
 
 ## §B Bugs
 

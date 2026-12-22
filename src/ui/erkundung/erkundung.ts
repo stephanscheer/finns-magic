@@ -385,8 +385,11 @@ export function zeigeErkundung(app: App): void {
               (ergebnis) => {
                 // ungelöst: Gruppe bleibt stehen – Rätselstein per ✋/Antippen, Tor-Rätsel am Tor erneut (V57)
                 if (ergebnis === "geloest") {
-                  const fund = raetselGeloest(s, f.zelle, f.index);
+                  // V97: Erfahrung fürs Lösen, danach der Fund
+                  const { fund, meldungen } = raetselGeloest(s, f.zelle, f.index);
                   if (fund) warteschlange.unshift({ art: "fund", fund });
+                  warteschlange.unshift({ art: "text", text: ["Rätsel gelöst!", ...meldungen.map((m) => m.text)] });
+                  if (meldungen.some((m) => m.ton === "stufe")) ton.spiele("stufe");
                 } else if (ergebnis === "falsch") {
                   // V91: HINFORT an den Anfang der Ebene
                   warteschlange.unshift(...raetselFalsch(s, f.zelle, f.index));
