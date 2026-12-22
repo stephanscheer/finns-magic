@@ -187,7 +187,13 @@ export class App {
     k.type = "button";
     k.className = "leiste-knopf leiste-zahnrad";
     k.setAttribute("aria-label", "Einstellungen für Eltern (3 Sekunden halten)");
-    k.innerHTML = `<span class="zahnrad-fuellung"></span><span aria-hidden="true">⚙</span>`;
+    // eigenes SVG statt „⚙“: das Zeichen kommt aus einer Ersatzschrift und sitzt dort nicht mittig
+    const zaehne = Array.from({ length: 8 }, (_, i) => `<rect x="10" y="1.5" width="4" height="5" rx="1" transform="rotate(${i * 45} 12 12)"/>`).join("");
+    k.innerHTML =
+      `<span class="zahnrad-fuellung"></span>` +
+      `<svg class="zahnrad-bild" viewBox="0 0 24 24" aria-hidden="true">` +
+      `<mask id="zahnrad-loch"><rect width="24" height="24" fill="#fff"/><circle cx="12" cy="12" r="3.2" fill="#000"/></mask>` +
+      `<g fill="currentColor" mask="url(#zahnrad-loch)">${zaehne}<circle cx="12" cy="12" r="7.5"/></g></svg>`;
     let timer = 0;
     let ausgeloest = false;
     const abbrechen = () => {
