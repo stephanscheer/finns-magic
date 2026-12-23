@@ -96,6 +96,17 @@ export const AUFTRAEGE: Auftrag[] = [
     beweis: "welt-wolfsrudel",
     belohnung: "80 Gold, 80 Erfahrung, Lederkappe",
   },
+  // V110: Burgpass – Wächter Udo am Burgtor (F4) schickt in die Kornfelder (C5)
+  {
+    id: "pass-udo",
+    geber: "Wächter Udo",
+    titel: "Ratten im Kornfeld",
+    ziel: "Riesenratten fressen das Korn für die Burg. Sie sind im Kornfeld ganz im Westen.",
+    angenommen: "auftrag-pass-angenommen",
+    erledigt: "auftrag-pass-erledigt",
+    beweis: "welt-kornratten",
+    belohnung: "Burgpass, 40 Gold, 60 Erfahrung",
+  },
   // V106: Burg Sturmwacht & Teil 2 der Sonnenwiesen – Aufträge über mehrere Gebiete
   {
     id: "krone-aurelia",

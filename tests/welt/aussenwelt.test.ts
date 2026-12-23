@@ -9,6 +9,8 @@ import { sichtfeld } from "../../src/engine/welt/sicht";
 import { auftragsStatus } from "../../src/ui/auftraege/status";
 import { AUFTRAEGE } from "../../src/welt/auftraege";
 import { SEKTOREN } from "../../src/welt/aussen/sektoren";
+import { KARTEN } from "../../src/welt";
+import { GEGENSTAENDE } from "../../src/daten/gegenstaende";
 
 /** V101–V104: Außenwelt mit echten Karten (Sonnendorf ↔ Sonnenwiesen) */
 
@@ -68,14 +70,32 @@ describe("Außenwelt (V101–V104)", () => {
     expect(wo(s)).toBe("welt 84,60 O");
   });
 
-  it("V106: Burgtor führt in die Burg Sturmwacht und wieder hinaus", () => {
+  it("V106/V110: Burgtor – ohne Burgpass zu, mit Pass in die Burg Sturmwacht und wieder hinaus", () => {
     const s = spiel("welt", 88, 48, "N");
+    const zu = bewege(s, "vor");
+    expect(wo(s)).toBe("welt 88,48 N");
+    expect(texte(zu)).toContain("Burgpass");
+    nimmAuf(s, { def: "burgpass" });
     bewege(s, "vor");
     expect(wo(s)).toBe("burg 8,15 N");
     bewege(s, "rechts");
     bewege(s, "rechts");
     bewege(s, "vor");
     expect(wo(s)).toBe("welt 88,48 S");
+  });
+
+  it("V110: jede Stadt draußen (außer Sonnendorf) braucht einen Pass, den es draußen oder als Belohnung gibt", () => {
+    const welt = KARTEN["welt"]!;
+    const orte = (welt.tore ?? []).filter((t) => t.ziel && t.ziel.karte !== "stadt" && KARTEN[t.ziel.karte]?.ebene === 0);
+    expect(orte.length).toBeGreaterThan(0);
+    const alles = JSON.stringify(KARTEN);
+    for (const t of orte) {
+      const pass = t.wenn && "hat" in t.wenn ? t.wenn.hat : undefined;
+      expect(pass, `Tor ${t.x},${t.y} → ${t.ziel?.karte}`).toBeDefined();
+      expect(GEGENSTAENDE[pass ?? ""]?.art).toBe("schluessel");
+      expect(t.text).toMatch(/pass/i);
+      expect(alles, `${pass} wird nirgends gefunden oder verschenkt`).toContain(`{"gegenstand":"${pass}"}`);
+    }
   });
 
   it("V106: Höhleneingang – draußen als Höhle sichtbar, Treppe hinein und hinaus; Verlies liegt in der Welt bei der Burg", () => {

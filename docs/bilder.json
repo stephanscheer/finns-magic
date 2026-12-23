@@ -2782,6 +2782,32 @@
    ],
    "gewaehlt": 42,
    "schwelle": 28
+  },
+  {
+   "id": "person-udo",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "a friendly castle guard around forty, short brown beard, round steel helmet, blue tabard with a small white castle emblem over chain mail, holding a long spear upright, a rolled parchment pass tucked in his belt, realistic proportions, natural-sized eyes, full body from head to feet including the shoes, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    101,
+    202
+   ],
+   "gewaehlt": 101,
+   "gruppe": "personen",
+   "schwelle": 8
+  },
+  {
+   "id": "gegenstand-burgpass",
+   "art": "gegenstand",
+   "figuren": [],
+   "szene": "a small rolled-out parchment pass with a red wax seal showing a castle tower and a blue ribbon, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 11,
+   "gruppe": "quest",
+   "schwelle": 8
   }
  ]
 }

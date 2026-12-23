@@ -160,11 +160,11 @@ Das Gelände des Spiels liegt in `src/welt/aussen/gelaende.ts` (aus `welt.txt`, 
 | Sektor | Name | Inhalt |
 |---|---|---|
 | F5 | Silberufer | Stadttor, Fischer Fritz (goldener Angelhaken bei den Riesenkrebsen), Kiste im Uferwald, Silberquelle am Ostufer |
-| F4 | Alte Brücke | Brückentroll Knorz mit Rätsel, Hornissennest mit Stellas Sternenlinse, Burgtor |
+| F4 | Alte Brücke | Brückentroll Knorz mit Rätsel, Hornissennest mit Stellas Sternenlinse, Burgtor mit Wächter Udo (Burgpass) |
 | E4 | Schafweide | Hirtin Lene, Wolfsrudel in den Hügeln |
 | D4 | Sternwarte | Sternenkundlerin Stella, Kiste im Wäldchen |
-| D5 | Rübenhof | Bäuerin Hanne, zwei Keiler im Acker, Scherzfragen-Stein |
-| C5 | Kornfelder | Koboldhöhle (Aurelias Krone), Kobold-Wache, Trollloch, Kiste am Feldrand |
+| D5 | Rübenhof | Bäuerin Hanne, zwei Keiler im Acker, Rätselstein |
+| C5 | Kornfelder | Koboldhöhle (Aurelias Krone), Kobold-Wache, Riesenratten im Korn (für Udo), Trollloch, Kiste am Feldrand |
 | D6 | Bienenwiese | Imker Emil, Hornissennest, Kiste im Sumpf |
 | E6 | Dämmerhain | Spinnenhöhle (Riesenspinne für Ritter Bertram), Kiste im Wald |
 | F6 | Mühlenufer | Müllerin Mia (Mehl für Koch Kuno), Trollloch |
@@ -172,6 +172,8 @@ Das Gelände des Spiels liegt in `src/welt/aussen/gelaende.ts` (aus `welt.txt`, 
 
 Höhlen (eigene kleine Karten, Eingang draußen als Felshügel): Koboldhöhle, Spinnenhöhle, Burgverlies und drei Trolllöcher (C5, E4, F6).
 Aufträge laufen über mehrere Gebiete, z. B. bringt ihr Mias Mehl von der Mühle in die Burgküche.
+
+**Pässe:** In jede Stadt draußen kommt man nur mit ihrem Pass (Gegenstand im Rucksack, Bedingung am Tor). Den Pass findet man irgendwo draußen oder bekommt ihn für einen Auftrag. Sonnendorf ist die Heimat und braucht keinen. Burg Sturmwacht: Burgpass von Wächter Udo am Burgtor, nachdem die Riesenratten im Kornfeld (C5) vertrieben sind.
 
 Tiere: Wolf, Leitwolf, Keiler, Riesenhornisse, Riesenkrebs, Waldspinne (Stufe 1); in den Höhlen Kobolde, Spinnen, Riesenspinne, Koboldhäuptling und Trolle (Stufe 2). Balance V16 geprüft.
 Die Automap draußen ist eine Weltkarte zum Scrollen; aus Orten und Höhlen gibt es den Knopf „Weltkarte“.
@@ -185,3 +187,4 @@ Die Automap draußen ist eine Weltkarte zum Scrollen; aus Orten und Höhlen gibt
 - **Begegnungen** je Gegend und Stufe, wie die Dungeon-Begegnungen (V16 gilt weiter).
 - **Speicherstand:** aktueller Sektor + Feld; erkundete Felder je Sektor.
 - **Reihenfolge:** zuerst Sonnenwiesen (E4, F4, F5, D5) + Burg Sturmwacht, dann Schritt für Schritt nach außen.
+- **Pässe für die anderen Städte** (Windhafen, Eisenfels, …): je ein Pass, versteckt draußen oder als Auftrags-Belohnung; der Test in `tests/welt/aussenwelt.test.ts` verlangt ihn für jedes Stadttor.

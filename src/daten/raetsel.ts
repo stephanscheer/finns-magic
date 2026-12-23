@@ -12,7 +12,7 @@ function scherzfrage(
   hilfen: [string, string],
   ablenker: [string, string, string, string],
 ): Raetsel {
-  const vor = "Ein Stein mit einem lachenden Gesicht ruft: „Eine Scherzfrage!“";
+  const vor = "Ein Stein mit einem lachenden Gesicht ruft: „Rate mal!“";
   const gross = wort.toLocaleUpperCase("de");
   return {
     id,

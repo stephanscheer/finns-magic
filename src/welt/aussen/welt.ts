@@ -31,7 +31,15 @@ export const WELT: KarteDef = {
     // Stadttor Ost von Sonnendorf (Gegenstück in der Stadtkarte)
     { x: 80, y: 68, seite: "W", ziel: { karte: "stadt", x: 15, y: 4, blick: "W" } },
     // Burg Sturmwacht (Sektor F3, V106; Gegenstück im Südrand der Burgkarte)
-    { x: 88, y: 48, seite: "N", ziel: { karte: "burg", x: 8, y: 15, blick: "N" } },
+    // V110: nur mit Burgpass (Wächter Udo, Auftrag „Ratten im Kornfeld“)
+    {
+      x: 88,
+      y: 48,
+      seite: "N",
+      ziel: { karte: "burg", x: 8, y: 15, blick: "N" },
+      wenn: { hat: "burgpass" },
+      text: "Die Zugbrücke bleibt oben. Ohne Burgpass kommt keiner hinein!",
+    },
   ],
   ereignisse: {
     // ── F5 Silberufer ──────────────────────────────────────────────
@@ -94,6 +102,23 @@ export const WELT: KarteDef = {
         wenn: { flag: "welt-knorz" },
       },
     ],
+    // V110: Wächter Udo neben dem Burgtor – Auftrag für den Burgpass
+    "89,48": auftragsGespraeche(
+      auftrag("pass-udo"),
+      "udo",
+      {
+        geben: [
+          "Halt! Ich bin Udo und bewache die Burg.",
+          "Hinein darf nur, wer einen Burgpass hat.",
+          "Riesenratten fressen unser Korn. Sie sind im Kornfeld ganz im Westen.",
+          "Wer sie fortjagt, bekommt von mir einen Pass.",
+        ],
+        erinnerung: ["Die Ratten sind im Kornfeld ganz im Westen.", "Geht am Rübenhof vorbei immer nach Westen."],
+        abgabe: ["Die Ratten sind weg? Prima!", "Hier ist euer Burgpass. Willkommen in der Burg!"],
+        dank: ["Mit eurem Pass dürft ihr immer in die Burg."],
+      },
+      [{ gold: 40 }, { ep: 60 }, { gib: [{ gegenstand: "burgpass" }] }],
+    ),
     "91,52": [
       { art: "kampf", gruppe: [{ monster: "hornisse", anzahl: 3 }], flag: "welt-hornissennest" },
       { art: "truhe", inhalt: [{ gegenstand: "sternenlinse" }, { edelsteine: 1 }], flag: "welt-truhe-nest" },
@@ -169,6 +194,8 @@ export const WELT: KarteDef = {
       },
     ],
     "42,79": [{ art: "treppe", ziel: { karte: "koboldhoehle", x: 0, y: 1, blick: "S" }, text: "Ihr klettert in die Koboldhöhle." }],
+    // V110: Riesenratten im Kornfeld (Auftrag von Wächter Udo)
+    "38,72": [{ art: "kampf", gruppe: [{ monster: "riesenratte", anzahl: 5 }], flag: "welt-kornratten" }],
     "44,74": [{ art: "truhe", inhalt: [{ tabelle: "truhe-e1", anzahl: 1 }, { gold: [15, 30] }], flag: "welt-truhe-feldrand" }],
     // V108: Trolllöcher in den Hügeln (C5, E4, F6)
     "34,65": [{ art: "treppe", ziel: { karte: "trollloch-korn", x: 1, y: 0, blick: "O" }, text: "Ihr klettert in ein Trollloch." }],
@@ -215,7 +242,7 @@ export const WELT: KarteDef = {
           "Koch Kuno in der Burg Sturmwacht braucht dringend Mehl.",
           "Bringt ihr ihm diesen Sack?",
         ],
-        erinnerung: ["Die Burg liegt im Norden, hinter der Alten Brücke.", "Kuno steht in der Burgküche."],
+        erinnerung: ["Die Burg liegt im Norden, hinter der Alten Brücke.", "Ohne Burgpass kommt ihr nicht hinein. Fragt Wächter Udo am Tor."],
         abgabe: ["Kuno hat das Mehl? Wunderbar!", "Hier ist eure Belohnung. Danke für den langen Weg!"],
         dank: ["Mein Mühlrad dreht sich und dreht sich."],
       },
