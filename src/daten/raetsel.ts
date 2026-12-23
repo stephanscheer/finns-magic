@@ -85,13 +85,13 @@ export const RAETSEL: Record<string, Raetsel> = {
     ["E", "O", "S", "R"],
   ),
   // V106: Wachturm der Burg Sturmwacht, Kornfelder (C5)
-  "scherz-uhr": scherzfrage(
-    "scherz-uhr",
-    ["Ich habe Zeiger, aber keine Hände.", "Ich mache Tick-Tack, den ganzen Tag.", "Was bin ich?"],
-    "Uhr",
-    ["Trommel", "Uhr", "Kompass"],
-    ["Ich hänge oft an der Wand.", "Ich sage dir, wie spät es ist."],
-    ["A", "N", "E", "O"],
+  "scherz-wuerfel": scherzfrage(
+    "scherz-wuerfel",
+    ["Ich habe viele Augen, aber ich sehe nichts.", "Was bin ich?"],
+    "Würfel",
+    ["Eule", "Würfel", "Fenster"],
+    ["Du brauchst mich für ein Brettspiel.", "Ich habe sechs Seiten."],
+    ["A", "N", "S", "I"],
   ),
   "scherz-kerze": scherzfrage(
     "scherz-kerze",

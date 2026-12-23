@@ -148,6 +148,6 @@ export const BURG: KarteDef = {
       },
     ],
     // Wachturm: Scherzfrage
-    "15,0": [{ art: "raetsel", raetsel: "scherz-uhr", flag: "burg-scherz-uhr", belohnung: [{ gold: [20, 30] }, { edelsteine: 1 }] }],
+    "15,0": [{ art: "raetsel", raetsel: "scherz-wuerfel", flag: "burg-scherz-wuerfel", belohnung: [{ gold: [20, 30] }, { edelsteine: 1 }] }],
   },
 };
