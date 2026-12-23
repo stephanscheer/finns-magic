@@ -87,9 +87,9 @@ export const RAETSEL: Record<string, Raetsel> = {
   // V106: Wachturm der Burg Sturmwacht, Kornfelder (C5)
   "scherz-uhr": scherzfrage(
     "scherz-uhr",
-    ["Ich habe Hände, aber keine Finger.", "Ich habe ein Gesicht, aber keine Nase.", "Was bin ich?"],
+    ["Ich habe Zeiger, aber keine Hände.", "Ich mache Tick-Tack, den ganzen Tag.", "Was bin ich?"],
     "Uhr",
-    ["Puppe", "Uhr", "Handschuh"],
+    ["Trommel", "Uhr", "Kompass"],
     ["Ich hänge oft an der Wand.", "Ich sage dir, wie spät es ist."],
     ["A", "N", "E", "O"],
   ),
