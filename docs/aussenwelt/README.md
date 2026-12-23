@@ -154,13 +154,14 @@ Die restlichen 11 % sind Gipfel – nie betretbar.
 
 ## Im Spiel (Sonnenwiesen & Burg Sturmwacht)
 
-Spielbar sind die neun Sektoren rund um Sonnendorf und die Burg Sturmwacht; alle anderen melden „Hier geht es noch nicht weiter. Bald könnt ihr dorthin!“.
+Spielbar sind die zehn Sektoren rund um Sonnendorf und die Burg Sturmwacht; alle anderen melden „Hier geht es noch nicht weiter. Bald könnt ihr dorthin!“.
 Das Gelände des Spiels liegt in `src/welt/aussen/gelaende.ts` (aus `welt.txt`, danach von Hand ergänzt: Rübenhof, Sternwarte, Steg über den Bärenbach, Mühle).
 
 | Sektor | Name | Inhalt |
 |---|---|---|
-| F5 | Silberufer | Stadttor, Fischer Fritz (goldener Angelhaken bei den Riesenkrebsen), Kiste im Uferwald, Silberquelle am Ostufer |
-| F4 | Alte Brücke | Brückentroll Knorz mit Rätsel, Hornissennest mit Stellas Sternenlinse, Burgtor mit Wächter Udo (Burgpass) |
+| E5 | Sonnenfelder | **Sonnendorf** als ein Feld (72,68), Felder, Teich, Wäldchen |
+| F5 | Silberufer | Fischer Fritz (goldener Angelhaken bei den Riesenkrebsen), Kiste im Uferwald, Silberquelle am Ostufer |
+| F4 | Alte Brücke | Brückentroll Knorz mit Rätsel, Hornissennest mit Stellas Sternenlinse, **Burg Sturmwacht** als ein Feld (88,48) mit Wächter Udo (Burgpass) |
 | E4 | Schafweide | Hirtin Lene, Wolfsrudel in den Hügeln |
 | D4 | Sternwarte | Sternenkundlerin Stella, Kiste im Wäldchen |
 | D5 | Rübenhof | Bäuerin Hanne, zwei Keiler im Acker, Rätselstein |
@@ -168,12 +169,14 @@ Das Gelände des Spiels liegt in `src/welt/aussen/gelaende.ts` (aus `welt.txt`, 
 | D6 | Bienenwiese | Imker Emil, Hornissennest, Kiste im Sumpf |
 | E6 | Dämmerhain | Spinnenhöhle (Riesenspinne für Ritter Bertram), Kiste im Wald |
 | F6 | Mühlenufer | Müllerin Mia (Mehl für Koch Kuno), Trollloch |
-| F3 | Burg Sturmwacht | eigene Karte: Königin Aurelia, Ritter Bertram, Koch Kuno, Kerkermeister Grimm (Burgverlies), Kapelle, Waffenkammer, Ritterschule |
+| F3 | Hügelland | noch zu; dahinter liegt die Burg. Burg Sturmwacht ist eine eigene Karte: Königin Aurelia, Ritter Bertram, Koch Kuno, Kerkermeister Grimm (Burgverlies), Kapelle, Waffenkammer, Ritterschule |
 
 Höhlen (eigene kleine Karten, Eingang draußen als Felshügel): Koboldhöhle, Spinnenhöhle, Burgverlies und drei Trolllöcher (C5, E4, F6).
 Aufträge laufen über mehrere Gebiete, z. B. bringt ihr Mias Mehl von der Mühle in die Burgküche.
 
-**Pässe:** In jede Stadt draußen kommt man nur mit ihrem Pass (Gegenstand im Rucksack, Bedingung am Tor). Den Pass findet man irgendwo draußen oder bekommt ihn für einen Auftrag. Sonnendorf ist die Heimat und braucht keinen. Burg Sturmwacht: Burgpass von Wächter Udo am Burgtor, nachdem die Riesenratten im Kornfeld (C5) vertrieben sind.
+**Städte als ein Feld:** Jede Stadt und Burg ist draußen genau ein Feld mit einem Bild des Ortes (wie eine Treppe): drauftreten → im Ort; durchs Stadttor hinaus → wieder auf dem Feld. Auf der Karte 🏰.
+
+**Pässe:** In jede Stadt draußen kommt man nur mit ihrem Pass (Gegenstand im Rucksack, Sperre auf dem Ortsfeld). Den Pass findet man irgendwo draußen oder bekommt ihn für einen Auftrag. Sonnendorf ist die Heimat und braucht keinen. Burg Sturmwacht: Burgpass von Wächter Udo neben der Burg, nachdem die Riesenratten im Kornfeld (C5) vertrieben sind.
 
 Tiere: Wolf, Leitwolf, Keiler, Riesenhornisse, Riesenkrebs, Waldspinne (Stufe 1); in den Höhlen Kobolde, Spinnen, Riesenspinne, Koboldhäuptling und Trolle (Stufe 2). Balance V16 geprüft.
 Die Automap draußen ist eine Weltkarte zum Scrollen; aus Orten und Höhlen gibt es den Knopf „Weltkarte“.

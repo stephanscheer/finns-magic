@@ -3,7 +3,7 @@ import { gegenstandWerte, RUCKSACK_PLAETZE, verkaufsPreis } from "../../engine/g
 import { zauberSchule } from "../../regeln/klassen";
 import {
   AUFTRAG_GEHOERT, betreteSchmiede, EDELSTEIN_PREIS, geruechtHeute, kaufeEdelstein, GASTHAUS_FACKEL, entgiftenPreis, gildeBeitreten, GILDE_BEITRAG, gildeZauber, heilenPreis, hoereGeruecht, istTot, kannZauberKaufen,
-  kaufen, kaufeProviant, kaufeWare, kaufeZauber, PROVIANT_PAKET, PROVIANT_PREIS, schmiedeTraenke, SPENDE, spenden, tempelEntgiften,
+  kaufen, kaufeProviant, kaufeWare, kaufeZauber, PROVIANT_PAKET, PROVIANT_PREIS, schmiedeTraenke, schmiedeWaren, SPENDE, spenden, tempelEntgiften,
   tempelHeilen, tempelWiederbeleben, trainiere, trainingsStand, verkaufen, wiederbelebenPreis, type Ergebnis,
 } from "../../engine/stadt";
 import { maxLp } from "../../regeln/formeln";
@@ -172,7 +172,7 @@ export function zeigeGebaeude(app: App, g: Gebaeude, fertig: () => void): void {
     function schmiede(liste: HTMLElement): void {
       const passt = (g: Gegenstand) => warenArt(g) === schmiedeArt;
       if (schmiedeReiter === "kaufen") {
-        const waren = s.schmiede!.waren;
+        const waren = schmiedeWaren(s);
         if (!waren.length) liste.append(el("p", "geb-leer", "Ausverkauft! Bald kommt neue Ware."));
         else if (!waren.some(passt) && schmiedeArt !== "sonstiges") liste.append(el("p", "geb-leer", "Davon ist gerade nichts da."));
         waren.forEach((angebot, i) => {

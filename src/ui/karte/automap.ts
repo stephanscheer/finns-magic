@@ -53,7 +53,7 @@ export function zeigeAutomap(app: App, fertig: () => void): void {
       gelaendeLegende("g-wasser", "Wasser") +
       gelaendeLegende("g-berg", "Berg") +
       gelaendeLegende("g-mauer", "Mauer") +
-      `<span>▼ Höhle</span><span>◎ Quelle</span>${auftraege}`;
+      `<span>🏰 Stadt</span><span>▼ Höhle</span><span>◎ Quelle</span>${auftraege}`;
     const legendeOrt =
       `<span><b class="pfeil">▲</b> Ihr</span><span><b class="tuer">▬</b> Tür</span>` +
       `<span><b>▼▲</b> Treppe</span><span>${symbolBild("tempel")} Tempel</span><span>${symbolBild("gilde")} Magiergilde</span>` +

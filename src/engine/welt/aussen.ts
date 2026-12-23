@@ -100,6 +100,12 @@ export function sperre(s: Spielstand, k: Karte, x: number, y: number): string | 
   return sperrEreignis(s, k, x, y);
 }
 
+/** V111: Stadt oder Burg auf dem Feld (Eingang wie eine Treppe) → Bild-id, sonst undefined */
+export function ortBei(k: Karte, x: number, y: number): string | undefined {
+  for (const e of ereignisseBei(k, x, y)) if (e.art === "treppe" && e.ort) return e.ort;
+  return undefined;
+}
+
 /** V102: Text des `sperre`-Ereignisses der Zelle, solange seine Bedingung gilt; sonst null */
 export function sperrEreignis(s: Spielstand, k: Karte, x: number, y: number): string | null {
   const zu = ereignisseBei(k, x, y).find((e) => e.art === "sperre" && erfuellt(s, e.wenn));

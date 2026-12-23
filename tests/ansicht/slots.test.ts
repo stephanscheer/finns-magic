@@ -39,7 +39,7 @@ describe("slots.json (V9)", () => {
   });
 
   it.each(SAETZE)("public/wand/%s/ hat eine Datei je Slot und Textur", (satz) => {
-    const fehlend = slotDateien().filter(({ datei }) => !existsSync(`public/wand/${satz}/${datei}`));
+    const fehlend = slotDateien(satz).filter(({ datei }) => !existsSync(`public/wand/${satz}/${datei}`));
     expect(fehlend).toEqual([]);
   });
 });

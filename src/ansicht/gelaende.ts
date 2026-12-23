@@ -348,9 +348,13 @@ export type SpriteArt =
   | "schneeberg"
   | "gipfel"
   | "mauer"
-  | "dach";
-/** Standpunkt einer Figur: x quer, z Tiefe (Weltmaß), `hoehe` in Welteinheiten über dem Boden */
-export type GelaendeSprite = { art: SpriteArt; tiefe: number; x: number; z: number; hoehe: number; spiegeln: boolean };
+  | "dach"
+  | "ort";
+/**
+ * Standpunkt einer Figur: x quer, z Tiefe (Weltmaß), `hoehe` in Welteinheiten über dem Boden;
+ * `bild`: eigenes Bild statt `SPRITE_BILD` (V111: Stadt/Burg `ort-<id>`)
+ */
+export type GelaendeSprite = { art: SpriteArt; tiefe: number; x: number; z: number; hoehe: number; spiegeln: boolean; bild?: string };
 
 /** Seitenverhältnis (Breite / Höhe) der gezeichneten Form */
 export const FORM_SEITE: Record<SpriteArt, number> = {
@@ -367,6 +371,7 @@ export const FORM_SEITE: Record<SpriteArt, number> = {
   gipfel: 1.05,
   mauer: 1,
   dach: 1,
+  ort: 1.5,
 };
 /** Bild je Figur (`public/objekte/<id>.webp`); Hügel nur gezeichnet */
 export const SPRITE_BILD: Partial<Record<SpriteArt, string>> = {
@@ -384,7 +389,8 @@ export const SPRITE_BILD: Partial<Record<SpriteArt, string>> = {
 
 /**
  * Figuren aller Zellen der Fernsicht: Wald → Bäume (in der eigenen Spalte bleibt die Mitte frei), Hügel → flache Kuppe,
- * Berg/Schneeberg/Gipfel → großer Berg, Wiese → ab und zu ein Busch, Mauer → Block (fern/seitlich), Haus → Dach.
+ * Berg/Schneeberg/Gipfel → großer Berg, Wiese → ab und zu ein Busch, Mauer → Block (fern/seitlich), Haus → Dach,
+ * Stadt/Burg (V111) → ihr Bild auf dem Feld, immer gezeichnet (außerhalb des Budgets), sonst nichts auf diesem Feld.
  * Eigene Zelle (Tiefe 0) nur Bäume am Rand. Budget `MAX_GELAENDE` für Bild-Figuren: die nächsten bleiben.
  * Ergebnis fern → nah sortiert.
  */
@@ -395,7 +401,9 @@ export function gelaendeSprites(sicht: Sichtfeld): GelaendeSprite[] {
     const { t, s, gelaende: g } = zelle;
     const r = folge(zelle.zufall);
     const zc = K.z0 + t - 0.5;
-    if (istMauerZeichen(g)) {
+    if (zelle.ort) {
+      if (t > 0) bloecke.push({ art: "ort", tiefe: t, x: s, z: zc, hoehe: 1.05, spiegeln: false, bild: `ort-${zelle.ort}` });
+    } else if (istMauerZeichen(g)) {
       if (t > 3 || Math.abs(s) > 2) bloecke.push({ art: "mauer", tiefe: t, x: s, z: K.z0 + t - 1, hoehe: 0.8, spiegeln: false });
       if (g === "h" && t > 0) bloecke.push({ art: "dach", tiefe: t, x: s, z: K.z0 + t - 1, hoehe: 0.4, spiegeln: false });
     } else if (g === '"' || g === "&") {
@@ -526,6 +534,21 @@ export function zeichneForm(ctx: CanvasRenderingContext2D, art: SpriteArt, w: nu
     ctx.closePath();
     ctx.fillStyle = g;
     ctx.fill();
+  } else if (art === "ort") {
+    // Mauerring mit Tor und Dächern
+    ctx.fillStyle = "#9a9284";
+    ctx.fillRect(0, h * 0.55, w, h * 0.45);
+    ctx.fillStyle = "#4a3420";
+    ctx.fillRect(w * 0.44, h * 0.72, w * 0.12, h * 0.28);
+    ctx.fillStyle = "#b5503a";
+    for (const x of [0.12, 0.38, 0.64]) {
+      ctx.beginPath();
+      ctx.moveTo(w * x, h * 0.55);
+      ctx.lineTo(w * (x + 0.12), h * 0.3);
+      ctx.lineTo(w * (x + 0.24), h * 0.55);
+      ctx.closePath();
+      ctx.fill();
+    }
   } else if (art === "huegel") {
     const g = ctx.createLinearGradient(0, 0, 0, h);
     g.addColorStop(0, "#8fae58");

@@ -40,24 +40,24 @@ describe("Schmiede (V20)", () => {
   it("Kauf entfernt genau das Stück, Verkauf bringt es zurück ins Sortiment (weniger Gold als der Kauf)", () => {
     const s = stand();
     betreteSchmiede(s);
-    const vorher = structuredClone(s.schmiede!.waren);
+    const vorher = structuredClone(s.schmieden!.stadt!.waren);
     const stueck = vorher[2]!;
     const preis = gegenstandWerte(stueck).preis;
     expect(kaufeWare(s, 2).ok).toBe(true);
     expect(s.gold).toBe(1000 - preis);
     expect(s.rucksack).toEqual([stueck]);
-    expect(s.schmiede!.waren).toEqual([...vorher.slice(0, 2), ...vorher.slice(3)]);
+    expect(s.schmieden!.stadt!.waren).toEqual([...vorher.slice(0, 2), ...vorher.slice(3)]);
     expect(verkaufen(s, 0).ok).toBe(true);
     expect(s.gold).toBeLessThan(1000);
     expect(s.rucksack).toEqual([]);
-    expect(s.schmiede!.waren).toHaveLength(vorher.length);
-    expect(s.schmiede!.waren).toContainEqual(stueck);
+    expect(s.schmieden!.stadt!.waren).toHaveLength(vorher.length);
+    expect(s.schmieden!.stadt!.waren).toContainEqual(stueck);
   });
 
   it("Tränke sind unbegrenzt und landen nicht im Sortiment", () => {
     const s = stand();
     betreteSchmiede(s);
-    const waren = structuredClone(s.schmiede!.waren);
+    const waren = structuredClone(s.schmieden!.stadt!.waren);
     const trank = schmiedeTraenke(s).find((g) => g.def === "heiltrank")!;
     expect(kaufen(s, trank).ok).toBe(true);
     expect(kaufen(s, trank).ok).toBe(true);
@@ -67,14 +67,14 @@ describe("Schmiede (V20)", () => {
     expect(verkaufen(s, 0).ok).toBe(true);
     expect(s.rucksack).toEqual([{ def: "heiltrank" }]);
     expect(s.gold).toBe(gold + verkaufsPreis({ def: "heiltrank" }));
-    expect(s.schmiede!.waren).toEqual(waren);
+    expect(s.schmieden!.stadt!.waren).toEqual(waren);
     expect(schmiedeTraenke(s)).toContainEqual({ def: "heiltrank" });
   });
 
   it("voller Rucksack oder zu wenig Gold → kein Kauf, Gold bleibt", () => {
     const s = stand();
     betreteSchmiede(s);
-    const anzahl = s.schmiede!.waren.length;
+    const anzahl = s.schmieden!.stadt!.waren.length;
     for (let i = 0; i < RUCKSACK_PLAETZE; i++) s.rucksack.push({ def: "heiltrank" });
     expect(kaufeWare(s, 0).ok).toBe(false);
     expect(s.gold).toBe(1000);
@@ -83,7 +83,7 @@ describe("Schmiede (V20)", () => {
     s.gold = 0;
     expect(kaufeWare(s, 0).ok).toBe(false);
     expect(s.gold).toBe(0);
-    expect(s.schmiede!.waren).toHaveLength(anzahl);
+    expect(s.schmieden!.stadt!.waren).toHaveLength(anzahl);
   });
 
   it("V60: Auftrags-Gegenstände sind unverkäuflich („Gehört nicht dir.“)", () => {
@@ -112,7 +112,7 @@ describe("Schmiede-Sortiment (V49)", () => {
     for (let seed = 1; seed <= 30; seed++) {
       const s = stand(seed);
       betreteSchmiede(s);
-      const waren = s.schmiede!.waren;
+      const waren = s.schmieden!.stadt!.waren;
       expect(waren.length).toBeGreaterThanOrEqual(8);
       expect(waren.length).toBeLessThanOrEqual(12);
       for (const g of waren) expect(seltenheitVon(g), JSON.stringify(g)).toBe(1);
@@ -120,30 +120,51 @@ describe("Schmiede-Sortiment (V49)", () => {
     }
   });
 
-  it("Seltenheit ≤ tiefste besuchte Ebene + 1", () => {
+  it("Seltenheit ≤ tiefste besuchte Ebene + 1, in Sonnendorf höchstens 2 (V114)", () => {
     const s = stand(5);
     s.gesehen = { e2: "1" };
     for (let i = 0; i < 20; i++) {
       wuerfleSchmiede(s);
-      for (const g of s.schmiede!.waren) expect(seltenheitVon(g)).toBeLessThanOrEqual(3);
+      for (const g of s.schmieden!.stadt!.waren) expect(seltenheitVon(g)).toBeLessThanOrEqual(2);
     }
+  });
+
+  it("V114: Waffenkammer der Burg hat bessere Ware als Sonnendorf, jeder Ort sein eigenes Sortiment", () => {
+    let stadt = 0;
+    let burg = 0;
+    for (let seed = 1; seed <= 30; seed++) {
+      const s = stand(seed);
+      betreteSchmiede(s);
+      const inStadt = structuredClone(s.schmieden!.stadt!.waren);
+      s.pos = { karte: "burg", x: 14, y: 6, blick: "O" };
+      betreteSchmiede(s);
+      const inBurg = s.schmieden!.burg!.waren;
+      for (const h of s.gruppe) expect(inBurg.some((g) => passtZu(h, g).ok), `${seed} ${h.name}`).toBe(true);
+      // kaufen in der Burg ändert Sonnendorf nicht
+      s.gold = 10_000;
+      expect(kaufeWare(s, 0).ok).toBe(true);
+      expect(s.schmieden!.stadt!.waren).toEqual(inStadt);
+      stadt += inStadt.reduce((n, g) => n + seltenheitVon(g), 0) / inStadt.length;
+      burg += inBurg.reduce((n, g) => n + seltenheitVon(g), 0) / inBurg.length;
+    }
+    expect(burg / 30).toBeGreaterThan(stadt / 30 + 0.7);
   });
 
   it("gleiches Sortiment bis 3 Kämpfe vorbei sind, dann Nachschub", () => {
     const s = stand(11);
     expect(betreteSchmiede(s)).toBe(false);
-    const erst = structuredClone(s.schmiede);
+    const erst = structuredClone(s.schmieden!.stadt);
     s.statistik.kaempfe += 2;
     expect(betreteSchmiede(s)).toBe(false);
-    expect(s.schmiede).toEqual(erst);
+    expect(s.schmieden!.stadt).toEqual(erst);
     // Reload: Spielstand als JSON → gleiches Sortiment
     const geladen = JSON.parse(JSON.stringify(s)) as typeof s;
     expect(betreteSchmiede(geladen)).toBe(false);
-    expect(geladen.schmiede).toEqual(erst);
+    expect(geladen.schmieden!.stadt).toEqual(erst);
     s.statistik.kaempfe += 1;
     expect(betreteSchmiede(s)).toBe(true);
-    expect(s.schmiede!.kaempfeBeiNachschub).toBe(s.statistik.kaempfe);
-    expect(s.schmiede!.waren).not.toEqual(erst!.waren);
+    expect(s.schmieden!.stadt!.kaempfeBeiNachschub).toBe(s.statistik.kaempfe);
+    expect(s.schmieden!.stadt!.waren).not.toEqual(erst!.waren);
   });
 
   it("Determinismus: gleicher Seed → gleiches Sortiment", () => {
@@ -151,7 +172,7 @@ describe("Schmiede-Sortiment (V49)", () => {
     const b = stand(42);
     betreteSchmiede(a);
     betreteSchmiede(b);
-    expect(a.schmiede).toEqual(b.schmiede);
+    expect(a.schmieden).toEqual(b.schmieden);
     expect(a.rng).toBe(b.rng);
   });
 });

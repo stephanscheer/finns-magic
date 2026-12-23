@@ -95,7 +95,12 @@ function leseSpielstand(roh: string, platz: Platz): { stand: Spielstand } | { fe
   } catch {
     return { fehler: "unlesbar" };
   }
-  if (istObjekt(daten)) uebernimmInventare(daten);
+  if (istObjekt(daten)) {
+    uebernimmInventare(daten);
+    // V114: früher eine gemeinsame Schmiede → gehört jetzt Sonnendorf
+    if (istObjekt(daten.schmiede)) daten.schmieden = { stadt: daten.schmiede };
+    delete daten.schmiede;
+  }
   if (!istSpielstand(daten)) return { fehler: "unlesbar" };
   daten.platz = platz;
   rettePosition(daten);

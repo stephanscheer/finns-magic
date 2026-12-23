@@ -5,6 +5,7 @@
   python3 scripts/freistellen.py --objekte <quelle.png>=<id>[:schwelle[:kalt[:leuchten]]] ...  → public/objekte/<id>.webp (längste Seite 512 px)
   python3 scripts/freistellen.py --figuren <quelle.png>=<id>[:schwelle[:kalt[:leuchten]]] ...  → public/img/<id>.webp (~900 px hoch)
   python3 scripts/freistellen.py --gegenstaende <quelle.png>=<defId>[:schwelle…] ...  → public/img/gegenstand/<defId>.webp (256×256, ≤ 30 KB)
+  python3 scripts/freistellen.py --tueren <quelle.png>=<name>[:schwelle] ...  → assets-quelle/texturen/tueren/<name>.webp
   python3 scripts/freistellen.py --pruefen <name> ...      → bilder-roh/_pruef-<name>.jpg (vor dunkelgrauem Grund)
 
 Verfahren für Menschen (Helden-Figuren, Stadt-Personen `person-*`): Motiv-Maske von Apple Vision
@@ -37,6 +38,8 @@ HOEHE = 600
 OBJEKT_KANTE = 512
 FIGUR_HOEHE = 900
 GEGENSTAENDE = ROOT / "public" / "img" / "gegenstand"
+TUEREN = ROOT / "assets-quelle" / "texturen" / "tueren"
+TUER_KANTE = 768
 GEGENSTAND_KANTE = 256
 GEGENSTAND_RAND = 8  # px Luft im quadratischen Gegenstand-Bild
 MAX_BYTES = 300_000
@@ -47,6 +50,8 @@ MODI = {
     "--objekte": (OBJEKTE, OBJEKT_KANTE, True, False, MAX_BYTES),
     "--figuren": (FIGUREN, FIGUR_HOEHE, False, False, MAX_BYTES),
     "--gegenstaende": (GEGENSTAENDE, GEGENSTAND_KANTE, True, True, GEGENSTAND_MAX_BYTES),
+    # V111: Türen mit Rahmen, Quelle für scripts/waende.py (nicht ausgeliefert)
+    "--tueren": (TUEREN, TUER_KANTE, True, False, 2_000_000),
 }
 SCHWARZ = 12  # Standard-Schwelle: darunter Hintergrund (je Motiv änderbar, `schwelle` in bilder.json)
 VOLL_ABSTAND = 45  # ab Schwelle + Abstand ganz deckend

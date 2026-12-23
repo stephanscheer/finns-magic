@@ -23,21 +23,26 @@ const wo = (s: Spielstand) => `${s.pos.karte} ${s.pos.x},${s.pos.y} ${s.pos.blic
 const texte = (r: ReturnType<typeof bewege>) => r.meldungen.map((m) => m.text).join(" ");
 
 describe("Außenwelt (V101–V104)", () => {
-  it("V101: Stadttor führt hinaus und wieder hinein; der Ankunftstext kommt nur beim ersten Mal", () => {
+  it("V101/V111: Sonnendorf ist ein Feld draußen – Stadttor hinaus aufs Feld, Schritt aufs Feld wieder hinein", () => {
     const s = spiel("stadt", 15, 4, "O");
     const raus = bewege(s, "vor");
-    expect(wo(s)).toBe("welt 80,68 O");
+    expect(wo(s)).toBe("welt 72,68 O");
     expect(raus.folgen.some((f) => f.art === "text" && f.text.join(" ").includes("Sonnenwiesen"))).toBe(true);
-    // seitwärts geht man nicht durch das Tor
+    bewege(s, "vor");
+    expect(wo(s)).toBe("welt 73,68 O");
+    // Blick zurück: Sonnendorf steht als Bild auf dem Feld, kein Objekt
     bewege(s, "links");
     bewege(s, "links");
+    const sicht = sichtfeld(s, karte("welt"));
+    expect(sicht.fern?.find((z) => z.t === 1 && z.s === 0)?.ort).toBe("sonnendorf");
+    expect(sicht.zellen[1]![2]?.objekt).toBeUndefined();
     const rein = bewege(s, "vor");
     expect(wo(s)).toBe("stadt 15,4 W");
-    expect(rein.meldungen[0]?.ton).toBe("tuer");
+    expect(texte(rein)).toContain("Sonnendorf");
     bewege(s, "rechts");
     bewege(s, "rechts");
     const nochmal = bewege(s, "vor");
-    expect(wo(s)).toBe("welt 80,68 O");
+    expect(wo(s)).toBe("welt 72,68 O");
     expect(nochmal.folgen).toEqual([]);
   });
 
@@ -48,7 +53,7 @@ describe("Außenwelt (V101–V104)", () => {
     expect(wo(s)).toBe("welt 84,66 O");
     expect(texte(r)).toMatch(/schwimmen/);
     expect(sperre(s, k, 91, 74)).toMatch(/klettern/);
-    expect(sperre(s, k, 79, 68)).toMatch(/Mauer/);
+    expect(sperre(s, k, 52, 66)).toMatch(/Mauer/);
     expect(sperre(s, k, 64, 47)).toBe(SEKTOR_ZU);
     setzeFlag(s, SCHWIMMEN);
     expect(sperre(s, k, 85, 66)).toBeNull();
@@ -70,10 +75,10 @@ describe("Außenwelt (V101–V104)", () => {
     expect(wo(s)).toBe("welt 84,60 O");
   });
 
-  it("V106/V110: Burgtor – ohne Burgpass zu, mit Pass in die Burg Sturmwacht und wieder hinaus", () => {
-    const s = spiel("welt", 88, 48, "N");
+  it("V106/V110/V111: Burg Sturmwacht ist ein Feld – ohne Burgpass zu, mit Pass hinein und wieder hinaus", () => {
+    const s = spiel("welt", 88, 49, "N");
     const zu = bewege(s, "vor");
-    expect(wo(s)).toBe("welt 88,48 N");
+    expect(wo(s)).toBe("welt 88,49 N");
     expect(texte(zu)).toContain("Burgpass");
     nimmAuf(s, { def: "burgpass" });
     bewege(s, "vor");
@@ -84,16 +89,23 @@ describe("Außenwelt (V101–V104)", () => {
     expect(wo(s)).toBe("welt 88,48 S");
   });
 
-  it("V110: jede Stadt draußen (außer Sonnendorf) braucht einen Pass, den es draußen oder als Belohnung gibt", () => {
+  it("V110/V111: jede Stadt draußen ist ein Feld mit Bild; außer Sonnendorf braucht sie einen Pass, den es draußen oder als Belohnung gibt", () => {
     const welt = KARTEN["welt"]!;
-    const orte = (welt.tore ?? []).filter((t) => t.ziel && t.ziel.karte !== "stadt" && KARTEN[t.ziel.karte]?.ebene === 0);
-    expect(orte.length).toBeGreaterThan(0);
     const alles = JSON.stringify(KARTEN);
-    for (const t of orte) {
-      const pass = t.wenn && "hat" in t.wenn ? t.wenn.hat : undefined;
-      expect(pass, `Tor ${t.x},${t.y} → ${t.ziel?.karte}`).toBeDefined();
+    const orte = Object.entries(welt.ereignisse).flatMap(([zelle, liste]) =>
+      liste.flatMap((e) => (e.art === "treppe" && KARTEN[e.ziel.karte]?.ebene === 0 ? [{ zelle, e, liste }] : [])),
+    );
+    expect(orte.length).toBeGreaterThanOrEqual(2);
+    for (const { zelle, e, liste } of orte) {
+      expect(e.ort, zelle).toBeDefined();
+      // das Tor der Stadt führt zurück auf dieses Feld
+      expect(KARTEN[e.ziel.karte]!.tore?.some((t) => t.ziel && `${t.ziel.x},${t.ziel.y}` === zelle && t.ziel.karte === "welt"), zelle).toBe(true);
+      if (e.ziel.karte === "stadt") continue;
+      const zu = liste.find((x) => x.art === "sperre");
+      const pass = zu?.wenn && "nicht" in zu.wenn && "hat" in zu.wenn.nicht ? zu.wenn.nicht.hat : undefined;
+      expect(pass, `${zelle} → ${e.ziel.karte}`).toBeDefined();
       expect(GEGENSTAENDE[pass ?? ""]?.art).toBe("schluessel");
-      expect(t.text).toMatch(/pass/i);
+      expect(zu?.art === "sperre" ? zu.text : "").toMatch(/pass/i);
       expect(alles, `${pass} wird nirgends gefunden oder verschenkt`).toContain(`{"gegenstand":"${pass}"}`);
     }
   });
@@ -173,11 +185,11 @@ describe("Außenwelt (V101–V104)", () => {
     expect(r.folgen.some((f) => f.art === "text" && f.text[0] === "Auftrag erledigt!")).toBe(true);
   });
 
-  it("V101: Sicht draußen – Wand nur an der Stadtmauer, Gelände je Zelle, Fernsicht bis zum Horizont", () => {
-    const s = spiel("welt", 80, 66, "N");
+  it("V101: Sicht draußen – Wand nur an Mauern (Haus am Rübenhof), Gelände je Zelle, Fernsicht bis zum Horizont", () => {
+    const s = spiel("welt", 53, 66, "N");
     const f = sichtfeld(s, karte("welt"));
     expect(f.draussen).toBe(true);
-    expect(f.zellen[0]![2]).toMatchObject({ gelaende: "#", links: "wand", vorne: "offen", rechts: "offen" });
+    expect(f.zellen[0]![2]).toMatchObject({ gelaende: ".", links: "wand", vorne: "offen", rechts: "offen" });
     expect(f.zellen[0]![1]!.begehbar).toBe(false);
     // Fluss voraus rechts ist Boden (keine Wand), nur nicht begehbar ohne Schwimmen
     const s2 = spiel("welt", 84, 66, "O");

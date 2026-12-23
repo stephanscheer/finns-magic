@@ -6,6 +6,10 @@ und die Slot-Geometrie aus `src/ansicht/slots.json` (einzige Quelle, V9), verzer
 perspektivisch in ihren Slot, dunkelt nach Entfernung ab und schreibt
 `public/wand/<satz>/<datei>.webp` mit Alpha.
 
+Türen (V112): liegt `assets-quelle/texturen/tueren/<satz>.webp` (freigestellt, scripts/bilder.py Art `tuer`) vor,
+wird diese Tür samt Rahmen in die Mauer des Satzes gesetzt – die Mauer läuft ringsum durch. Geschäftstüren
+`tueren/<gebaeude>.webp` ergeben je Satz laut `ladenTueren` in slots.json eigene Texturen `tuer-<gebaeude>`.
+
 Fehlt eine Textur, erzeugt das Skript einen prozeduralen Ersatz (Stein-Mauer, Holztür,
 Steinboden, Gewölbe; Stadt: Fachwerk, Kopfsteinpflaster, Nachthimmel; Kristall: leuchtender
 Kristallfels). Das Tor (Gitter) ist immer prozedural.
@@ -29,6 +33,7 @@ from PIL import Image, ImageDraw, ImageFilter
 WURZEL = Path(__file__).resolve().parent.parent
 SLOTS = WURZEL / "src" / "ansicht" / "slots.json"
 QUELLE = WURZEL / "assets-quelle" / "texturen"
+TUEREN = QUELLE / "tueren"
 ZIEL = WURZEL / "public" / "wand"
 SAETZE = ("stadt", "stein", "kristall", "burg")
 # Sätze unter freiem Himmel: Decke = durchgehendes Himmelsbild (decke.png wie die Stadt)
@@ -456,6 +461,44 @@ def tuer_einsetzen(wand: np.ndarray, tuer: np.ndarray, angleichen: bool) -> np.n
     return bild
 
 
+# freigestellte Tür (mit Rahmen) in der Mauer: höchstens so breit/hoch (Anteil der Wand), unten auf dem Boden
+TUER_RAHMEN = (0.62, 0.86)
+# Spaltbreite (px), die beim Schließen der Löcher im Türblatt überbrückt wird
+TUER_DICHT = 9
+
+
+def tuer_freigestellt(wand: np.ndarray, pfad: Path) -> np.ndarray:
+    """V112: Tür samt Rahmen (Alpha) mittig unten in die Mauer; weicher Schatten ringsum, Helligkeit an die Mauer angeglichen."""
+    n = wand.shape[0]
+    bild = Image.open(pfad).convert("RGBA")
+    faktor = min(TUER_RAHMEN[0] * n / bild.width, TUER_RAHMEN[1] * n / bild.height)
+    tw, th = max(1, round(bild.width * faktor)), max(1, round(bild.height * faktor))
+    rgba = np.asarray(bild.resize((tw, th), Image.LANCZOS), np.float32) / 255
+    blatt, alpha = rgba[..., :3], rgba[..., 3:].copy()
+    # dunkle Fugen im Türblatt hat das Freistellen durchsichtig gemacht → Löcher schließen (dunkel): Maske dicht machen
+    # (Dilatation, Außen von den Rändern fluten, Erosion zurück), was dann innen liegt und durchsichtig ist = Loch
+    deckt = alpha[..., 0] > 0.5
+    k = TUER_DICHT | 1
+    dicht = Image.fromarray(np.pad(deckt.astype(np.uint8) * 255, k)).filter(ImageFilter.MaxFilter(k)).copy()
+    ImageDraw.floodfill(dicht, (0, 0), 128)
+    innen = Image.fromarray(((np.asarray(dicht) != 128) * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(k))
+    loch = (np.asarray(innen)[k:-k, k:-k] > 0) & ~deckt
+    alpha[loch] = 1.0
+    blatt = np.where(loch[..., None], blatt * 0 + 0.08, blatt)
+    deckend = alpha[..., 0] > 0.5
+    hell = float(luminanz(blatt)[deckend].mean()) if deckend.any() else 1.0
+    blatt = np.clip(blatt * np.clip(luminanz(wand).mean() / max(hell, 1e-3) * 1.1, 0.8, 1.3), 0, 1)
+    ox, oy = (n - tw) // 2, n - th
+    # Schatten: weichgezeichnete Türform dunkelt die Mauer ab
+    maske = Image.new("L", (n, n), 0)
+    maske.paste(Image.fromarray((alpha[..., 0] * 255).astype(np.uint8)), (ox, oy))
+    schatten = np.asarray(maske.filter(ImageFilter.GaussianBlur(n * 0.02)), np.float32) / 255
+    aus = wand * (1 - 0.45 * schatten)[..., None]
+    feld = aus[oy:, ox:ox + tw]
+    aus[oy:, ox:ox + tw] = alpha * blatt + (1 - alpha) * feld
+    return aus
+
+
 def himmel_bild(satz: str, daten: dict) -> np.ndarray:
     """Ein durchgehendes Himmelsbild über die ganze Breite (ohne Perspektive), unten in den Dunst."""
     B, cy = daten["breite"], daten["kamera"]["mitteY"]
@@ -497,12 +540,22 @@ def lade_texturen(satz: str, daten: dict) -> dict[str, list[np.ndarray]]:
     def voll(b: np.ndarray) -> np.ndarray:
         return np.concatenate([b, np.ones(b.shape[:2] + (1,), np.float32)], axis=2)
 
+    eigene_tuer = TUEREN / f"{satz}.webp"
     tex = {
         "wand": voll(roh["wand"]),
-        "tuer": voll(tuer_einsetzen(roh["wand"], roh["tuer"], TUER_ANGLEICHEN[satz])),
+        "tuer": voll(
+            tuer_freigestellt(roh["wand"], eigene_tuer)
+            if eigene_tuer.exists()
+            else tuer_einsetzen(roh["wand"], roh["tuer"], TUER_ANGLEICHEN[satz])
+        ),
         "tor": gitter_tor(n),
         "boden": voll(roh["boden"]),
     }
+    for gebaeude in daten.get("ladenTueren", {}).get(satz, []):
+        pfad = TUEREN / f"{gebaeude}.webp"
+        if not pfad.exists():
+            sys.exit(f"Ladentür fehlt: {pfad.relative_to(WURZEL)}")
+        tex[f"tuer-{gebaeude}"] = voll(tuer_freigestellt(roh["wand"], pfad))
     if "decke" in roh:
         tex["decke"] = voll(roh["decke"])
     return {k: mip_stufen(v) for k, v in tex.items()}
@@ -624,7 +677,10 @@ def rendere_satz(satz: str, daten: dict) -> None:
     for sid, slot in daten["slots"].items():
         if slot is None:
             continue
-        for name in daten["texturen"][slot["art"]]:
+        namen = daten["texturen"][slot["art"]]
+        if "tuer" in namen:
+            namen = namen + [f"tuer-{g}" for g in daten.get("ladenTueren", {}).get(satz, [])]
+        for name in namen:
             if name == "decke" and himmel is not None:
                 r = slot["rahmen"]
                 teil = himmel[r["y"]:r["y"] + r["h"], r["x"]:r["x"] + r["w"]]

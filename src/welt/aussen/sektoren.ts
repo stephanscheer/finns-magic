@@ -58,6 +58,18 @@ const sektoren: Sektor[] = [
       { monster: "keiler", anzahl: [1, 2] },
     ],
   },
+  // V111: Sonnendorf ist ein Feld; ringsum Felder, Teich & Wäldchen
+  {
+    id: "E5",
+    name: "Sonnenfelder",
+    stufe: 1,
+    ebene: 1,
+    begegnungen: [
+      { monster: "riesenratte", anzahl: [2, 4] },
+      { monster: "wolf", anzahl: [2, 4] },
+      { monster: "hornisse", anzahl: [2, 4] },
+    ],
+  },
   {
     id: "F5",
     name: "Silberufer",
@@ -69,7 +81,7 @@ const sektoren: Sektor[] = [
       { monster: "hornisse", anzahl: [2, 4] },
     ],
   },
-  // V106: Teil 2 der Sonnenwiesen (Burg Sturmwacht F3 ist eine eigene Karte)
+  // V106: Teil 2 der Sonnenwiesen (Burg Sturmwacht: ein Feld in F4, V111)
   {
     id: "C5",
     name: "Kornfelder",

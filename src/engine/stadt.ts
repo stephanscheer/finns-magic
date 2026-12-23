@@ -29,17 +29,32 @@ export function fortschritt(s: Spielstand): number {
 /** Tränke im Laden ab Ebene (0 = von Anfang an); unbegrenzt vorrätig */
 const LADEN_TRAENKE: Record<string, number> = { heiltrank: 0, zaubertrank: 0, gegengift: 0, "grosser-heiltrank": 2 };
 
-/** Tränke der Schmiede (unbegrenzt, V49) */
+/** V114: Güte der Waren im aktuellen Ort (1 = Sonnendorf, 2 = Burg Sturmwacht …) */
+function ladenStufe(s: Spielstand): number {
+  return KARTEN[s.pos.karte]?.ladenStufe ?? 1;
+}
+
+/** Tränke der Schmiede (unbegrenzt, V49); bessere Orte führen die großen Tränke früher (V114) */
 export function schmiedeTraenke(s: Spielstand): Gegenstand[] {
-  const f = fortschritt(s);
+  const f = fortschritt(s) + ladenStufe(s) - 1;
   return Object.entries(LADEN_TRAENKE).filter(([, ab]) => f >= ab).map(([id]) => ({ def: id }));
+}
+
+/** Sortiment der Schmiede im aktuellen Ort (V114); fehlt → gewürfelt */
+export function schmiedeWaren(s: Spielstand): Gegenstand[] {
+  const ort = s.schmieden?.[s.pos.karte];
+  if (ort) return ort.waren;
+  wuerfleSchmiede(s);
+  return s.schmieden![s.pos.karte]!.waren;
 }
 
 /** Nachschub nach so vielen Kämpfen seit dem letzten Würfeln (V49) */
 export const NACHSCHUB_KAEMPFE = 3;
 const WAREN_ANZAHL: [number, number] = [8, 12];
-const WAREN_MATERIAL = 0.3;
-const WAREN_ZUSATZ = 0.2;
+/** V114: je Ladenstufe (Index = Stufe − 1): Chance auf Material bzw. Zusatz, höchste Seltenheit überhaupt */
+const WAREN_MATERIAL = [0.15, 0.45];
+const WAREN_ZUSATZ = [0.05, 0.3];
+const WAREN_MAX: Seltenheit[] = [2, 4];
 
 function sortiere(waren: Gegenstand[]): void {
   const platz = (g: Gegenstand) => PLAETZE.indexOf(gegenstandWerte(g).def.platz!);
@@ -47,36 +62,43 @@ function sortiere(waren: Gegenstand[]): void {
 }
 
 /**
- * V49: Sortiment neu würfeln (Seed-RNG): 8–12 Ausrüstungsstücke, Seltenheit ≤ tiefste besuchte Ebene + 1,
- * mindestens ein Stück, das jedem Helden passt; Material/Zusatz wie bei der Beute.
+ * V49/V114: Sortiment der Schmiede im aktuellen Ort neu würfeln (Seed-RNG): 8–12 Ausrüstungsstücke,
+ * mindestens ein Stück, das jedem Helden passt. Ladenstufe L des Ortes: Seltenheit ≤ tiefste besuchte Ebene + L
+ * (Sonnendorf höchstens 2), ab Stufe 2 nur Stücke ab Seltenheit L (sofern es welche gibt); Material/Zusatz je Stufe öfter.
  */
 export function wuerfleSchmiede(s: Spielstand): void {
-  const grenze = Math.min(4, fortschritt(s) + 1) as Seltenheit;
-  const defs = Object.values(GEGENSTAENDE).filter((d) => d.platz && d.seltenheit <= grenze);
+  const stufe = Math.min(ladenStufe(s), WAREN_MAX.length);
+  const grenze = Math.min(WAREN_MAX[stufe - 1]!, fortschritt(s) + stufe) as Seltenheit;
+  const alle = Object.values(GEGENSTAENDE).filter((d) => d.platz && d.seltenheit <= grenze);
+  const gute = (liste: GegenstandDef[]) => {
+    const besser = liste.filter((d) => d.seltenheit >= stufe);
+    return besser.length ? besser : liste;
+  };
+  const defs = gute(alle);
   const selten = (d: GegenstandDef) => 5 - d.seltenheit;
   const anzahl = wurf(s, WAREN_ANZAHL[0], WAREN_ANZAHL[1]);
-  const waren: Gegenstand[] = s.gruppe.map((h) => ({ def: gewichtet(s, defs.filter((d) => passtZu(h, { def: d.id }).ok), selten).id }));
+  const waren: Gegenstand[] = s.gruppe.map((h) => ({ def: gewichtet(s, gute(alle.filter((d) => passtZu(h, { def: d.id }).ok)), selten).id }));
   while (waren.length < anzahl) waren.push({ def: gewichtet(s, defs, selten).id });
-  for (const g of waren) veredle(s, g, WAREN_MATERIAL, WAREN_ZUSATZ, grenze);
+  for (const g of waren) veredle(s, g, WAREN_MATERIAL[stufe - 1]!, WAREN_ZUSATZ[stufe - 1]!, grenze);
   sortiere(waren);
-  s.schmiede = { waren, kaempfeBeiNachschub: s.statistik.kaempfe };
+  s.schmieden = { ...s.schmieden, [s.pos.karte]: { waren, kaempfeBeiNachschub: s.statistik.kaempfe } };
 }
 
 /** Beim Betreten: 1. Besuch → würfeln; ≥ 3 Kämpfe seit Nachschub → neu würfeln (true = „Neue Ware ist da!“). */
 export function betreteSchmiede(s: Spielstand): boolean {
-  if (!s.schmiede) {
+  const ort = s.schmieden?.[s.pos.karte];
+  if (!ort) {
     wuerfleSchmiede(s);
     return false;
   }
-  if (s.statistik.kaempfe - s.schmiede.kaempfeBeiNachschub < NACHSCHUB_KAEMPFE) return false;
+  if (s.statistik.kaempfe - ort.kaempfeBeiNachschub < NACHSCHUB_KAEMPFE) return false;
   wuerfleSchmiede(s);
   return true;
 }
 
 /** Stück aus dem Sortiment kaufen: nur mit Platz & Gold, danach ist es weg (V49). */
 export function kaufeWare(s: Spielstand, index: number): Ergebnis {
-  if (!s.schmiede) wuerfleSchmiede(s);
-  const waren = s.schmiede!.waren;
+  const waren = schmiedeWaren(s);
   const ware = waren[index];
   if (!ware) return { ok: false, grund: "Ausverkauft." };
   const r = kaufen(s, ware);
@@ -107,9 +129,9 @@ export function verkaufen(s: Spielstand, rucksackIndex: number): Ergebnis {
   s.gold += preis;
   // verkaufte Ausrüstung steht danach im Sortiment (zum vollen Kaufpreis); Tränke sind ohnehin unbegrenzt
   if (grundtyp(g).platz) {
-    if (!s.schmiede) wuerfleSchmiede(s);
-    s.schmiede!.waren.push({ ...g });
-    sortiere(s.schmiede!.waren);
+    const waren = schmiedeWaren(s);
+    waren.push({ ...g });
+    sortiere(waren);
   }
   return { ok: true, text: `Verkauft für ${preis} Gold.` };
 }

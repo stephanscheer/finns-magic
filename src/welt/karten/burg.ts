@@ -48,6 +48,8 @@ export const BURG: KarteDef = {
     "+-+-+-+-+-+-+-+-+T+-+-+-+-+-+-+-+",
   ],
   tore: [{ x: 8, y: 15, seite: "S", ziel: { karte: "welt", x: 88, y: 48, blick: "S" } }],
+  // V114: Waffenkammer der Burg führt bessere Ware als Sonnendorf
+  ladenStufe: 2,
   ereignisse: {
     "8,14": [
       {

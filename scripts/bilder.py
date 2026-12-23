@@ -39,8 +39,8 @@ MODELL = "mflux-community/flux-1-schnell-mflux-q8"
 # FLUX braucht Vielfache von 64
 GROESSE = {"textur": (768, 768), "monster": (768, 1024), "objekt": (768, 768), "figur": (768, 1024),
            "gegenstand": (512, 512), "portraet": (1216, 768), "bild": (1216, 768), "karte": (768, 576),
-           "zauber": (512, 512), "boden": (768, 768)}
-KATEGORIEN = ("textur", "monster", "objekt", "figur", "gegenstand", "portraet", "bild", "karte", "zauber", "boden")
+           "zauber": (512, 512), "boden": (768, 768), "tuer": (768, 1024)}
+KATEGORIEN = ("textur", "monster", "objekt", "figur", "gegenstand", "portraet", "bild", "karte", "zauber", "boden", "tuer")
 EXPORT_GROESSE = {"karte": (384, 288), "zauber": (256, 256), "boden": (512, 512)}
 
 
@@ -187,7 +187,7 @@ def loecher_fuellen(pfad: Path) -> None:
 
 def export(ids: list[str]) -> None:
     IMG.mkdir(parents=True, exist_ok=True)
-    offen, monster, objekte, figuren, gegenstaende = [], [], [], [], []
+    offen, monster, objekte, figuren, gegenstaende, tueren = [], [], [], [], [], []
     for bild in auswahl(ids):
         seed = bild["gewaehlt"]
         if seed is None:
@@ -207,6 +207,9 @@ def export(ids: list[str]) -> None:
             if art == "boden":
                 roh = nahtloser_boden(roh)
             roh.resize(EXPORT_GROESSE[art], Image.LANCZOS).save(ziel, "WEBP", quality=78, method=6)
+        elif art == "tuer":
+            # Ladentür (V111): freigestellt → assets-quelle/texturen/tueren/<name>.webp, waende.py setzt sie in die Mauer
+            tueren.append(f"{quelle}={bild['id'].removeprefix('tuer-')}:{bild.get('schwelle', '')}".rstrip(":"))
         elif art in ("monster", "objekt", "figur", "gegenstand"):
             # Schlüssel-Einstellungen je Motiv: name:schwelle:kalt:leuchten (leer = Standard)
             werte = ":".join(str(bild.get(k, "")) for k in ("schwelle", "kalt", "leuchten")).rstrip(":")
@@ -236,6 +239,8 @@ def export(ids: list[str]) -> None:
     if gegenstaende:
         subprocess.run([sys.executable, str(ROOT / "scripts" / "freistellen.py"), "--gegenstaende", *gegenstaende],
                        check=True)
+    if tueren:
+        subprocess.run([sys.executable, str(ROOT / "scripts" / "freistellen.py"), "--tueren", *tueren], check=True)
     if offen:
         print("noch nicht gewählt:", ", ".join(offen))
 

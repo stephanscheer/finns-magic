@@ -157,8 +157,11 @@ function erstmals(s: Spielstand, id: string): boolean {
   return true;
 }
 
-/** Löst die Ereignisse der aktuellen Zelle aus (nach einem Schritt). Treppe/Teleport beendet die Auswertung. */
-export function betrete(s: Spielstand, k: Karte): Schrittergebnis {
+/**
+ * Löst die Ereignisse der aktuellen Zelle aus (nach einem Schritt). Treppe/Teleport beendet die Auswertung.
+ * `ankunft`: durch ein Tor angekommen (V111: z. B. auf dem Stadtfeld draußen) → Treppe/Teleport dort nicht auslösen.
+ */
+export function betrete(s: Spielstand, k: Karte, ankunft = false): Schrittergebnis {
   const meldungen: Meldung[] = [];
   const folgen: Folge[] = [];
   const zelle = zellSchluessel(s.pos.x, s.pos.y);
@@ -191,6 +194,7 @@ export function betrete(s: Spielstand, k: Karte): Schrittergebnis {
         break;
       case "treppe":
       case "teleport": {
+        if (ankunft) break;
         const ziel = karte(e.ziel.karte);
         const text =
           e.text ??

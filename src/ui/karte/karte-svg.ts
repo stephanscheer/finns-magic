@@ -63,6 +63,7 @@ const SYMBOL: Record<MapSymbol, { name: string } & ({ zeichen: string; form?: ne
   training: { zeichen: "⚔", name: "Trainingshalle" },
   gasthaus: { form: BIERKRUG, name: "Gasthaus" },
   arena: { zeichen: "🏆", name: "Arena" },
+  ort: { zeichen: "🏰", name: "Stadt" },
 };
 const DREHUNG = { N: 0, O: 90, S: 180, W: 270 } as const;
 /** Platz links/oben für die Koordinaten-Beschriftung der großen Karte */

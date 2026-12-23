@@ -168,8 +168,8 @@ export type Spielstand = {
   /** V88: Ort, an dem „Heimweg“ zuletzt aus einem Dungeon in die Stadt gebracht hat (Rückweg aus der Stadt) */
   rueckweg?: Pos;
   gildeMitglied: boolean;
-  /** Zufälliges Sortiment der Schmiede (V49); fehlt → beim 1. Besuch gewürfelt */
-  schmiede?: { waren: Gegenstand[]; kaempfeBeiNachschub: number };
+  /** Zufälliges Sortiment der Schmiede je Ort (Karten-id, V49/V114); fehlt → beim 1. Besuch gewürfelt */
+  schmieden?: Record<string, { waren: Gegenstand[]; kaempfeBeiNachschub: number }>;
   /** gesetzt solange ein Kampf läuft → Reload startet ihn neu (V11) */
   kampf?: KampfStart;
   statistik: { spielzeitSek: number; kaempfe: number; siege: number; schritte: number; funde: number };
@@ -257,6 +257,8 @@ export type KarteDef = {
   begegnungen?: { monster: string; anzahl: [number, number] }[];
   /** V106: Referenz-Heldenstufe für die Balance (Höhlen der Außenwelt); fehlt → nach `ebene` */
   stufe?: number;
+  /** V114: Güte der Schmiede-Waren in diesem Ort (1 = Sonnendorf, 2 = Burg …); fehlt → 1 */
+  ladenStufe?: number;
   dunkel?: boolean;
   /**
    * V101: Außenwelt – statt `raster` Gelände je Feld (Zeilen gleicher Länge, Zeichen laut `GELAENDE` in
@@ -287,7 +289,13 @@ type EreignisArt =
   | { art: "text"; text: string[]; einmal?: boolean }
   | { art: "kampf"; gruppe: MonsterGruppe; flag: string; endgegner?: boolean }
   | { art: "truhe"; inhalt: Beute[]; schloss?: number; falle?: { schaden: number; entdecken: number }; flag: string }
-  | { art: "treppe" | "teleport"; ziel: Pos; text?: string }
+  | {
+      art: "treppe" | "teleport";
+      ziel: Pos;
+      text?: string;
+      /** V111: Stadt/Burg draußen als ein Feld (wie eine Treppe), Bild `objekte/ort-<ort>.webp` */
+      ort?: string;
+    }
   | { art: "tuer"; seite: Richtung; schluessel?: string; schloss?: number }
   | { art: "geheim"; seite: Richtung; finden: number }
   | { art: "hebel"; seite: Richtung; flag: string; schaltet: { x: number; y: number; seite: Richtung }[]; text?: string }
@@ -358,7 +366,9 @@ export type Karte = {
 };
 
 /** Was die Ansicht zeichnet. Dynamische Zustände (Tür offen, Tor offen, Geheimtür gefunden) sind schon eingerechnet. */
-export type SichtWand = "offen" | "wand" | "tuer" | "tor";
+/** V112: Tür eines Geschäfts (Tempel, Schmiede …) mit eigenem Bild */
+export type LadenTuer = `tuer-${Gebaeude}`;
+export type SichtWand = "offen" | "wand" | "tuer" | "tor" | LadenTuer;
 /** Gegenstände auf dem Boden einer Zelle, im Sichtfenster gezeichnet (V46). */
 export type SichtObjekt =
   | "truhe"
@@ -405,7 +415,16 @@ export type Sichtfeld = {
   fern?: FernZelle[];
 };
 /** V101: Geländezelle der Fernsicht: Tiefe t, Spalte s (relativ zum Blick), Geländezeichen & fester Zufall */
-export type FernZelle = { t: number; s: number; gelaende: string; zufall: number; /** V106: Land direkt am Fluss (Schilf) */ ufer?: true };
+export type FernZelle = {
+  t: number;
+  s: number;
+  gelaende: string;
+  zufall: number;
+  /** V106: Land direkt am Fluss (Schilf) */
+  ufer?: true;
+  /** V111: Stadt/Burg auf diesem Feld (Bild-id) */
+  ort?: string;
+};
 
 // ── Engine → UI: Folgen eines Schritts ───────────────────────────────────
 

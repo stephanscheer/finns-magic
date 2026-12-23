@@ -43,6 +43,7 @@
   "raumExtra": 0.35,
   "luecke": 0.06
  },
+ "ladenTueren": {"stadt": ["tempel", "schmiede", "gilde", "training", "gasthaus"], "burg": ["tempel", "schmiede", "training"]},
  "texturen": {
   "front": [
    "wand",

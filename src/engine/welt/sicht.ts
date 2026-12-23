@@ -1,9 +1,9 @@
-import type { FernZelle, Karte, ObjektLage, Richtung, SichtObjekt, SichtWand, SichtZelle, Sichtfeld, Spielstand, WandArt, WandDeko } from "../../typen";
+import type { FernZelle, Gebaeude, Karte, ObjektLage, Richtung, SichtObjekt, SichtWand, SichtZelle, Sichtfeld, Spielstand, WandArt, WandDeko } from "../../typen";
 import { KARTEN } from "../../welt/index";
 import { erfuellt, istTorRaetsel, personBei, objektWand, truheOffenFlag } from "./bedingung";
 import { ereignisseBei, imFeld, istBegehbar, kante, kanteAktuell, linksVon, rechtsVon, schritt } from "./karte";
 import { nachtStaerke } from "../zeit";
-import { feldZufall, gelaendeBei, istDraussen, istMauer } from "./aussen";
+import { feldZufall, gelaendeBei, istDraussen, istMauer, ortBei } from "./aussen";
 
 /** Wie die Ansicht eine Kante zeichnet: verschlossene Tür sieht aus wie Tür, ungefundene Geheimtür wie Wand. */
 const SICHT: Record<WandArt, SichtWand> = {
@@ -55,6 +55,8 @@ function objektBei(s: Spielstand, k: Karte, x: number, y: number): SichtObjekt |
     // V57: ungelöster Rätselstein (nicht an Tür/Tor) als Sockel sichtbar
     else if (e.art === "raetsel" && !istTorRaetsel(e) && !s.flags.includes(e.flag)) o = "sockel";
     else if (e.art === "brunnen") o = "brunnen";
+    // V111: Stadt/Burg zeichnet das Gelände (auch fern), kein Objekt
+    else if (e.art === "treppe" && e.ort) continue;
     else if (e.art === "treppe")
       o = (KARTEN[e.ziel.karte]?.ebene ?? k.def.ebene) > k.def.ebene ? (istDraussen(k) ? "hoehle" : "treppe-ab") : "treppe-auf";
     else if (e.art === "teleport") o = "teleport";
@@ -102,12 +104,26 @@ function verdecktDraussen(z: string): boolean {
   return z === "^" || z === "M" || z === "A";
 }
 
+/** Geschäft auf der Zelle (Laden-Ereignis), sonst undefined */
+function ladenBei(k: Karte, x: number, y: number): Gebaeude | undefined {
+  for (const e of ereignisseBei(k, x, y)) if (e.art === "laden") return e.gebaeude;
+  return undefined;
+}
+
 /** Sichtfeld für die Ansicht: Tiefe 0–3 × Spalte −2..+2 relativ zu Position & Blick. */
 export function sichtfeld(s: Spielstand, k: Karte): Sichtfeld {
   const blick = s.pos.blick;
   const draussen = istDraussen(k);
   // V101: draußen zeigt die Ansicht Wände nur an Mauern & Toren (Gelände selbst sperrt, sieht aber nicht wie eine Wand aus)
   const art = (x: number, y: number, r: Richtung) => (draussen ? kante(k, x, y, r) : kanteAktuell(s, k, x, y, r));
+  // V112: Tür in ein Geschäft (diese oder die Nachbarzelle) zeigt dessen eigene Tür
+  const wand = (x: number, y: number, r: Richtung): SichtWand => {
+    const w = SICHT[art(x, y, r)];
+    if (w !== "tuer") return w;
+    const n = schritt(x, y, r);
+    const laden = ladenBei(k, n.x, n.y) ?? ladenBei(k, x, y);
+    return laden ? `tuer-${laden}` : w;
+  };
   const zellen: SichtZelle[][] = [];
   for (let t = 0; t <= MAX_TIEFE; t++) {
     const reihe: SichtZelle[] = [];
@@ -120,9 +136,9 @@ export function sichtfeld(s: Spielstand, k: Karte): Sichtfeld {
       }
       const zelle: SichtZelle = {
         begehbar: true,
-        vorne: SICHT[art(x, y, blick)],
-        links: SICHT[art(x, y, linksVon(blick))],
-        rechts: SICHT[art(x, y, rechtsVon(blick))],
+        vorne: wand(x, y, blick),
+        links: wand(x, y, linksVon(blick)),
+        rechts: wand(x, y, rechtsVon(blick)),
       };
       if (draussen) {
         zelle.gelaende = g;
@@ -171,6 +187,8 @@ function fernsicht(s: Spielstand, k: Karte): FernZelle[] {
       if (!g) continue;
       const zelle: FernZelle = { t, s: v, gelaende: g, zufall: feldZufall(x, y) };
       if (!istFluss(g) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => istFluss(gelaendeBei(k, x + dx!, y + dy!)))) zelle.ufer = true;
+      const ort = ortBei(k, x, y);
+      if (ort) zelle.ort = ort;
       aus.push(zelle);
     }
   }

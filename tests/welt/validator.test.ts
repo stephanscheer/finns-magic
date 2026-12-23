@@ -86,8 +86,10 @@ function referenzen() {
 
 // ── Erreichbarkeit: Fixpunkt über (Zelle, Schlüssel, Flags) ─────────────
 
-type Knoten = string; // "karte:x,y:s" – s = "s" (hingelaufen, Ereignisse lösen aus) | "z" (per Treppe angekommen)
-const knoten = (karte: string, x: number, y: number, art: "s" | "z"): Knoten => `${karte}:${x},${y}:${art}`;
+// "karte:x,y:s" – s = "s" (hingelaufen, Ereignisse lösen aus) | "z" (per Treppe angekommen)
+// | "a" (durchs Tor angekommen: Ereignisse lösen aus, nur der Eingang zurück nicht, V111)
+type Knoten = string;
+const knoten = (karte: string, x: number, y: number, art: "s" | "z" | "a"): Knoten => `${karte}:${x},${y}:${art}`;
 
 type Lage = { flags: Set<string>; dinge: Set<string>; ausgeloest: Set<string> };
 function erfuellt(l: Lage, b: Bedingung | undefined): boolean {
@@ -173,11 +175,11 @@ function erkunde(): Ergebnis {
     };
     while (offen.length) {
       const n = offen.pop()!;
-      const [kid, xy, art] = n.split(":") as [string, string, "s" | "z"];
+      const [kid, xy, art] = n.split(":") as [string, string, "s" | "z" | "a"];
       const k = karten[kid]!;
       const [x, y] = xy.split(",").map(Number) as [number, number];
       let bleibt = true;
-      if (art === "s") {
+      if (art === "s" || art === "a") {
         const liste = ereignisseBei(k, x, y);
         for (let i = 0; i < liste.length && bleibt; i++) {
           const e = liste[i]!;
@@ -206,6 +208,7 @@ function erkunde(): Ergebnis {
               break;
             case "treppe":
             case "teleport":
+              if (art === "a") break;
               if (karten[e.ziel.karte]) kante_(n, knoten(e.ziel.karte, e.ziel.x, e.ziel.y, "z"));
               bleibt = false;
               break;
@@ -232,7 +235,7 @@ function erkunde(): Ergebnis {
         // V101: Tor in eine andere Karte (Stadttor ↔ Außenwelt)
         const tor = torBei(k, x, y, r);
         if (tor?.ziel && erfuellt(lage, tor.wenn) && karten[tor.ziel.karte]) {
-          kante_(n, knoten(tor.ziel.karte, tor.ziel.x, tor.ziel.y, "s"));
+          kante_(n, knoten(tor.ziel.karte, tor.ziel.x, tor.ziel.y, "a"));
           continue;
         }
         // V102: draußen spricht die Gruppe eine Person auf dem Nachbarfeld an (auch auf einem gesperrten, z. B. Troll)
@@ -259,7 +262,7 @@ function erkunde(): Ergebnis {
 }
 
 const zellErreicht = (r: Ergebnis, karte: string, x: number, y: number) =>
-  r.erreicht.has(knoten(karte, x, y, "s")) || r.erreicht.has(knoten(karte, x, y, "z"));
+  r.erreicht.has(knoten(karte, x, y, "s")) || r.erreicht.has(knoten(karte, x, y, "z")) || r.erreicht.has(knoten(karte, x, y, "a"));
 
 // ── Tests ────────────────────────────────────────────────────────────────
 

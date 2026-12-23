@@ -77,6 +77,8 @@ Startzauber: Ida (`mira`) `funke`, `licht`; Ben (`hagen`) `heilen`, `segen`. Sta
 - `public/img/gebaeude-laden.webp` (Schmiede, Gilde, Training), `gebaeude-tempel.webp`, `gebaeude-gasthaus.webp`
 - `public/monster/<bild>.webp` mit Alpha (`ratte`, `schleim`, `kobold`, `spinne`, `golem`, `skelett`, `morvan`)
 - Texturen `assets-quelle/texturen/<satz>/{wand,tuer,boden,decke}.png` (Stadt: `decke` = Himmel) → `scripts/waende.py` (Slice Ansicht) → `public/wand/<satz>/<slot>.webp`
+- Türen samt Rahmen (V112) `assets-quelle/texturen/tueren/<name>.webp` (Art `tuer`, freigestellt): `<satz>` ersetzt die Tür des Satzes, `<gebaeude>` = Geschäftstür je Satz laut `ladenTueren` in `slots.json` → `public/wand/<satz>/<slot>-tuer-<gebaeude>.webp`
+- Ortsbilder draußen (V111) `public/objekte/ort-<ort>.webp`: Stadt/Burg als ein Feld (`treppe` mit `ort`), als Gelände-Figur gezeichnet
 - Bild-URLs zur Laufzeit relativ: `"img/titel.webp"` (Vite `base: "./"`), fehlende Datei → Platzhalter (dunkler Verlauf), nie leerer Bildschirm.
 
 ## Ablauf-Verträge zwischen Slices

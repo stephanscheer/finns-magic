@@ -1,4 +1,4 @@
-import type { Kachelsatz, MonsterBild, ObjektLage, SichtObjekt, SichtWand, Sichtfeld, WandDeko } from "../typen";
+import type { Gebaeude, Kachelsatz, MonsterBild, ObjektLage, SichtObjekt, SichtWand, Sichtfeld, WandDeko } from "../typen";
 import { DEKO_FORMEN, OBJEKT_FORMEN, schattieren } from "./objekte";
 import slotsJson from "./slots.json";
 import { SILHOUETTEN } from "./silhouetten";
@@ -57,6 +57,8 @@ export type SlotsDatei = {
    */
   monster: { groesse: Record<MonsterBild, number>; rand: number; ueberlappung: number; raumExtra: number; luecke: number };
   texturen: Record<SlotArt, string[]>;
+  /** V112: eigene Geschäftstüren je Satz (`tuer-<gebaeude>`, nur wo die Slot-Art „tuer“ hat) */
+  ladenTueren: Partial<Record<Kachelsatz, Gebaeude[]>>;
   /** null = Slot liegt ganz außerhalb des Bildes */
   slots: Record<string, Slot | null>;
 };
@@ -89,12 +91,16 @@ export function slotId(art: SlotArt, tiefe: number, spalte: number): string {
 export function dateiName(slot: string, textur: string): string {
   return slot === textur ? slot : `${slot}-${textur}`;
 }
-/** Alle vorgerenderten Dateien eines Satzes laut slots.json */
-export function slotDateien(): { slot: string; textur: string; datei: string }[] {
+/** Alle vorgerenderten Dateien eines Satzes laut slots.json (V112: plus seine Geschäftstüren) */
+export function slotDateien(satz: Kachelsatz): { slot: string; textur: string; datei: string }[] {
   const liste: { slot: string; textur: string; datei: string }[] = [];
+  const laeden = (SLOTS.ladenTueren[satz] ?? []).map((g) => `tuer-${g}`);
   for (const [slot, def] of Object.entries(SLOTS.slots)) {
     if (!def) continue;
-    for (const textur of SLOTS.texturen[def.art]) liste.push({ slot, textur, datei: `${dateiName(slot, textur)}.webp` });
+    const texturen = SLOTS.texturen[def.art];
+    for (const textur of texturen.includes("tuer") ? [...texturen, ...laeden] : texturen) {
+      liste.push({ slot, textur, datei: `${dateiName(slot, textur)}.webp` });
+    }
   }
   return liste;
 }
@@ -373,6 +379,11 @@ const PLATZHALTER: Record<Kachelsatz, { wand: Rgb; fuge: Rgb; tuer: Rgb; boden: 
 };
 /** Sätze unter freiem Himmel: Decke = Himmel, nicht in die Tiefe abgedunkelt */
 const HIMMEL_SAETZE: Record<Kachelsatz, boolean> = { stadt: true, burg: true, stein: false, kristall: false };
+/** V113: Dachfarbe je Satz (Ziegel in der Stadt); fehlt → kein Dach */
+const DACH: Partial<Record<Kachelsatz, Rgb>> = { stadt: [168, 74, 48] };
+/** Firsthöhe über der Mauerkrone und Tiefe der Dachfläche (Weltmaß) */
+const DACH_HOEHE = 0.34;
+const DACH_TIEFE = 0.5;
 function rgb(c: Rgb): string {
   return `rgb(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])})`;
 }
@@ -458,7 +469,7 @@ function wandUrl(satz: Kachelsatz, datei: string): string {
 
 /** Alle Wand-, Boden- und Deckenbilder eines Kachelsatzes in den geteilten Speicher laden */
 export function ladeKachelsatz(satz: Kachelsatz): Promise<void> {
-  return Promise.all(slotDateien().map(({ datei }) => ladeGeteilt(wandUrl(satz, datei)))).then(() => undefined);
+  return Promise.all(slotDateien(satz).map(({ datei }) => ladeGeteilt(wandUrl(satz, datei)))).then(() => undefined);
 }
 
 function objektUrl(schluessel: string): string {
@@ -612,7 +623,7 @@ export class Renderer {
       zeichneMauer(this.ctx, p, this.dunst());
       return;
     }
-    const schluessel = SPRITE_BILD[p.art];
+    const schluessel = p.bild ?? SPRITE_BILD[p.art];
     const bild = schluessel ? this.ladeObjektBild(schluessel) : null;
     const inhalt = bild && schluessel ? BILD_INHALT.get(schluessel) : undefined;
     const seite = bild && inhalt ? inhalt.w / inhalt.h : FORM_SEITE[p.art];
@@ -631,7 +642,7 @@ export class Renderer {
 
   /** Figur als Sprite je Art & Tiefe (Dunst der Tiefe eingerechnet), gecacht */
   private gelaendeSprite(p: GelaendeSprite, bild: HTMLImageElement | null, schluessel: string | undefined): Leinwand {
-    const key = `gelaende|${p.art}|${p.tiefe}|${bild ? "bild" : "form"}|${this.nachtStufe}`;
+    const key = `gelaende|${p.art}|${schluessel ?? ""}|${p.tiefe}|${bild ? "bild" : "form"}|${this.nachtStufe}`;
     const vorhanden = this.sprites.get(key);
     if (vorhanden) return vorhanden;
     const h = OBJEKT_HOEHE[p.tiefe] ?? 150;
@@ -916,6 +927,57 @@ export class Renderer {
     if (bild) this.ctx.drawImage(bild, r.x, r.y, r.w, r.h);
     else this.platzhalterWand(satz, teil);
     if (teil.deko) this.deko(satz, teil.slot, teil.deko);
+    const dach = DACH[satz];
+    if (dach && !this.draussen && teil.slot.art === "front" && teil.textur !== "tor") this.dach(satz, teil.slot, dach);
+  }
+
+  /**
+   * V113: Dach über einer Hauswand, die zur Gruppe zeigt – Ziegelfläche von der Mauerkrone schräg nach hinten hinauf,
+   * Ziegelreihen, dunkle Traufe, heller First. Nur Pfade, kein Bild. Seitenwände bekommen keins: ihr Dach steigt von
+   * der Gasse weg und ist von unten nicht zu sehen.
+   */
+  private dach(satz: Kachelsatz, slot: Slot, farbe: Rgb): void {
+    const k = SLOTS.kamera;
+    const hh = k.halbeHoehe;
+    const zf = k.z0 + slot.tiefe;
+    const first = hh + DACH_HOEHE;
+    const x0 = slot.spalte - 0.5;
+    const traufe = [projiziere(x0, hh, zf), projiziere(x0 + 1, hh, zf)] as const;
+    const kamm = [projiziere(x0, first, zf + DACH_TIEFE), projiziere(x0 + 1, first, zf + DACH_TIEFE)] as const;
+    const zMitte = zf + DACH_TIEFE / 2;
+    const ctx = this.ctx;
+    const ton = (f: number) => rgb(inTiefe([farbe[0] * f, farbe[1] * f, farbe[2] * f], zMitte, satz));
+    const mix = (a: [number, number], b: [number, number], t: number): [number, number] => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    ctx.beginPath();
+    ctx.moveTo(...traufe[0]);
+    ctx.lineTo(...traufe[1]);
+    ctx.lineTo(...kamm[1]);
+    ctx.lineTo(...kamm[0]);
+    ctx.closePath();
+    ctx.fillStyle = ton(1);
+    ctx.fill();
+    // Ziegelreihen parallel zur Traufe
+    ctx.strokeStyle = ton(0.62);
+    ctx.lineWidth = Math.max(1, 3 / zMitte);
+    ctx.beginPath();
+    for (const t of [0.2, 0.4, 0.6, 0.8]) {
+      ctx.moveTo(...mix(traufe[0], kamm[0], t));
+      ctx.lineTo(...mix(traufe[1], kamm[1], t));
+    }
+    ctx.stroke();
+    // Traufe dunkel, First hell
+    ctx.lineWidth = Math.max(1.5, 7 / zMitte);
+    ctx.strokeStyle = ton(0.4);
+    ctx.beginPath();
+    ctx.moveTo(...traufe[0]);
+    ctx.lineTo(...traufe[1]);
+    ctx.stroke();
+    ctx.strokeStyle = ton(1.25);
+    ctx.lineWidth = Math.max(1, 4 / zMitte);
+    ctx.beginPath();
+    ctx.moveTo(...kamm[0]);
+    ctx.lineTo(...kamm[1]);
+    ctx.stroke();
   }
 
   /** Hebel/Inschrift perspektivisch exakt auf die Wandfläche */
@@ -977,7 +1039,7 @@ export class Renderer {
     ctx.stroke();
     viereck(0, 0, 1, 1);
     ctx.stroke();
-    if (teil.textur === "tuer") {
+    if (teil.textur.startsWith("tuer")) {
       viereck(0.27, 0.18, 0.73, 1);
       ctx.fillStyle = farbe(f.tuer);
       ctx.fill();

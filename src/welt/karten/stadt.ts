@@ -55,8 +55,8 @@ export const STADT: KarteDef = {
     "#################################",
     "#################################",
   ],
-  // V101: Stadttor Ost → Außenwelt (Sonnenwiesen, Sektor F5)
-  tore: [{ x: 15, y: 4, seite: "O", ziel: { karte: "welt", x: 80, y: 68, blick: "O" } }],
+  // V101/V111: Stadttor Ost → Sonnendorf-Feld draußen (Sektor E5 Sonnenfelder)
+  tore: [{ x: 15, y: 4, seite: "O", ziel: { karte: "welt", x: 72, y: 68, blick: "O" } }],
   ereignisse: {
     // Gebäude
     "2,1": [{ art: "laden", gebaeude: "tempel" }],

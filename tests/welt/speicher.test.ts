@@ -78,6 +78,17 @@ describe("Spielstände (V11, V12, V30)", () => {
     expect(l.stand.gruppe).toEqual(s.gruppe);
   });
 
+  it("V114: alter Stand mit einer gemeinsamen Schmiede → Sortiment gehört Sonnendorf", () => {
+    const a = ablage();
+    const s = neuesSpiel(1, "normal", 3);
+    const sortiment = { waren: [{ def: "dolch", material: "stahl" }], kaempfeBeiNachschub: 4 };
+    a.setItem(spielSchluessel(1), JSON.stringify({ ...s, schmiede: sortiment }));
+    const l = ladeSpiel(a, 1);
+    if (!l || !("stand" in l)) throw new Error("nicht geladen");
+    expect(l.stand.schmieden).toEqual({ stadt: sortiment });
+    expect("schmiede" in l.stand).toBe(false);
+  });
+
   it("V68: Position in nicht (mehr) begehbarer Zelle → Startfeld der Karte bzw. Start", () => {
     const a = ablage();
     const s = neuesSpiel(1, "normal", 3);

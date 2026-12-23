@@ -75,8 +75,8 @@ function schrittZeit(s: Spielstand): void {
 }
 
 /**
- * V101: Durch ein Tor in die andere Karte (Stadttor ↔ Außenwelt). Zählt als Schritt; Ereignisse am Ziel laufen,
- * danach Schonzeit (keine Zufallsbegegnung direkt vor dem Tor).
+ * V101: Durch ein Tor in die andere Karte (Stadttor → Stadtfeld draußen, V111). Zählt als Schritt; Ereignisse am Ziel
+ * laufen (außer dem Eingang zurück), danach Schonzeit (keine Zufallsbegegnung direkt vor dem Tor).
  */
 function durchsTor(s: Spielstand, ziel: Pos): Schrittergebnis {
   s.pos = { ...ziel };
@@ -85,7 +85,7 @@ function durchsTor(s: Spielstand, ziel: Pos): Schrittergebnis {
   const k = karte(ziel.karte);
   markiereBesucht(s, k);
   markiereGesehen(s, k);
-  const e = betrete(s, k);
+  const e = betrete(s, k, true);
   beginneSchonzeit(s);
   return { meldungen: [{ text: "Ihr geht durch das Tor.", ton: "tuer" }, ...e.meldungen], folgen: e.folgen };
 }

@@ -9,7 +9,7 @@ import { gelaendeBei, istDraussen, istMauer } from "../../engine/welt/aussen";
 import { SEKTOR_GROESSE, SEKTOREN } from "../../welt/aussen/sektoren";
 
 /** V107: Truhen erscheinen nicht auf den Karten (Stephan: „sonst findet man die zu schnell“) */
-export type MapSymbol = "runter" | "rauf" | "teleport" | "brunnen" | "arena" | Gebaeude;
+export type MapSymbol = "runter" | "rauf" | "teleport" | "brunnen" | "arena" | "ort" | Gebaeude;
 /** `gelaende`: V101 draußen das Geländezeichen der Zelle (Farbe auf der Karte) */
 export type MapZelle = { x: number; y: number; dunkel: boolean; symbol?: MapSymbol; gelaende?: string };
 /** Kante als Strecke in Zellkoordinaten (Ecken), Art wie die Gruppe sie kennt (Geheimtür ungefunden = Wand). */
@@ -45,6 +45,7 @@ function symbolBei(k: Karte, x: number, y: number): MapSymbol | undefined {
     if (e.art === "laden") return e.gebaeude;
     if (e.art === "gespraech" && e.arena) return "arena";
     if (e.art === "teleport") return "teleport";
+    if (e.art === "treppe" && e.ort) return "ort";
     if (e.art === "treppe") return karte(e.ziel.karte).def.ebene > k.def.ebene ? "runter" : "rauf";
     if (e.art === "brunnen") return "brunnen";
   }

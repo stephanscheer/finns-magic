@@ -4,12 +4,14 @@ import { WELT_GELAENDE } from "./gelaende";
 
 /**
  * V101: Außenwelt „Leuchtland“ – eine Karte aus Gelände (160 × 160), offen sind die Sektoren aus `SEKTOREN`.
- * Sonnendorf = Sektor E5; das Stadttor Ost (Stadt 15,4) führt auf (80,68). Ereignisse über Weltkoordinaten "x,y".
+ * Ereignisse über Weltkoordinaten "x,y". V111: Städte & Burg sind je ein Feld wie eine Treppe (`treppe` mit `ort`):
+ * Sonnendorf (72,68, Sektor E5 Sonnenfelder) ↔ Stadttor Ost (Stadt 15,4); Burg Sturmwacht (88,48, F4) ↔ Burgtor (Burg 8,15).
  *
  * Sonnenwiesen rund um Sonnendorf:
- * - F5 Silberufer: Ankunft vor dem Tor, Fischer Fritz (Angelhaken bei den Riesenkrebsen im Süden), Kiste im Uferwald,
+ * - E5 Sonnenfelder: Sonnendorf, Felder, Teich, Wäldchen
+ * - F5 Silberufer: Fischer Fritz (Angelhaken bei den Riesenkrebsen im Süden), Kiste im Uferwald,
  *   Silberquelle am Ostufer (über die Alte Brücke und den Steg über den Bärenbach)
- * - F4 Alte Brücke: Brückentroll Knorz (Rätsel, V102), Hornissennest mit Stellas Linse, Burgtor (Burg Sturmwacht, V106)
+ * - F4 Alte Brücke: Brückentroll Knorz (Rätsel, V102), Hornissennest mit Stellas Linse, Burg Sturmwacht (V106)
  * - E4 Schafweide: Hirtin Lene, Wolfsrudel in den Hügeln
  * - D4 Sternwarte: Sternenkundlerin Stella, Kiste im Wäldchen
  * - D5 Rübenhof: Bäuerin Hanne, Keiler im Acker, Scherzfragen-Stein
@@ -27,33 +29,26 @@ export const WELT: KarteDef = {
   ebene: 0,
   raster: [],
   gelaende: WELT_GELAENDE,
-  tore: [
-    // Stadttor Ost von Sonnendorf (Gegenstück in der Stadtkarte)
-    { x: 80, y: 68, seite: "W", ziel: { karte: "stadt", x: 15, y: 4, blick: "W" } },
-    // Burg Sturmwacht (Sektor F3, V106; Gegenstück im Südrand der Burgkarte)
-    // V110: nur mit Burgpass (Wächter Udo, Auftrag „Ratten im Kornfeld“)
-    {
-      x: 88,
-      y: 48,
-      seite: "N",
-      ziel: { karte: "burg", x: 8, y: 15, blick: "N" },
-      wenn: { hat: "burgpass" },
-      text: "Die Zugbrücke bleibt oben. Ohne Burgpass kommt keiner hinein!",
-    },
-  ],
   ereignisse: {
-    // ── F5 Silberufer ──────────────────────────────────────────────
-    "80,68": [
+    // ── E5 Sonnenfelder: Sonnendorf (V111, Gegenstück: Stadttor Ost der Stadtkarte) ──
+    "72,68": [
+      { art: "treppe", ort: "sonnendorf", ziel: { karte: "stadt", x: 15, y: 4, blick: "W" }, text: "Ihr geht durch das Tor nach Sonnendorf." },
       {
         art: "text",
         einmal: true,
         text: [
-          "Ihr tretet durch das Stadttor. Vor euch liegen die Sonnenwiesen!",
-          "Die Straße führt nach Norden zur Alten Brücke.",
+          "Ihr tretet aus dem Stadttor. Rings um Sonnendorf liegen die Sonnenwiesen!",
+          "Die Straße nach Norden führt zur Alten Brücke.",
           "Hier draußen gibt es Wölfe und Hornissen. Auf der Straße seid ihr sicherer.",
         ],
       },
     ],
+    // ── F4 Burg Sturmwacht (V106/V111) – nur mit Burgpass (V110, Wächter Udo) ──
+    "88,48": [
+      { art: "sperre", text: "Die Zugbrücke bleibt oben. Ohne Burgpass kommt keiner hinein!", wenn: { nicht: { hat: "burgpass" } } },
+      { art: "treppe", ort: "burg", ziel: { karte: "burg", x: 8, y: 15, blick: "N" }, text: "Die Zugbrücke geht herunter. Ihr geht in die Burg." },
+    ],
+    // ── F5 Silberufer ──────────────────────────────────────────────
     "86,72": auftragsGespraeche(
       auftrag("haken-fritz"),
       "fritz",

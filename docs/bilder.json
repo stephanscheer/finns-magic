@@ -2658,6 +2658,30 @@
    "loecher_fuellen": true
   },
   {
+   "id": "ort-sonnendorf",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "a small cozy medieval walled town as one compact group, a round stone gate tower with an open wooden gate in the middle of a low grey stone wall, half-timbered houses with red tile roofs and a tall slim tower with a golden sun on top behind the wall, whole town visible, front view slightly from above, centered with space around it, isolated on plain pure black background, no ground, no shadow, evenly lit by soft daylight",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42,
+   "schwelle": 10
+  },
+  {
+   "id": "ort-burg",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "a proud grey stone castle as one compact group, four round towers with blue pointed roofs and blue banners with a small white castle emblem, a big gate with a lowered wooden drawbridge in the middle of the front wall, whole castle visible, front view slightly from above, centered with space around it, isolated on plain pure black background, no ground, no moat water, no shadow, evenly lit by soft daylight",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 11,
+   "schwelle": 10
+  },
+  {
    "id": "person-aurelia",
    "art": "objekt",
    "figuren": [],
@@ -2808,6 +2832,102 @@
    "gewaehlt": 11,
    "gruppe": "quest",
    "schwelle": 8
+  },
+  {
+   "id": "tuer-burg",
+   "art": "tuer",
+   "figuren": [],
+   "szene": "a tall arched double door of dark oak planks with black iron hinges and a round iron ring knocker, framed by a rounded arch of large pale grey castle stones with a keystone, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, no shadow, evenly lit by soft daylight",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42,
+   "schwelle": 10
+  },
+  {
+   "id": "tuer-tempel",
+   "art": "tuer",
+   "figuren": [],
+   "szene": "a tall arched temple door painted white with golden ornaments and a big golden sun symbol in the middle, framed by a pale stone arch with carved rays, two small candles in niches beside it, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, no shadow, evenly lit by soft daylight",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 11,
+   "schwelle": 10
+  },
+  {
+   "id": "tuer-schmiede",
+   "art": "tuer",
+   "figuren": [],
+   "szene": "a sturdy wide workshop door of dark oak with heavy iron bands and rivets, a wooden sign above it showing a hammer on an anvil, framed by sooty stone blocks, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, no shadow, evenly lit by soft daylight",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42,
+   "schwelle": 10
+  },
+  {
+   "id": "tuer-gilde",
+   "art": "tuer",
+   "figuren": [],
+   "szene": "a tall pointed arch door of deep blue painted wood with silver stars and a crescent moon, glowing blue runes on the stone frame, a small round window with violet glass, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, no shadow, evenly lit by soft daylight",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 11,
+   "schwelle": 10
+  },
+  {
+   "id": "tuer-training",
+   "art": "tuer",
+   "figuren": [],
+   "szene": "a strong arched oak door with a painted round shield with two crossed swords fixed above it, framed by grey stone blocks, iron studs on the door, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, no shadow, evenly lit by soft daylight",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42,
+   "schwelle": 10
+  },
+  {
+   "id": "tuer-gasthaus",
+   "art": "tuer",
+   "figuren": [],
+   "szene": "a warm cosy tavern door of honey colored wood with a small round window, a hanging wooden sign above it showing a foaming mug, a glowing lantern beside the frame, framed by timber beams, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, no shadow, evenly lit by soft daylight",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42,
+   "schwelle": 10
+  },
+  {
+   "id": "tuer-stadt",
+   "art": "tuer",
+   "figuren": [],
+   "szene": "a simple sturdy house door of brown oak planks with black iron hinges and a small iron ring handle, framed by thick dark timber beams with a short wooden lintel, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, no shadow, evenly lit by soft daylight",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42,
+   "schwelle": 10
+  },
+  {
+   "id": "tuer-stein",
+   "art": "tuer",
+   "figuren": [],
+   "szene": "a heavy old dungeon door of dark weathered oak planks with rusty iron bands and big rivets, framed by rough grey stone blocks with a flat stone lintel, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, no shadow, evenly lit by soft daylight",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42,
+   "schwelle": 10
   }
  ]
 }
