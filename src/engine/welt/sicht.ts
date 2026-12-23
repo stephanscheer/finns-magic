@@ -168,6 +168,7 @@ export function sichtfeld(s: Spielstand, k: Karte): Sichtfeld {
   const feld: Sichtfeld = { satz: k.def.satz, zellen, dunkel: istDunkel(s, k), nacht: k.def.ebene === 0 ? nachtStaerke(s) : 0 };
   if (draussen) {
     feld.draussen = true;
+    feld.blick = blick;
     feld.fern = fernsicht(s, k);
   }
   return feld;

@@ -39,9 +39,9 @@ MODELL = "mflux-community/flux-1-schnell-mflux-q8"
 # FLUX braucht Vielfache von 64
 GROESSE = {"textur": (768, 768), "monster": (768, 1024), "objekt": (768, 768), "figur": (768, 1024),
            "gegenstand": (512, 512), "portraet": (1216, 768), "bild": (1216, 768), "karte": (768, 576),
-           "zauber": (512, 512), "boden": (768, 768), "tuer": (768, 1024)}
-KATEGORIEN = ("textur", "monster", "objekt", "figur", "gegenstand", "portraet", "bild", "karte", "zauber", "boden", "tuer")
-EXPORT_GROESSE = {"karte": (384, 288), "zauber": (256, 256), "boden": (512, 512)}
+           "zauber": (512, 512), "boden": (768, 768), "tuer": (768, 1024), "himmel": (1344, 576)}
+KATEGORIEN = ("textur", "monster", "objekt", "figur", "gegenstand", "portraet", "bild", "karte", "zauber", "boden", "tuer", "himmel")
+EXPORT_GROESSE = {"karte": (384, 288), "zauber": (256, 256), "boden": (512, 512), "himmel": (1792, 576)}
 
 
 def prompt(bild: dict) -> str:
@@ -158,6 +158,30 @@ def nahtloser_boden(bild: Image.Image) -> Image.Image:
     return Image.fromarray((np.clip(roh, 0, 1) * 255 + 0.5).astype(np.uint8))
 
 
+def nahtloser_himmel(bild: Image.Image) -> Image.Image:
+    """
+    V119: Himmels-Rundblick waagrecht kachelbar (dreht sich mit dem Blick): erst den Blauverlauf von links nach
+    rechts ausgleichen (FLUX-Himmel sind links oft heller), dann das Ende breit über den Anfang blenden.
+    """
+    import numpy as np
+    from waende import glatt
+
+    # FLUX lässt an den Bildrändern oft einen hellen Streifen → Ränder abschneiden
+    rand = round(bild.width * 0.04)
+    roh = np.asarray(bild.crop((rand, 0, bild.width - rand, bild.height)), np.float32) / 255
+    spalten = roh.mean(axis=0, keepdims=True)  # Farbe je Spalte
+    breit = max(1, roh.shape[1] // 6)
+    kern = np.ones(breit, np.float32) / breit
+    weich = np.stack([np.convolve(np.pad(spalten[0, :, k], breit, mode="edge"), kern, "same")[breit:-breit] for k in range(3)], axis=1)[None]
+    roh = np.clip(roh * (roh.mean(axis=(0, 1), keepdims=True) / np.maximum(weich, 1e-3)), 0, 1)
+    # breit überblenden: das letzte Viertel läuft weich in den Anfang → Ende geht nahtlos in den Anfang über
+    band = roh.shape[1] // 4
+    w = glatt(np.arange(band, dtype=np.float32) / band)[None, :, None]
+    aus = roh[:, : roh.shape[1] - band].copy()
+    aus[:, :band] = w * roh[:, :band] + (1 - w) * roh[:, roh.shape[1] - band :]
+    return Image.fromarray((np.clip(aus, 0, 1) * 255 + 0.5).astype(np.uint8))
+
+
 def loecher_fuellen(pfad: Path) -> None:
     """V106: Freistellen macht dunkle Öffnungen (Höhleneingang) durchsichtig → ringsum geschlossene Löcher dunkel füllen."""
     import numpy as np
@@ -206,7 +230,10 @@ def export(ids: list[str]) -> None:
             roh = Image.open(quelle).convert("RGB")
             if art == "boden":
                 roh = nahtloser_boden(roh)
-            roh.resize(EXPORT_GROESSE[art], Image.LANCZOS).save(ziel, "WEBP", quality=78, method=6)
+            roh = roh.resize(EXPORT_GROESSE[art], Image.LANCZOS)
+            if art == "himmel":
+                roh = nahtloser_himmel(roh)
+            roh.save(ziel, "WEBP", quality=78, method=6)
         elif art == "tuer":
             # Tür samt Rahmen (V112): freigestellt → assets-quelle/texturen/tueren/<name>.webp, waende.py setzt sie in die Mauer
             tueren.append(f"{quelle}={bild['id'].removeprefix('tuer-')}:{bild.get('schwelle', '')}".rstrip(":"))

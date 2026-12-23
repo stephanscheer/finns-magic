@@ -2097,19 +2097,6 @@
    "schwelle": 10
   },
   {
-   "id": "gelaende-huegel",
-   "art": "objekt",
-   "figuren": [],
-   "szene": "a low wide rolling grassy hill mound, soft rounded top, lush green meadow grass with a few small wildflowers and two small grey stones at its foot, gentle shading, much wider than tall, the whole hill visible, front view, centered with space around it, isolated on plain pure black background, no sky, no ground plane, no shadow, evenly lit by soft daylight",
-   "seeds": [
-    11,
-    42,
-    7
-   ],
-   "gewaehlt": 11,
-   "schwelle": 10
-  },
-  {
    "id": "karte-ziegel",
    "art": "karte",
    "figuren": [],
@@ -3026,6 +3013,18 @@
    ],
    "gewaehlt": 42,
    "schwelle": 8
+  },
+  {
+   "id": "himmel-tag",
+   "art": "himmel",
+   "figuren": [],
+   "szene": "a wide panoramic bright summer sky, deep clear blue at the top fading to a pale hazy blue near the bottom, soft fluffy white cumulus clouds with gentle shading scattered across, painterly fantasy landscape sky, no ground, no horizon line, no land, no birds, no sun disc",
+   "seeds": [
+    11,
+    42,
+    7
+   ],
+   "gewaehlt": 42
   }
  ]
 }

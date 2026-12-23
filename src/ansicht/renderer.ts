@@ -578,7 +578,7 @@ export class Renderer {
       this.bodenSchimmer(sicht.satz);
     } else if (sicht.draussen) {
       // V101: Taghimmel mit Wolken (nachts Sterne), Boden je Zelle nach Gelände bis zum Horizont
-      zeichneHimmel(ctx, sicht.nacht ?? 0);
+      zeichneHimmel(ctx, sicht.nacht ?? 0, this.bild("img/himmel/tag.webp"), sicht.blick);
       this.himmelNacht(sicht.nacht ?? 0);
       zeichneSterne(ctx, sicht.nacht ?? 0);
       zeichneDraussenBoden(ctx, sicht, this.bodenTextur);
@@ -654,20 +654,13 @@ export class Renderer {
     if (bild && inhalt) {
       ctx.drawImage(bild, inhalt.x, inhalt.y, inhalt.w, inhalt.h, 0, 0, c.width, c.height);
       // Bäume: Grasfleck am Fuß des Bildes ausblenden (der Boden kommt aus dem Gelände)
-      if (p.art === "baum" || p.art === "tanne" || p.art === "birke" || p.art === "huegel") {
+      if (p.art === "baum" || p.art === "tanne" || p.art === "birke") {
         const g = ctx.createLinearGradient(0, c.height * 0.93, 0, c.height);
         g.addColorStop(0, "rgba(0,0,0,0)");
         g.addColorStop(1, "rgba(0,0,0,1)");
         ctx.globalCompositeOperation = "destination-out";
         ctx.fillStyle = g;
         ctx.fillRect(0, c.height * 0.93, c.width, c.height * 0.07);
-        ctx.globalCompositeOperation = "source-over";
-      }
-      // V118: Hügelbild ins satte Grün der Wiese (FLUX malt es gelbgrün)
-      if (p.art === "huegel") {
-        ctx.globalCompositeOperation = "source-atop";
-        ctx.fillStyle = "rgba(14,46,18,0.5)";
-        ctx.fillRect(0, 0, c.width, c.height);
         ctx.globalCompositeOperation = "source-over";
       }
       // Schneeberg & Gipfel: Bergbild kühler bzw. dunkler

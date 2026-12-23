@@ -304,7 +304,8 @@ V114: Waren je Ort (Stephan: „Gegenstände in der ersten Stadt nicht so gut wi
 V115: Offene Türen (Stephan: „wenn ich durch eine Tür durchgegangen bin, soll die offen bleiben“): Schritt durch eine Tür (Kante `tuer`, auch aufgeschlossen) setzt `durch:<kante>` (kantenFlag); Ansicht zeigt sie dann von beiden Seiten als `tuer-offen`: Rahmen bleibt, Öffnung durchsichtig (Gruppe sieht hindurch, verdeckt nichts), Türblatt steht innen offen; Bild je Satz `tueren/<satz>-offen.webp` (FLUX, schwarze Öffnung → durchsichtig), ohne Bild Durchgang im Türfeld; Ladentüren ⊥ offen (fallen hinter euch zu)
 V116: Personenbild nach Zustand (Stephan: „ihr wurde eine Krone gestohlen? was hat sie auf dem Kopf?“): Bild = `bild` des gerade gültigen Gesprächs der Zelle; `auftragsGespraeche(…, bildDanach)` → Königin Aurelia ohne Krone (`aurelia`, nur Haarreif), nach dem Auftrag mit Krone (`aurelia-krone`); Bild muss zur Geschichte passen
 V117: Rätsel-Erfahrung nach Ort (Stephan: „Rätsel in der zweiten Stadt geben lächerlich wenig XP“): Orte (ebene 0, ⊥ draußen) zählen wie Ebene 2·(`ladenStufe` − 1) → Sonnendorf 5, Burg 25; V97 sonst unverändert
-V118: Hügel draußen (Stephan: „komische Hügel, sieht nicht fertig aus“): Hügelfeld `n` → gemalter Grashügel (`objekte/gelaende-huegel.webp`, FLUX, ins Wiesengrün getönt, Fuß weich ausgeblendet), Größe 0,18–0,38 & Versatz je Feld zufällig; ⊥ flache Halbkreise
+V118: Hügel draußen (Stephan: „komische Hügel, sieht nicht fertig aus“, „Hügel sehen noch ganz schlimm aus“): Hügelland `n` = wildes Grasland mit Felsen (30 %), Büschen (40 %) und mal einer Birke (10 %), Boden leicht trockener getönt; ⊥ Kuppen-/Hügel-Figuren (flache Halbkreise, Maulwurfshügel, abgeschnittene Hügelketten wirkten unfertig)
+V119: Himmel draußen (Stephan: „die Wolken sehen ganz schlimm aus“): gemalter Rundblick `img/himmel/tag.webp` (FLUX Art `himmel`, Bild + Spiegelbild → waagrecht nahtlos) als Muster, je Blickrichtung ein Viertel gedreht, unten in den Horizont-Dunst; ⊥ gezeichnete Ellipsen-Wolken; Bilder nacheinander mit Abkühlpause (`BILDER_PAUSE`, Stephan: „Pause, damit mein Rechner nicht pustet“)
 
 ## §T Aufgaben
 
@@ -409,7 +410,7 @@ T97|x|Burg Sturmwacht (Karte, Satz `burg`, 4 Personen, Kapelle/Waffenkammer/Ritt
 T98|x|Start knapper (60 Gold, 6 Proviant, Ida ohne Schleuder), Schild-Platz nur für Barbar & Kleriker, Schmiede-Reiter Waffen/Rüstungen/Sonstiges, Knopf-Pfeile ⊥ Emoji, Balance, Tests|V109,V31,V16
 T99|x|Rätselsteine ohne Wort „Scherzfrage“ („Rate mal!“), Uhr-Rätsel → Würfel; Burgpass (Wächter Udo, Ratten im Kornfeld), Pass-Regel für alle Städte draußen + Test|V96,V110,V103
 T100|x|Orte als ein Feld mit Ortsbild (Sonnendorf, Burg), E5 Sonnenfelder offen, F3 Hügelland; Burgtür & Geschäftstüren freigestellt in der Mauer; Dächer in der Stadt; Schmiede je Ort mit Ladenstufe; Tests|V111,V112,V113,V114,V110,V101,V106,V49
-T101|x|Türen passend zum Mauerwerk (je Ort gemalt, Licht & Rahmen angeglichen), offene Türen nach dem Durchgehen, Königin ohne Krone bis zum Auftrag, Rätsel-Erfahrung in der Burg, gemalte Hügel, Tests|V112,V115,V116,V117,V118
+T101|x|Türen passend zum Mauerwerk (je Ort gemalt, Licht & Rahmen angeglichen), offene Türen nach dem Durchgehen, Königin ohne Krone bis zum Auftrag, Rätsel-Erfahrung in der Burg, Hügelland ohne Kuppen, gemalter Himmel, Tests|V112,V115,V116,V117,V118,V119
 
 ## §B Bugs
 

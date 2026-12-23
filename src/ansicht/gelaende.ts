@@ -1,4 +1,4 @@
-import type { Sichtfeld } from "../typen";
+import type { Richtung, Sichtfeld } from "../typen";
 import type { SlotsDatei } from "./renderer";
 import slotsJson from "./slots.json";
 
@@ -94,22 +94,36 @@ const STERNE = Array.from({ length: 70 }, (_, i) => {
   return [r(), r() * 0.85, 0.6 + r() * 1.4] as const;
 });
 
-/** V101: Taghimmel (blau → hell am Horizont) mit weichen Wolken (abgedunkelt wird danach im Renderer, Sterne darüber) */
-export function zeichneHimmel(ctx: CanvasRenderingContext2D, nacht: number): void {
+/** Viertel des Himmels-Rundblicks je Blickrichtung (V119) */
+const HIMMEL_VIERTEL: Record<Richtung, number> = { N: 0, O: 1, S: 2, W: 3 };
+
+/**
+ * V101/V119: Taghimmel – gemalter Rundblick mit Wolken (`img/himmel/tag.webp`, waagrecht kachelbar) als Muster,
+ * je Blickrichtung ein Viertel weiter gedreht; unten weich in den Dunst am Horizont. Ohne Bild nur der Farbverlauf.
+ * Abgedunkelt wird danach im Renderer, Sterne kommen darüber.
+ */
+export function zeichneHimmel(ctx: CanvasRenderingContext2D, nacht: number, bild?: HTMLImageElement | null, blick: Richtung = "N"): void {
   const g = ctx.createLinearGradient(0, 0, 0, K.mitteY);
   g.addColorStop(0, "#4f86cc");
   g.addColorStop(0.7, "#9cc0e4");
   g.addColorStop(1, rgb(dunstFarbe(nacht)));
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, BREITE, K.mitteY);
-  for (const [x, y, r] of [[0.18, 0.22, 1], [0.55, 0.14, 1.3], [0.82, 0.3, 0.9], [0.38, 0.4, 0.7]] as const) {
-    for (const [dx, dy, f] of [[0, 0, 1], [0.05, -0.03, 0.8], [-0.05, -0.02, 0.75], [0.09, 0.01, 0.6]] as const) {
-      ctx.beginPath();
-      ctx.ellipse((x + dx * r) * BREITE, (y + dy * r) * K.mitteY, 70 * r * f, 28 * r * f, 0, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(255,255,255,0.45)";
-      ctx.fill();
-    }
-  }
+  const muster = bild ? ctx.createPattern(bild, "repeat-x") : null;
+  if (!bild || !muster) return;
+  // etwas größer als der Himmel (oben angeschnitten): breiter als das Bild → kein Wolken-Doppel in einem Blick
+  const massstab = (K.mitteY * 1.15) / bild.height;
+  const breite = bild.width * massstab;
+  muster.setTransform({ a: massstab, b: 0, c: 0, d: massstab, e: -(HIMMEL_VIERTEL[blick] / 4) * breite, f: K.mitteY - bild.height * massstab });
+  ctx.fillStyle = muster;
+  ctx.fillRect(0, 0, BREITE, K.mitteY);
+  // unten in den Dunst (der Horizont verschwimmt wie das Land)
+  const dunst = ctx.createLinearGradient(0, K.mitteY * 0.55, 0, K.mitteY);
+  const d = dunstFarbe(nacht);
+  dunst.addColorStop(0, `rgba(${d[0]},${d[1]},${d[2]},0)`);
+  dunst.addColorStop(1, rgb(d));
+  ctx.fillStyle = dunst;
+  ctx.fillRect(0, K.mitteY * 0.55, BREITE, K.mitteY * 0.45);
 }
 
 /** V86: nachts Sterne über dem abgedunkelten Himmel */
@@ -343,7 +357,6 @@ export type SpriteArt =
   | "blumen"
   | "schilf"
   | "fels"
-  | "huegel"
   | "berg"
   | "schneeberg"
   | "gipfel"
@@ -365,7 +378,6 @@ export const FORM_SEITE: Record<SpriteArt, number> = {
   blumen: 1.6,
   schilf: 0.8,
   fels: 1.3,
-  huegel: 3.6,
   berg: 1.3,
   schneeberg: 1.3,
   gipfel: 1.05,
@@ -373,9 +385,8 @@ export const FORM_SEITE: Record<SpriteArt, number> = {
   dach: 1,
   ort: 1.5,
 };
-/** Bild je Figur (`public/objekte/<id>.webp`); V118: Hügel als gemalter Grashügel statt flacher Kuppe */
+/** Bild je Figur (`public/objekte/<id>.webp`) */
 export const SPRITE_BILD: Partial<Record<SpriteArt, string>> = {
-  huegel: "gelaende-huegel",
   baum: "gelaende-baum",
   tanne: "gelaende-tanne",
   busch: "gelaende-busch",
@@ -389,7 +400,7 @@ export const SPRITE_BILD: Partial<Record<SpriteArt, string>> = {
 };
 
 /**
- * Figuren aller Zellen der Fernsicht: Wald → Bäume (in der eigenen Spalte bleibt die Mitte frei), Hügel → flache Kuppe,
+ * Figuren aller Zellen der Fernsicht: Wald → Bäume (in der eigenen Spalte bleibt die Mitte frei), Hügelland → Felsen & Büsche,
  * Berg/Schneeberg/Gipfel → großer Berg, Wiese → ab und zu ein Busch, Mauer → Block (fern/seitlich), Haus → Dach,
  * Stadt/Burg (V111) → ihr Bild auf dem Feld, immer gezeichnet (außerhalb des Budgets), sonst nichts auf diesem Feld.
  * Eigene Zelle (Tiefe 0) nur Bäume am Rand. Budget `MAX_GELAENDE` für Bild-Figuren: die nächsten bleiben.
@@ -427,9 +438,11 @@ export function gelaendeSprites(sicht: Sichtfeld): GelaendeSprite[] {
         aus.push({ art, tiefe: t, x: s + dx, z: zc + dz, hoehe: hoehe * (0.85 + r() * 0.3), spiegeln: r() < 0.5 });
       }
     } else if (t > 0 && g === "n") {
-      // V118: Hügel unterschiedlich groß und versetzt → sanft gewelltes Land statt Reihe gleicher Kuppen
-      aus.push({ art: "huegel", tiefe: t, x: s + (r() - 0.5) * 0.5, z: zc + 0.15 + (r() - 0.5) * 0.3, hoehe: 0.18 + r() * 0.2, spiegeln: r() < 0.5 });
-      if (zelle.zufall < 0.25) aus.push({ art: "fels", tiefe: t, x: s + (r() < 0.5 ? -1 : 1) * (0.2 + r() * 0.15), z: zc - 0.2, hoehe: 0.16 + r() * 0.06, spiegeln: r() < 0.5 });
+      // V118: Hügelland – wildes Grasland mit Felsen, Büschen und mal einer Birke (⊥ Kuppen-Figuren: sahen aus wie Maulwurfshügel)
+      const seite = () => (r() < 0.5 ? -1 : 1) * (0.2 + r() * 0.2);
+      if (zelle.zufall < 0.3) aus.push({ art: "fels", tiefe: t, x: s + seite(), z: zc + (r() - 0.5) * 0.5, hoehe: 0.14 + r() * 0.1, spiegeln: r() < 0.5 });
+      if (zelle.zufall > 0.6) aus.push({ art: "busch", tiefe: t, x: s + seite(), z: zc + (r() - 0.5) * 0.5, hoehe: 0.18 + r() * 0.06, spiegeln: r() < 0.5 });
+      if (zelle.zufall > 0.9) aus.push({ art: "birke", tiefe: t, x: s + seite(), z: zc + (r() - 0.5) * 0.4, hoehe: 1.05 + r() * 0.2, spiegeln: r() < 0.5 });
     } else if (t > 0 && (g === "^" || g === "M" || g === "A")) {
       const art: SpriteArt = g === "A" ? "gipfel" : g === "M" ? "schneeberg" : "berg";
       aus.push({ art, tiefe: t, x: s + (r() - 0.5) * 0.15, z: zc, hoehe: (g === "A" ? 1.9 : 1.35) * (0.9 + r() * 0.2), spiegeln: r() < 0.5 });
@@ -551,16 +564,6 @@ export function zeichneForm(ctx: CanvasRenderingContext2D, art: SpriteArt, w: nu
       ctx.closePath();
       ctx.fill();
     }
-  } else if (art === "huegel") {
-    const g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, "#8fae58");
-    g.addColorStop(1, "#5e7a38");
-    ctx.beginPath();
-    ctx.moveTo(0, h);
-    ctx.bezierCurveTo(w * 0.2, h * 0.1, w * 0.8, h * 0.1, w, h);
-    ctx.closePath();
-    ctx.fillStyle = g;
-    ctx.fill();
   } else {
     // Berg: zackiger Grat, rechte Seite im Schatten, Schnee oben (Schneeberg & Gipfel mehr)
     const grat: [number, number][] = [[0, 1], [0.18, 0.62], [0.3, 0.55], [0.42, 0.22], [0.5, 0.02], [0.6, 0.2], [0.72, 0.42], [0.84, 0.5], [1, 1]];

@@ -412,6 +412,8 @@ export type Sichtfeld = {
   nacht?: number;
   /** V101: Außenwelt – Boden & Gelände je Zelle statt Gang */
   draussen?: boolean;
+  /** V119: Blickrichtung draußen (der Himmels-Rundblick dreht sich mit) */
+  blick?: Richtung;
   /** V101: draußen alle Geländezellen im Blickkegel bis Tiefe `FERN_TIEFE` (Boden, Bäume, Berge am Horizont) */
   fern?: FernZelle[];
 };
