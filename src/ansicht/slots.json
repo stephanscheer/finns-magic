@@ -48,16 +48,19 @@
   "front": [
    "wand",
    "tuer",
+   "tuer-offen",
    "tor"
   ],
   "links": [
    "wand",
    "tuer",
+   "tuer-offen",
    "tor"
   ],
   "rechts": [
    "wand",
    "tuer",
+   "tuer-offen",
    "tor"
   ],
   "boden": [

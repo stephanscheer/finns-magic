@@ -2097,6 +2097,19 @@
    "schwelle": 10
   },
   {
+   "id": "gelaende-huegel",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "a low wide rolling grassy hill mound, soft rounded top, lush green meadow grass with a few small wildflowers and two small grey stones at its foot, gentle shading, much wider than tall, the whole hill visible, front view, centered with space around it, isolated on plain pure black background, no sky, no ground plane, no shadow, evenly lit by soft daylight",
+   "seeds": [
+    11,
+    42,
+    7
+   ],
+   "gewaehlt": 11,
+   "schwelle": 10
+  },
+  {
    "id": "karte-ziegel",
    "art": "karte",
    "figuren": [],
@@ -2685,6 +2698,19 @@
    "id": "person-aurelia",
    "art": "objekt",
    "figuren": [],
+   "szene": "a queen around fifty, kind and wise, worried face, long silver hair loose and bare-headed with no crown at all, only a thin plain silver hair band, long royal blue velvet gown with white fur trim and a golden belt, holding a short golden scepter, realistic proportions, natural-sized eyes, full body from head to feet including the shoes, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    101,
+    202
+   ],
+   "gewaehlt": 101,
+   "gruppe": "personen",
+   "schwelle": 8
+  },
+  {
+   "id": "person-aurelia-krone",
+   "art": "objekt",
+   "figuren": [],
    "szene": "a queen around fifty, kind and wise, silver hair under a slim golden crown, long royal blue velvet gown with white fur trim and a golden belt, holding a short golden scepter, realistic proportions, natural-sized eyes, full body from head to feet including the shoes, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
    "seeds": [
     101,
@@ -2958,6 +2984,42 @@
    "art": "tuer",
    "figuren": [],
    "szene": "a strong arched oak door with iron studs, framed by a rounded arch of large rough-hewn dark blue-grey granite blocks, the same stone as a castle wall, a painted round shield with two crossed swords fixed above the keystone, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42,
+   "schwelle": 8
+  },
+  {
+   "id": "tuer-stadt-offen",
+   "art": "tuer",
+   "figuren": [],
+   "szene": "an open house doorway framed by thick almost black weathered oak beams of a half-timbered house with a carved lintel beam, the dark stained oak plank door swung wide open inward and standing flat against the left inner side of the doorway, the empty opening of the doorway is pure black, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42,
+   "schwelle": 8
+  },
+  {
+   "id": "tuer-burg-offen",
+   "art": "tuer",
+   "figuren": [],
+   "szene": "an open arched doorway framed by a rounded arch of large rough-hewn dark blue-grey granite blocks, the same stone as a castle wall, the dark oak plank door with black iron hinges swung wide open inward and standing flat against the left inner side, the empty opening of the doorway is pure black, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42,
+   "schwelle": 8
+  },
+  {
+   "id": "tuer-stein-offen",
+   "art": "tuer",
+   "figuren": [],
+   "szene": "an open dungeon doorway framed by rough grey stone blocks with a flat stone lintel, the heavy dark oak door with rusty iron bands swung wide open inward and standing flat against the left inner side, the empty opening of the doorway is pure black, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
    "seeds": [
     11,
     42

@@ -192,12 +192,14 @@ export function auftragsGespraeche(
   texte: AuftragsTexte,
   lohn: Effekt[],
   extraGeben: Effekt[] = [],
+  /** Bild nach dem Auftrag (z. B. Königin wieder mit Krone); fehlt → `bild` */
+  bildDanach: string = bild,
 ): Ereignis[] {
   const geschafft = auftragGeschafft(a);
   const offen = { nicht: { flag: a.erledigt } };
   const abgeben: Effekt[] = a.gegenstand ? [{ nimm: a.gegenstand }] : [];
   return [
-    { art: "gespraech", npc: a.geber, bild, text: texte.dank, wenn: { flag: a.erledigt } },
+    { art: "gespraech", npc: a.geber, bild: bildDanach, text: texte.dank, wenn: { flag: a.erledigt } },
     {
       art: "gespraech",
       npc: a.geber,

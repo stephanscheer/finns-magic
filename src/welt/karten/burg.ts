@@ -90,6 +90,9 @@ export const BURG: KarteDef = {
         dank: ["Mit meiner Krone fühle ich mich wieder wie eine Königin.", "Die Burg steht euch immer offen."],
       },
       [{ gold: 200 }, { ep: 150 }, { gib: [{ gegenstand: "silberamulett" }] }],
+      [],
+      // ohne Krone, bis ihr sie zurückbringt
+      "aurelia-krone",
     ),
     // Turnierplatz: Ritter Bertram (Riesenspinne in der Spinnenhöhle)
     "8,8": auftragsGespraeche(

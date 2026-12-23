@@ -89,6 +89,26 @@ describe("Außenwelt (V101–V104)", () => {
     expect(wo(s)).toBe("welt 88,48 S");
   });
 
+  it("V115: Tür bleibt offen, wenn die Gruppe hindurchgegangen ist (von beiden Seiten); Ladentüren bleiben zu", () => {
+    const s = spiel("e1", 10, 1, "O");
+    const k = karte("e1");
+    expect(sichtfeld(s, k).zellen[0]![2]!.vorne).toBe("tuer");
+    bewege(s, "vor");
+    expect(wo(s)).toBe("e1 11,1 O");
+    bewege(s, "links");
+    bewege(s, "links");
+    expect(sichtfeld(s, k).zellen[0]![2]!.vorne).toBe("tuer-offen");
+    bewege(s, "vor");
+    bewege(s, "rechts");
+    bewege(s, "rechts");
+    expect(sichtfeld(s, k).zellen[0]![2]!.vorne).toBe("tuer-offen");
+    // Tempel in Sonnendorf: hinein (Laden) und wieder heraus → Tür bleibt die Tempeltür
+    const t = spiel("stadt", 2, 2, "N");
+    bewege(t, "vor");
+    t.pos = { karte: "stadt", x: 2, y: 2, blick: "N" };
+    expect(sichtfeld(t, karte("stadt")).zellen[0]![2]!.vorne).toBe("tuer-tempel");
+  });
+
   it("V110/V111: jede Stadt draußen ist ein Feld mit Bild; außer Sonnendorf braucht sie einen Pass, den es draußen oder als Belohnung gibt", () => {
     const welt = KARTEN["welt"]!;
     const alles = JSON.stringify(KARTEN);

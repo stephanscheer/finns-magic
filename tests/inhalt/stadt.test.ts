@@ -9,7 +9,7 @@ const PERSONEN_BILDER = [
   // V101: Außenwelt (Sonnenwiesen)
   "fritz", "knorz", "lene", "stella", "hanne",
   // V106: Burg Sturmwacht & Teil 2 der Sonnenwiesen
-  "aurelia", "bertram", "kuno", "grimm", "mia", "emil",
+  "aurelia", "aurelia-krone", "bertram", "kuno", "grimm", "mia", "emil",
   // V110: Burgpass
   "udo",
 ];

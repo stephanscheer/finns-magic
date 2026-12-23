@@ -540,10 +540,11 @@ def balken_angleichen(blatt: np.ndarray, alpha: np.ndarray, wand: np.ndarray) ->
     return rahmen_angleichen(blatt, alpha, balken, gewicht)
 
 
-def tuer_freigestellt(wand: np.ndarray, pfad: Path, rahmen: str | None = None) -> np.ndarray:
+def tuer_freigestellt(wand: np.ndarray, pfad: Path, rahmen: str | None = None, offen: bool = False) -> np.ndarray:
     """
     V112: Tür samt Rahmen (Alpha) mittig unten in die Mauer; weicher Schatten ringsum, Licht im Türbild ausgeglichen,
     Helligkeit an die Mauer angeglichen; `rahmen` "stein" | "balken": Rahmen im Material der Mauer.
+    V115 `offen`: offene Tür – die schwarze Öffnung bleibt durchsichtig (Ergebnis RGBA, man sieht hindurch).
     """
     n = wand.shape[0]
     bild = Image.open(pfad).convert("RGBA")
@@ -554,11 +555,25 @@ def tuer_freigestellt(wand: np.ndarray, pfad: Path, rahmen: str | None = None) -
     # dunkle Fugen im Türblatt hat das Freistellen durchsichtig gemacht → Löcher schließen (dunkel): Maske dicht machen
     # (Dilatation, Außen von den Rändern fluten, Erosion zurück), was dann innen liegt und durchsichtig ist = Loch
     deckt = alpha[..., 0] > 0.5
+    durchgang = np.zeros_like(deckt)
+    if offen:
+        # Öffnung = durchsichtig zwischen linkstem und rechtstem deckenden Pixel jeder Zeile (reicht bis zur Schwelle)
+        spalten = np.arange(deckt.shape[1])[None, :]
+        links = np.where(deckt.any(axis=1), deckt.argmax(axis=1), deckt.shape[1])[:, None]
+        rechts = np.where(deckt.any(axis=1), deckt.shape[1] - 1 - deckt[:, ::-1].argmax(axis=1), -1)[:, None]
+        kandidat = (spalten > links) & (spalten < rechts) & ~deckt
+        # nur die zusammenhängende dunkle Öffnung in der Mitte (nicht dunkle Fugen im Rahmen)
+        maske = Image.fromarray(kandidat.astype(np.uint8) * 255).copy()
+        h, w = kandidat.shape
+        saat = next(((w // 2 + dx, int(h * 0.7)) for dx in range(0, w // 4) for dx in (dx, -dx) if kandidat[int(h * 0.7), w // 2 + dx]), None)
+        if saat:
+            ImageDraw.floodfill(maske, saat, 128)
+        durchgang = np.asarray(maske) == 128
     k = TUER_DICHT | 1
     dicht = Image.fromarray(np.pad(deckt.astype(np.uint8) * 255, k)).filter(ImageFilter.MaxFilter(k)).copy()
     ImageDraw.floodfill(dicht, (0, 0), 128)
     innen = Image.fromarray(((np.asarray(dicht) != 128) * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(k))
-    loch = (np.asarray(innen)[k:-k, k:-k] > 0) & ~deckt
+    loch = (np.asarray(innen)[k:-k, k:-k] > 0) & ~deckt & ~durchgang
     alpha[loch] = 1.0
     blatt = np.where(loch[..., None], blatt * 0 + 0.08, blatt)
     blatt = licht_ausgleichen(blatt, alpha)
@@ -578,7 +593,23 @@ def tuer_freigestellt(wand: np.ndarray, pfad: Path, rahmen: str | None = None) -
     aus = wand * (1 - 0.3 * schatten)[..., None]
     feld = aus[oy:, ox:ox + tw]
     aus[oy:, ox:ox + tw] = alpha * blatt + (1 - alpha) * feld
-    return aus
+    if not offen:
+        return aus
+    deck = np.ones((n, n), np.float32)
+    weich_offen = np.asarray(Image.fromarray((durchgang * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.0)), np.float32) / 255
+    deck[oy:, ox:ox + tw] = 1 - weich_offen
+    return np.concatenate([aus, deck[..., None]], axis=2)
+
+
+def offene_tuer_ersatz(wand: np.ndarray) -> np.ndarray:
+    """V115 ohne eigenes Bild (Kristallhalle): Mauer mit Durchgang im Türfeld, Laibung abgedunkelt."""
+    n = wand.shape[0]
+    x0, x1, y0 = TUER_FELD
+    u, v = gitter(n)
+    abstand = np.hypot(np.maximum(np.maximum(x0 - u, u - x1), 0), np.maximum(y0 - v, 0))
+    aus = wand * (1 - 0.6 * glatt(1 - abstand / 0.05))[..., None]
+    deck = 1 - ((u > x0) & (u < x1) & (v > y0)).astype(np.float32)
+    return np.concatenate([aus, deck[..., None]], axis=2)
 
 
 def himmel_bild(satz: str, daten: dict) -> np.ndarray:
@@ -633,6 +664,10 @@ def lade_texturen(satz: str, daten: dict) -> dict[str, list[np.ndarray]]:
         "tor": gitter_tor(n),
         "boden": voll(roh["boden"]),
     }
+    offene = TUEREN / f"{satz}-offen.webp"
+    tex["tuer-offen"] = (
+        tuer_freigestellt(roh["wand"], offene, RAHMEN_ART.get(satz), offen=True) if offene.exists() else offene_tuer_ersatz(roh["wand"])
+    )
     for gebaeude in daten.get("ladenTueren", {}).get(satz, []):
         # je Ort im Stil seiner Mauer gemalt (Stadt: Fachwerkbalken, Burg: Granit)
         pfad = TUEREN / f"{satz}-{gebaeude}.webp"

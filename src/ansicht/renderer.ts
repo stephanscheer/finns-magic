@@ -654,13 +654,20 @@ export class Renderer {
     if (bild && inhalt) {
       ctx.drawImage(bild, inhalt.x, inhalt.y, inhalt.w, inhalt.h, 0, 0, c.width, c.height);
       // Bäume: Grasfleck am Fuß des Bildes ausblenden (der Boden kommt aus dem Gelände)
-      if (p.art === "baum" || p.art === "tanne" || p.art === "birke") {
+      if (p.art === "baum" || p.art === "tanne" || p.art === "birke" || p.art === "huegel") {
         const g = ctx.createLinearGradient(0, c.height * 0.93, 0, c.height);
         g.addColorStop(0, "rgba(0,0,0,0)");
         g.addColorStop(1, "rgba(0,0,0,1)");
         ctx.globalCompositeOperation = "destination-out";
         ctx.fillStyle = g;
         ctx.fillRect(0, c.height * 0.93, c.width, c.height * 0.07);
+        ctx.globalCompositeOperation = "source-over";
+      }
+      // V118: Hügelbild ins satte Grün der Wiese (FLUX malt es gelbgrün)
+      if (p.art === "huegel") {
+        ctx.globalCompositeOperation = "source-atop";
+        ctx.fillStyle = "rgba(14,46,18,0.5)";
+        ctx.fillRect(0, 0, c.width, c.height);
         ctx.globalCompositeOperation = "source-over";
       }
       // Schneeberg & Gipfel: Bergbild kühler bzw. dunkler
@@ -752,7 +759,8 @@ export class Renderer {
           if (istBedeckt(x0, x1)) continue;
           const seite = art === "front" ? "vorne" : art;
           teile.push({ art: "wand", id, slot, textur: wand, deko: wand === "wand" ? zelle.deko?.[seite] : undefined });
-          if (wand !== "tor") neu.push([x0, x1]);
+          // Gitter & offene Tür verdecken nicht: man sieht hindurch (V115)
+          if (wand !== "tor" && wand !== "tuer-offen") neu.push([x0, x1]);
         }
         if (zelle.objekt) {
           const r = objektRechteck(t, s, zelle.objekt, zelle.person, zelle.objektLage);
@@ -1027,8 +1035,16 @@ export class Renderer {
       return;
     }
     viereck(0, 0, 1, 1);
+    if (teil.textur === "tuer-offen") {
+      // V115: offene Tür = Mauer mit Durchgang (Loch per evenodd)
+      ctx.moveTo(...punkt(0.27, 0.18));
+      ctx.lineTo(...punkt(0.27, 1));
+      ctx.lineTo(...punkt(0.73, 1));
+      ctx.lineTo(...punkt(0.73, 0.18));
+      ctx.closePath();
+    }
     ctx.fillStyle = farbe(f.wand);
-    ctx.fill();
+    ctx.fill("evenodd");
     // Fugen: drei Steinreihen andeuten
     ctx.strokeStyle = farbe(f.fuge);
     ctx.beginPath();
@@ -1039,7 +1055,7 @@ export class Renderer {
     ctx.stroke();
     viereck(0, 0, 1, 1);
     ctx.stroke();
-    if (teil.textur.startsWith("tuer")) {
+    if (teil.textur.startsWith("tuer") && teil.textur !== "tuer-offen") {
       viereck(0.27, 0.18, 0.73, 1);
       ctx.fillStyle = farbe(f.tuer);
       ctx.fill();

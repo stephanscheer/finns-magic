@@ -195,7 +195,7 @@ export function istRandTor(k: Karte, x: number, y: number, seite: Richtung): boo
  * Normierter Flag-Name je Kante (beide Seiten einer Kante → gleicher Name).
  * Format `<art>:<karte>:<x>,<y>,<N|W>`: Süd- und Ostkanten werden auf die Nachbarzelle umgerechnet.
  */
-export function kantenFlag(art: "offen" | "geheim" | "tor", karte: string, x: number, y: number, seite: Richtung): string {
+export function kantenFlag(art: "offen" | "geheim" | "tor" | "durch", karte: string, x: number, y: number, seite: Richtung): string {
   if (seite === "S") return `${art}:${karte}:${x},${y + 1},N`;
   if (seite === "O") return `${art}:${karte}:${x + 1},${y},W`;
   return `${art}:${karte}:${x},${y},${seite}`;

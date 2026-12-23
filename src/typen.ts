@@ -368,7 +368,8 @@ export type Karte = {
 /** Was die Ansicht zeichnet. Dynamische Zustände (Tür offen, Tor offen, Geheimtür gefunden) sind schon eingerechnet. */
 /** V112: Tür eines Geschäfts (Tempel, Schmiede …) mit eigenem Bild */
 export type LadenTuer = `tuer-${Gebaeude}`;
-export type SichtWand = "offen" | "wand" | "tuer" | "tor" | LadenTuer;
+/** V115: `tuer-offen` = Tür, durch die die Gruppe schon gegangen ist (steht offen, man sieht hindurch) */
+export type SichtWand = "offen" | "wand" | "tuer" | "tuer-offen" | "tor" | LadenTuer;
 /** Gegenstände auf dem Boden einer Zelle, im Sichtfenster gezeichnet (V46). */
 export type SichtObjekt =
   | "truhe"

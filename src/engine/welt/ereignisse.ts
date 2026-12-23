@@ -596,8 +596,8 @@ export function raetselGeloest(s: Spielstand, zelle: string, index: number): { f
   const e = k.ereignisse[zelle]?.[index];
   if (e?.art !== "raetsel") throw new Error(`kein Rätsel bei ${zelle}#${index}`);
   setzeFlag(s, e.flag);
-  // V101: draußen zählt die Ebene des Sektors
-  const stufe = istDraussen(k) ? ebeneVon(k, s.pos) : k.def.ebene;
+  // V101: draußen zählt die Ebene des Sektors; V117: Orte zählen nach ihrer Güte (Sonnendorf wie bisher, Burg wie Ebene 2)
+  const stufe = istDraussen(k) ? ebeneVon(k, s.pos) : k.def.ebene === 0 ? 2 * ((k.def.ladenStufe ?? 1) - 1) : k.def.ebene;
   const meldungen = gibErfahrung(s, RAETSEL_EP[Math.min(stufe, RAETSEL_EP.length - 1)]!);
   if (!e.belohnung?.length) return { fund: null, meldungen };
   s.statistik.funde++;

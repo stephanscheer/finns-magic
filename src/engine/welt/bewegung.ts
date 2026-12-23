@@ -1,5 +1,5 @@
-import type { Folge, Meldung, Pos, Richtung, Spielstand } from "../../typen";
-import { aktuelleKarte, karte } from "../spiel";
+import type { Folge, Karte, Meldung, Pos, Richtung, Spielstand } from "../../typen";
+import { aktuelleKarte, karte, setzeFlag } from "../spiel";
 import { beginneSchonzeit, betrete, tuerEreignis, zufallsBegegnung } from "./ereignisse";
 import { erfuellt } from "./bedingung";
 import { ereignisseBei, gegenueber, istBegehbar, istRandTor, kanteAktuell, kantenFlag, linksVon, rechtsVon, RICHTUNGEN, schritt, torBei, zellSchluessel } from "./karte";
@@ -50,6 +50,10 @@ function richtung(b: Exclude<Bewegung, "links" | "rechts">, blick: Richtung): Ri
 }
 
 const stoss = (text: string, folgen: Folge[] = []): Schrittergebnis => ({ meldungen: [{ text, ton: "stoss" }], folgen });
+
+function istLaden(k: Karte, x: number, y: number): boolean {
+  return ereignisseBei(k, x, y).some((e) => e.art === "laden");
+}
 
 /** V57: Rätsel, das dieses Tor öffnet (auf dieser oder der Nachbarzelle) → beim Versuch durchzugehen erneut stellen. */
 function torRaetsel(s: Spielstand, x: number, y: number, r: Richtung): Folge[] {
@@ -128,6 +132,8 @@ export function bewege(s: Spielstand, b: Bewegung): Schrittergebnis {
   if (zu) return stoss(zu);
 
   const meldungen: Meldung[] = [{ text: "", ton: art === "tuer" ? "tuer" : "schritt" }];
+  // V115: durch eine Tür gegangen → sie bleibt offen (nicht bei Geschäften: die Ladentür fällt hinter euch zu)
+  if (art === "tuer" && !istLaden(k, x, y) && !istLaden(k, ziel.x, ziel.y)) setzeFlag(s, kantenFlag("durch", k.def.id, x, y, r));
   s.pos.x = ziel.x;
   s.pos.y = ziel.y;
   s.statistik.schritte++;

@@ -34,6 +34,19 @@ describe("HINFORT beim Rätselstein (V91)", () => {
     expect(s.flags).toContain("e1-raetsel-stein");
   });
 
+  it("V117: Rätsel in der Burg geben mehr Erfahrung als in Sonnendorf (Burg wie Ebene 2)", () => {
+    const s = neuesSpiel(1, "normal", 3);
+    s.pos = { karte: "burg", x: 15, y: 0, blick: "N" };
+    const vorher = s.gruppe.map((h) => h.ep);
+    raetselGeloest(s, "15,0", 0);
+    expect(s.gruppe.map((h) => h.ep)).toEqual(vorher.map((ep) => ep + RAETSEL_EP[2]));
+    const t = neuesSpiel(1, "normal", 3);
+    t.pos = { karte: "stadt", x: 1, y: 11, blick: "N" };
+    const davor = t.gruppe.map((h) => h.ep);
+    raetselGeloest(t, "1,11", 0);
+    expect(t.gruppe.map((h) => h.ep)).toEqual(davor.map((ep) => ep + RAETSEL_EP[0]));
+  });
+
   it("jede Dungeon-Ebene hat einen Anfang (Treppe von oben)", () => {
     for (const kid of ["e1", "e2", "e3"]) expect(ebenenAnfang(kid).karte).toBe(kid);
   });

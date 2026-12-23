@@ -373,8 +373,9 @@ export const FORM_SEITE: Record<SpriteArt, number> = {
   dach: 1,
   ort: 1.5,
 };
-/** Bild je Figur (`public/objekte/<id>.webp`); Hügel nur gezeichnet */
+/** Bild je Figur (`public/objekte/<id>.webp`); V118: Hügel als gemalter Grashügel statt flacher Kuppe */
 export const SPRITE_BILD: Partial<Record<SpriteArt, string>> = {
+  huegel: "gelaende-huegel",
   baum: "gelaende-baum",
   tanne: "gelaende-tanne",
   busch: "gelaende-busch",
@@ -426,7 +427,8 @@ export function gelaendeSprites(sicht: Sichtfeld): GelaendeSprite[] {
         aus.push({ art, tiefe: t, x: s + dx, z: zc + dz, hoehe: hoehe * (0.85 + r() * 0.3), spiegeln: r() < 0.5 });
       }
     } else if (t > 0 && g === "n") {
-      aus.push({ art: "huegel", tiefe: t, x: s + (r() - 0.5) * 0.3, z: zc + 0.15, hoehe: 0.22 + r() * 0.08, spiegeln: r() < 0.5 });
+      // V118: Hügel unterschiedlich groß und versetzt → sanft gewelltes Land statt Reihe gleicher Kuppen
+      aus.push({ art: "huegel", tiefe: t, x: s + (r() - 0.5) * 0.5, z: zc + 0.15 + (r() - 0.5) * 0.3, hoehe: 0.18 + r() * 0.2, spiegeln: r() < 0.5 });
       if (zelle.zufall < 0.25) aus.push({ art: "fels", tiefe: t, x: s + (r() < 0.5 ? -1 : 1) * (0.2 + r() * 0.15), z: zc - 0.2, hoehe: 0.16 + r() * 0.06, spiegeln: r() < 0.5 });
     } else if (t > 0 && (g === "^" || g === "M" || g === "A")) {
       const art: SpriteArt = g === "A" ? "gipfel" : g === "M" ? "schneeberg" : "berg";
