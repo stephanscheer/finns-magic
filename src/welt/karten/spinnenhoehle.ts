@@ -9,6 +9,8 @@ export const SPINNENHOEHLE: KarteDef = {
   name: "Spinnenhöhle",
   satz: "stein",
   ebene: 1,
+  /** V121: Höhlen sind immer dunkel → Licht-Zauber oder Fackel */
+  dunkel: true,
   stufe: 2,
   raster: [
     "+-+-+-+-+-+-+-+-+",

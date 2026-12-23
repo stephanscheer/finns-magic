@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Monster vom schwarzen Hintergrund freistellen.
 
-  python3 scripts/freistellen.py <quelle.png>=<name>[:schwelle[:kalt[:leuchten]]] ...  → public/monster/<name>.webp (Alpha, ~600 px hoch, ≤ 300 KB)
+  python3 scripts/freistellen.py <quelle.png>=<name>[:schwelle[:kalt[:leuchten[:motiv]]]] ...  → public/monster/<name>.webp (Alpha, ~600 px hoch, ≤ 300 KB)
   python3 scripts/freistellen.py --objekte <quelle.png>=<id>[:schwelle[:kalt[:leuchten]]] ...  → public/objekte/<id>.webp (längste Seite 512 px)
   python3 scripts/freistellen.py --figuren <quelle.png>=<id>[:schwelle[:kalt[:leuchten]]] ...  → public/img/<id>.webp (~900 px hoch)
   python3 scripts/freistellen.py --gegenstaende <quelle.png>=<defId>[:schwelle…] ...  → public/img/gegenstand/<defId>.webp (256×256, ≤ 30 KB)
@@ -19,6 +19,8 @@ Je Motiv einstellbar (Felder in docs/bilder.json):
   kalt      zusätzlich kühl-graue Hintergrund-Lichtkegel bis zu dieser Helligkeit entfernen (blau ≥ rot)
   leuchten  leuchtende Objekte: warme Lichtschein-Pixel unter dieser Helligkeit bekommen Alpha aus der
             Helligkeit – der Schein bleibt als weiches, durchscheinendes Glühen statt als dunkler Ring
+  motiv     true → Vision-Maske wie bei Menschen (Monster mit dunklen Schattenfurchen, die der Schlüssel
+            bis ins Innere durchsichtig machen würde, z. B. der Troll)
 """
 import subprocess
 import sys
@@ -215,13 +217,15 @@ if __name__ == "__main__":
         modus = args[0] if args[0] in MODI else ""
         ordner, groesse, laengste, quadrat, max_bytes = MODI[modus]
         paare = [p.split("=") for p in (args[1:] if modus else args)]
-        menschen = [Path(q) for q, n in paare if modus == "--figuren" or n.startswith("person")]
+        menschen = [Path(q) for q, n in paare
+                    if modus == "--figuren" or n.startswith("person") or (n.split(":") + [""] * 4)[4] == "1"]
         with tempfile.TemporaryDirectory() as tmp:
             masken = vision_masken(menschen, Path(tmp)) if menschen else {}
             for quelle, name in paare:
                 name, *werte = name.split(":")
                 schwelle, kalt, leuchten = (int(w) if w else 0 for w in (werte + ["", "", ""])[:3])
+                vision = masken.get(Path(quelle))
                 # Schlüssel: Objekte & Figuren lose Reste entfernen (Monster unverändert, z. B. getrennte Spinnenbeine)
                 freistellen(Path(quelle), name, schwelle or SCHWARZ, ordner, groesse, laengste, kalt, leuchten,
-                            bool(modus), quadrat, max_bytes, masken.get(Path(quelle)))
+                            bool(modus), quadrat, max_bytes, vision)
                 pruefen(name, ordner)

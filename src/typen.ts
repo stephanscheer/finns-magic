@@ -440,6 +440,8 @@ export type Folge =
   | { art: "tuerZu"; zelle: string; index: number }
   | { art: "laden"; gebaeude: Gebaeude }
   | { art: "raetsel"; zelle: string; index: number }
+  /** V120: Treppe/Höhle/Stadt – erst fragen, „ja“ über `nimmTreppe` */
+  | { art: "treppe"; frage: string; knopf: string; zelle: string; index: number }
   /** V78: Gespräch mit Frage (Auftrag annehmen?) → Antwort über `beantworte` */
   | { art: "frage"; text: string[]; zelle: string; index: number }
   /** V83: Arena-Auswahl mit dem Gruß der Kampfmeisterin */

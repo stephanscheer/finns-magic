@@ -238,8 +238,8 @@ def export(ids: list[str]) -> None:
             # Tür samt Rahmen (V112): freigestellt → assets-quelle/texturen/tueren/<name>.webp, waende.py setzt sie in die Mauer
             tueren.append(f"{quelle}={bild['id'].removeprefix('tuer-')}:{bild.get('schwelle', '')}".rstrip(":"))
         elif art in ("monster", "objekt", "figur", "gegenstand"):
-            # Schlüssel-Einstellungen je Motiv: name:schwelle:kalt:leuchten (leer = Standard)
-            werte = ":".join(str(bild.get(k, "")) for k in ("schwelle", "kalt", "leuchten")).rstrip(":")
+            # Schlüssel-Einstellungen je Motiv: name:schwelle:kalt:leuchten:motiv (leer = Standard; motiv=1 → Vision-Maske)
+            werte = ":".join("1" if k == "motiv" and bild.get(k) else str(bild.get(k, "")) for k in ("schwelle", "kalt", "leuchten", "motiv")).rstrip(":")
             werte = f":{werte}" if werte else ""
             if art == "monster":
                 monster.append(f"{quelle}={bild['id'].removeprefix('monster-')}{werte}")

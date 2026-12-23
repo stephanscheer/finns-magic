@@ -166,7 +166,8 @@
     42
    ],
    "gewaehlt": 42,
-   "schwelle": 28
+   "schwelle": 28,
+   "motiv": true
   },
   {
    "id": "monster-kobold",
@@ -178,7 +179,8 @@
     42
    ],
    "gewaehlt": 11,
-   "schwelle": 28
+   "schwelle": 28,
+   "motiv": true
   },
   {
    "id": "monster-spinne",
@@ -200,7 +202,8 @@
     11,
     42
    ],
-   "gewaehlt": 42
+   "gewaehlt": 42,
+   "motiv": true
   },
   {
    "id": "monster-skelett",
@@ -225,7 +228,8 @@
     11,
     42
    ],
-   "gewaehlt": 42
+   "gewaehlt": 42,
+   "motiv": true
   },
   {
    "id": "monster-wolf",
@@ -237,7 +241,8 @@
     42
    ],
    "gewaehlt": 42,
-   "schwelle": 28
+   "schwelle": 28,
+   "motiv": true
   },
   {
    "id": "monster-keiler",
@@ -249,7 +254,8 @@
     42
    ],
    "gewaehlt": 11,
-   "schwelle": 28
+   "schwelle": 28,
+   "motiv": true
   },
   {
    "id": "monster-hornisse",
@@ -2818,7 +2824,8 @@
     42
    ],
    "gewaehlt": 42,
-   "schwelle": 28
+   "schwelle": 28,
+   "motiv": true
   },
   {
    "id": "person-udo",

@@ -193,23 +193,12 @@ export function betrete(s: Spielstand, k: Karte, ankunft = false): Schrittergebn
         meldungen.push({ text: hatFlag(s, truheOffenFlag(e)) ? "Die Truhe ist offen. Tippe ✋." : "Eine Truhe. Tippe ✋." });
         break;
       case "treppe":
-      case "teleport": {
+        // V120: Treppe, Höhleneingang, Stadt nicht von selbst – erst fragen (Leertaste/✋ fragt erneut)
+        if (!ankunft) folgen.push(treppenFrage(k, e, zelle, i));
+        break;
+      case "teleport":
         if (ankunft) break;
-        const ziel = karte(e.ziel.karte);
-        const text =
-          e.text ??
-          (e.art === "teleport"
-            ? "Ein heller Blitz! Ihr seid an einem anderen Ort."
-            : ziel.def.ebene > k.def.ebene
-              ? "Ihr steigt die Treppe hinab."
-              : "Ihr steigt die Treppe hinauf.");
-        meldungen.push({ text, ton: e.art === "teleport" ? "zauber-heimweg" : "schritt" });
-        s.pos = { ...e.ziel };
-        markiereGesehen(s, ziel);
-        markiereBesucht(s, ziel);
-        beginneSchonzeit(s);
-        return { meldungen, folgen };
-      }
+        return { meldungen: [...meldungen, ...wechsle(s, e.ziel, e.text ?? "Ein heller Blitz! Ihr seid an einem anderen Ort.", "zauber-heimweg")], folgen };
       case "raetsel":
         if (hatFlag(s, e.flag)) break;
         // Tor-Rätsel wie bisher beim Betreten; Rätselstein nur über ✋/Antippen (V57)
@@ -308,9 +297,50 @@ function gespraechText(e: Extract<Ereignis, { art: "gespraech" }>): string[] {
   return [`${e.npc} sagt:`, ...e.text];
 }
 
-/** Wartet dieses Ereignis auf ✋/Antippen? Ungeöffnete Truhe, benutzbarer Brunnen, ungelöster Rätselstein (V48, V57). */
+/**
+ * V120: Frage vor Treppe, Höhleneingang oder Stadt: Stadt/Höhle „… betreten?“, hinaus „Hinaus ins Freie?“,
+ * sonst Treppe nach oben/unten.
+ */
+function treppenFrage(k: Karte, e: Extract<Ereignis, { art: "treppe" | "teleport" }>, zelle: string, index: number): Folge {
+  const ziel = karte(e.ziel.karte);
+  const [frage, knopf] = istDraussen(k)
+    ? [`${ziel.def.name} betreten?`, "Hineingehen"]
+    : istDraussen(ziel)
+      ? ["Hier geht es hinaus ins Freie. Hinausgehen?", "Hinaus"]
+      : ziel.def.ebene > k.def.ebene
+        ? ["Eine Treppe nach unten. Hinabsteigen?", "Hinab"]
+        : ["Eine Treppe nach oben. Hinaufsteigen?", "Hinauf"];
+  return { art: "treppe", frage, knopf, zelle, index };
+}
+
+/** Gruppe wechselt per Treppe/Teleport an `ziel` (neue Karte gesehen & besucht, Schonzeit) */
+function wechsle(s: Spielstand, ziel: Pos, text: string, ton: Meldung["ton"]): Meldung[] {
+  s.pos = { ...ziel };
+  const k = karte(ziel.karte);
+  markiereGesehen(s, k);
+  markiereBesucht(s, k);
+  beginneSchonzeit(s);
+  return [{ text, ton }];
+}
+
+/** V120: Antwort „ja“ auf die Treppen-Frage → hinauf/hinab bzw. hinein */
+export function nimmTreppe(s: Spielstand, zelle: string, index: number): Schrittergebnis {
+  const k = aktuelleKarte(s);
+  const e = k.ereignisse[zelle]?.[index];
+  if (e?.art !== "treppe") throw new Error(`keine Treppe bei ${zelle}#${index}`);
+  const ziel = karte(e.ziel.karte);
+  const text = e.text ?? (ziel.def.ebene > k.def.ebene ? "Ihr steigt die Treppe hinab." : "Ihr steigt die Treppe hinauf.");
+  const dunkelVorher = istDunkel(s, k);
+  const meldungen = wechsle(s, e.ziel, text, "schritt");
+  // V63: im Dunkeln angekommen (Höhlen, Mine) → Licht-Hinweis
+  if (!dunkelVorher && istDunkel(s, ziel)) meldungen.push({ text: "Es ist stockdunkel. Zaubere Licht oder nimm eine Fackel." });
+  return { meldungen, folgen: [] };
+}
+
+/** Wartet dieses Ereignis auf ✋/Antippen? Treppe (V120), ungeöffnete Truhe, benutzbarer Brunnen, ungelöster Rätselstein (V48, V57). */
 function wartetAufAntippen(s: Spielstand, e: Ereignis): boolean {
   if (!erfuellt(s, e.wenn)) return false;
+  if (e.art === "treppe") return true;
   if (e.art === "truhe") return !hatFlag(s, e.flag);
   if (e.art === "brunnen") return !(e.flag && hatFlag(s, e.flag));
   if (e.art === "raetsel") return !istTorRaetsel(e) && !hatFlag(s, e.flag);
@@ -327,6 +357,7 @@ function objektAktion(s: Spielstand, k: Karte): Schrittergebnis {
     if (e.art === "truhe") aus.folgen.push({ art: "truhe", zelle, index });
     if (e.art === "brunnen") trinke(s, e, ereignisId(k, zelle, index), aus);
     if (e.art === "raetsel") aus.folgen.push({ art: "raetsel", zelle, index });
+    if (e.art === "treppe") aus.folgen.push(treppenFrage(k, e, zelle, index));
   });
   return aus;
 }

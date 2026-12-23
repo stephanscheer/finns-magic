@@ -7,7 +7,7 @@ import { istNacht, tagVon, uhrzeit } from "../../engine/zeit";
 import { aktuelleKarte, gruppeBesiegt, gruppeImTempel } from "../../engine/spiel";
 import { ausGebaeude, bewege, schrittZurueck, type Bewegung, type LetzterSchritt, type Schrittergebnis } from "../../engine/welt/bewegung";
 import {
-  beantworte, beginneSchonzeit, hinweisVorne, personDa, raetselFalsch, raetselGeloest, raetselHinfort, raste, RAST_PROVIANT, tippeObjekt, untersuche,
+  beantworte, beginneSchonzeit, nimmTreppe, hinweisVorne, personDa, raetselFalsch, raetselGeloest, raetselHinfort, raste, RAST_PROVIANT, tippeObjekt, untersuche,
 } from "../../engine/welt/ereignisse";
 import { pruefeFalle, schlossLage, versuche, type Verschluss } from "../../engine/welt/schloss";
 import { markiereGesehen, sichtbareZellen, sichtfeld } from "../../engine/welt/sicht";
@@ -94,8 +94,11 @@ function starteKampf(app: App, kampf: KampfStart): void {
   });
 }
 
-/** Textfenster; ab 40 Wörtern mit Vorlesen (V35). Mit `frage` (V78): „Ja, wir helfen!“ / „Jetzt nicht“ → `dann(ja)` */
-function textDialog(app: App, text: string[], dann: (ja: boolean) => void, frage = false): void {
+/**
+ * Textfenster; ab 40 Wörtern mit Vorlesen (V35). Mit `frage` (V78, V120): Knopf-Texte [ja, nein] → zwei Knöpfe,
+ * `dann(ja)`; Esc = nein, Enter/Leertaste = ja
+ */
+function textDialog(app: App, text: string[], dann: (ja: boolean) => void, frage?: readonly [string, string]): void {
   app.dialog((d, schliessen) => {
     d.classList.add("erk-dialog");
     const inhalt = document.createElement("div");
@@ -115,8 +118,8 @@ function textDialog(app: App, text: string[], dann: (ja: boolean) => void, frage
       }
       inhalt.append(p);
     }
-    const weiter = knopf(frage ? "Ja, wir helfen!" : "Weiter", "haupt");
-    const nein = frage ? knopf("Jetzt nicht") : null;
+    const weiter = knopf(frage?.[0] ?? "Weiter", "haupt");
+    const nein = frage ? knopf(frage[1]) : null;
     const reihe = document.createElement("div");
     reihe.className = "knopfreihe";
     d.append(inhalt, reihe);
@@ -343,7 +346,10 @@ export function zeigeErkundung(app: App): void {
           textDialog(app, f.text, weiter);
           return;
         case "frage":
-          textDialog(app, f.text, (ja) => verarbeite(beantworte(s, f.zelle, f.index, ja)), true);
+          textDialog(app, f.text, (ja) => verarbeite(beantworte(s, f.zelle, f.index, ja)), ["Ja, wir helfen!", "Jetzt nicht"]);
+          return;
+        case "treppe":
+          textDialog(app, [f.frage], (ja) => (ja ? verarbeite(nimmTreppe(s, f.zelle, f.index)) : weiter()), [f.knopf, "Bleiben"]);
           return;
         case "geschichte":
           extern((fertig) => zeigeGeschichte(app, ortsName(aktuelleKarte(s), s.pos.x, s.pos.y), f.folien, fertig));

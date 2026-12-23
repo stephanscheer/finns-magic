@@ -147,7 +147,7 @@ export function bewege(s: Spielstand, b: Bewegung): Schrittergebnis {
   const e = betrete(s, k);
   meldungen.push(...e.meldungen);
   const folgen = e.folgen;
-  // keine Begegnung, wenn die Zelle selbst eine Treppe/Teleport war (setzt neue Schonzeit, auch auf derselben Karte)
+  // keine Begegnung auf Treppe (Frage, V120) oder nach Teleport (setzt neue Schonzeit, auch auf derselben Karte)
   if (!folgen.length && !schonzeit && !s.ruhe && s.pos.karte === k.def.id) {
     const zufall = zufallsBegegnung(s, k, schonBetreten);
     if (zufall) {

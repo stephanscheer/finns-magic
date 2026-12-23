@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { Richtung, Spielstand } from "../../src/typen";
+import type { Folge, Richtung, Spielstand } from "../../src/typen";
 import { karte, neuesSpiel, setzeFlag } from "../../src/engine/spiel";
 import { bewege } from "../../src/engine/welt/bewegung";
-import { beantworte, raetselGeloest, untersuche, zufallsBegegnung } from "../../src/engine/welt/ereignisse";
+import { beantworte, nimmTreppe, raetselGeloest, untersuche, zufallsBegegnung } from "../../src/engine/welt/ereignisse";
 import { SCHWIMMEN, SEKTOR_ZU, sperre, weltOrt } from "../../src/engine/welt/aussen";
 import { hatGegenstand, nimmAuf } from "../../src/engine/gegenstaende";
 import { sichtfeld } from "../../src/engine/welt/sicht";
@@ -21,6 +21,12 @@ function spiel(kid: string, x: number, y: number, blick: Richtung): Spielstand {
 }
 const wo = (s: Spielstand) => `${s.pos.karte} ${s.pos.x},${s.pos.y} ${s.pos.blick}`;
 const texte = (r: ReturnType<typeof bewege>) => r.meldungen.map((m) => m.text).join(" ");
+/** V120: Treppen-/Ortsfrage aus dem Schritt mit „ja“ beantworten */
+function nimm(s: Spielstand, r: { folgen: Folge[] }) {
+  const f = r.folgen.find((x) => x.art === "treppe");
+  if (f?.art !== "treppe") throw new Error("keine Treppen-Frage");
+  return nimmTreppe(s, f.zelle, f.index);
+}
 
 describe("Außenwelt (V101–V104)", () => {
   it("V101/V111: Sonnendorf ist ein Feld draußen – Stadttor hinaus aufs Feld, Schritt aufs Feld wieder hinein", () => {
@@ -36,7 +42,11 @@ describe("Außenwelt (V101–V104)", () => {
     const sicht = sichtfeld(s, karte("welt"));
     expect(sicht.fern?.find((z) => z.t === 1 && z.s === 0)?.ort).toBe("sonnendorf");
     expect(sicht.zellen[1]![2]?.objekt).toBeUndefined();
-    const rein = bewege(s, "vor");
+    // V120: erst die Frage, dann hinein
+    const frage = bewege(s, "vor");
+    expect(wo(s)).toBe("welt 72,68 W");
+    expect(frage.folgen).toMatchObject([{ art: "treppe", frage: "Sonnendorf betreten?", knopf: "Hineingehen" }]);
+    const rein = nimm(s, frage);
     expect(wo(s)).toBe("stadt 15,4 W");
     expect(texte(rein)).toContain("Sonnendorf");
     bewege(s, "rechts");
@@ -81,7 +91,7 @@ describe("Außenwelt (V101–V104)", () => {
     expect(wo(s)).toBe("welt 88,49 N");
     expect(texte(zu)).toContain("Burgpass");
     nimmAuf(s, { def: "burgpass" });
-    bewege(s, "vor");
+    nimm(s, bewege(s, "vor"));
     expect(wo(s)).toBe("burg 8,15 N");
     bewege(s, "rechts");
     bewege(s, "rechts");
@@ -136,11 +146,20 @@ describe("Außenwelt (V101–V104)", () => {
     expect(vor?.objekt).toBe("hoehle");
     setzeFlag(s, "welt-kobold-wache");
     bewege(s, "vor");
-    bewege(s, "vor");
+    const eingang = bewege(s, "vor");
+    expect(wo(s)).toBe("welt 42,79 S");
+    expect(eingang.folgen).toMatchObject([{ art: "treppe", frage: "Koboldhöhle betreten?" }]);
+    // V121: Höhlen sind immer dunkel
+    expect(texte(nimm(s, eingang))).toContain("stockdunkel");
     expect(wo(s)).toBe("koboldhoehle 0,1 S");
+    expect(sichtfeld(s, karte("koboldhoehle")).dunkel).toBe(true);
+    s.licht = 30;
+    expect(sichtfeld(s, karte("koboldhoehle")).dunkel).toBe(false);
     bewege(s, "rechts");
     bewege(s, "rechts");
-    bewege(s, "vor");
+    const ausgang = bewege(s, "vor");
+    expect(ausgang.folgen).toMatchObject([{ art: "treppe", frage: "Hier geht es hinaus ins Freie. Hinausgehen?", knopf: "Hinaus" }]);
+    nimm(s, ausgang);
     expect(wo(s)).toBe("welt 42,78 N");
     expect(weltOrt("verlies")).toEqual({ karte: "welt", x: 88, y: 48 });
   });

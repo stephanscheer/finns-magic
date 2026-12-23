@@ -20,6 +20,8 @@ function trollloch(id: string, name: string, ausgang: Pos, ankunft: string[], gr
     name,
     satz: "stein",
     ebene: 1,
+    /** V121: Höhlen sind immer dunkel → Licht-Zauber oder Fackel */
+    dunkel: true,
     stufe: 2,
     raster: RASTER,
     ereignisse: {

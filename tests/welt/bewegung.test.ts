@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import type { Spielstand } from "../../src/typen";
+import type { Folge, Spielstand } from "../../src/typen";
 import { aktuelleKarte, neuesSpiel, setzeFlag } from "../../src/engine/spiel";
 import { epFuerStufe } from "../../src/regeln/formeln";
 import { bewege, schrittZurueck } from "../../src/engine/welt/bewegung";
-import { beantworte, personDa, raste, tippeObjekt, untersuche } from "../../src/engine/welt/ereignisse";
+import { beantworte, nimmTreppe, personDa, raste, tippeObjekt, untersuche } from "../../src/engine/welt/ereignisse";
 import { kantenFlag } from "../../src/engine/welt/karte";
 import { schlossLage, versuche } from "../../src/engine/welt/schloss";
 import { sichtbareZellen, sichtfeld } from "../../src/engine/welt/sicht";
@@ -21,6 +21,12 @@ function spiel(x: number, y: number, blick: Spielstand["pos"]["blick"], karte = 
   return s;
 }
 const wo = (s: Spielstand) => [s.pos.karte, s.pos.x, s.pos.y, s.pos.blick].join(" ");
+/** V120: Treppen-Frage aus dem Schritt mit „ja“ beantworten */
+function nimm(s: Spielstand, r: { folgen: Folge[] }) {
+  const f = r.folgen.find((x) => x.art === "treppe");
+  if (f?.art !== "treppe") throw new Error("keine Treppen-Frage");
+  return nimmTreppe(s, f.zelle, f.index);
+}
 
 describe("Bewegung (V7)", () => {
   it("Drehen ändert nur den Blick", () => {
@@ -84,8 +90,10 @@ describe("Bewegung (V7)", () => {
     expect(r.meldungen[0]?.ton).toBe("klick");
     expect(s.flags).toContain("hebel-c");
     s.pos = { karte: "test", x: 3, y: 1, blick: "S" };
-    bewege(s, "vor");
-    // hinter dem Tor liegt die Treppe → Zielkarte
+    const treppe = bewege(s, "vor");
+    expect(wo(s)).toBe("test 3 2 S");
+    // hinter dem Tor liegt die Treppe → nach „Hinab“ auf der Zielkarte
+    nimm(s, treppe);
     expect(wo(s)).toBe("test2 0 0 S");
   });
 
@@ -98,9 +106,14 @@ describe("Bewegung (V7)", () => {
     expect(wo(s)).toBe("test 1 2 S");
   });
 
-  it("Treppe bringt die Gruppe auf die Zielkarte", () => {
+  it("V120: Treppe fragt erst; erst „Hinab“ bringt die Gruppe auf die Zielkarte, ✋ fragt erneut", () => {
     const s = spiel(2, 2, "O");
-    bewege(s, "vor");
+    const r = bewege(s, "vor");
+    expect(wo(s)).toBe("test 3 2 O");
+    expect(r.folgen).toEqual([{ art: "treppe", frage: "Eine Treppe nach unten. Hinabsteigen?", knopf: "Hinab", zelle: "3,2", index: 0 }]);
+    // „Bleiben“: nichts passiert; Leertaste/✋ fragt noch einmal
+    expect(untersuche(s).folgen).toEqual(r.folgen);
+    expect(nimm(s, r).meldungen[0]?.text).toBe("Ihr steigt die Treppe hinab.");
     expect(wo(s)).toBe("test2 0 0 S");
   });
 });
@@ -128,7 +141,7 @@ describe("Schritt zurück (Laden, Rätsel, Flucht)", () => {
   it("andere Karte (Treppe/Heimweg) oder kein Schritt → stehen bleiben", () => {
     const s = spiel(2, 2, "O");
     const von = { ...s.pos };
-    bewege(s, "vor"); // Treppe → test2
+    nimm(s, bewege(s, "vor")); // Treppe → test2
     expect(schrittZurueck(s, { von, nach: { ...von, x: 3 } })).toBe(false);
     expect(schrittZurueck(s, null)).toBe(false);
     expect(wo(s)).toBe("test2 0 0 S");
@@ -188,7 +201,7 @@ describe("Seltenere Zufallsbegegnungen (V55)", () => {
 
   it("Treppe/Teleport setzt die Schonzeit", () => {
     const s = spiel(2, 2, "O");
-    bewege(s, "vor");
+    nimm(s, bewege(s, "vor"));
     expect(s.pos.karte).toBe("test2");
     expect(s.ruhe).toBe(25);
   });
