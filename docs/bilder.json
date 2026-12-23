@@ -2837,85 +2837,25 @@
    "id": "tuer-burg",
    "art": "tuer",
    "figuren": [],
-   "szene": "a tall arched double door of dark oak planks with black iron hinges and a round iron ring knocker, framed by a rounded arch of large pale grey castle stones with a keystone, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, no shadow, evenly lit by soft daylight",
+   "szene": "a tall arched double door of dark oak planks with black iron hinges and an iron ring knocker, framed by a rounded arch of large rough-hewn dark blue-grey granite blocks, the same stone as a castle wall, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
    "seeds": [
     11,
     42
    ],
    "gewaehlt": 42,
-   "schwelle": 10
-  },
-  {
-   "id": "tuer-tempel",
-   "art": "tuer",
-   "figuren": [],
-   "szene": "a tall arched temple door painted white with golden ornaments and a big golden sun symbol in the middle, framed by a pale stone arch with carved rays, two small candles in niches beside it, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, no shadow, evenly lit by soft daylight",
-   "seeds": [
-    11,
-    42
-   ],
-   "gewaehlt": 11,
-   "schwelle": 10
-  },
-  {
-   "id": "tuer-schmiede",
-   "art": "tuer",
-   "figuren": [],
-   "szene": "a sturdy wide workshop door of dark oak with heavy iron bands and rivets, a wooden sign above it showing a hammer on an anvil, framed by sooty stone blocks, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, no shadow, evenly lit by soft daylight",
-   "seeds": [
-    11,
-    42
-   ],
-   "gewaehlt": 42,
-   "schwelle": 10
-  },
-  {
-   "id": "tuer-gilde",
-   "art": "tuer",
-   "figuren": [],
-   "szene": "a tall pointed arch door of deep blue painted wood with silver stars and a crescent moon, glowing blue runes on the stone frame, a small round window with violet glass, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, no shadow, evenly lit by soft daylight",
-   "seeds": [
-    11,
-    42
-   ],
-   "gewaehlt": 11,
-   "schwelle": 10
-  },
-  {
-   "id": "tuer-training",
-   "art": "tuer",
-   "figuren": [],
-   "szene": "a strong arched oak door with a painted round shield with two crossed swords fixed above it, framed by grey stone blocks, iron studs on the door, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, no shadow, evenly lit by soft daylight",
-   "seeds": [
-    11,
-    42
-   ],
-   "gewaehlt": 42,
-   "schwelle": 10
-  },
-  {
-   "id": "tuer-gasthaus",
-   "art": "tuer",
-   "figuren": [],
-   "szene": "a warm cosy tavern door of honey colored wood with a small round window, a hanging wooden sign above it showing a foaming mug, a glowing lantern beside the frame, framed by timber beams, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, no shadow, evenly lit by soft daylight",
-   "seeds": [
-    11,
-    42
-   ],
-   "gewaehlt": 42,
-   "schwelle": 10
+   "schwelle": 8
   },
   {
    "id": "tuer-stadt",
    "art": "tuer",
    "figuren": [],
-   "szene": "a simple sturdy house door of brown oak planks with black iron hinges and a small iron ring handle, framed by thick dark timber beams with a short wooden lintel, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, no shadow, evenly lit by soft daylight",
+   "szene": "a sturdy house door of dark stained oak planks with black iron hinges and a small iron ring handle, framed by thick almost black weathered oak beams of a half-timbered house, a carved lintel beam, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
    "seeds": [
     11,
     42
    ],
    "gewaehlt": 42,
-   "schwelle": 10
+   "schwelle": 8
   },
   {
    "id": "tuer-stein",
@@ -2928,6 +2868,102 @@
    ],
    "gewaehlt": 42,
    "schwelle": 10
+  },
+  {
+   "id": "tuer-stadt-tempel",
+   "art": "tuer",
+   "figuren": [],
+   "szene": "a white painted arched temple door with golden ornaments and a big golden sun symbol in the middle, framed by thick almost black weathered oak beams of a half-timbered house, a small golden sun sign above the lintel beam, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42,
+   "schwelle": 8
+  },
+  {
+   "id": "tuer-stadt-schmiede",
+   "art": "tuer",
+   "figuren": [],
+   "szene": "a heavy dark oak workshop door with iron bands and rivets, framed by thick almost black weathered oak beams of a half-timbered house, a wooden sign above the lintel showing a black hammer on an anvil, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42,
+   "schwelle": 8
+  },
+  {
+   "id": "tuer-stadt-gilde",
+   "art": "tuer",
+   "figuren": [],
+   "szene": "a pointed arch door of deep blue painted wood with silver stars and a crescent moon, framed by thick almost black weathered oak beams of a half-timbered house, small glowing blue runes carved into the beams, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42,
+   "schwelle": 8
+  },
+  {
+   "id": "tuer-stadt-training",
+   "art": "tuer",
+   "figuren": [],
+   "szene": "a strong oak door with iron studs, framed by thick almost black weathered oak beams of a half-timbered house, a painted round shield with two crossed swords hanging above the lintel beam, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42,
+   "schwelle": 8
+  },
+  {
+   "id": "tuer-stadt-gasthaus",
+   "art": "tuer",
+   "figuren": [],
+   "szene": "a warm cosy tavern door of honey colored wood with a small round window, framed by thick almost black weathered oak beams of a half-timbered house, a hanging wooden sign showing a foaming mug above the lintel, a small glowing lantern beside the frame, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42,
+   "schwelle": 8
+  },
+  {
+   "id": "tuer-burg-tempel",
+   "art": "tuer",
+   "figuren": [],
+   "szene": "a tall arched chapel door of pale oak with golden sun ornaments and a golden sun symbol in the middle, framed by a rounded arch of large rough-hewn dark blue-grey granite blocks, the same stone as a castle wall, a small carved sun on the keystone, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42,
+   "schwelle": 8
+  },
+  {
+   "id": "tuer-burg-schmiede",
+   "art": "tuer",
+   "figuren": [],
+   "szene": "a wide heavy armory door of dark oak with iron bands and rivets, framed by large rough-hewn dark blue-grey granite blocks with a flat stone lintel, the same stone as a castle wall, an iron sign with a hammer and anvil above the lintel, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42,
+   "schwelle": 8
+  },
+  {
+   "id": "tuer-burg-training",
+   "art": "tuer",
+   "figuren": [],
+   "szene": "a strong arched oak door with iron studs, framed by a rounded arch of large rough-hewn dark blue-grey granite blocks, the same stone as a castle wall, a painted round shield with two crossed swords fixed above the keystone, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42,
+   "schwelle": 8
   }
  ]
 }

@@ -8,7 +8,9 @@ perspektivisch in ihren Slot, dunkelt nach Entfernung ab und schreibt
 
 Türen (V112): liegt `assets-quelle/texturen/tueren/<satz>.webp` (freigestellt, scripts/bilder.py Art `tuer`) vor,
 wird diese Tür samt Rahmen in die Mauer des Satzes gesetzt – die Mauer läuft ringsum durch. Geschäftstüren
-`tueren/<gebaeude>.webp` ergeben je Satz laut `ladenTueren` in slots.json eigene Texturen `tuer-<gebaeude>`.
+`tueren/<satz>-<gebaeude>.webp` (im Stil der Mauer des Satzes gemalt) ergeben je Satz laut `ladenTueren` in slots.json
+eigene Texturen `tuer-<gebaeude>`. Großflächiges Licht im Türbild wird herausgerechnet, in Steinsätzen bekommen die
+Rahmensteine Farbe & Kontrast der Mauer.
 
 Fehlt eine Textur, erzeugt das Skript einen prozeduralen Ersatz (Stein-Mauer, Holztür,
 Steinboden, Gewölbe; Stadt: Fachwerk, Kopfsteinpflaster, Nachthimmel; Kristall: leuchtender
@@ -465,10 +467,84 @@ def tuer_einsetzen(wand: np.ndarray, tuer: np.ndarray, angleichen: bool) -> np.n
 TUER_RAHMEN = (0.62, 0.86)
 # Spaltbreite (px), die beim Schließen der Löcher im Türblatt überbrückt wird
 TUER_DICHT = 9
+# Rahmen der Tür im Material der Mauer: Steinsätze → Gestein, Fachwerk (Stadt) → dunkle Balken
+RAHMEN_ART = {"burg": "stein", "stein": "stein", "stadt": "balken"}
+# Anteil, zu dem großflächiges Licht (Sonnenfleck, Schlagschatten) aus dem Türbild gerechnet wird
+TUER_LICHT_AUSGLEICH = 0.85
 
 
-def tuer_freigestellt(wand: np.ndarray, pfad: Path) -> np.ndarray:
-    """V112: Tür samt Rahmen (Alpha) mittig unten in die Mauer; weicher Schatten ringsum, Helligkeit an die Mauer angeglichen."""
+def weich(bild: np.ndarray, radius: float) -> np.ndarray:
+    """Großflächig weichzeichnen (verkleinern & bikubisch zurück; PIL weichzeichnet keine Gleitkommabilder)."""
+    h, w = bild.shape
+    klein = Image.fromarray(bild.astype(np.float32)).resize((max(1, round(w / radius)), max(1, round(h / radius))), Image.BOX)
+    return np.asarray(klein.resize((w, h), Image.BICUBIC), np.float32)
+
+
+def licht_ausgleichen(blatt: np.ndarray, alpha: np.ndarray) -> np.ndarray:
+    """Großflächige Helligkeit nur innerhalb der Tür herausrechnen (FLUX malt gern Sonne & Schlagschatten hinein)."""
+    a = alpha[..., 0]
+    lum = luminanz(blatt)
+    r = max(blatt.shape[:2]) * 0.12
+    gewicht = weich(a, r)
+    lokal = weich(lum * a, r) / np.maximum(gewicht, 1e-3)
+    ziel = float((lum * a).sum() / max(a.sum(), 1e-3))
+    faktor = np.clip((ziel / np.maximum(lokal, 1e-3)) ** TUER_LICHT_AUSGLEICH, 0.6, 1.8)
+    return np.clip(blatt * faktor[..., None], 0, 1)
+
+
+def rahmen_angleichen(blatt: np.ndarray, alpha: np.ndarray, vorbild: np.ndarray, gewicht: np.ndarray) -> np.ndarray:
+    """
+    Rahmenpixel (`gewicht` 0–1) bekommen Farbe, mittlere Helligkeit und Kontrast der Vorbild-Pixel der Mauer
+    (Steine bzw. Fachwerkbalken); die Zeichnung des Rahmens bleibt erhalten.
+    """
+    gewicht = gewicht * (alpha[..., 0] > 0.5)
+    if gewicht.sum() < 1:
+        return blatt
+    lum = luminanz(blatt)
+    v_lum = luminanz(vorbild)
+    farbe = vorbild.mean(axis=0) / max(float(v_lum.mean()), 1e-3)
+    mittel = float((lum * gewicht).sum() / gewicht.sum())
+    streu = float(np.sqrt(((lum - mittel) ** 2 * gewicht).sum() / gewicht.sum()))
+    neu_lum = float(v_lum.mean()) + (lum - mittel) / max(streu, 1e-3) * float(v_lum.std()) * 0.9
+    neu = np.clip(farbe[None, None, :] * neu_lum[..., None], 0, 1)
+    return blatt * (1 - gewicht[..., None]) + neu * gewicht[..., None]
+
+
+def saettigung(blatt: np.ndarray) -> np.ndarray:
+    hoch, tief = blatt.max(axis=2), blatt.min(axis=2)
+    return (hoch - tief) / np.maximum(hoch, 1e-3)
+
+
+def stein_angleichen(blatt: np.ndarray, alpha: np.ndarray, wand: np.ndarray) -> np.ndarray:
+    """Steinsatz: Rahmensteine (wenig gesättigt, nicht eisendunkel) im Gestein der Mauer; Holz & Eisen bleiben."""
+    lum = luminanz(blatt)
+    gewicht = glatt((0.32 - saettigung(blatt)) / 0.14) * glatt((lum - 0.12) / 0.1)
+    return rahmen_angleichen(blatt, alpha, wand.reshape(-1, 3), gewicht)
+
+
+def balken_angleichen(blatt: np.ndarray, alpha: np.ndarray, wand: np.ndarray) -> np.ndarray:
+    """
+    Fachwerk: verwitterte, graubraune Rahmenbalken (wenig gesättigt, mittelhell) bekommen Farbe & Kontrast der
+    dunklen Fachwerkbalken der Mauer; helle Teile (weißes Tempelportal), Türblatt-Holz & Schilder bleiben.
+    """
+    flach = wand.reshape(-1, 3)
+    w_lum = luminanz(flach)
+    balken = flach[w_lum < np.percentile(w_lum, 30)]
+    lum = luminanz(blatt)
+    # nur der Rahmen: Pfosten außen und Sturz oben, nicht das Türblatt in der Mitte (Holz wie Rahmen, aber heller)
+    h, w = lum.shape
+    u = np.abs(np.arange(w, dtype=np.float32) / max(w - 1, 1) - 0.5)[None, :]
+    v = (np.arange(h, dtype=np.float32) / max(h - 1, 1))[:, None]
+    rahmen = np.maximum(glatt((u - 0.26) / 0.05), glatt((0.24 - v) / 0.05))
+    gewicht = glatt((0.42 - saettigung(blatt)) / 0.14) * glatt((lum - 0.1) / 0.08) * glatt((0.62 - lum) / 0.12) * rahmen
+    return rahmen_angleichen(blatt, alpha, balken, gewicht)
+
+
+def tuer_freigestellt(wand: np.ndarray, pfad: Path, rahmen: str | None = None) -> np.ndarray:
+    """
+    V112: Tür samt Rahmen (Alpha) mittig unten in die Mauer; weicher Schatten ringsum, Licht im Türbild ausgeglichen,
+    Helligkeit an die Mauer angeglichen; `rahmen` "stein" | "balken": Rahmen im Material der Mauer.
+    """
     n = wand.shape[0]
     bild = Image.open(pfad).convert("RGBA")
     faktor = min(TUER_RAHMEN[0] * n / bild.width, TUER_RAHMEN[1] * n / bild.height)
@@ -485,15 +561,21 @@ def tuer_freigestellt(wand: np.ndarray, pfad: Path) -> np.ndarray:
     loch = (np.asarray(innen)[k:-k, k:-k] > 0) & ~deckt
     alpha[loch] = 1.0
     blatt = np.where(loch[..., None], blatt * 0 + 0.08, blatt)
+    blatt = licht_ausgleichen(blatt, alpha)
     deckend = alpha[..., 0] > 0.5
     hell = float(luminanz(blatt)[deckend].mean()) if deckend.any() else 1.0
     blatt = np.clip(blatt * np.clip(luminanz(wand).mean() / max(hell, 1e-3) * 1.1, 0.8, 1.3), 0, 1)
+    # Rahmen zuletzt: seine Helligkeit kommt dann genau von der Mauer
+    if rahmen == "stein":
+        blatt = stein_angleichen(blatt, alpha, wand)
+    elif rahmen == "balken":
+        blatt = balken_angleichen(blatt, alpha, wand)
     ox, oy = (n - tw) // 2, n - th
     # Schatten: weichgezeichnete Türform dunkelt die Mauer ab
     maske = Image.new("L", (n, n), 0)
     maske.paste(Image.fromarray((alpha[..., 0] * 255).astype(np.uint8)), (ox, oy))
-    schatten = np.asarray(maske.filter(ImageFilter.GaussianBlur(n * 0.02)), np.float32) / 255
-    aus = wand * (1 - 0.45 * schatten)[..., None]
+    schatten = np.asarray(maske.filter(ImageFilter.GaussianBlur(n * 0.012)), np.float32) / 255
+    aus = wand * (1 - 0.3 * schatten)[..., None]
     feld = aus[oy:, ox:ox + tw]
     aus[oy:, ox:ox + tw] = alpha * blatt + (1 - alpha) * feld
     return aus
@@ -544,7 +626,7 @@ def lade_texturen(satz: str, daten: dict) -> dict[str, list[np.ndarray]]:
     tex = {
         "wand": voll(roh["wand"]),
         "tuer": voll(
-            tuer_freigestellt(roh["wand"], eigene_tuer)
+            tuer_freigestellt(roh["wand"], eigene_tuer, RAHMEN_ART.get(satz))
             if eigene_tuer.exists()
             else tuer_einsetzen(roh["wand"], roh["tuer"], TUER_ANGLEICHEN[satz])
         ),
@@ -552,10 +634,11 @@ def lade_texturen(satz: str, daten: dict) -> dict[str, list[np.ndarray]]:
         "boden": voll(roh["boden"]),
     }
     for gebaeude in daten.get("ladenTueren", {}).get(satz, []):
-        pfad = TUEREN / f"{gebaeude}.webp"
+        # je Ort im Stil seiner Mauer gemalt (Stadt: Fachwerkbalken, Burg: Granit)
+        pfad = TUEREN / f"{satz}-{gebaeude}.webp"
         if not pfad.exists():
             sys.exit(f"Ladentür fehlt: {pfad.relative_to(WURZEL)}")
-        tex[f"tuer-{gebaeude}"] = voll(tuer_freigestellt(roh["wand"], pfad))
+        tex[f"tuer-{gebaeude}"] = voll(tuer_freigestellt(roh["wand"], pfad, RAHMEN_ART.get(satz)))
     if "decke" in roh:
         tex["decke"] = voll(roh["decke"])
     return {k: mip_stufen(v) for k, v in tex.items()}

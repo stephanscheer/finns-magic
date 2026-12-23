@@ -50,7 +50,7 @@ MODI = {
     "--objekte": (OBJEKTE, OBJEKT_KANTE, True, False, MAX_BYTES),
     "--figuren": (FIGUREN, FIGUR_HOEHE, False, False, MAX_BYTES),
     "--gegenstaende": (GEGENSTAENDE, GEGENSTAND_KANTE, True, True, GEGENSTAND_MAX_BYTES),
-    # V111: Türen mit Rahmen, Quelle für scripts/waende.py (nicht ausgeliefert)
+    # V112: Türen mit Rahmen, Quelle für scripts/waende.py (nicht ausgeliefert)
     "--tueren": (TUEREN, TUER_KANTE, True, False, 2_000_000),
 }
 SCHWARZ = 12  # Standard-Schwelle: darunter Hintergrund (je Motiv änderbar, `schwelle` in bilder.json)

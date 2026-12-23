@@ -208,7 +208,7 @@ def export(ids: list[str]) -> None:
                 roh = nahtloser_boden(roh)
             roh.resize(EXPORT_GROESSE[art], Image.LANCZOS).save(ziel, "WEBP", quality=78, method=6)
         elif art == "tuer":
-            # Ladentür (V111): freigestellt → assets-quelle/texturen/tueren/<name>.webp, waende.py setzt sie in die Mauer
+            # Tür samt Rahmen (V112): freigestellt → assets-quelle/texturen/tueren/<name>.webp, waende.py setzt sie in die Mauer
             tueren.append(f"{quelle}={bild['id'].removeprefix('tuer-')}:{bild.get('schwelle', '')}".rstrip(":"))
         elif art in ("monster", "objekt", "figur", "gegenstand"):
             # Schlüssel-Einstellungen je Motiv: name:schwelle:kalt:leuchten (leer = Standard)
