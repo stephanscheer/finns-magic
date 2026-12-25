@@ -27,6 +27,13 @@ export function personBei(s: Spielstand, k: Karte, x: number, y: number): string
   return aktiv ? npc.npc : null;
 }
 
+/** V66: Bild-id der Person – aus dem gerade gültigen Gespräch mit Bild (z. B. Königin mit Krone erst nach dem Auftrag) */
+export function personBild(s: Spielstand, k: Karte, x: number, y: number): string | undefined {
+  const mitBild = ereignisseBei(k, x, y).filter((e) => e.art === "gespraech" && e.bild);
+  const bild = mitBild.find((e) => erfuellt(s, e.wenn)) ?? mitBild[0];
+  return bild?.art === "gespraech" ? bild.bild : undefined;
+}
+
 /**
  * V77: Wand, an der Person, Brunnen oder Sockel ihrer Zelle stehen: `wand` aus dem Gespräch, sonst in einer Sackgasse
  * die Rückwand (gegenüber dem einzigen Zugang), sonst die erste geschlossene Wand (N, O, S, W); keine Wand → null (Zellmitte).

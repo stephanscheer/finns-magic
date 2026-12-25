@@ -1,6 +1,6 @@
 import type { FernZelle, Gebaeude, Kachelsatz, Karte, ObjektLage, Richtung, SichtObjekt, SichtWand, SichtZelle, Sichtfeld, Spielstand, StadtFlaeche, WandArt, WandDeko } from "../../typen";
 import { KARTEN } from "../../welt/index";
-import { erfuellt, istTorRaetsel, personBei, objektWand, truheOffenFlag } from "./bedingung";
+import { erfuellt, istTorRaetsel, personBei, personBild, objektWand, truheOffenFlag } from "./bedingung";
 import { ereignisseBei, flaecheBei, fuehrtHinab, gegenueber, imFeld, istBegehbar, istFrei, kante, kanteAktuell, kantenFlag, linksVon, rechtsVon, schritt } from "./karte";
 import { nachtStaerke } from "../zeit";
 import { feldZufall, gelaendeBei, istDraussen, istMauer, ortBei } from "./aussen";
@@ -170,9 +170,8 @@ export function sichtfeld(s: Spielstand, k: Karte): Sichtfeld {
       if (objekt) zelle.objekt = objekt;
       // V66: eigenes Personenbild aus dem Gespräch der Zelle – das gerade gültige (z. B. Königin mit Krone erst nach dem Auftrag)
       if (objekt === "person") {
-        const mitBild = ereignisseBei(k, x, y).filter((e) => e.art === "gespraech" && e.bild);
-        const bild = mitBild.find((e) => erfuellt(s, e.wenn)) ?? mitBild[0];
-        if (bild?.art === "gespraech" && bild.bild) zelle.person = bild.bild;
+        const bild = personBild(s, k, x, y);
+        if (bild) zelle.person = bild;
       }
       // V77: Person, Brunnen & Sockel stehen an einer Wand ihrer Zelle (sonst frei in der Mitte) → auf der eigenen Zelle immer sichtbar
       if (objekt === "person" || objekt === "brunnen" || objekt === "sockel") {

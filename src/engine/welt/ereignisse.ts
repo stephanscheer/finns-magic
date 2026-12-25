@@ -181,7 +181,8 @@ export function betrete(s: Spielstand, k: Karte, ankunft = false): Schrittergebn
   // V57: Person (Gespräch & Geschichte ihrer Zelle) und Inschriften nur über Antippen/✋ – beim Betreten nur ein Hinweis
   const personenZelle = liste.some((e) => e.art === "gespraech");
   const person = personBei(s, k, s.pos.x, s.pos.y);
-  if (person) meldungen.push({ text: `${person} ist hier. Tippe ✋.` });
+  // V139: im Wohnhaus spricht die Person von selbst (Innenbild), kein Hinweis
+  if (person && !liste.some((e) => e.art === "haus")) meldungen.push({ text: `${person} ist hier. Tippe ✋.` });
   if (liste.some((e) => e.art === "inschrift" && erfuellt(s, e.wenn))) meldungen.push({ text: "Hier steht etwas geschrieben. Tippe ✋." });
   for (let i = 0; i < liste.length; i++) {
     const e = liste[i]!;
@@ -219,6 +220,9 @@ export function betrete(s: Spielstand, k: Karte, ankunft = false): Schrittergebn
         break;
       case "laden":
         folgen.push({ art: "laden", gebaeude: e.gebaeude });
+        break;
+      case "haus":
+        folgen.push({ art: "haus", zelle, index: i });
         break;
       case "brunnen":
         // V48: erst auf ✋/Antippen; beim Betreten nur ein Hinweis

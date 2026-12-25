@@ -3496,14 +3496,14 @@
    "id": "person-klaas",
    "art": "objekt",
    "figuren": [],
-   "szene": "an old weather-beaten sailor with a short white beard and a pipe, navy blue sailor's cap, thick knitted grey sweater, kind twinkling eyes, realistic proportions, natural-sized eyes, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, legs and shoes clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "szene": "a big friendly anthropomorphic brown bear dressed as an old sailor, standing upright, navy blue sailor's cap, thick knitted blue sweater, dark trousers, storybook fantasy creature with natural proportions for its kind, friendly face, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, feet clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
    "seeds": [
-    101,
-    202
+    505,
+    606
    ],
    "gruppe": "personen",
    "schwelle": 8,
-   "gewaehlt": 202
+   "gewaehlt": 505
   },
   {
    "id": "person-matthes",
@@ -3522,27 +3522,27 @@
    "id": "person-rosa",
    "art": "objekt",
    "figuren": [],
-   "szene": "a cheerful plump market woman in her forties, colorful headscarf, green dress with a white apron, holding a basket of red apples and turnips, realistic proportions, natural-sized eyes, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, legs and shoes clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "szene": "a friendly anthropomorphic hedgehog woman standing upright on two legs, brown spines on her back, colorful headscarf, green dress with a white apron, holding a basket of red apples, storybook fantasy creature with natural proportions for its kind, friendly face, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, feet clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
    "seeds": [
-    101,
-    202
+    505,
+    606
    ],
    "gruppe": "personen",
    "schwelle": 8,
-   "gewaehlt": 101
+   "gewaehlt": 505
   },
   {
    "id": "person-lorenz",
    "art": "objekt",
    "figuren": [],
-   "szene": "a calm old fisherman with a grey beard and a straw hat, simple brown clothes, holding a long fishing rod and a small bucket, realistic proportions, natural-sized eyes, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, legs and shoes clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "szene": "a friendly old anthropomorphic green frog standing upright on two legs, straw hat, small brown vest, holding a long fishing rod and a little wooden bucket, storybook fantasy creature with natural proportions for its kind, friendly face, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, feet clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
    "seeds": [
-    101,
-    202
+    505,
+    606
    ],
    "gruppe": "personen",
    "schwelle": 8,
-   "gewaehlt": 202
+   "gewaehlt": 505
   },
   {
    "id": "person-wilma",
@@ -3574,14 +3574,14 @@
    "id": "person-hedwig",
    "art": "objekt",
    "figuren": [],
-   "szene": "an elderly castle gardener woman, wide straw hat, green apron over a brown dress, holding pruning shears and a red rose, realistic proportions, natural-sized eyes, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, legs and shoes clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "szene": "a small cheerful garden gnome woman with a tall red pointed hat, long white braids, rosy cheeks, green apron, holding pruning shears and a red rose, storybook fantasy creature with natural proportions for its kind, friendly face, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, feet clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
    "seeds": [
-    101,
-    202
+    505,
+    606
    ],
    "gruppe": "personen",
    "schwelle": 8,
-   "gewaehlt": 101
+   "gewaehlt": 505
   },
   {
    "id": "person-pips",
@@ -3600,14 +3600,14 @@
    "id": "person-anselm",
    "art": "objekt",
    "figuren": [],
-   "szene": "a thin old librarian in a dark blue robe, round spectacles, long white beard, holding an open old book, realistic proportions, natural-sized eyes, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, legs and shoes clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "szene": "a wise anthropomorphic brown owl standing upright, round spectacles on its beak, dark blue scholar's robe, holding an open old book in its wings, storybook fantasy creature with natural proportions for its kind, friendly face, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, feet clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
    "seeds": [
-    101,
-    202
+    505,
+    606
    ],
    "gruppe": "personen",
    "schwelle": 8,
-   "gewaehlt": 101
+   "gewaehlt": 505
   },
   {
    "id": "person-selma",
@@ -3626,14 +3626,91 @@
    "id": "person-kaspar",
    "art": "objekt",
    "figuren": [],
-   "szene": "a scruffy friendly young man in patched grey clothes, messy hair, crumbs on his chin, holding a wooden soup bowl and spoon, realistic proportions, natural-sized eyes, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, legs and shoes clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "szene": "a small friendly kobold with green skin and big pointy ears, patched grey clothes, cake crumbs on his chin, holding a wooden soup bowl and spoon, cheeky smile, storybook fantasy creature with natural proportions for its kind, friendly face, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, feet clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
    "seeds": [
-    101,
-    202
+    505,
+    606
    ],
    "gruppe": "personen",
    "schwelle": 8,
-   "gewaehlt": 101
+   "gewaehlt": 505
+  },
+  {
+   "id": "haus-stube",
+   "art": "bild",
+   "figuren": [],
+   "szene": "interior of a cosy medieval village cottage living room, wooden floor, a crackling fireplace, a simple wooden table with chairs, shelves with pots and jars, a small window with daylight, empty space in the middle of the room, no people",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42
+  },
+  {
+   "id": "haus-rathaus",
+   "art": "bild",
+   "figuren": [],
+   "szene": "interior of a small medieval town hall office, wooden floor, a big oak desk with papers and a quill, a framed map of the village on the wall, red banners with a golden sun, a window with daylight, empty space in the middle of the room, no people",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42
+  },
+  {
+   "id": "haus-backstube",
+   "art": "bild",
+   "figuren": [],
+   "szene": "interior of a warm medieval bakery, wooden floor, a big brick oven with glowing fire, wooden shelves full of round breads and pretzels, flour sacks, empty space in the middle of the room, no people",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42
+  },
+  {
+   "id": "haus-werkstatt",
+   "art": "bild",
+   "figuren": [],
+   "szene": "interior of a cosy medieval craftsman's workshop, wooden floor, a workbench with hammers and tongs, iron horseshoes and tools hanging on the wall, a small forge in the corner, empty space in the middle of the room, no people",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 11
+  },
+  {
+   "id": "haus-magierstube",
+   "art": "bild",
+   "figuren": [],
+   "szene": "interior of a cosy wizard's study in a medieval house, wooden floor, shelves full of old books and glowing potion bottles, a telescope, a star chart on the wall, candles, empty space in the middle of the room, no people",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 11
+  },
+  {
+   "id": "haus-kraeuterstube",
+   "art": "bild",
+   "figuren": [],
+   "szene": "interior of a cosy herbalist's cottage, wooden floor, bundles of dried herbs and flowers hanging from the ceiling beams, jars and mortars on shelves, a small fireplace with a kettle, empty space in the middle of the room, no people",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42
+  },
+  {
+   "id": "haus-hafenamt",
+   "art": "bild",
+   "figuren": [],
+   "szene": "interior of a medieval harbor master's office, wooden floor, a desk with sea charts and a brass compass, a ship's wheel and fishing nets on the wall, a round window with a view of the sea, empty space in the middle of the room, no people",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 11
   }
  ]
 }

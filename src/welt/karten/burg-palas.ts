@@ -9,7 +9,7 @@ const SCHATZKAMMER_OFFEN = "offen:burg-palas:5,1,W";
  * Treppenhalle im Süden (8,10) ↔ große Halle der Burg (9,0). Thronsaal mit Säulen (Königin Aurelia in der
  * Thronnische 8,0), daneben die Schatzkammer hinter einer verschlossenen Tür (Aurelia öffnet sie, Diebe knacken sie).
  * Westen: Rittersaal mit langer Tafel (Hofnarr Pips), Turmaufgang (0,0) ↔ Mauer & Türme, Ahnengalerie, Gästezimmer.
- * Osten: königliche Gemächer, Bibliothek mit Rätselstein (Bibliothekar Anselm), Kartenzimmer.
+ * Osten: königliche Gemächer, Bibliothek mit Rätselstein (Eule Anselm), Kartenzimmer.
  */
 export const BURG_PALAS: KarteDef = {
   id: "burg-palas",
@@ -109,10 +109,10 @@ export const BURG_PALAS: KarteDef = {
     "15,7": [
       {
         art: "gespraech",
-        npc: "Bibliothekar Anselm",
+        npc: "Eule Anselm",
         bild: "anselm",
         text: [
-          "Pst! Hier ist eine Bibliothek. Ich bin Anselm.",
+          "Schuhu! Pst, hier ist eine Bibliothek. Ich bin Anselm, die Bücher-Eule.",
           "Zwischen den Regalen steht ein alter Rätselstein. Er lacht gern.",
           "Wer sein Rätsel löst, bekommt Gold und einen Edelstein.",
         ],

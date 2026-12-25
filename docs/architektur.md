@@ -34,7 +34,7 @@ Gemeinsame Typen: `src/typen.ts`. Zufall: nur `src/engine/rng.ts` (V1).
 `burg` Burg Sturmwacht (V106, Ebene 0, Satz `burg`, 20×20) mit `burg-palas` (V137, Stockwerk 1, Satz `palast`) und `burg-turm` (Stockwerk 2, Satz `burg`), Kerker `verlies` (Ebene 1, Satz `kerker`), Höhlen (Ebene 1, Satz `stein`, `KarteDef.stufe` = Balance-Stufe): `koboldhoehle`, `spinnenhoehle`, `trollloch-korn`, `trollloch-weide`, `trollloch-muehle`.
 `windhafen` zweite Stadt (T106, Satz `hafen`, 24×20, Hafenbecken, Stufe 9, `ladenStufe` 3, Tor → Außenwelt 24,88), `kanal` Kanal von Windhafen (T107, Satz `kanal`, Stufe 9, Dunkelzonen `~`).
 
-**Stadtflächen** (V136): Rasterzellen `=` Wasser, `*` Baum (nicht begehbar, Sicht frei), `,` Wiese, `%` Holzbrücke/Holzsteg; Ereignis `deko` (Boot, Marktstand, Busch, Leuchtturm). Treppenrichtung nach `ebene − stockwerk` (`fuehrtHinab`).
+**Stadtflächen** (V136): Rasterzellen `=` Wasser, `*` Baum (nicht begehbar, Sicht frei), `,` Wiese, `%` Holzbrücke/Holzsteg; Ereignis `deko` (Boot, Marktstand, Busch, Leuchtturm). Treppenrichtung nach `ebene − stockwerk` (`fuehrtHinab`). Wohnhäuser (V139): Ereignis `haus` → Bildschirm `src/ui/stadt/haus.ts` (Innenbild `img/haus-<innen>.webp`, Person davor).
 
 **Helden** (`HeldId`): `torvik` Barbar, `lysa` Diebin, `hagen` Kleriker, `mira` Zauberin. Werte laut SPEC §C.
 Startzauber: Ida (`mira`) `funke`, `licht`; Ben (`hagen`) `heilen`, `segen`. Startgeld/-proviant: Konstanten `START_GOLD`, `START_PROVIANT` in `src/regeln/helden.ts`.

@@ -44,4 +44,9 @@ void ladeKachelsatz("stadt")
   .then(() => ladeKachelsatz("hafen"))
   .then(() => ladeKachelsatz("kanal"))
   .then(() => ladeKachelsatz("palast"))
-  .then(() => ladeKachelsatz("kerker"));
+  .then(() => ladeKachelsatz("kerker"))
+  // V139: Innenbilder der Wohnhäuser (Browser-Cache), damit drinnen kein leerer Raum aufblitzt
+  .then(() => {
+    const innen = new Set(Object.values(KARTEN).flatMap((k) => Object.values(k.ereignisse).flatMap((l) => l.flatMap((e) => (e.art === "haus" ? [e.innen] : [])))));
+    for (const i of innen) new Image().src = `img/haus-${i}.webp`;
+  });

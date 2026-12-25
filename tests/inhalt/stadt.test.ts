@@ -27,7 +27,8 @@ describe("Stadt Eschenfurt (V68)", () => {
     const k = parseKarte(def);
     const frei = (x: number, y: number, seite: "O" | "S") => {
       const art = k.kanten[`${x},${y},${seite}`] ?? "wand";
-      return art !== "wand" && art !== "tor";
+      // Türen (Läden, Wohnhäuser V139) unterbrechen die Gasse
+      return art === "offen";
     };
     let laengster = 0;
     for (let y = 0; y < k.hoehe; y++) {

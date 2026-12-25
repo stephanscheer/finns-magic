@@ -324,7 +324,8 @@ V134: Werte erklärt (Stephan: „nicht klar, was Kraft, Klugheit, Ausdauer brin
 V135: Botengang in eine ferne Stadt (`Auftrag.empfaenger`, Hellas Brief): Geber gibt Ding beim Annehmen (`extraGeben`), Abgabe + Lohn + `erledigt` beim Empfänger (`botengangAbgabe`, nur nach `angenommen`), Geber hat ⊥ Abgabe-Gespräch, danach nur Dank; Ding bleibt (Brief = Pass V110); Auftragsliste zeigt den Ort des Empfängers; ∀ Auftrag genau eins von `gegenstand` | `beweis` | `empfaenger`
 V136: Stadtflächen (Stephan: „Städte nicht 0815, gerne größer“): Raster-Zellen `=` Wasser, `*` Baum (⊥ begehbar, Sicht frei, Kanten dorthin offen, Satz „Dort ist Wasser.“ / „Dort steht ein Baum.“), `,` Wiese (begehbar), `%` Holzbrücke/Holzsteg (begehbar, Bohlen quer zur Laufrichtung, Geländer zum Wasser, Wasser fließt darunter weiter ⊥ Kaimauer); Sichtfenster: Wasser/Wiese als Boden bis Tiefe 6 (gleiche Abdunklung wie Wände), Kaimauer am Wasserrand, Baum = Objekt; Schmuck `deko` (Boot, Marktstand, Busch) nur zu sehen, ⊥ antippen; Karte färbt Wasser/Bäume/Wiese wie draußen
 V137: Stockwerke (Stephan: „Burg geht nach oben, hat einen Kerker“): `KarteDef.stockwerk` (0 Erdgeschoss, 1 Obergeschoss, 2 Turm); Treppe hinauf/hinab (Frage, Text, ▲▼, Treppenbild) nach `ebene − stockwerk`; Sätze `palast` (Burg innen, Decke) & `kerker` (Kerker)
-V138: Städte groß & eigen: Sonnendorf wächst nach Osten/Süden (Kern & Koordinaten bleiben: Start, Tempel, Arena, Keller), Mühlbach, Teich, Obstgarten, Marktstände; Windhafen mit Hafenbecken, Stegen, Booten, Mole & Leuchtturm, Fischmarkt; Burg Sturmwacht = Erdgeschoss (Hof, Garten) + Palas (Thronsaal, Bibliothek, Schatzkammer) + Turm (Wehrgang) + Kerker (Zellen)
+V138: Städte groß & eigen: Sonnendorf wächst nach Osten/Süden (Kern & Koordinaten bleiben: Start, Tempel, Arena, Keller), Mühlbach, Teich, Obstgarten, Marktstände; Windhafen mit Hafenbecken, Stegen, Booten, Mole & Leuchtturm, Fischmarkt; Burg Sturmwacht = Erdgeschoss (Hof, Garten) + Palas (Thronsaal, Bibliothek, Schatzkammer) + Turm (Wehrgang) + Kerker (Zellen); Bewohner auch andere Wesen (Stephan: „müssen nicht Personen ähneln“): Frosch Lorenz, Igelfrau Rosa, Seebär Klaas (Bär), Eule Anselm, Wichtelfrau Hedwig, Kobold Kaspar
+V139: Wohnhäuser (Stephan: „Häuser mit Eingang, drinnen bekomme ich das Quest – wie bei M&M“): Ereignis `haus` (Name, Innenbild) auf der Zelle hinter einer Tür; Betreten → Innenbild `img/haus-<innen>.webp` + Person davor, sie spricht sofort; „Ansprechen“ wiederholt, „Hinaus“/Esc → vor die Tür (wie Laden V94), Tür bleibt zu; leer → „Niemand ist zu Hause.“; Auftraggeber in Städten wohnen drinnen (Hella im Rathaus am Marktplatz, Start blickt zur Rathaustür; Wiebke im Hafenamt)
 
 ## §T Aufgaben
 
@@ -438,6 +439,7 @@ T106|x|Hella-Auftrag nach Morvan, Westküste + Windhafen offen, Windhafen-Karte 
 T107|x|Kanalisation mit Ungeziefer & Rattenkönig, Bilder, Tests|V133
 T108|x|Werte erklären (Hover + Antippen) & Anleitung|V134
 T109|x|Stadtflächen, Stockwerke, Paläste & Kerker; Sonnendorf, Windhafen, Burg neu & größer; Bilder; Tests|V136,V137,V138
+T110|x|Wohnhäuser mit Innenbild & Person; Auftraggeber nach drinnen; Bewohner als andere Wesen; Bilder; Tests|V138,V139
 
 ## §B Bugs
 

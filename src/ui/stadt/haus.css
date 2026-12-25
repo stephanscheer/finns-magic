@@ -1,0 +1,40 @@
+/* V139: Wohnhaus von innen – Innenbild, davor die Person, unten die Knöpfe */
+.haus {
+  height: 100%;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--abstand);
+  padding: var(--abstand);
+}
+.haus-szene {
+  position: relative;
+  min-height: 0;
+  border: 2px solid var(--rand);
+  border-radius: 14px;
+  overflow: hidden;
+  /* Platzhalter, solange kein Bild da ist */
+  background: radial-gradient(ellipse at 50% 40%, #5a4128, #1a1410 70%);
+}
+.haus-raum { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* links von der Mitte, damit das Gesprächsfenster sie nicht verdeckt */
+.haus-person {
+  position: absolute;
+  left: 22%;
+  bottom: 3%;
+  height: 84%;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.65));
+}
+.haus-name, .haus-leer {
+  position: absolute;
+  margin: 0;
+  padding: 4px 14px;
+  border-radius: 10px;
+  background: rgba(20, 14, 8, 0.72);
+  color: var(--gold);
+  font-weight: 700;
+}
+.haus-name { left: 22%; bottom: 2%; transform: translateX(-50%); white-space: nowrap; }
+.haus-leer { left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 1.3em; }
+.haus-leiste { display: flex; justify-content: center; gap: 12px; }
+.haus-leiste .knopf { min-width: 160px; }

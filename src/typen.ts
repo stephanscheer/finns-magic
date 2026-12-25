@@ -334,6 +334,11 @@ type EreignisArt =
   | { art: "geschichte"; folien: Folie[]; flag?: string }
   /** V102: Zelle versperrt (z. B. Troll auf der Brücke), solange `wenn` gilt; `text` beim Versuch hineinzugehen */
   | { art: "sperre"; text: string }
+  /**
+   * V139: Wohnhaus (Stephan: „Häuser mit Eingang, drinnen bekomme ich den Auftrag“): Zelle hinter einer Tür;
+   * beim Betreten Innenbild `img/haus-<innen>.webp` mit der Person der Zelle, sie spricht sofort; hinaus wie aus einem Laden
+   */
+  | { art: "haus"; name: string; innen: HausInnen }
   /** V136: Schmuck auf der Zelle (Boot im Hafenbecken, Marktstand, Busch) – nur zu sehen; `wand` wie beim Brunnen */
   | { art: "deko"; objekt: DekoObjekt; wand?: Richtung }
   /** V89: `heimkehr` = Ende beim Ansprechen der Person (Stadt), ⊥ Sockel; Geschichte ab der Heimkehr */
@@ -405,6 +410,8 @@ export type SichtObjekt =
   /** V136: Stadtflächen & Schmuck */
   | "baum"
   | DekoObjekt;
+/** V139: Innenbild eines Wohnhauses */
+export type HausInnen = "stube" | "rathaus" | "backstube" | "werkstatt" | "magierstube" | "kraeuterstube" | "hafenamt";
 /** V136: Schmuck-Objekte (`deko`-Ereignis) */
 export type DekoObjekt = "boot" | "marktstand" | "busch" | "leuchtturm";
 /** V136: Boden einer Stadtzelle, der nicht der Pflasterboden des Kachelsatzes ist */
@@ -476,6 +483,8 @@ export type Folge =
   | { art: "truhe"; zelle: string; index: number }
   | { art: "tuerZu"; zelle: string; index: number }
   | { art: "laden"; gebaeude: Gebaeude }
+  /** V139: Wohnhaus betreten → Innenbild mit Person */
+  | { art: "haus"; zelle: string; index: number }
   | { art: "raetsel"; zelle: string; index: number }
   /** V120: Treppe/Höhle/Stadt – erst fragen, „ja“ über `nimmTreppe` */
   | { art: "treppe"; frage: string; knopf: string; zelle: string; index: number }

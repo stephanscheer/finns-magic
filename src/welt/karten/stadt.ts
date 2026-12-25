@@ -10,8 +10,8 @@ import { auftrag, auftragNurWenn, auftragsGespraeche } from "../auftraege";
  * - Mühlenviertel (16–22, 0–5): Mühlbach `=` von Norden, Brücke (18,4), Sonnenmühle mit Müller Matthes (19,3),
  *   Kräutergarten mit Kiste (17,0), Mühlgarten (21–22, 1–2).
  * - Torplatz (21–23, 4–8): Stadttor `T` im Ostrand (23,5) mit Torwache Kai → Außenwelt (V101, Feld 72,68).
- * - Wochenmarkt (15–18, 6–9) am Bach mit Marktfrau Rosa (17,6); Brücke (19,9) hinüber zum Obstgarten (20–22, 9–13).
- * - Dorfwiese (18–22, 14–18) mit Jägerin Wilma (22,17); Dorfteich (13–16, 15–17) mit Fischer Lorenz (12,16),
+ * - Wochenmarkt (15–18, 6–9) am Bach mit Igelfrau Rosa (17,6); Brücke (19,9) hinüber zum Obstgarten (20–22, 9–13).
+ * - Dorfwiese (18–22, 14–18) mit Jägerin Wilma (22,17); Dorfteich (13–16, 15–17) mit Frosch Lorenz (12,16),
  *   Bootshaus hinter einer Geheimtür (15,17).
  * - Süden: Hühnerhof mit Rätselstein (1–3, 15–18), Gärten (5–7, 16–18), Gasse zum Teich.
  */
@@ -41,25 +41,25 @@ export const STADT: KarteDef = {
     "##+ +-+-+-+ +-+-+-+-+-+-+ +-+ +-+-+ + + +-+ +-+##",
     "##|.|#####|. . .|#######|.|#|.|. . . % .|#|. .|##",
     "+-+ +-+###+D+-+ +###+-+-+ +#+ + + +-+ +-+#+ + +-+",
-    "|. . .|###|.|#|.|###|. . .|#|. . .|#|=|###|. . .T",
+    "|ID. .|###|.|#|.|###|. . .|#|. . .|#|=|###|. . .T",
     "+-+-+ +#+-+-+-+ +-+#+ +-+-+#+ +-+ +-+ +-+#+-+ +-+",
     "####|.|#|. . . . .|#|. .|###|.|#|. . = =|###|.|##",
     "####+ +#+ +-+ + + +-+ +-+#+-+ +#+ + +-+ +#+-+ +##",
     "####|.|#|.|#|. . . . .|###|. .|#|. .|#|=|#|. .|##",
     "####+ +-+ +#+ + + +-+-+###+ +-+-+ + +-+ +#+ +-+##",
     "####|. . .|#|. . .|#######|.|#|. . . . =|#|.|####",
-    "##+-+ +-+ +#+-+-+ +-+-+###+ +-+ +-+-+ + +-+ +####",
-    "##|. .|#|.|#####|. .D.|###|. .|.|###|. % , ,|####",
+    "##+-+ +-+D+#+-+D+ +-+-+###+ +-+ +-+-+ + +-+ +####",
+    "##|. .|#|P|####R|. .D.|###|.DG|.|###|. % , ,|####",
     "##+ +-+#+-+#####+-+ +-+###+ +-+ +###+-+ + + +-+##",
-    "##|.|###########|. .|#####|. . .|#####|= * , *|##",
+    "##|.|###########|AD.|#####|. . .|#####|= * , *|##",
     "##+ +-+-+#######+-+ +-+-+#+-+ +-+#####+ + + + +##",
     "##|. . .|#########|. . .|###|.|#######|= , , ,|##",
     "##+-+-+ +-+-+#+-+-+ +-+ +-+#+ +-+-+-+-+ + +-+ +##",
     "######|. .D.|#|. . .|#|. .|#|. .|= = = = *|#|,|##",
     "####+-+ + +-+#+ +-+-+#+-+ +-+ +-+ +-+-+-+-+#+ +##",
-    "####|. . . .|#|.|#######|. . .D.|=|#########|,|##",
+    "####|BD. . .|#|.|#######|. . .D.|=|#########|,|##",
     "##+-+-+ +-+ +-+ +-+#####+-+-+-+-+ +###+-+-+-+ +##",
-    "##|. . .|#|. . . .|#############|=|###|* , , ,|##",
+    "##|. . .|#|. . .DZ|#############|=|###|* , , ,|##",
     "##+-+ +-+#+-+-+ +-+#######+-+-+-+ +#+-+ + +-+-+##",
     "####|.|#######|.|#########|= = = =|#|, , ,|######",
     "##+-+ +-+#+-+-+ +-+#+-+-+-+ + + + +#+ + + +-+-+##",
@@ -73,6 +73,14 @@ export const STADT: KarteDef = {
   // V101/V111: Stadttor Ost → Sonnendorf-Feld draußen (Sektor E5 Sonnenfelder)
   tore: [{ x: 23, y: 5, seite: "O", ziel: { karte: "welt", x: 72, y: 68, blick: "O" } }],
   ereignisse: {
+    // V139: Wohnhäuser – drinnen warten die Leute (Innenbild, sie sprechen sofort)
+    R: [{ art: "haus", name: "Rathaus", innen: "rathaus" }],
+    I: [{ art: "haus", name: "Kräuterhaus", innen: "kraeuterstube" }],
+    P: [{ art: "haus", name: "Bäckerei", innen: "backstube" }],
+    G: [{ art: "haus", name: "Gretas Haus", innen: "stube" }],
+    B: [{ art: "haus", name: "Bodos Werkstatt", innen: "werkstatt" }],
+    A: [{ art: "haus", name: "Albrechts Turmstube", innen: "magierstube" }],
+    Z: [{ art: "haus", name: "Broms Werkstatt", innen: "werkstatt" }],
     // Gebäude
     "2,1": [{ art: "laden", gebaeude: "tempel" }],
     "13,2": [{ art: "laden", gebaeude: "gasthaus" }],
@@ -87,9 +95,9 @@ export const STADT: KarteDef = {
         text: "Ihr steigt die Treppe in den Keller hinab.",
       },
     ],
-    // Marktplatz: Bürgermeisterin Hella an der Südwand, vom Eingang im Norden aus geradeaus zu sehen (V77);
+    // V139: Rathaus am Marktplatz (Tür in der Südwand, vom Start aus hinter euch): Bürgermeisterin Hella drinnen;
     // erst der Auftrag, danach ein kurzer Gruß
-    "7,8": [
+    "7,9": [
       {
         art: "gespraech",
         npc: "Bürgermeisterin Hella",
@@ -139,7 +147,7 @@ export const STADT: KarteDef = {
         folien: [
           {
             text: [
-              "Eine Frau mit einer goldenen Kette kommt euch entgegen.",
+              "Im Rathaus steht eine Frau mit einer goldenen Kette.",
               "Es ist Hella, die Bürgermeisterin von Sonnendorf.",
               "„Gut, dass ihr da seid, ihr vier!“, ruft sie. „Wir brauchen eure Hilfe.“",
             ],
@@ -273,7 +281,7 @@ export const STADT: KarteDef = {
         art: "gespraech",
         npc: "Kind Pia",
         bild: "pia",
-        text: ["Ihr habt den Sonnenkristall? Juhu!", "Bringt ihn schnell zu Hella auf den Marktplatz!"],
+        text: ["Ihr habt den Sonnenkristall? Juhu!", "Bringt ihn schnell zu Hella ins Rathaus!"],
         wenn: SIEG_OFFEN,
       },
       {
@@ -318,7 +326,7 @@ export const STADT: KarteDef = {
         art: "gespraech",
         npc: "Nachtwächter Jost",
         bild: "jost",
-        text: ["Ihr habt Morvan besiegt? Unglaublich!", "Bringt den Kristall zu Hella auf den Marktplatz. Dann wird es hell."],
+        text: ["Ihr habt Morvan besiegt? Unglaublich!", "Bringt den Kristall zu Hella ins Rathaus. Dann wird es hell."],
         wenn: SIEG_OFFEN,
       },
       {
@@ -357,7 +365,7 @@ export const STADT: KarteDef = {
         npc: "Torwache Kai",
         bild: "kai",
         wand: "O",
-        text: ["Ihr habt den Sonnenkristall! Toll gemacht!", "Bringt ihn erst zu Hella auf den Marktplatz."],
+        text: ["Ihr habt den Sonnenkristall! Toll gemacht!", "Bringt ihn erst zu Hella ins Rathaus."],
         wenn: SIEG_OFFEN,
       },
       {
@@ -422,11 +430,11 @@ export const STADT: KarteDef = {
     "17,6": [
       {
         art: "gespraech",
-        npc: "Marktfrau Rosa",
+        npc: "Igelfrau Rosa",
         bild: "rosa",
         wand: "N",
         text: [
-          "Frische Äpfel! Dicke Rüben! Willkommen auf dem Wochenmarkt!",
+          "Frische Äpfel! Dicke Rüben! Ich bin Rosa, die Igelfrau.",
           "Habt ihr Sachen, die ihr nicht braucht? Die kauft euch die Schmiede ab.",
           "Von dem Gold kauft ihr dann bessere Waffen.",
         ],
@@ -452,10 +460,11 @@ export const STADT: KarteDef = {
     "12,16": [
       {
         art: "gespraech",
-        npc: "Fischer Lorenz",
+        npc: "Frosch Lorenz",
         bild: "lorenz",
         wand: "W",
         text: [
+          "Quak! Ich bin Lorenz, der älteste Frosch im Teich.",
           "Pst, nicht so laut! Sonst schwimmen die Fische weg.",
           "Gleich hinter dem Teich führt eine Treppe in den Keller.",
           "Habt ihr genug Erfahrung? Dann werdet ihr in der Trainingshalle stärker.",

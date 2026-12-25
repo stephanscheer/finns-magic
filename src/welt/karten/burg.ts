@@ -5,7 +5,7 @@ import { auftrag, auftragsGespraeche } from "../auftraege";
  * V106/V137: Burg Sturmwacht (Sektor F4), Erdgeschoss unter freiem Himmel. Burgtor im Südrand (10,19) ↔ Außenwelt (88,48).
  * Von Süd nach Nord: Torhaus mit Wachstube → Vorburg (Stall mit Pferdetränke, Waffenkammer, Rüstkammer, Krämerstand)
  * → Brücke über den Wassergraben → Innenhof mit Burgbrunnen, Denkmal, Backhaus und Linde; im Westen der Burggarten
- * (Hecke, Seerosenteich, Gärtnerin Hedwig), im Osten der Turnierplatz (Ritter Bertram, Ritterschule).
+ * (Hecke, Seerosenteich, Wichtelfrau Hedwig), im Osten der Turnierplatz (Ritter Bertram, Ritterschule).
  * Nordflügel: Kerkerturm (Grimm, Treppe hinab ins Burgverlies), Kapellenhof (Tempel), große Halle (Treppe hinauf
  * in den Palas), Burgküche (Koch Kuno) mit Vorratskammer, Nordostturm (Wendeltreppe hinauf auf die Mauer).
  * Zwinger zwischen den Mauern: West (Pforte aus der Vorburg, Geheimtür in den Garten), Ost (Schießscharte).
@@ -116,10 +116,11 @@ export const BURG: KarteDef = {
     "1,6": [
       {
         art: "gespraech",
-        npc: "Gärtnerin Hedwig",
+        npc: "Wichtelfrau Hedwig",
         bild: "hedwig",
         text: [
-          "Ich bin Hedwig, die Burggärtnerin. Seht ihr die Seerosen im Teich?",
+          "Ich bin Hedwig, die Wichtelfrau. Ich pflege den Burggarten.",
+          "Seht ihr die Seerosen im Teich?",
           "Früher gab es in der Gartenmauer eine kleine Tür.",
           "Sie war gleich neben dem Kerkerturm. Klopft doch mal an die Mauer!",
         ],

@@ -3,7 +3,7 @@ import type { KarteDef } from "../../typen";
 /**
  * V106/V137: Burgverlies unter Burg Sturmwacht (Treppe 0,0 ↔ Kerkerturm der Burg 0,0), Kerker-Kacheln.
  * Treppenraum → Zellengang mit Gittertür; nördlich Wachstube (Hebel fürs Gitter) und Vorratskammer, südlich
- * vier Zellen: Kaspar (Gefangener mit Hinweis), Grimms Schlüsselbund hinter Ratten, gekritzelte Katze, verschlossene Zelle.
+ * vier Zellen: Kobold Kaspar (Gefangener mit Hinweis), Grimms Schlüsselbund hinter Ratten, gekritzelte Katze, verschlossene Zelle.
  * Am Ende des Gangs ein Gitter (Hebel) → alter Gang mit Schleimen → vergessene Schatzkammer.
  */
 export const VERLIES: KarteDef = {
@@ -59,14 +59,14 @@ export const VERLIES: KarteDef = {
     "10,0": [{ art: "truhe", inhalt: [{ gegenstand: "heiltrank" }, { gold: [15, 30] }], flag: "verlies-truhe-zelle" }],
     // Zellengang
     "3,3": [{ art: "kampf", gruppe: [{ monster: "riesenratte", anzahl: 5 }], flag: "verlies-ratten" }],
-    // Zelle 1: Kaspar
+    // Zelle 1: Kobold Kaspar
     "1,5": [
       {
         art: "gespraech",
-        npc: "Kaspar",
+        npc: "Kobold Kaspar",
         bild: "kaspar",
         text: [
-          "Hallo! Ich bin Kaspar. Ich habe Kuchen aus der Burgküche genascht.",
+          "Hallo! Ich bin Kaspar, ein lieber Kobold. Ich habe Kuchen aus der Burgküche genascht.",
           "Jetzt muss ich drei Tage hier sitzen. Aber die Suppe ist lecker!",
           "Psst: Der Hebel in der Wachstube öffnet das Gitter hinten im Gang.",
         ],

@@ -43,8 +43,8 @@ export const WINDHAFEN: KarteDef = {
     "+ + + + +#+ +-+#######+ +-+#######+-+ +-+ +-+####",
     "|= = . .|#|.|#########|. .|#######|. .|#|. .|####",
     "+ + + + +#+ +#+-+###+-+-+ +#####+-+ +-+#+-+ +####",
-    "|= = . .|#|.|#|.|###|.|#|.|#####|. .|#####|.|####",
-    "+ + + + +-+ +-+ +-+-+ +-+ +###+-+ +-+#####+ +####",
+    "|= = . .|#|.|#|W|###|.|#|.|#####|. .|#####|.|####",
+    "+ + + + +-+ +-+D+-+-+ +-+ +###+-+ +-+#####+ +####",
     "|= = . . . . . . . . . . .|###|. .|#######|.|####",
     "+ + + + + + + + + + + + + +#+-+ +-+#######+ +####",
     "|= = = = % = = = % = = = .|#|. .|#########|.|####",
@@ -59,7 +59,7 @@ export const WINDHAFEN: KarteDef = {
     "+ + + + +-+ + + + + +-+ + + + + +-+-+-+-+#+-+ +##",
     "|= = = = = = % % % %|#|= . . . .|#########|. .|##",
     "+ + + + + + + + + + +-+ + + + +-+#######+-+ +-+##",
-    "|= = = = = = = = = = = = . . .|#########|. .|####",
+    "|= = = = = = = = = = = = . . .|#########|KD.|####",
     "+ + + + + + + + + + + + + +-+D+#########+-+-+####",
     "|= = = = = = = = = = = = .|#|.|##################",
     "+ + + + + + + + + + + + + +#+-+##################",
@@ -70,6 +70,9 @@ export const WINDHAFEN: KarteDef = {
   ],
   tore: [{ x: 23, y: 12, seite: "O", ziel: { karte: "welt", x: 24, y: 88, blick: "O" } }],
   ereignisse: {
+    // V139: Wohnhäuser – drinnen warten die Leute (Innenbild, sie sprechen sofort)
+    W: [{ art: "haus", name: "Hafenamt", innen: "hafenamt" }],
+    K: [{ art: "haus", name: "Haus von Klaas", innen: "stube" }],
     // Läden
     "18,0": [{ art: "laden", gebaeude: "tempel" }],
     "14,17": [{ art: "laden", gebaeude: "gasthaus" }],
@@ -246,7 +249,8 @@ export const WINDHAFEN: KarteDef = {
         bild: "klaas",
         wand: "W",
         text: [
-          "Ich bin Klaas. Ich war fünfzig Jahre auf dem Meer.",
+          "Brumm! Ich bin Klaas, ein echter Bär und ein echter Seebär.",
+          "Ich war fünfzig Jahre auf dem Meer.",
           "Einmal sah ich eine Seeschlange. Sie war so lang wie zehn Schiffe!",
           "Aber sie war ganz freundlich. Sie wollte nur spielen.",
         ],

@@ -1,35 +1,45 @@
 import { describe, expect, it } from "vitest";
 import { aktuelleKarte, neuesSpiel, setzeFlag } from "../../src/engine/spiel";
-import { bewege } from "../../src/engine/welt/bewegung";
+import { ausGebaeude, bewege } from "../../src/engine/welt/bewegung";
 import { beantworte, gewinne, untersuche, weiterspielen } from "../../src/engine/welt/ereignisse";
 import { sichtfeld } from "../../src/engine/welt/sicht";
 import { geruechtHeute, hoereGeruecht } from "../../src/engine/stadt";
 import { GERUECHTE, KARTEN } from "../../src/welt";
 
 describe("Heimkehr mit dem Sonnenkristall (V89)", () => {
+  /** V139: Hella sitzt im Rathaus (7,9) hinter der Tür am Marktplatz – die Gruppe steht davor (7,8) bzw. drinnen */
   const vorHella = () => {
     const s = neuesSpiel(1, "normal", 3);
     setzeFlag(s, "auftrag");
-    s.pos = { karte: "stadt", x: 7, y: 7, blick: "S" };
+    s.pos = { karte: "stadt", x: 7, y: 8, blick: "S" };
+    return s;
+  };
+  const imRathaus = () => {
+    const s = vorHella();
+    s.pos = { karte: "stadt", x: 7, y: 9, blick: "N" };
     return s;
   };
 
   it("vor dem Sieg: Hella schickt euch los, kein Ende", () => {
-    const s = vorHella();
+    const s = imRathaus();
     expect(untersuche(s).folgen).toEqual([
       { art: "text", text: ["Bürgermeisterin Hella sagt:", "Der Keller ist im Südosten der Stadt.", "Bringt uns den Sonnenkristall zurück. Viel Glück!"] },
     ]);
   });
 
-  it("Morvan besiegt: Hingehen löst nichts aus, ✋ bei Hella → Gruß, dann das Ende; kein Sockel im Bild", () => {
+  it("Morvan besiegt: ins Rathaus → Innenbild (V139), ✋ bei Hella → Gruß, dann das Ende; kein Sockel im Bild", () => {
     const s = vorHella();
     setzeFlag(s, "morvan-besiegt");
-    expect(bewege(s, "vor").folgen).toEqual([]);
-    expect(s.pos).toMatchObject({ x: 7, y: 8 });
+    expect(bewege(s, "vor").folgen).toEqual([{ art: "haus", zelle: "7,9", index: 0 }]);
+    expect(s.pos).toMatchObject({ x: 7, y: 9 });
     expect(sichtfeld(s, aktuelleKarte(s)).zellen[0]![2]).toMatchObject({ objekt: "person" });
     const f = untersuche(s).folgen;
     expect(f[0]).toMatchObject({ art: "text", text: ["Bürgermeisterin Hella sagt:", "Ist das der Sonnenkristall? Ihr habt es geschafft!", "Kommt, wir bringen ihn auf den Turm."] });
     expect(f.slice(1)).toEqual([{ art: "ende", heimkehr: true }]);
+    // V139: „Hinaus“ → vor die Rathaustür, Blick auf den Marktplatz; die Tür bleibt zu
+    expect(ausGebaeude(s)).toBe(true);
+    expect(s.pos).toEqual({ karte: "stadt", x: 7, y: 8, blick: "N" });
+    expect(sichtfeld({ ...s, pos: { ...s.pos, blick: "S" } }, aktuelleKarte(s)).zellen[0]![2]!.vorne).toBe("tuer");
   });
 
   it("nach dem Sieg reden Pia, Jost, Kai und das Gasthaus nicht mehr von Morvans Dunkelheit, sondern schicken zu Hella", () => {
@@ -90,8 +100,8 @@ describe("Heimkehr mit dem Sonnenkristall (V89)", () => {
     expect(s.beendet).toBe(true);
     expect(s.rucksack.some((g) => g.def === "sonnenkristall")).toBe(false);
     weiterspielen(s);
-    expect(s.pos).toEqual({ karte: "stadt", x: 7, y: 7, blick: "N" });
-    s.pos.blick = "S";
+    expect(s.pos).toEqual({ karte: "stadt", x: 7, y: 7, blick: "S" });
+    s.pos = { karte: "stadt", x: 7, y: 9, blick: "N" };
     const folgen = untersuche(s).folgen;
     expect(folgen).toHaveLength(1);
     const frage = folgen[0]!;

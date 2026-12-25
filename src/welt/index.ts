@@ -33,8 +33,8 @@ export const KARTEN: Record<string, KarteDef> = {
   windhafen: WINDHAFEN,
   kanal: KANAL,
 };
-/** Start eines neuen Spiels: Marktplatz, Blick zur Bürgermeisterin */
-export const START: Pos = { karte: "stadt", x: 7, y: 7, blick: "N" };
+/** Start eines neuen Spiels: Marktplatz, Blick zur Rathaustür (Hella drinnen, V139) */
+export const START: Pos = { karte: "stadt", x: 7, y: 7, blick: "S" };
 /** Hier erwacht die Gruppe nach K.O. (V15): vor der Tempeltür */
 export const TEMPEL: Pos = { karte: "stadt", x: 2, y: 2, blick: "N" };
 /** T106: K.O. in Windhafen, im Kanal oder an der Westküste (mit Hellas Brief) → vor der Tempeltür von Windhafen */
@@ -87,7 +87,7 @@ export const INTRO: Folie[] = [
     text: [
       "Die vier Helden schauen sich an. {torvik} grinst. „Wir holen den Kristall zurück!“",
       "{lysa} nickt. {hagen} und {mira} nicken auch. Gemeinsam sind sie stark.",
-      "Geht zuerst zur Bürgermeisterin auf dem Marktplatz. Sie wartet schon auf euch. Euer Abenteuer beginnt jetzt!",
+      "Geht zuerst ins Rathaus am Marktplatz. Die Bürgermeisterin wartet schon auf euch. Euer Abenteuer beginnt jetzt!",
     ],
   },
 ];

@@ -27,14 +27,14 @@ export function schrittZurueck(s: Spielstand, letzter: LetzterSchritt | null): b
 }
 
 /**
- * V94: Aus einem Gebäude hinaus (Stephan: „muss mich erst drehen, das nervt“): steht die Gruppe auf einer
+ * V94/V139: Aus einem Gebäude (Laden, Wohnhaus) hinaus (Stephan: „muss mich erst drehen, das nervt“): steht die Gruppe auf einer
  * Laden-Zelle (auch nach dem Laden eines Spielstands), tritt sie durch die Tür vor das Haus und schaut auf die Straße.
  * Sonst nichts. true = hinausgegangen.
  */
 export function ausGebaeude(s: Spielstand): boolean {
   const k = aktuelleKarte(s);
   const { x, y } = s.pos;
-  if (!ereignisseBei(k, x, y).some((e) => e.art === "laden")) return false;
+  if (!istLaden(k, x, y)) return false;
   for (const r of RICHTUNGEN) {
     if (kanteAktuell(s, k, x, y, r) === "wand") continue;
     const n = schritt(x, y, r);
@@ -51,8 +51,9 @@ function richtung(b: Exclude<Bewegung, "links" | "rechts">, blick: Richtung): Ri
 
 const stoss = (text: string, folgen: Folge[] = []): Schrittergebnis => ({ meldungen: [{ text, ton: "stoss" }], folgen });
 
+/** Laden oder Wohnhaus (V139): Tür fällt hinter euch zu, hinaus geht es von selbst */
 function istLaden(k: Karte, x: number, y: number): boolean {
-  return ereignisseBei(k, x, y).some((e) => e.art === "laden");
+  return ereignisseBei(k, x, y).some((e) => e.art === "laden" || e.art === "haus");
 }
 
 /** V57: Rätsel, das dieses Tor öffnet (auf dieser oder der Nachbarzelle) → beim Versuch durchzugehen erneut stellen. */

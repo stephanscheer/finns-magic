@@ -9,6 +9,7 @@ import { ausGebaeude, bewege, schrittZurueck, type Bewegung, type LetzterSchritt
 import {
   beantworte, beginneSchonzeit, nimmTreppe, hinweisVorne, personDa, raetselFalsch, raetselGeloest, raetselHinfort, raste, RAST_PROVIANT, tippeObjekt, untersuche,
 } from "../../engine/welt/ereignisse";
+import { personBei, personBild } from "../../engine/welt/bedingung";
 import { pruefeFalle, schlossLage, versuche, type Verschluss } from "../../engine/welt/schloss";
 import { istSchmuck, markiereGesehen, sichtbareZellen, sichtfeld } from "../../engine/welt/sicht";
 import { istDraussen, ortsName } from "../../engine/welt/aussen";
@@ -28,6 +29,7 @@ import { portraetLeiste } from "../portraets";
 import { zeigeRaetsel } from "../raetsel/raetsel";
 import { zeigeArena } from "../stadt/arena";
 import { zeigeGebaeude } from "../stadt/gebaeude";
+import { zeigeHaus } from "../stadt/haus";
 import { vorlesenKnopf, zerlegeSaetze } from "../vorlesen";
 import { zeigeZauberErkundung } from "../zauber/zaubermenue";
 import "./erkundung.css";
@@ -36,6 +38,11 @@ import "./erkundung.css";
 let warteschlange: Folge[] = [];
 /** Letzter Schritt (Ereignis-Zelle ← vorige Zelle): Laden verlassen, Rätsel ungelöst, Flucht → dorthin zurück. */
 let letzterSchritt: LetzterSchritt | null = null;
+/**
+ * V139: Die Gruppe ist gerade in einem Wohnhaus – nach einer Geschichte, einem Fund o. Ä. kehrt die Ansicht ins Haus
+ * zurück (statt auf die Straße) und das Gespräch geht dort weiter; `sofort` = Person spricht von selbst.
+ */
+let imHaus: ((sofort: boolean) => void) | null = null;
 
 const RICHTUNG_NAME: Record<Richtung, string> = { N: "Norden", O: "Osten", S: "Süden", W: "Westen" };
 const MELDUNG_MS = 6000;
@@ -183,6 +190,9 @@ export function zeigeErkundung(app: App): void {
     starteKampf(app, s.kampf);
     return;
   }
+  // V139: wer neu in die Erkundung kommt, ist nicht mehr im Haus (nach dem Laden eines Stands vor die Tür, V94)
+  imHaus = null;
+  ausGebaeude(s);
   app.zeige(ortsName(aktuelleKarte(s), s.pos.x, s.pos.y), (el) => {
     el.classList.add("erkundung");
     el.classList.toggle("tastenhilfe", app.einstellungen.tastenhilfe);
@@ -301,7 +311,8 @@ export function zeigeErkundung(app: App): void {
       const tag = istDraussen(k) ? "wiese" : "stadt";
       ton.stimmung(k.def.ebene === 0 ? (istNacht(s) ? "nacht" : tag) : k.def.ebene >= 3 ? "tief" : "dungeon");
       sf.renderer.zeichne(sichtfeld(s, k));
-      app.setzeTitel(ortsName(k, s.pos.x, s.pos.y));
+      // V139: im Wohnhaus bleibt der Hausname oben stehen
+      if (el.isConnected) app.setzeTitel(ortsName(k, s.pos.x, s.pos.y));
       kompass.innerHTML = `<span class="erk-kompass-pfeil" aria-hidden="true">▲</span><b>${s.pos.blick}</b>`;
       kompass.setAttribute("aria-label", `Blick nach ${RICHTUNG_NAME[s.pos.blick]}`);
       // V86: Spieltag & Uhrzeit (Himmel & Szene dunkelt der Renderer je nach Uhrzeit)
@@ -330,6 +341,10 @@ export function zeigeErkundung(app: App): void {
       start(() => {
         if (el.isConnected) {
           aktualisiere();
+          weiter();
+        } else if (imHaus) {
+          // V139: zurück ins Wohnhaus, dort geht das Gespräch weiter
+          imHaus(false);
           weiter();
         } else {
           zeigeErkundung(app);
@@ -384,6 +399,31 @@ export function zeigeErkundung(app: App): void {
             }),
           );
           return;
+        case "haus": {
+          // V139: Wohnhaus – Innenbild mit der Person, sie spricht sofort; hinaus wie aus einem Laden
+          const k = aktuelleKarte(s);
+          const e = k.ereignisse[f.zelle]![f.index]!;
+          if (e.art !== "haus") throw new Error(`kein Haus bei ${f.zelle}#${f.index}`);
+          const [x, y] = f.zelle.split(",").map(Number) as [number, number];
+          const sprechen = () => {
+            if (!app.dialogOffen) verarbeite(untersuche(s));
+          };
+          const hinaus = () => {
+            imHaus = null;
+            warteschlange = [];
+            ausGebaeude(s);
+            letzterSchritt = null;
+            app.speichern();
+            zeigeErkundung(app);
+          };
+          // Person & Bild jedes Mal neu (nach dem Auftrag z. B. anderes Bild, nach dem Abschied niemand da)
+          imHaus = (sofort) => {
+            const npc = personBei(s, k, x, y) ?? undefined;
+            zeigeHaus(app, { name: e.name, innen: e.innen, npc, bild: npc ? personBild(s, k, x, y) : undefined }, sprechen, hinaus, sofort);
+          };
+          imHaus(true);
+          return;
+        }
         case "raetsel": {
           const e = aktuelleKarte(s).ereignisse[f.zelle]![f.index]!;
           if (e.art !== "raetsel") throw new Error(`kein Rätsel bei ${f.zelle}#${f.index}`);

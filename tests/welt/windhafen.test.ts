@@ -42,7 +42,8 @@ describe("Windhafen & Kanal (T106/T107)", () => {
   });
 
   it("V135: Wiebke nimmt Hellas Brief an (Lohn hier, Brief bleibt Pass), danach erst ihr Kanal-Auftrag", () => {
-    const s = spiel("windhafen", 7, 9, "N");
+    // V139: Wiebke sitzt im Hafenamt (7,8)
+    const s = spiel("windhafen", 7, 8, "S");
     nimmAuf(s, { def: "hafenbrief" });
     setzeFlag(s, BRIEF.angenommen);
     const gold = s.gold;
