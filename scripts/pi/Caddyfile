@@ -5,13 +5,19 @@
 	auto_https off
 }
 
-http://127.0.0.1:8095 {
+# jeder Host-Name (der Tunnel reicht finns-magic.mini-spielfest.de durch), aber nur lokal erreichbar
+http://:8095 {
+	bind 127.0.0.1
 	root * /home/stephan/finns-magic/www
 	encode zstd gzip
 
 	# Service Worker, Startseite & Manifest immer frisch – sonst kommen Updates nicht an
 	@frisch path /sw.js /index.html / /manifest.webmanifest /registerSW.js
 	header @frisch Cache-Control "no-cache"
+
+	# Caddy kennt .webmanifest nicht – ohne Typ installiert der Browser die App nicht
+	@manifest path *.webmanifest
+	header @manifest Content-Type application/manifest+json
 
 	# gebaute Bundles tragen einen Hash im Namen
 	@bundles path /assets/*
