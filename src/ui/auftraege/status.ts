@@ -7,12 +7,12 @@ export type AuftragsStatus = "neu" | "offen" | "gefunden" | "erledigt";
 
 /**
  * V65: „<Geber> ist in <Ort> auf Feld B11.“ – Ort = Kartenname, Feld wie bei „Schiffe versenken“.
- * `ort` = Zelle des Geber-Gesprächs (`geberOrt`); unbekannt → null.
+ * `ort` = Zelle des Gesprächs (`geberOrt`); unbekannt → null. V135: Botengang → `wer` = Empfänger.
  */
-export function geberHinweis(a: Auftrag, ort: { karte: string; x: number; y: number } | undefined): string | null {
+export function geberHinweis(a: Auftrag, ort: { karte: string; x: number; y: number } | undefined, wer = a.geber): string | null {
   if (!ort) return null;
   const o = ortVon(ort.karte, ort.x, ort.y);
-  return `${a.geber} ist in ${o.name} auf Feld ${o.feld}.`;
+  return `${wer} ist in ${o.name} auf Feld ${o.feld}.`;
 }
 
 /**

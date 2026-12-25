@@ -3062,7 +3062,7 @@
     11,
     42
    ],
-   "gewaehlt": null
+   "gewaehlt": 42
   },
   {
    "id": "textur-hafen-boden",
@@ -3073,7 +3073,7 @@
     11,
     42
    ],
-   "gewaehlt": null
+   "gewaehlt": 11
   },
   {
    "id": "tuer-hafen",
@@ -3084,7 +3084,7 @@
     11,
     42
    ],
-   "gewaehlt": null,
+   "gewaehlt": 42,
    "schwelle": 8
   },
   {
@@ -3096,7 +3096,7 @@
     11,
     42
    ],
-   "gewaehlt": null,
+   "gewaehlt": 42,
    "schwelle": 8
   },
   {
@@ -3108,7 +3108,7 @@
     11,
     42
    ],
-   "gewaehlt": null,
+   "gewaehlt": 42,
    "schwelle": 8
   },
   {
@@ -3120,7 +3120,7 @@
     11,
     42
    ],
-   "gewaehlt": null,
+   "gewaehlt": 42,
    "schwelle": 8
   },
   {
@@ -3132,7 +3132,7 @@
     11,
     42
    ],
-   "gewaehlt": null,
+   "gewaehlt": 42,
    "schwelle": 8
   },
   {
@@ -3144,7 +3144,7 @@
     11,
     42
    ],
-   "gewaehlt": null,
+   "gewaehlt": 42,
    "schwelle": 8
   },
   {
@@ -3156,41 +3156,41 @@
     11,
     42
    ],
-   "gewaehlt": null,
+   "gewaehlt": 42,
    "schwelle": 8
   },
   {
    "id": "textur-kanal-wand",
    "art": "textur",
    "figuren": [],
-   "szene": "seamless texture, flat frontal orthographic view, even lighting, flat surface filling the entire square frame edge to edge, straight-on close-up, no horizon, no perspective, no depth, close-up of a flat old sewer tunnel wall of dark red-brown bricks, damp and glistening, green algae and moss near the bottom, water stains running down",
+   "szene": "seamless texture, flat frontal orthographic view, even lighting, flat surface filling the entire square frame edge to edge, straight-on close-up, no horizon, no perspective, no depth, close-up of a flat brick wall surface, dark red-brown bricks in neat straight rows, damp and glistening, green algae along the bottom edge, a few water stains running down",
    "seeds": [
-    11,
-    42
+    7,
+    23
    ],
-   "gewaehlt": null
+   "gewaehlt": 7
   },
   {
    "id": "textur-kanal-boden",
    "art": "textur",
    "figuren": [],
-   "szene": "seamless texture, orthographic top-down view looking straight down, flat even overcast light, no shadows, uniform brightness, filling the entire frame edge to edge, no horizon, no walls, no perspective, close-up of shallow murky green-blue water in an old brick sewer channel covering wet dark bricks, small ripples, a few floating leaves",
+   "szene": "seamless texture, flat frontal orthographic view, even lighting, flat surface filling the entire square frame edge to edge, straight-on close-up, no horizon, no perspective, no depth, top-down close-up of shallow murky green-blue water over flat dark bricks, small ripples, a few floating leaves",
    "seeds": [
-    11,
-    42
+    7,
+    23
    ],
-   "gewaehlt": null
+   "gewaehlt": 23
   },
   {
    "id": "textur-kanal-decke",
    "art": "textur",
    "figuren": [],
-   "szene": "seamless texture, flat frontal orthographic view, even lighting, flat surface filling the entire square frame edge to edge, straight-on close-up, no horizon, no perspective, no depth, close-up of a flat damp brick ceiling of an old sewer tunnel seen from directly below, dark red-brown bricks, a few drops of water and white mineral crust in the joints",
+   "szene": "seamless texture, flat frontal orthographic view, even lighting, flat surface filling the entire square frame edge to edge, straight-on close-up, no horizon, no perspective, no depth, close-up of a flat surface of dark red-brown bricks in neat straight rows, damp, white mineral crust in the joints, a few water drops",
    "seeds": [
-    11,
-    42
+    7,
+    23
    ],
-   "gewaehlt": null
+   "gewaehlt": 23
   },
   {
    "id": "tuer-kanal",
@@ -3201,7 +3201,7 @@
     11,
     42
    ],
-   "gewaehlt": null,
+   "gewaehlt": 11,
    "schwelle": 8
   },
   {
@@ -3213,7 +3213,7 @@
     11,
     42
    ],
-   "gewaehlt": null,
+   "gewaehlt": 11,
    "schwelle": 8
   },
   {
@@ -3225,7 +3225,7 @@
     11,
     42
    ],
-   "gewaehlt": null,
+   "gewaehlt": 11,
    "motiv": true
   },
   {
@@ -3237,19 +3237,23 @@
     11,
     42
    ],
-   "gewaehlt": null,
+   "gewaehlt": 11,
    "motiv": true
   },
   {
    "id": "person-wiebke",
    "art": "objekt",
    "figuren": [],
-   "szene": "a harbor master woman in her fifties, weathered friendly face, short grey hair under a navy blue peaked cap, navy blue wool coat with brass buttons, holding a ship lantern, realistic proportions, natural-sized eyes, full body from head to feet including the shoes, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "szene": "a harbor master woman in her fifties, weathered friendly face, short grey hair under a navy blue peaked cap, navy blue wool coat with brass buttons, holding a ship lantern, realistic proportions, natural-sized eyes, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, legs and black boots clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
    "seeds": [
     101,
-    202
+    202,
+    303,
+    404,
+    505,
+    606
    ],
-   "gewaehlt": null,
+   "gewaehlt": 606,
    "gruppe": "personen",
    "schwelle": 8
   },
@@ -3257,12 +3261,16 @@
    "id": "person-hinnerk",
    "art": "objekt",
    "figuren": [],
-   "szene": "an old sea captain around seventy, white beard, captain's hat, dark blue coat with brass buttons, a rolled sea chart under his arm, realistic proportions, natural-sized eyes, full body from head to feet including the shoes, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "szene": "an old sea captain around seventy, white beard, captain's hat, dark blue coat with brass buttons, a rolled sea chart under his arm, realistic proportions, natural-sized eyes, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, legs and black boots clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
    "seeds": [
     101,
-    202
+    202,
+    303,
+    404,
+    505,
+    606
    ],
-   "gewaehlt": null,
+   "gewaehlt": 505,
    "gruppe": "personen",
    "schwelle": 8
   },
@@ -3273,9 +3281,11 @@
    "szene": "a cheerful fisher boy about twelve years old, freckles, tousled red hair, striped shirt, rolled-up trousers, holding a small fishing net and a bucket, realistic proportions, natural-sized eyes, full body from head to feet including the shoes, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
    "seeds": [
     101,
-    202
+    202,
+    303,
+    404
    ],
-   "gewaehlt": null,
+   "gewaehlt": 101,
    "gruppe": "personen",
    "schwelle": 8
   },
@@ -3283,12 +3293,12 @@
    "id": "ort-windhafen",
    "art": "objekt",
    "figuren": [],
-   "szene": "a small seaside harbor town as one compact group behind a low grey stone town wall, whitewashed houses with red tile roofs, a tall white lighthouse with a red top, a few sailing ship masts behind the wall, an arched town gate in the middle of the front wall, whole town visible, front view slightly from above, centered with space around it, isolated on plain pure black background, no ground, no sea water, no shadow, evenly lit by soft daylight",
+   "szene": "a small compact seaside harbor town as one tight group, whitewashed houses with red tile roofs stacked up a small hill, a tall white lighthouse with a red top rising above them, a low grey stone town wall in front with a big round-arched open wooden town gate in the middle, two ship masts peeking out at the side, compact square composition about as tall as wide, whole town visible, front view slightly from above, centered with space around it, isolated on plain pure black background, no ground, no sea water, no reflection, no shadow, evenly lit by soft daylight",
    "seeds": [
-    11,
-    42
+    7,
+    23
    ],
-   "gewaehlt": null,
+   "gewaehlt": 7,
    "schwelle": 10
   },
   {
@@ -3300,7 +3310,7 @@
     11,
     42
    ],
-   "gewaehlt": null,
+   "gewaehlt": 11,
    "gruppe": "quest",
    "schwelle": 8
   }

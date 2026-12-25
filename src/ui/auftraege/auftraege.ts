@@ -1,7 +1,7 @@
 import type { Auftrag } from "../../typen";
 import { AUFTRAEGE } from "../../welt/auftraege";
 import type { App } from "../app";
-import { geberOrt } from "../../engine/welt/auftraege";
+import { geberOrt, personOrt } from "../../engine/welt/auftraege";
 import { auftragsStatus, geberHinweis } from "./status";
 import "./auftraege.css";
 
@@ -48,7 +48,8 @@ export function zeigeAuftraege(app: App): void {
           : zeile("af-status", app.lesetext(`${a.gegenstand ? "Finde" : "Aufgabe"}: ${a.ziel}`));
         eintrag.append(status);
         // V65: keine Belohnung bei offenen Aufträgen, stattdessen wo der Geber steht
-        const wo = geberHinweis(a, geberOrt(a));
+        // V135: Botengang → wo der Empfänger steht
+        const wo = a.empfaenger ? geberHinweis(a, personOrt(a.empfaenger), a.empfaenger) : geberHinweis(a, geberOrt(a));
         if (wo) eintrag.append(zeile("af-wo", app.lesetext(wo)));
         el.append(eintrag);
       }

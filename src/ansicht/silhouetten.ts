@@ -433,4 +433,46 @@ const troll: Silhouette = {
   },
 };
 
-export const SILHOUETTEN: Record<MonsterBild, Silhouette> = { ratte, schleim, kobold, spinne, golem, skelett, morvan, wolf, keiler, hornisse, krebs, troll };
+/** T107: graue Riesenassel aus dem Kanal – gewölbter Panzer aus Ringen, viele kurze Beine, lange Fühler */
+const assel: Silhouette = {
+  breite: 420,
+  hoehe: 260,
+  zeichne(ctx) {
+    for (const s of [-1, 1]) for (let i = 0; i < 6; i++) linie(ctx, [[150 + i * 26, 190], [140 + i * 26 + s * 6, 240]], 7, "#4a4c52");
+    ellipse(ctx, 220, 170, 160, 70, radial(ctx, 220, 160, 170, "#9a9ca4", "#3c3e46"));
+    for (let i = 0; i < 6; i++) linie(ctx, [[110 + i * 40, 112], [104 + i * 40, 232]], 4, "#2e3036");
+    ellipse(ctx, 70, 180, 42, 36, radial(ctx, 70, 176, 44, "#8a8c94", "#34363e"));
+    linie(ctx, [[48, 160], [10, 90], [30, 40]], 5, "#5a5c64");
+    linie(ctx, [[58, 154], [60, 80], [96, 36]], 5, "#5a5c64");
+    auge(ctx, 52, 176, 8, "#141418");
+    auge(ctx, 80, 176, 8, "#141418");
+  },
+};
+
+/** T107: Rattenkönig – dicke Ratte auf den Hinterbeinen mit Blechkrone, rotem Umhang und Gabel-Zepter */
+const rattenkoenig: Silhouette = {
+  breite: 380,
+  hoehe: 520,
+  zeichne(ctx) {
+    vieleck(ctx, [[110, 200], [270, 200], [320, 500], [60, 500]], "#8a2a24");
+    linie(ctx, [[180, 470], [260, 500], [340, 470]], 14, "#6b4e3a");
+    for (const x of [140, 230]) ellipse(ctx, x, 480, 40, 22, "#5a3e2c");
+    ellipse(ctx, 185, 340, 105, 135, radial(ctx, 185, 330, 140, "#9a7656", "#4a3424"));
+    ellipse(ctx, 185, 360, 60, 85, "#b8977a");
+    linie(ctx, [[95, 280], [60, 360]], 30, "#7a5a40");
+    linie(ctx, [[275, 280], [320, 250]], 30, "#7a5a40");
+    linie(ctx, [[330, 300], [330, 90]], 8, "#9a9ca4");
+    for (const dx of [-14, 0, 14]) linie(ctx, [[330 + dx, 100], [330 + dx, 60]], 5, "#9a9ca4");
+    for (const s of [-1, 1]) ellipse(ctx, 185 + s * 62, 105, 30, 34, "#b07a6a");
+    ellipse(ctx, 185, 160, 74, 70, radial(ctx, 185, 150, 80, "#a07c5c", "#4e3828"));
+    ellipse(ctx, 185, 205, 30, 22, "#c09a80");
+    ellipse(ctx, 185, 198, 11, 8, "#2a1a14");
+    auge(ctx, 158, 150, 10, "#141010");
+    auge(ctx, 212, 150, 10, "#141010");
+    vieleck(ctx, [[135, 100], [145, 52], [165, 80], [185, 44], [205, 80], [225, 52], [235, 100]], "#b8b4a4");
+  },
+};
+
+export const SILHOUETTEN: Record<MonsterBild, Silhouette> = {
+  ratte, schleim, kobold, spinne, golem, skelett, morvan, wolf, keiler, hornisse, krebs, troll, assel, rattenkoenig,
+};

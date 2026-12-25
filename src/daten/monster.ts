@@ -99,6 +99,27 @@ export const MONSTER: Record<string, MonsterDef> = {
     id: "troll", name: "Troll", bild: "troll",
     stufe: 2, lp: 66, ruestung: 3, angriff: { schaden: [5, 10], treffer: 7 }, tempo: 8, ep: 90, beute: "e2", tod: "blut",
   },
+  // T107: Kanal unter Windhafen – Ungeziefer und sein König
+  kanalratte: {
+    id: "kanalratte", name: "Kanalratte", bild: "ratte", toenung: "#33373d",
+    stufe: 1, lp: 15, ruestung: 1, angriff: { schaden: [2, 6], treffer: 4 }, tempo: 14, ep: 10, beute: "e1", tod: "blut",
+  },
+  kanalschleim: {
+    id: "kanalschleim", name: "Kanalschleim", bild: "schleim", toenung: "#3f7f6a",
+    stufe: 1, lp: 28, ruestung: 0, angriff: { schaden: [3, 7], treffer: 4, zustand: "gift" }, tempo: 6, ep: 16, beute: "e1", tod: "schleim",
+  },
+  riesenassel: {
+    id: "riesenassel", name: "Riesenassel", bild: "assel",
+    stufe: 2, lp: 30, ruestung: 6, angriff: { schaden: [3, 7], treffer: 5 }, tempo: 8, ep: 26, beute: "e2", tod: "stein",
+  },
+  schlammkrebs: {
+    id: "schlammkrebs", name: "Schlammkrebs", bild: "krebs", toenung: "#6b5a3a",
+    stufe: 1, lp: 32, ruestung: 4, angriff: { schaden: [2, 6], treffer: 4 }, tempo: 6, ep: 22, beute: "e1", tod: "stein",
+  },
+  rattenkoenig: {
+    id: "rattenkoenig", name: "Rattenkönig", bild: "rattenkoenig",
+    stufe: 2, lp: 42, ruestung: 3, angriff: { schaden: [3, 8], treffer: 6 }, tempo: 12, ep: 120, beute: "e2", tod: "blut",
+  },
   morvan: {
     id: "morvan", name: "Morvan", bild: "morvan",
     stufe: 5, lp: 114, ruestung: 8, angriff: { schaden: [4, 10], treffer: 11, fern: true }, tempo: 15, ep: 600, beute: "endgegner", tod: "rauch",
@@ -112,6 +133,7 @@ export const MONSTER_GENUS: Record<string, "m" | "w" | "s" | "name"> = {
   hoehlenspinne: "w", schattenspinne: "w", steingolem: "m", kristallgolem: "m", skelettkrieger: "m",
   skelettschuetze: "m", morvan: "name", wolf: "m", leitwolf: "m", keiler: "m", hornisse: "w", riesenkrebs: "m",
   waldspinne: "w", riesenspinne: "w", koboldkrieger: "m", koboldhaeuptling: "m", troll: "m",
+  kanalratte: "w", kanalschleim: "m", riesenassel: "w", schlammkrebs: "m", rattenkoenig: "m",
 };
 
 /** Schlaf-Zauber wirkt nicht auf diese Monster (Untote, Golems, Endgegner). */

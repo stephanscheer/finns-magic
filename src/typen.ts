@@ -11,7 +11,7 @@ export type Richtung = "N" | "O" | "S" | "W";
 export type Pos = { karte: string; x: number; y: number; blick: Richtung };
 export type Schwierigkeit = "leicht" | "normal" | "schwer";
 /** V106: `burg` = Burg Sturmwacht (graue Quadermauern, Eichentüren, Hofpflaster, Himmel wie die Stadt) */
-export type Kachelsatz = "stadt" | "stein" | "kristall" | "burg";
+export type Kachelsatz = "stadt" | "stein" | "kristall" | "burg" | "hafen" | "kanal";
 
 export type Wert = "kraft" | "klugheit" | "weisheit" | "ausdauer" | "tempo" | "geschick" | "glueck";
 export type Werte = Record<Wert, number>;
@@ -98,7 +98,7 @@ export type ZauberDef = {
 
 export type TodArt = "blut" | "knochen" | "stein" | "schleim" | "rauch" | "kristall";
 /** Grundbilder (FLUX). Varianten = gleiche Grundbilder mit `toenung`. */
-export type MonsterBild = "ratte" | "schleim" | "kobold" | "spinne" | "golem" | "skelett" | "morvan" | "wolf" | "keiler" | "hornisse" | "krebs" | "troll";
+export type MonsterBild = "ratte" | "schleim" | "kobold" | "spinne" | "golem" | "skelett" | "morvan" | "wolf" | "keiler" | "hornisse" | "krebs" | "troll" | "assel" | "rattenkoenig";
 export type MonsterDef = {
   id: string;
   name: string;
@@ -346,6 +346,8 @@ export type Auftrag = {
   gegenstand?: string;
   /** V103: statt Gegenstand ein Flag (z. B. Sieg über eine Monstergruppe); gesetzt ⇒ „Zurück zum Auftraggeber“ */
   beweis?: string;
+  /** V135: Botengang in eine ferne Stadt – Abgabe & Lohn bei dieser Person statt beim Geber (Geber dankt danach nur) */
+  empfaenger?: string;
   /** Anzeige der Belohnung, z. B. „150 Gold, Zauberring“ */
   belohnung: string;
 };

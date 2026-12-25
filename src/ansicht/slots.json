@@ -18,7 +18,9 @@
   "stadt": {"nebel": [34, 40, 72], "nebelAb": 2.0, "nebelBis": 6.5, "licht": [1.0, 0.95, 0.88]},
   "stein": {"nebel": [0, 0, 0], "nebelAb": 2.8, "nebelBis": 6.0, "licht": [1.0, 0.88, 0.72]},
   "kristall": {"nebel": [2, 8, 18], "nebelAb": 2.8, "nebelBis": 6.0, "licht": [0.86, 0.95, 1.08]},
-  "burg": {"nebel": [34, 40, 72], "nebelAb": 2.0, "nebelBis": 6.5, "licht": [1.0, 0.96, 0.9]}
+  "burg": {"nebel": [34, 40, 72], "nebelAb": 2.0, "nebelBis": 6.5, "licht": [1.0, 0.96, 0.9]},
+  "hafen": {"nebel": [40, 52, 80], "nebelAb": 2.0, "nebelBis": 6.5, "licht": [1.0, 0.97, 0.94]},
+  "kanal": {"nebel": [4, 12, 10], "nebelAb": 2.4, "nebelBis": 5.8, "licht": [0.86, 0.98, 0.9]}
  },
  "objekte": {
   "tiefe0Z": 0.95,
@@ -37,13 +39,13 @@
   }
  },
  "monster": {
-  "groesse": {"ratte": 0.4, "schleim": 0.42, "kobold": 0.6, "spinne": 0.3, "golem": 0.78, "skelett": 0.72, "morvan": 0.74, "wolf": 0.48, "keiler": 0.46, "hornisse": 0.34, "krebs": 0.4, "troll": 0.8},
+  "groesse": {"ratte": 0.4, "schleim": 0.42, "kobold": 0.6, "spinne": 0.3, "golem": 0.78, "skelett": 0.72, "morvan": 0.74, "wolf": 0.48, "keiler": 0.46, "hornisse": 0.34, "krebs": 0.4, "troll": 0.8, "assel": 0.5, "rattenkoenig": 0.72},
   "rand": 0.05,
   "ueberlappung": 0.12,
   "raumExtra": 0.35,
   "luecke": 0.06
  },
- "ladenTueren": {"stadt": ["tempel", "schmiede", "gilde", "training", "gasthaus"], "burg": ["tempel", "schmiede", "training"]},
+ "ladenTueren": {"stadt": ["tempel", "schmiede", "gilde", "training", "gasthaus"], "burg": ["tempel", "schmiede", "training"], "hafen": ["tempel", "schmiede", "gilde", "training", "gasthaus"]},
  "texturen": {
   "front": [
    "wand",

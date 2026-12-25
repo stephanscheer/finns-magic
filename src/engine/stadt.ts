@@ -3,7 +3,7 @@ import { GEGENSTAENDE } from "../daten/gegenstaende";
 import { ZAUBER } from "../daten/zauber";
 import { epFuerStufe, maxLp, maxZp, trainingsKosten } from "../regeln/formeln";
 import { SCHWIERIGKEIT } from "../regeln/schwierigkeit";
-import { GERUECHTE, KARTEN } from "../welt/index";
+import { GERUECHTE, HAFEN_GERUECHTE, KARTEN } from "../welt/index";
 import { zauberSchule } from "../regeln/klassen";
 import { gegenstandWerte, gewichtet, grundtyp, nimmAuf, passtZu, PLAETZE, veredle, verbrauche, verkaufsPreis } from "./gegenstaende";
 import { wurf } from "./rng";
@@ -321,6 +321,11 @@ export const KEINE_GERUECHTE = "Heute gibt es nichts Neues. Ihr habt alle Geheim
  * am selben Tag wieder dasselbe. Nach Morvans Niederlage (V89) reden alle nur vom Sieg.
  */
 export function hoereGeruecht(s: Spielstand): string {
+  // T106: Windhafen hat eigene Gerüchte
+  if (s.pos.karte === "windhafen") {
+    const offen = HAFEN_GERUECHTE.filter((g) => !(g.bis && s.flags.includes(g.bis)));
+    return offen.length ? offen[tagVon(s) % offen.length]!.text : KEINE_GERUECHTE;
+  }
   if (s.flags.includes(KRISTALL_HEIM)) return "Ganz Sonnendorf feiert euch! Die Sonne scheint wieder.";
   if (s.flags.includes("morvan-besiegt")) return "Alle reden nur von euch! Bringt den Kristall zu Hella.";
   const heute = geruechtHeute(s);

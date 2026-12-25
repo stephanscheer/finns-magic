@@ -1,8 +1,9 @@
 import type { Held, Karte, Meldung, Pos, Schwierigkeit, Spielstand } from "../typen";
 import { START_GOLD, START_PROVIANT, startHelden } from "../regeln/helden";
 import { SCHWIERIGKEIT } from "../regeln/schwierigkeit";
-import { KARTEN, START, TEMPEL } from "../welt/index";
-import { startRucksack } from "./gegenstaende";
+import { KARTEN, START, TEMPEL, TEMPEL_WINDHAFEN } from "../welt/index";
+import { hatGegenstand, startRucksack } from "./gegenstaende";
+import { sektorBei } from "./welt/aussen";
 import { istBegehbar, parseKarte } from "./welt/karte";
 import { markiereGesehen } from "./welt/sicht";
 
@@ -80,10 +81,19 @@ export function gruppeBesiegt(s: Spielstand): boolean {
   return s.gruppe.every(istAusser);
 }
 
+/** T106: nächster Tempel – Windhafen für Windhafen, Kanal und die Westküste (nur mit Brief = Pass), sonst Sonnendorf */
+function naechsterTempel(s: Spielstand): { pos: Pos; ort: string } {
+  const { karte: kid, x, y } = s.pos;
+  const westen = kid === "welt" && ["B6", "C6"].includes(sektorBei(x, y)?.id ?? "") && hatGegenstand(s, "hafenbrief");
+  if (kid === "windhafen" || kid === "kanal" || westen) return { pos: TEMPEL_WINDHAFEN, ort: "Windhafen" };
+  return { pos: TEMPEL, ort: "Sonnendorf" };
+}
+
 /** V15: Gruppe tot/bewusstlos → Tempel, LP 1 bzw. wiederbelebt laut Schwierigkeit, Goldverlust. */
 export function gruppeImTempel(s: Spielstand): Meldung[] {
   const f = SCHWIERIGKEIT[s.schwierigkeit];
-  const meldungen: Meldung[] = [{ text: "Ihr erwacht im Tempel von Sonnendorf." }];
+  const tempel = naechsterTempel(s);
+  const meldungen: Meldung[] = [{ text: `Ihr erwacht im Tempel von ${tempel.ort}.` }];
   // Tote bleiben tot (Tempel belebt gegen Gold), außer leicht – oder wenn sonst niemand mehr steht.
   const keinerLebt = s.gruppe.every((h) => h.zustaende.includes("tot"));
   for (const h of s.gruppe) {
@@ -100,7 +110,7 @@ export function gruppeImTempel(s: Spielstand): Meldung[] {
   const verlust = Math.floor(s.gold * f.goldverlust);
   s.gold -= verlust;
   if (verlust > 0) meldungen.push({ text: `Ihr habt ${verlust} Gold verloren.` });
-  s.pos = { ...TEMPEL };
+  s.pos = { ...tempel.pos };
   s.licht = 0;
   delete s.kampf;
   markiereGesehen(s, aktuelleKarte(s));

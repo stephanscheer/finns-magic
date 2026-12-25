@@ -169,6 +169,8 @@ Das Gelände des Spiels liegt in `src/welt/aussen/gelaende.ts` (aus `welt.txt`, 
 | D6 | Bienenwiese | Imker Emil, Hornissennest, Kiste im Sumpf |
 | E6 | Dämmerhain | Spinnenhöhle (Riesenspinne für Ritter Bertram), Kiste im Wald |
 | F6 | Mühlenufer | Müllerin Mia (Mehl für Koch Kuno), Trollloch |
+| C6 | Westküste | Stufe 9: Straße nach Süden zur Bucht, zwei Kisten in den Hügeln |
+| B6 | Windhafen | Stufe 9: Bucht von Windhafen, Fischerhütten, Kiste; Windhafen ist eine eigene Karte (Hafenmeisterin Wiebke, Kapitän Hinnerk, Fischerjunge Jan, alle fünf Läden mit besserer Ware) mit dem Kanal darunter (Ungeziefer, Rattenkönig) |
 | F3 | Hügelland | noch zu; dahinter liegt die Burg. Burg Sturmwacht ist eine eigene Karte: Königin Aurelia, Ritter Bertram, Koch Kuno, Kerkermeister Grimm (Burgverlies), Kapelle, Waffenkammer, Ritterschule |
 
 Höhlen (eigene kleine Karten, Eingang draußen als Felshügel): Koboldhöhle, Spinnenhöhle, Burgverlies und drei Trolllöcher (C5, E4, F6).
@@ -176,7 +178,7 @@ Aufträge laufen über mehrere Gebiete, z. B. bringt ihr Mias Mehl von der Mühl
 
 **Städte als ein Feld:** Jede Stadt und Burg ist draußen genau ein Feld mit einem Bild des Ortes (wie eine Treppe): drauftreten → im Ort; durchs Stadttor hinaus → wieder auf dem Feld. Auf der Karte 🏰.
 
-**Pässe:** In jede Stadt draußen kommt man nur mit ihrem Pass (Gegenstand im Rucksack, Sperre auf dem Ortsfeld). Den Pass findet man irgendwo draußen oder bekommt ihn für einen Auftrag. Sonnendorf ist die Heimat und braucht keinen. Burg Sturmwacht: Burgpass von Wächter Udo neben der Burg, nachdem die Riesenratten im Kornfeld (C5) vertrieben sind.
+**Pässe:** In jede Stadt draußen kommt man nur mit ihrem Pass (Gegenstand im Rucksack, Sperre auf dem Ortsfeld). Den Pass findet man irgendwo draußen oder bekommt ihn für einen Auftrag. Sonnendorf ist die Heimat und braucht keinen. Burg Sturmwacht: Burgpass von Wächter Udo neben der Burg, nachdem die Riesenratten im Kornfeld (C5) vertrieben sind. Windhafen: Hellas Brief – nach dem Sonnenkristall gibt ihn Bürgermeisterin Hella; Wiebke liest ihn, der Brief bleibt der Pass.
 
 Tiere: Wolf, Leitwolf, Keiler, Riesenhornisse, Riesenkrebs, Waldspinne (Stufe 1); in den Höhlen Kobolde, Spinnen, Riesenspinne, Koboldhäuptling und Trolle (Stufe 2). Balance V16 geprüft.
 Die Automap draußen ist eine Weltkarte zum Scrollen; aus Orten und Höhlen gibt es den Knopf „Weltkarte“.

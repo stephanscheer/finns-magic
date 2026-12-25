@@ -95,6 +95,7 @@ const GRUNDTYPEN: GegenstandDef[] = [
   { id: "schluessel-kristall", name: "Kristallschlüssel", icon: "schluessel", art: "schluessel", klassen: ALLE, preis: 0, seltenheit: 1, beschreibung: "Öffnet eine Tür in der Kristallhalle." },
   // V110: Pässe für Städte draußen (Tor in die Stadt nur mit Pass; bleibt im Rucksack)
   { id: "burgpass", name: "Burgpass", icon: "schluessel", art: "schluessel", klassen: ALLE, preis: 0, seltenheit: 2, beschreibung: "Mit diesem Pass dürft ihr in die Burg Sturmwacht." },
+  { id: "hafenbrief", name: "Hellas Brief", icon: "rolle", art: "schluessel", klassen: ALLE, preis: 0, seltenheit: 2, beschreibung: "Ein Brief von Hella für Windhafen. Er ist auch euer Pass." },
   { id: "sonnenkristall", name: "Sonnenkristall", icon: "kristall", art: "quest", klassen: ALLE, preis: 0, seltenheit: 4, beschreibung: "Das Licht von Sonnendorf. Bring ihn heim!" },
 
   // ── Auftrags-Gegenstände (V60, Nebenaufträge aus src/welt/auftraege.ts) ──

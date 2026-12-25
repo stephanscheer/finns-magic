@@ -12,6 +12,8 @@ const PERSONEN_BILDER = [
   "aurelia", "aurelia-krone", "bertram", "kuno", "grimm", "mia", "emil",
   // V110: Burgpass
   "udo",
+  // T106: Windhafen
+  "wiebke", "hinnerk", "jan",
 ];
 
 describe("Stadt Eschenfurt (V68)", () => {

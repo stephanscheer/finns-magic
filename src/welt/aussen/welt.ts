@@ -181,7 +181,7 @@ export const WELT: KarteDef = {
     "58,75": [{ art: "raetsel", raetsel: "scherz-handtuch", flag: "welt-scherz-handtuch", belohnung: [{ gold: [15, 25] }, { edelsteine: 1 }] }],
     // ── C5 Kornfelder ──────────────────────────────────────────────
     "42,78": [
-      { art: "kampf", gruppe: [{ monster: "kobold", anzahl: 1 }, { monster: "riesenratte", anzahl: 2 }], flag: "welt-kobold-wache" },
+      { art: "kampf", gruppe: [{ monster: "kobold", anzahl: 1 }, { monster: "riesenratte", anzahl: 3 }], flag: "welt-kobold-wache" },
       {
         art: "text",
         einmal: true,
@@ -244,5 +244,28 @@ export const WELT: KarteDef = {
       [{ gold: 250 }, { ep: 180 }, { gib: [{ gegenstand: "grosser-heiltrank" }, { gegenstand: "grosser-heiltrank" }] }],
       [{ gib: [{ gegenstand: "mehlsack" }] }],
     ),
+    // ── C6 Westküste & B6 Windhafen (T106): Weg zur zweiten Stadt, Stufe 9 ──
+    "32,80": [
+      {
+        art: "text",
+        einmal: true,
+        text: ["Hier beginnt die Westküste. Die Straße führt nach Windhafen.", "Die Monster hier sind sehr stark. Bleibt auf der Straße!"],
+      },
+    ],
+    "38,82": [{ art: "truhe", inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [90, 150] }], flag: "welt-truhe-westkueste" }],
+    "41,93": [{ art: "truhe", inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { edelsteine: 2 }], flag: "welt-truhe-westwald" }],
+    "29,93": [{ art: "truhe", inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gegenstand: "grosser-heiltrank" }], flag: "welt-truhe-fischerhuette" }],
+    "25,88": [
+      {
+        art: "text",
+        einmal: true,
+        text: ["Vor euch liegt Windhafen am Meer!", "Möwen kreischen. Es riecht nach Salz und Fisch."],
+      },
+    ],
+    // Stadttor Windhafen – nur mit Hellas Brief (Gegenstück: Tor Ost der Karte windhafen)
+    "24,88": [
+      { art: "sperre", text: "Die Wache sagt: „Ohne Pass kommt hier keiner hinein. Habt ihr einen Brief?“", wenn: { nicht: { hat: "hafenbrief" } } },
+      { art: "treppe", ort: "windhafen", ziel: { karte: "windhafen", x: 15, y: 7, blick: "W" }, text: "Die Wache liest Hellas Brief. Ihr dürft nach Windhafen hinein." },
+    ],
   },
 };

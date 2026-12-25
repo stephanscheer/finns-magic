@@ -43,12 +43,12 @@ Stufe 1 (dieses Spec): 1 Stadt, 1 Dungeon m. 3 Ebenen, Endgegner, Spielzeit ≈ 
 
     held|klasse|Kraft|Klugheit|Weisheit|Ausdauer|Tempo|Geschick|Glück|Start nah|Start fern|Start Rüstung
     ---|---|---|---|---|---|---|---|---|---|---|---
-    Tom|Barbar|18|7|8|17|12|12|10|Streitaxt|Wurfaxt|Lederrüstung
-    Lia|Diebin|11|12|9|11|17|16|15|Dolch|Kurzbogen|Lederrüstung
-    Ben|Kleriker|13|9|17|13|10|10|11|Keule|Schleuder|Kettenhemd, Holzschild
+    Tom|Barbar|18|7|8|17|12|12|10|Keule|–|–
+    Lia|Diebin|11|12|9|11|17|16|15|Dolch|Schleuder|–
+    Ben|Kleriker|13|9|17|13|10|10|11|Keule|–|–
     Ida|Zauberin|8|18|11|9|12|13|12|Stab|–|Robe
 
-  - Start knapp (Stephan: „Helden am Anfang noch weniger“): 60 Gold, 6 Proviant, 2 Fackeln, Ida ohne Schleuder; Rest aus Schmiede & Truhen (weniger Ausrüstung → V16 schwer < 50 % in E1/E2, ∴ Ausrüstung sonst wie bisher). Schild nur Barbar & Kleriker (Zauberin & Diebin ⊥ Schild-Platz im Heldenbogen)
+  - Start knapp (V129, Stephan: „am Anfang mit fast nix“): 30 Gold, 6 Proviant, 2 Fackeln; nur Lia hat eine Fernwaffe; Rest aus Schmiede & Truhen (Schleuder & Kurzbogen immer billig in Sonnendorf). Schild nur Barbar & Kleriker (Zauberin & Diebin ⊥ Schild-Platz im Heldenbogen)
 
   - Namen kurz & lauttreu für Leseanfänger (Stephan 2026-12-22: „Anfangsnamen einfacher“; bis dahin Torvik, Lysa, Hagen, Mira). Interne Ids & Platzhalter bleiben `torvik` `lysa` `hagen` `mira`; alte Stände mit alten Standardnamen → neue beim Laden, eigene Namen bleiben.
 
@@ -318,9 +318,10 @@ V128: Erfahrung & Gold nach Gebietsstufe: Abstand(S) = EP für Stufe S − EP f�
 V129: Start knapp (Stephan: „am Anfang mit fast nix“, „nur 1–2 Helden eine Fernwaffe“): Tom Keule, Lia Dolch + Schleuder, Ben Keule, Ida Stab + Robe; sonst ⊥ Rüstung; 30 Gold; Sonnendorfer Schmiede führt immer billige Fernwaffen (Schleuder, Wurfdolch, Kurzbogen) → wer klug kauft, hat es leichter
 V130: Balance mit Ausrüstungsstand (Stephan: „ohne optimale Ausrüstung machbar, mit guter easy“): Referenzgruppe je Stufe S mit `einfach`-Ausrüstung (Seltenheit des vorigen Abschnitts, typische Funde) erfüllt V16; mit `gut` (beste Seltenheit des Abschnitts, je Held Fernwaffe) normal ≥ 95 %; abseits (V127) mit Referenz S+2; `npm run balance` prüft beides
 V131: Nach Morvan weiter (Stephan: „am Ende der ersten Stadt ein Auftrag zur zweiten“): `kristall-heim` → Bürgermeisterin Hella gibt Auftrag „Brief nach Windhafen“ + `hafenbrief` (= Pass Windhafen); Westküste (C6) & Windhafen-Sektor (B6) offen; Windhafen = Ortsfeld (V111) mit Sperre ohne Brief
-V132: Windhafen (2. Stadt): eigene 16×16-Karte, Satz `hafen` (weiß verputzte Häuser, Kopfstein am Kai), alle 5 Läden (Tempel, Gasthaus, Schmiede, Gilde, Training) mit eigenen Türen, `ladenStufe` 3 (bessere Ware, Stephan: „je später desto bessere Sachen“), Bewohner Hafenmeisterin Wiebke, Kapitän Hinnerk, Fischerjunge Jan; Gilde/Gasthaus/Tempel wie Sonnendorf, Preise gleich
+V132: Windhafen (2. Stadt): eigene 16×16-Karte, Satz `hafen` (weiß verputzte Häuser, Kopfstein am Kai), alle 5 Läden (Tempel, Gasthaus, Schmiede, Gilde, Training) mit eigenen Türen, `ladenStufe` 3 (bessere Ware, Stephan: „je später desto bessere Sachen“), Bewohner Hafenmeisterin Wiebke, Kapitän Hinnerk, Fischerjunge Jan; Gilde/Gasthaus/Tempel wie Sonnendorf, Preise gleich; eigene Gasthaus-Gerüchte (`HAFEN_GERUECHTE`); K.O. in Windhafen/Kanal/Westküste (mit Brief) → Tempel Windhafen (`TEMPEL_WINDHAFEN`, V15)
 V133: Kanalisation unter Windhafen (Stephan: „Kanalisation mit Wasser, von Ungeziefer befreien“): Satz `kanal` (Ziegel, Wasser im Gang), dunkel nur abschnittsweise, Ungeziefer Kanalratte, Riesenassel, Kanalschleim, Schlammkrebs, Endgegner Rattenkönig; Auftrag Wiebke „Ungeziefer im Kanal“
 V134: Werte erklärt (Stephan: „nicht klar, was Kraft, Klugheit, Ausdauer bringen“): Heldenbogen je Wert Kurzerklärung als `title` (Maus) + Antippen (Tablet), Texte aus dem Formelcode belegt; gleiche Texte in eltern.html
+V135: Botengang in eine ferne Stadt (`Auftrag.empfaenger`, Hellas Brief): Geber gibt Ding beim Annehmen (`extraGeben`), Abgabe + Lohn + `erledigt` beim Empfänger (`botengangAbgabe`, nur nach `angenommen`), Geber hat ⊥ Abgabe-Gespräch, danach nur Dank; Ding bleibt (Brief = Pass V110); Auftragsliste zeigt den Ort des Empfängers; ∀ Auftrag genau eins von `gegenstand` | `beweis` | `empfaenger`
 
 ## §T Aufgaben
 
@@ -430,8 +431,8 @@ T102|x|Treppen/Höhlen/Städte erst nach Frage, Höhlen dunkel, Troll & Monster 
 T103|x|Freistell-Prüfung aller Monster/Objekte/Gegenstände (`bilder.py vergleich`), 20 Bilder auf Vision, Bergfuß weich, leere Truhen, Tests|V74,V122
 T104|x|Kampfbild ohne Verdecken, Karte besucht/gesehen, Tests|V123,V124
 T105|x|Gebietsstufe, Monster-Skalierung, abseits, EP/Gold/Training, Start knapp, Balance mit Ausrüstungsstand|V125,V126,V127,V128,V129,V130
-T106|.|Hella-Auftrag nach Morvan, Westküste + Windhafen offen, Windhafen-Karte & Läden & Bewohner|V131,V132
-T107|.|Kanalisation mit Ungeziefer & Rattenkönig, Bilder, Tests|V133
+T106|x|Hella-Auftrag nach Morvan, Westküste + Windhafen offen, Windhafen-Karte & Läden & Bewohner|V131,V132,V135
+T107|x|Kanalisation mit Ungeziefer & Rattenkönig, Bilder, Tests|V133
 T108|x|Werte erklären (Hover + Antippen) & Anleitung|V134
 
 ## §B Bugs
@@ -455,3 +456,4 @@ B15|2026-12-23|Troll im Kampf „nur halb drauf“ (Stephan): Helligkeitsschlüs
 B16|2026-12-25|„Immer mal wieder Personen und Gegenstände nur halb drauf“ (Stephan, offene Truhe, Krebse): B15 nur für gemeldete Monster behoben, ⊥ Prüfung aller Freistellungen → `bilder.py vergleich` (ausgeliefert vs. Vision vor Magenta) über alle 98 Motive; 20 weitere auf `motiv: true` (Krebs, offene/leere Truhe, Brunnen, Sockel, Helme, Kettenhemd, Tränke, Krone …); Vision schlechter bei Ringen/Ketten/Bögen/Spinne (füllt Löcher schwarz) → Schlüssel bleibt; neue Freistellung ⇒ `vergleich` ansehen. Berge: Fuß 16 % weich ausgeblendet (⊥ graue Kante)|V74
 B17|2026-12-25|Truhe „nicht einfach im Vordergrund“ (Stephan): Renderer blendete jedes Objekt-Sprite links/rechts/oben 8 % weich aus (`randWeich`, gedacht für Leuchtschein) → Landschaft schimmerte durch Deckel & Seiten → nur noch `LEUCHTEND` (Sockel)|V76
 B18|2026-12-25|Stadt & Burg morgens mit Nachthimmel (Decke `nachthimmel`/decke.png aus der Zeit vor Tag/Nacht), draußen gemalter Taghimmel → Stadt & Burg ohne Decke, Renderer malt denselben Himmel (`img/himmel/tag.webp`, Tageszeit, Sterne, dreht mit `Sichtfeld.blick`); decke.webp & decke.png für stadt/burg gelöscht|V119
+B19|2026-12-26|Westküste (C6) geöffnet → Kobold-Wache an der Sektorgrenze (42,78) plötzlich zu leicht (schwer 90 %): Blick nach Süden reichte jetzt in C6, Monster standen weiter weg → mehr Fernschüsse. Fix Wache 1 Kobold + 3 Riesenratten (62 %); V16-Lauf nach jedem Öffnen eines Sektors fängt das|V16

@@ -40,4 +40,6 @@ void ladeKachelsatz("stadt")
   .then(() => ladeFigurenbilder(objekte, Object.keys(SILHOUETTEN) as MonsterBild[]))
   .then(() => ladeKachelsatz("stein"))
   .then(() => ladeKachelsatz("kristall"))
-  .then(() => ladeKachelsatz("burg"));
+  .then(() => ladeKachelsatz("burg"))
+  .then(() => ladeKachelsatz("hafen"))
+  .then(() => ladeKachelsatz("kanal"));

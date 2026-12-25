@@ -151,6 +151,24 @@ describe("Schmiede-Sortiment (V49)", () => {
     expect(burg / 30).toBeGreaterThan(stadt / 30 + 0.7);
   });
 
+  it("T106: Windhafen hat bessere Ware als die Burg", () => {
+    let burg = 0;
+    let hafen = 0;
+    for (let seed = 1; seed <= 30; seed++) {
+      const s = stand(seed);
+      s.pos = { karte: "burg", x: 14, y: 6, blick: "O" };
+      betreteSchmiede(s);
+      const inBurg = s.schmieden!.burg!.waren;
+      s.pos = { karte: "windhafen", x: 6, y: 12, blick: "S" };
+      betreteSchmiede(s);
+      const imHafen = s.schmieden!.windhafen!.waren;
+      for (const h of s.gruppe) expect(imHafen.some((g) => passtZu(h, g).ok), `${seed} ${h.name}`).toBe(true);
+      burg += inBurg.reduce((n, g) => n + seltenheitVon(g), 0) / inBurg.length;
+      hafen += imHafen.reduce((n, g) => n + seltenheitVon(g), 0) / imHafen.length;
+    }
+    expect(hafen / 30).toBeGreaterThan(burg / 30 + 0.4);
+  });
+
   it("gleiches Sortiment bis 3 Kämpfe vorbei sind, dann Nachschub", () => {
     const s = stand(11);
     expect(betreteSchmiede(s)).toBe(false);

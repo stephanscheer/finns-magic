@@ -92,7 +92,7 @@ export function dateiName(slot: string, textur: string): string {
   return slot === textur ? slot : `${slot}-${textur}`;
 }
 /** Sätze unter freiem Himmel (Stadt, Burg): keine Decke, der gemalte Himmel wie draußen (B18) */
-const HIMMEL_SAETZE: Record<Kachelsatz, boolean> = { stadt: true, burg: true, stein: false, kristall: false };
+const HIMMEL_SAETZE: Record<Kachelsatz, boolean> = { stadt: true, burg: true, hafen: true, stein: false, kristall: false, kanal: false };
 /** Alle vorgerenderten Dateien eines Satzes laut slots.json (V112: plus seine Geschäftstüren; B18: ohne Himmels-Decke) */
 
 export function slotDateien(satz: Kachelsatz): { slot: string; textur: string; datei: string }[] {
@@ -384,9 +384,11 @@ const PLATZHALTER: Record<Kachelsatz, { wand: Rgb; fuge: Rgb; tuer: Rgb; boden: 
   stadt: { wand: [150, 134, 108], fuge: [70, 45, 26], tuer: [92, 56, 30], boden: [86, 84, 80], decke: [22, 24, 58] },
   kristall: { wand: [56, 62, 110], fuge: [110, 190, 240], tuer: [60, 52, 82], boden: [48, 50, 74], decke: [34, 36, 66] },
   burg: { wand: [128, 126, 120], fuge: [62, 60, 56], tuer: [96, 62, 34], boden: [96, 94, 88], decke: [22, 24, 58] },
+  hafen: { wand: [196, 190, 176], fuge: [110, 104, 96], tuer: [52, 74, 104], boden: [112, 108, 100], decke: [22, 24, 58] },
+  kanal: { wand: [84, 74, 62], fuge: [40, 36, 30], tuer: [70, 60, 46], boden: [46, 66, 62], decke: [36, 34, 30] },
 };
 /** V113: Dachfarbe je Satz (Ziegel in der Stadt); fehlt → kein Dach */
-const DACH: Partial<Record<Kachelsatz, Rgb>> = { stadt: [168, 74, 48] };
+const DACH: Partial<Record<Kachelsatz, Rgb>> = { stadt: [168, 74, 48], hafen: [178, 84, 54] };
 /** Firsthöhe über der Mauerkrone und Tiefe der Dachfläche (Weltmaß) */
 const DACH_HOEHE = 0.34;
 const DACH_TIEFE = 0.5;

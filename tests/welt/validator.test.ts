@@ -10,9 +10,10 @@ import { MONSTER } from "../../src/daten/monster";
 import { RAETSEL } from "../../src/daten/raetsel";
 import { ZAUBER } from "../../src/daten/zauber";
 import { objektWand } from "../../src/engine/welt/bedingung";
+import { KRISTALL_HEIM } from "../../src/engine/welt/ereignisse";
 import { ereignisseBei, gegenueber, istBegehbar, istRandTor, kante, kantenFlag, parseKarte, RICHTUNGEN, schritt, torBei } from "../../src/engine/welt/karte";
 import { GELAENDE, gelaendeBei, sektorBei } from "../../src/engine/welt/aussen";
-import { KARTEN, START, TEMPEL } from "../../src/welt/index";
+import { KARTEN, START, TEMPEL, TEMPEL_WINDHAFEN } from "../../src/welt/index";
 import { AUFTRAEGE } from "../../src/welt/auftraege";
 
 const FESTE_KARTEN = { stadt: 0, e1: 1, e2: 2, e3: 3 } as const;
@@ -201,6 +202,10 @@ function erkunde(): Ergebnis {
             case "gespraech":
               effekte(e.effekte, lage);
               break;
+            case "ende":
+              // V93: nach dem Ende ist der Kristall daheim → Weiterspielen (T106: Hellas Brief)
+              lage.flags.add(KRISTALL_HEIM);
+              break;
             case "geschichte":
             case "brunnen":
             case "falle":
@@ -285,7 +290,7 @@ describe("Karten-Validator", () => {
 
   it("V3: Start, Tempel und alle Ereignis-Zellen begehbar", () => {
     const fehler: string[] = [];
-    for (const p of [START, TEMPEL]) {
+    for (const p of [START, TEMPEL, TEMPEL_WINDHAFEN]) {
       const k = karten[p.karte];
       if (!k || !istBegehbar(k, p.x, p.y)) fehler.push(`${p.karte} ${p.x},${p.y}`);
     }
@@ -385,11 +390,13 @@ describe("Karten-Validator", () => {
       for (const a of AUFTRAEGE) {
         if (ids.has(a.id)) fehler.push(`${a.id}: doppelt`);
         ids.add(a.id);
-        const gespraeche = alleEreignisse().flatMap(({ e }) => (e.art === "gespraech" && e.npc === a.geber ? [e] : []));
-        const setzt = (flag: string) => gespraeche.some((e) => e.effekte?.some((f) => "setze" in f && f.setze === flag));
-        if (!gespraeche.length) fehler.push(`${a.id}: kein Gespräch von „${a.geber}“`);
-        if (!setzt(a.angenommen)) fehler.push(`${a.id}: „${a.geber}“ setzt ${a.angenommen} nicht`);
-        if (!setzt(a.erledigt)) fehler.push(`${a.id}: „${a.geber}“ setzt ${a.erledigt} nicht`);
+        const von = (npc: string) => alleEreignisse().flatMap(({ e }) => (e.art === "gespraech" && e.npc === npc ? [e] : []));
+        const setzt = (npc: string, flag: string) => von(npc).some((e) => e.effekte?.some((f) => "setze" in f && f.setze === flag));
+        if (!von(a.geber).length) fehler.push(`${a.id}: kein Gespräch von „${a.geber}“`);
+        if (!setzt(a.geber, a.angenommen)) fehler.push(`${a.id}: „${a.geber}“ setzt ${a.angenommen} nicht`);
+        // V135: Botengang – der Empfänger schließt ab
+        const abgeber = a.empfaenger ?? a.geber;
+        if (!setzt(abgeber, a.erledigt)) fehler.push(`${a.id}: „${abgeber}“ setzt ${a.erledigt} nicht`);
         if (a.gegenstand) {
           if (Object.keys(GEGENSTAENDE).length && GEGENSTAENDE[a.gegenstand]?.art !== "quest") fehler.push(`${a.id}: ${a.gegenstand} ist kein quest-Gegenstand`);
           if (!r.lage.dinge.has(a.gegenstand)) fehler.push(`${a.id}: ${a.gegenstand} nicht erreichbar`);

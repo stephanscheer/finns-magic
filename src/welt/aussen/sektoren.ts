@@ -126,6 +126,29 @@ const sektoren: Sektor[] = [
       { monster: "wolf", anzahl: [2, 4] },
     ],
   },
+  // T106: Weg nach Windhafen (Hellas Brief) – Stufe 9, gedacht nach Sonnendorf, Burg & Höhlen
+  {
+    id: "C6",
+    name: "Westküste",
+    stufe: 9,
+    ebene: 3,
+    begegnungen: [
+      { monster: "koboldkrieger", anzahl: [1, 2] },
+      { monster: "leitwolf", anzahl: [1, 2] },
+      { monster: "keiler", anzahl: [1, 2] },
+    ],
+  },
+  {
+    id: "B6",
+    name: "Windhafen",
+    stufe: 9,
+    ebene: 3,
+    begegnungen: [
+      { monster: "riesenkrebs", anzahl: [1, 2] },
+      { monster: "keiler", anzahl: [1, 2] },
+      { monster: "koboldkrieger", anzahl: [1, 2] },
+    ],
+  },
 ];
 
 export const SEKTOREN: Record<string, Sektor> = Object.fromEntries(sektoren.map((s) => [s.id, s]));

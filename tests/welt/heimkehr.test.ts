@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { aktuelleKarte, neuesSpiel, setzeFlag } from "../../src/engine/spiel";
 import { bewege } from "../../src/engine/welt/bewegung";
-import { gewinne, untersuche, weiterspielen } from "../../src/engine/welt/ereignisse";
+import { beantworte, gewinne, untersuche, weiterspielen } from "../../src/engine/welt/ereignisse";
 import { sichtfeld } from "../../src/engine/welt/sicht";
 import { geruechtHeute, hoereGeruecht } from "../../src/engine/stadt";
 import { GERUECHTE, KARTEN } from "../../src/welt";
@@ -81,7 +81,7 @@ describe("Heimkehr mit dem Sonnenkristall (V89)", () => {
     expect([...texte].every((t) => !GERUECHTE.some((g) => g.bis && g.text === t))).toBe(true);
   });
 
-  it("Weiterspielen nach dem Ende (V93): Kristall ist daheim, Marktplatz, Hella dankt, kein zweites Ende", () => {
+  it("Weiterspielen nach dem Ende (V93): Kristall ist daheim, Marktplatz, Hella dankt & gibt den Brief (T106), kein zweites Ende", () => {
     const s = vorHella();
     setzeFlag(s, "morvan-besiegt");
     s.rucksack.push({ def: "sonnenkristall" });
@@ -92,9 +92,15 @@ describe("Heimkehr mit dem Sonnenkristall (V89)", () => {
     weiterspielen(s);
     expect(s.pos).toEqual({ karte: "stadt", x: 7, y: 7, blick: "N" });
     s.pos.blick = "S";
-    expect(untersuche(s).folgen).toEqual([
-      { art: "text", text: ["Bürgermeisterin Hella sagt:", "Danke, ihr Helden! Sonnendorf strahlt wieder.", "Ruht euch aus. Oder kämpft in der Arena!"] },
-    ]);
+    const folgen = untersuche(s).folgen;
+    expect(folgen).toHaveLength(1);
+    const frage = folgen[0]!;
+    if (frage.art !== "frage") throw new Error("Hella fragt nach dem Brief");
+    expect(frage.text).toContain("Danke, ihr Helden! Sonnendorf strahlt wieder.");
+    const antwort = beantworte(s, frage.zelle, frage.index, true);
+    expect(antwort.folgen.some((f) => f.art === "fund" && f.fund.gegenstaende.some((g) => g.def === "hafenbrief"))).toBe(true);
+    expect(s.flags).toContain("auftrag-brief-angenommen");
+    expect(untersuche(s).folgen.every((f) => f.art === "text")).toBe(true);
     expect(hoereGeruecht(s)).toMatch(/feiert/);
   });
 });

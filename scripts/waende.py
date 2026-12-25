@@ -37,9 +37,9 @@ SLOTS = WURZEL / "src" / "ansicht" / "slots.json"
 QUELLE = WURZEL / "assets-quelle" / "texturen"
 TUEREN = QUELLE / "tueren"
 ZIEL = WURZEL / "public" / "wand"
-SAETZE = ("stadt", "stein", "kristall", "burg")
+SAETZE = ("stadt", "stein", "kristall", "burg", "hafen", "kanal")
 # Sätze unter freiem Himmel: keine Decke – der Renderer malt den Himmel wie draußen (B18)
-HIMMEL_SAETZE = ("stadt", "burg")
+HIMMEL_SAETZE = ("stadt", "burg", "hafen")
 TEXTUR_GROESSE = 512
 UEBERABTASTUNG = 2
 WEBP = {"quality": 64, "method": 6, "alpha_quality": 70}
@@ -334,9 +334,12 @@ def ersatz(satz: str, name: str, rng: np.random.Generator, n: int) -> np.ndarray
     if satz == "stadt":
         return {"wand": lambda: fachwerk(rng, n), "tuer": lambda: holztuer(rng, n, holz=(0.38, 0.22, 0.12)),
                 "boden": lambda: kopfstein(rng, n)}[name]()
-    if satz == "burg":
+    if satz in ("burg", "hafen"):
         return {"wand": lambda: steinmauer(rng, n), "tuer": lambda: holztuer(rng, n),
                 "boden": lambda: kopfstein(rng, n)}[name]()
+    if satz == "kanal":
+        return {"wand": lambda: steinmauer(rng, n), "tuer": lambda: holztuer(rng, n),
+                "boden": lambda: steinboden(rng, n, basis=(0.18, 0.26, 0.24)), "decke": lambda: gewoelbe(rng, n)}[name]()
     return {"wand": lambda: kristallfels(rng, n),
             "tuer": lambda: holztuer(rng, n, holz=(0.22, 0.2, 0.3), eisen=(0.4, 0.6, 0.75)),
             "boden": lambda: np.clip(steinboden(rng, n, basis=(0.24, 0.24, 0.34)) * 0.8 + kristallfels(rng, n, 6, 0.4) * 0.3, 0, 1),
@@ -352,6 +355,8 @@ AUSSCHNITT: dict[str, dict[str, tuple[float, float, float, float]]] = {
     "stein": {"wand": (0, 0, 1, 1), "tuer": (0.12, 0.12, 0.88, 0.97), "boden": (0.12, 0.4, 0.88, 0.92), "decke": (0, 0, 1, 0.5)},
     "kristall": {"wand": (0, 0, 1, 1), "tuer": (0.32, 0.14, 0.68, 0.92), "boden": (0.1, 0.12, 0.9, 0.92), "decke": (0, 0, 1, 0.75)},
     "burg": {"wand": (0, 0, 1, 1), "tuer": (0.16, 0.08, 0.84, 0.95), "boden": (0.04, 0.22, 0.96, 0.98), "decke": (0, 0.18, 1, 0.92)},
+    "hafen": {"wand": (0, 0, 1, 1), "tuer": (0.16, 0.08, 0.84, 0.95), "boden": (0.04, 0.04, 0.96, 0.96), "decke": (0, 0, 1, 1)},
+    "kanal": {"wand": (0, 0, 1, 1), "tuer": (0.16, 0.08, 0.84, 0.95), "boden": (0.05, 0.05, 0.95, 0.78), "decke": (0, 0, 1, 1)},
 }
 # mittlere Helligkeit nach dem Beleuchtungs-Ausgleich
 ZIEL_HELL = {
@@ -359,6 +364,8 @@ ZIEL_HELL = {
     "stein": {"wand": 0.3, "boden": 0.24, "decke": 0.2},
     "kristall": {"wand": 0.24, "boden": 0.2, "decke": 0.18},
     "burg": {"wand": 0.32, "boden": 0.26},
+    "hafen": {"wand": 0.36, "boden": 0.27},
+    "kanal": {"wand": 0.26, "boden": 0.22, "decke": 0.18},
 }
 # Breite der Überblendung an den Kachelkanten (Anteil der Kachel)
 NAHT_BAND = 0.05
@@ -367,7 +374,7 @@ NAHT_MIN = 0.72
 # Tür im Wandfeld (relativ): links, rechts, Oberkante; unten bis zum Boden
 TUER_FELD = (0.27, 0.73, 0.18)
 # Tür-Helligkeit an die Wand angleichen (Kristall-Tor soll leuchten)
-TUER_ANGLEICHEN = {"stadt": True, "stein": True, "kristall": False, "burg": True}
+TUER_ANGLEICHEN = {"stadt": True, "stein": True, "kristall": False, "burg": True, "hafen": True, "kanal": True}
 
 
 def glatt(t: np.ndarray) -> np.ndarray:
@@ -454,7 +461,7 @@ TUER_RAHMEN = (0.62, 0.86)
 # Spaltbreite (px), die beim Schließen der Löcher im Türblatt überbrückt wird
 TUER_DICHT = 9
 # Rahmen der Tür im Material der Mauer: Steinsätze → Gestein, Fachwerk (Stadt) → dunkle Balken
-RAHMEN_ART = {"burg": "stein", "stein": "stein", "stadt": "balken"}
+RAHMEN_ART = {"burg": "stein", "stein": "stein", "stadt": "balken", "hafen": "stein", "kanal": "stein"}
 # Anteil, zu dem großflächiges Licht (Sonnenfleck, Schlagschatten) aus dem Türbild gerechnet wird
 TUER_LICHT_AUSGLEICH = 0.85
 
@@ -608,7 +615,7 @@ def mip_stufen(tex: np.ndarray) -> list[np.ndarray]:
 
 
 def lade_texturen(satz: str, daten: dict) -> dict[str, list[np.ndarray]]:
-    rng = np.random.default_rng({"stadt": 11, "stein": 22, "kristall": 33, "burg": 44}[satz])
+    rng = np.random.default_rng({"stadt": 11, "stein": 22, "kristall": 33, "burg": 44, "hafen": 55, "kanal": 66}[satz])
     n = TEXTUR_GROESSE
     roh: dict[str, np.ndarray] = {}
     for name in ("wand", "tuer", "boden", "decke"):

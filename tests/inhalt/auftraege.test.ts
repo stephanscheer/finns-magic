@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { GEGENSTAENDE } from "../../src/daten/gegenstaende";
-import type { Ereignis } from "../../src/typen";
+import type { Bedingung, Ereignis } from "../../src/typen";
 import { KARTEN } from "../../src/welt";
 import { AUFTRAEGE } from "../../src/welt/auftraege";
 
@@ -34,7 +34,15 @@ describe("Nebenaufträge (V60)", () => {
   it("jeder Auftrag hat genau eins: Gegenstand (quest-Ding in genau einer Truhe) oder Beweis-Flag eines festen Kampfs (V103)", () => {
     const alle = Object.keys(KARTEN).flatMap(ereignisse);
     for (const a of AUFTRAEGE) {
-      expect(!!a.gegenstand !== !!a.beweis, a.id).toBe(true);
+      expect([a.gegenstand, a.beweis, a.empfaenger].filter(Boolean).length, a.id).toBe(1);
+      if (a.empfaenger) {
+        // V135: Botengang mit Empfänger – genau ein Gespräch des Empfängers schließt ab
+        const abgaben = alle.filter(
+          (e) => e.art === "gespraech" && e.npc === a.empfaenger && e.effekte?.some((f) => "setze" in f && f.setze === a.erledigt),
+        ).length;
+        expect(abgaben, a.id).toBe(1);
+        continue;
+      }
       if (a.beweis) {
         // V103: Beweis = genau ein fester Kampf oder (Botengang, V106) genau ein Gespräch einer anderen Person
         const kaempfe = alle.filter((e) => e.art === "kampf" && e.flag === a.beweis).length;
@@ -56,17 +64,23 @@ describe("Nebenaufträge (V60)", () => {
 
   it("jeder Geber kann Auftrag geben, erinnern, abnehmen und danken", () => {
     for (const a of AUFTRAEGE) {
-      const vom = ereignisse(GEBER_KARTE(a.geber)).filter((e) => e.art === "gespraech" && e.npc === a.geber);
-      const setzt = (flag: string) => vom.filter((e) => e.art === "gespraech" && e.effekte?.some((f) => "setze" in f && f.setze === flag));
-      expect(setzt(a.angenommen).length, a.id).toBeGreaterThan(0);
-      const abgabe = setzt(a.erledigt);
+      const gespraeche = (npc: string) => ereignisse(GEBER_KARTE(npc)).filter((e) => e.art === "gespraech" && e.npc === npc);
+      const vom = gespraeche(a.geber);
+      const setzt = (liste: Ereignis[], flag: string) =>
+        liste.filter((e) => e.art === "gespraech" && e.effekte?.some((f) => "setze" in f && f.setze === flag));
+      expect(setzt(vom, a.angenommen).length, a.id).toBeGreaterThan(0);
+      // V135: Botengang – Abgabe & Lohn beim Empfänger
+      const abgabe = setzt(a.empfaenger ? gespraeche(a.empfaenger) : vom, a.erledigt);
       expect(abgabe.length, a.id).toBe(1);
       const effekte = (abgabe[0]?.art === "gespraech" && abgabe[0].effekte) || [];
       if (a.gegenstand) expect(effekte.some((f) => "nimm" in f && f.nimm === a.gegenstand), a.id).toBe(true);
       else expect(effekte.some((f) => "nimm" in f), a.id).toBe(false);
       expect(effekte.some((f) => "gold" in f), a.id).toBe(true);
       expect(effekte.some((f) => "ep" in f), a.id).toBe(true);
-      expect(vom.some((e) => JSON.stringify(e.wenn) === JSON.stringify({ flag: a.erledigt })), a.id).toBe(true);
+      // Dank nach dem Auftrag (T106: auch mit Zusatz-Bedingung, z. B. erst nach dem Ende)
+      const dank = (w: Bedingung | undefined): boolean =>
+        JSON.stringify(w) === JSON.stringify({ flag: a.erledigt }) || (!!w && "alle" in w && w.alle.some(dank));
+      expect(vom.some((e) => dank(e.wenn)), a.id).toBe(true);
       expect(vom.every((e) => e.wenn !== undefined), a.id).toBe(true);
     }
   });

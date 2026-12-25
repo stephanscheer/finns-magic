@@ -101,6 +101,23 @@ export const RAETSEL: Record<string, Raetsel> = {
     ["Ich bin aus Wachs.", "Ich stehe auf dem Geburtstagskuchen."],
     ["A", "N", "I", "L"],
   ),
+  // T106/T107: Windhafen (Marktplatz) und Kanal
+  "scherz-bruecke": scherzfrage(
+    "scherz-bruecke",
+    ["Ich gehe über das Wasser und werde nie nass.", "Was bin ich?"],
+    "Brücke",
+    ["Ente", "Brücke", "Schiff"],
+    ["Ich bin aus Holz oder aus Stein.", "Man läuft auf mir über den Fluss."],
+    ["A", "N", "S", "T"],
+  ),
+  "scherz-nagel": scherzfrage(
+    "scherz-nagel",
+    ["Ich habe einen Kopf, aber kein Gesicht.", "Man haut mir auf den Kopf, und ich halte still.", "Was bin ich?"],
+    "Nagel",
+    ["Hammer", "Nagel", "Ball"],
+    ["Ich bin aus Eisen und spitz.", "Der Hammer haut mich ins Holz."],
+    ["R", "O", "S", "T"],
+  ),
   // V102: Brückentroll Knorz an der Alten Brücke – erst gelöst, dann darf die Gruppe hinüber
   "troll-bruecke": {
     id: "troll-bruecke",

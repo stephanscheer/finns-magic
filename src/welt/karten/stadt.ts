@@ -1,5 +1,5 @@
 import type { KarteDef } from "../../typen";
-import { auftrag, auftragsGespraeche } from "../auftraege";
+import { auftrag, auftragNurWenn, auftragsGespraeche } from "../auftraege";
 
 /**
  * Sonnendorf (V68): verwinkelte Gassen, kleine Plätze (Marktplatz, Tempelplatz, Gasthof, Schmiedeplatz),
@@ -95,14 +95,30 @@ export const STADT: KarteDef = {
         wenn: SIEG_OFFEN,
       },
       { art: "ende", heimkehr: true, wenn: SIEG_OFFEN },
-      {
-        art: "gespraech",
-        npc: "Bürgermeisterin Hella",
-        bild: "hella",
-        wand: "S",
-        text: ["Danke, ihr Helden! Sonnendorf strahlt wieder.", "Ruht euch aus. Oder kämpft in der Arena!"],
-        wenn: { flag: HEIM },
-      },
+      // T106/V135: nach dem Ende schickt Hella die Helden mit einem Brief nach Windhafen (Wiebke liest ihn, dort gibt es den Lohn)
+      ...auftragNurWenn(
+        auftragsGespraeche(
+          auftrag("brief-hella"),
+          "hella",
+          {
+            geben: [
+              "Danke, ihr Helden! Sonnendorf strahlt wieder.",
+              "Ich habe einen Brief für Hafenmeisterin Wiebke in Windhafen.",
+              "Windhafen liegt weit im Westen am Meer. Der Weg ist gefährlich.",
+              "Bringt ihr den Brief hin?",
+            ],
+            erinnerung: [
+              "Windhafen liegt im Westen am Meer.",
+              "Folgt der Straße nach Westen und dann nach Süden. Bleibt auf dem Weg!",
+            ],
+            dank: ["Danke für den Brief, ihr Helden!", "Windhafen braucht euch jetzt mehr als wir."],
+          },
+          [],
+          [{ gib: [{ gegenstand: "hafenbrief" }] }],
+        ),
+        { flag: HEIM },
+        "S",
+      ),
       {
         art: "geschichte",
         flag: "auftrag",

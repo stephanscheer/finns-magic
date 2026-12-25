@@ -8,9 +8,11 @@ import { VERLIES } from "./karten/verlies";
 import { KOBOLDHOEHLE } from "./karten/koboldhoehle";
 import { SPINNENHOEHLE } from "./karten/spinnenhoehle";
 import { TROLLLOCH_KORN, TROLLLOCH_MUEHLE, TROLLLOCH_WEIDE } from "./karten/trolllocher";
+import { WINDHAFEN } from "./karten/windhafen";
+import { KANAL } from "./karten/kanal";
 import { WELT } from "./aussen/welt";
 
-/** Alle Karten (Stadt + E1–E3 + Außenwelt V101 + Burg & Höhlen V106). */
+/** Alle Karten (Stadt + E1–E3 + Außenwelt V101 + Burg & Höhlen V106 + Windhafen & Kanal T106/T107). */
 export const KARTEN: Record<string, KarteDef> = {
   stadt: STADT,
   e1: E1,
@@ -24,11 +26,15 @@ export const KARTEN: Record<string, KarteDef> = {
   "trollloch-korn": TROLLLOCH_KORN,
   "trollloch-weide": TROLLLOCH_WEIDE,
   "trollloch-muehle": TROLLLOCH_MUEHLE,
+  windhafen: WINDHAFEN,
+  kanal: KANAL,
 };
 /** Start eines neuen Spiels: Marktplatz, Blick zur Bürgermeisterin */
 export const START: Pos = { karte: "stadt", x: 7, y: 7, blick: "N" };
 /** Hier erwacht die Gruppe nach K.O. (V15): vor der Tempeltür */
 export const TEMPEL: Pos = { karte: "stadt", x: 2, y: 2, blick: "N" };
+/** T106: K.O. in Windhafen, im Kanal oder an der Westküste (mit Hellas Brief) → vor der Tempeltür von Windhafen */
+export const TEMPEL_WINDHAFEN: Pos = { karte: "windhafen", x: 5, y: 2, blick: "N" };
 
 export const INTRO: Folie[] = [
   {
@@ -120,6 +126,15 @@ export const ENDE: Folie[] = [
  * Gasthaus-Gerüchte (Hinweise auf Dungeon-Geheimnisse), je 1–2 kurze Sätze.
  * V100: `bis` = Flag, ab dem das Gerücht nicht mehr kommt (Rätsel gelöst, Truhe geleert, Hebel gezogen …).
  */
+/** T106: Gerüchte im Gasthaus von Windhafen (Kanal & Meer), eins je Spieltag; `bis` wie V100 */
+export const HAFEN_GERUECHTE: Geruecht[] = [
+  { text: "Im Kanal ist es dunkel. Nehmt Fackeln mit oder zaubert Licht!" },
+  { text: "Riesenasseln haben einen harten Panzer. Zauber helfen gut gegen sie.", bis: "kanal-asseln" },
+  { text: "Der Rattenkönig wohnt ganz im Osten des Kanals. Nehmt Heiltränke mit!", bis: "kanal-rattenkoenig" },
+  { text: "Im Südwesten des Kanals steht ein Stein mit einem Rätsel.", bis: "kanal-scherz-nagel" },
+  { text: "Kapitän Hinnerk erzählt: Weit draußen im Meer liegen Inseln voller Schätze." },
+];
+
 export const GERUECHTE: Geruecht[] = [
   // V99: Tipp für das Rätsel der sprechenden Tür – kommt als erstes Gerücht
   { text: "Die sprechende Tür im Keller fragt nach den Bremer Stadtmusikanten. Das sind ein Esel, ein Hund, eine Katze und ein Hahn.", bis: "tor:e1:8,11,N" },

@@ -32,11 +32,12 @@ Gemeinsame Typen: `src/typen.ts`. Zufall: nur `src/engine/rng.ts` (V1).
 **Karten**: `stadt` (Ebene 0, Satz `stadt`), `e1` Alte Keller (1, `stein`), `e2` Zwergenmine (2, `stein`), `e3` Kristallhalle (3, `kristall`). Je 16×16 Zellen.
 `welt` Außenwelt (V101, Ebene 0, Satz `stadt` für Mauern & Tore): 160×160 Gelände-Felder (`src/welt/aussen/`), offene Sektoren in `SEKTOREN`, Regeln in `src/engine/welt/aussen.ts`, Ansicht draußen in `src/ansicht/gelaende.ts`.
 `burg` Burg Sturmwacht (V106, Ebene 0, Satz `burg`), Höhlen (Ebene 1, Satz `stein`, `KarteDef.stufe` = Balance-Stufe): `verlies`, `koboldhoehle`, `spinnenhoehle`, `trollloch-korn`, `trollloch-weide`, `trollloch-muehle`.
+`windhafen` zweite Stadt (T106, Satz `hafen`, Stufe 9, `ladenStufe` 3, Tor → Außenwelt 24,88), `kanal` Kanal von Windhafen (T107, Satz `kanal`, Stufe 9, Dunkelzonen `~`).
 
 **Helden** (`HeldId`): `torvik` Barbar, `lysa` Diebin, `hagen` Kleriker, `mira` Zauberin. Werte laut SPEC §C.
 Startzauber: Ida (`mira`) `funke`, `licht`; Ben (`hagen`) `heilen`, `segen`. Startgeld/-proviant: Konstanten `START_GOLD`, `START_PROVIANT` in `src/regeln/helden.ts`.
 
-**Startausrüstung** (Gegenstand-ids): `streitaxt`, `wurfaxt`, `lederruestung`, `dolch`, `kurzbogen`, `keule`, `schleuder`, `kettenhemd`, `holzschild`, `stab`, `robe`.
+**Startausrüstung** (Gegenstand-ids, V129 knapp): Tom `keule`, Lia `dolch` + `schleuder`, Ben `keule`, Ida `stab` + `robe`.
 
 **Monster** (id → Bild, Tod-Art, Ebene):
 | id | bild | tod | Ebene | Besonderes |
@@ -62,6 +63,11 @@ Startzauber: Ida (`mira`) `funke`, `licht`; Ben (`hagen`) `heilen`, `segen`. Sta
 | `riesenspinne` | spinne (getönt) | blut | Höhle | Gift, Auftrag |
 | `koboldhaeuptling` | kobold (getönt) | blut | Höhle | |
 | `troll` | troll | blut | Trollloch | viele LP |
+| `kanalratte` | ratte (getönt) | blut | Kanal | Windhafen |
+| `kanalschleim` | schleim (getönt) | schleim | Kanal | Gift |
+| `riesenassel` | assel | stein | Kanal | hohe Rüstung |
+| `schlammkrebs` | krebs (getönt) | stein | Kanal | hohe Rüstung |
+| `rattenkoenig` | rattenkoenig | blut | Kanal | Boss, Auftrag Wiebke |
 
 **Zauber**: arkan `funke`, `licht`, `schlaf`, `schutzschild`, `eispfeil`, `oeffnen`, `blitz`, `heimweg`, `feuerball`; heilig `heilen`, `segen`, `entgiften`, `aufwecken`, `sonnenstrahl`, `gruppenheilung`, `erwecken`. Schriftrollen = Gegenstände `rolle-<zauber>` (Slice Ausrüstung legt sie an).
 
