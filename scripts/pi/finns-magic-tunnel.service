@@ -1,0 +1,11 @@
+[Unit]
+Description=Finns Magic – Cloudflare-Tunnel (eigener Tunnel, nur finns-magic.mini-spielfest.de)
+After=network-online.target finns-magic-web.service
+
+[Service]
+ExecStart=/usr/local/bin/cloudflared --no-autoupdate tunnel --config %h/finns-magic/cloudflared.yml run
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

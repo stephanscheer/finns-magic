@@ -1,0 +1,7 @@
+# Eigener Tunnel nur für Finns Magic – der Scoreboard-Tunnel (/etc/cloudflared) bleibt unberührt
+tunnel: c2290a4b-9d72-4f91-944e-f9b2367c8db5
+credentials-file: /home/stephan/.cloudflared/c2290a4b-9d72-4f91-944e-f9b2367c8db5.json
+ingress:
+  - hostname: finns-magic.mini-spielfest.de
+    service: http://127.0.0.1:8095
+  - service: http_status:404

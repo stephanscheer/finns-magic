@@ -87,6 +87,8 @@ python3 scripts/waende.py                  # Wandbilder je Entfernung → public
 
 Jeder Push auf `main` testet, baut und veröffentlicht das Spiel per GitHub Actions auf GitHub Pages (`.github/workflows/pages.yml`). Die installierte App holt sich das Update beim nächsten Start mit Internet.
 
+Auf dem Raspberry Pi (`ssh scoreboard`) läuft es unter https://finns-magic.mini-spielfest.de: `npm run deploy:pi` testet, baut und kopiert `dist/` nach `~/finns-magic/www`. Dort liefert ein eigener Caddy (Benutzerdienst `finns-magic-web`, nur 127.0.0.1:8095) aus, ein eigener Cloudflare-Tunnel (`finns-magic-tunnel`) macht ihn erreichbar. Scoreboard und Mini-Spielfest bleiben davon unberührt. Die Dateien dazu liegen in `scripts/pi/`.
+
 ## Lizenzen
 
 Schrift: [Andika](https://software.sil.org/andika/) von SIL, SIL Open Font License (`public/fonts/OFL.txt`). Eigene Welt; inspiriert vom Spielprinzip klassischer Party-Rollenspiele.

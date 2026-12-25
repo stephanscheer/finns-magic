@@ -1,0 +1,10 @@
+[Unit]
+Description=Finns Magic – Webserver (Caddy, nur 127.0.0.1:8095)
+After=network-online.target
+
+[Service]
+ExecStart=/usr/bin/caddy run --config %h/finns-magic/Caddyfile --adapter caddyfile
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

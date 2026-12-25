@@ -1,0 +1,21 @@
+# Finns Magic auf dem Pi (scoreboard): eigener Caddy als Benutzerdienst, nur lokal; Cloudflare-Tunnel davor.
+# Läuft unabhängig vom System-Caddy, vom Scoreboard und vom Spielfest.
+{
+	admin off
+	auto_https off
+}
+
+http://127.0.0.1:8095 {
+	root * /home/stephan/finns-magic/www
+	encode zstd gzip
+
+	# Service Worker, Startseite & Manifest immer frisch – sonst kommen Updates nicht an
+	@frisch path /sw.js /index.html / /manifest.webmanifest /registerSW.js
+	header @frisch Cache-Control "no-cache"
+
+	# gebaute Bundles tragen einen Hash im Namen
+	@bundles path /assets/*
+	header @bundles Cache-Control "public, max-age=31536000, immutable"
+
+	file_server
+}
