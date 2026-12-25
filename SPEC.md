@@ -437,7 +437,7 @@ T105|x|Gebietsstufe, Monster-Skalierung, abseits, EP/Gold/Training, Start knapp,
 T106|x|Hella-Auftrag nach Morvan, Westküste + Windhafen offen, Windhafen-Karte & Läden & Bewohner|V131,V132,V135
 T107|x|Kanalisation mit Ungeziefer & Rattenkönig, Bilder, Tests|V133
 T108|x|Werte erklären (Hover + Antippen) & Anleitung|V134
-T109|.|Stadtflächen, Stockwerke, Paläste & Kerker; Sonnendorf, Windhafen, Burg neu & größer; Bilder; Tests|V136,V137,V138
+T109|x|Stadtflächen, Stockwerke, Paläste & Kerker; Sonnendorf, Windhafen, Burg neu & größer; Bilder; Tests|V136,V137,V138
 
 ## §B Bugs
 
