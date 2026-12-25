@@ -120,6 +120,39 @@ export const MONSTER: Record<string, MonsterDef> = {
     id: "rattenkoenig", name: "Rattenkönig", bild: "rattenkoenig",
     stufe: 2, lp: 42, ruestung: 3, angriff: { schaden: [3, 8], treffer: 6 }, tempo: 12, ep: 120, beute: "e2", tod: "blut",
   },
+  // Kapitel „Schatten von Nox“ (Nebelmoor, Hexenturm, versunkener Tempel)
+  irrlicht: {
+    id: "irrlicht", name: "Irrlicht", bild: "irrlicht",
+    stufe: 2, lp: 17, ruestung: 4, angriff: { schaden: [3, 6], treffer: 6, fern: true }, tempo: 15, ep: 30, beute: "e2", tod: "rauch",
+  },
+  moorkroete: {
+    id: "moorkroete", name: "Moorkröte", bild: "moorkroete",
+    stufe: 2, lp: 34, ruestung: 2, angriff: { schaden: [3, 7], treffer: 5, zustand: "gift" }, tempo: 7, ep: 30, beute: "e2", tod: "schleim",
+  },
+  schattenwolf: {
+    id: "schattenwolf", name: "Schattenwolf", bild: "schattenwolf",
+    stufe: 2, lp: 28, ruestung: 3, angriff: { schaden: [3, 8], treffer: 6 }, tempo: 14, ep: 32, beute: "e2", tod: "rauch",
+  },
+  besen: {
+    id: "besen", name: "Verhexter Besen", bild: "besen",
+    stufe: 2, lp: 22, ruestung: 3, angriff: { schaden: [3, 7], treffer: 7 }, tempo: 16, ep: 26, beute: "e2", tod: "rauch",
+  },
+  schattenbesen: {
+    id: "schattenbesen", name: "Schattenbesen", bild: "besen", toenung: "#5a2a7a",
+    stufe: 3, lp: 48, ruestung: 4, angriff: { schaden: [4, 9], treffer: 8 }, tempo: 14, ep: 160, beute: "e3", tod: "rauch",
+  },
+  muschelgolem: {
+    id: "muschelgolem", name: "Muschelgolem", bild: "muschelgolem",
+    stufe: 3, lp: 46, ruestung: 7, angriff: { schaden: [4, 9], treffer: 8 }, tempo: 6, ep: 70, beute: "e3", tod: "stein",
+  },
+  schattenaal: {
+    id: "schattenaal", name: "Schattenaal", bild: "schattenaal",
+    stufe: 3, lp: 24, ruestung: 3, angriff: { schaden: [3, 8], treffer: 8 }, tempo: 15, ep: 50, beute: "e3", tod: "rauch",
+  },
+  schattenwaechter: {
+    id: "schattenwaechter", name: "Schattenwächter", bild: "schattenwaechter",
+    stufe: 3, lp: 80, ruestung: 6, angriff: { schaden: [4, 10], treffer: 9 }, tempo: 12, ep: 300, beute: "e3", tod: "rauch",
+  },
   morvan: {
     id: "morvan", name: "Morvan", bild: "morvan",
     stufe: 5, lp: 114, ruestung: 8, angriff: { schaden: [4, 10], treffer: 11, fern: true }, tempo: 15, ep: 600, beute: "endgegner", tod: "rauch",
@@ -134,6 +167,8 @@ export const MONSTER_GENUS: Record<string, "m" | "w" | "s" | "name"> = {
   skelettschuetze: "m", morvan: "name", wolf: "m", leitwolf: "m", keiler: "m", hornisse: "w", riesenkrebs: "m",
   waldspinne: "w", riesenspinne: "w", koboldkrieger: "m", koboldhaeuptling: "m", troll: "m",
   kanalratte: "w", kanalschleim: "m", riesenassel: "w", schlammkrebs: "m", rattenkoenig: "m",
+  irrlicht: "s", moorkroete: "w", schattenwolf: "m", besen: "m", schattenbesen: "m", muschelgolem: "m", schattenaal: "m",
+  schattenwaechter: "m",
 };
 
 /** Schlaf-Zauber wirkt nicht auf diese Monster (Untote, Golems, Endgegner). */

@@ -12,6 +12,9 @@ import { SPINNENHOEHLE } from "./karten/spinnenhoehle";
 import { TROLLLOCH_KORN, TROLLLOCH_MUEHLE, TROLLLOCH_WEIDE } from "./karten/trolllocher";
 import { WINDHAFEN } from "./karten/windhafen";
 import { KANAL } from "./karten/kanal";
+import { MOORBACH, TEMPEL_MOORBACH } from "./karten/moorbach";
+import { HEXENTURM, HEXENTURM_2, HEXENTURM_3 } from "./karten/hexenturm";
+import { SEETEMPEL } from "./karten/seetempel";
 import { WELT } from "./aussen/welt";
 
 /** Alle Karten (Stadt + E1–E3 + Außenwelt V101 + Burg & Höhlen V106 + Windhafen & Kanal T106/T107). */
@@ -32,6 +35,12 @@ export const KARTEN: Record<string, KarteDef> = {
   "trollloch-muehle": TROLLLOCH_MUEHLE,
   windhafen: WINDHAFEN,
   kanal: KANAL,
+  // Kapitel „Schatten von Nox“
+  moorbach: MOORBACH,
+  hexenturm: HEXENTURM,
+  "hexenturm-2": HEXENTURM_2,
+  "hexenturm-3": HEXENTURM_3,
+  seetempel: SEETEMPEL,
 };
 /** Start eines neuen Spiels: Marktplatz, Blick zur Rathaustür (Hella drinnen, V139) */
 export const START: Pos = { karte: "stadt", x: 7, y: 7, blick: "S" };
@@ -39,6 +48,8 @@ export const START: Pos = { karte: "stadt", x: 7, y: 7, blick: "S" };
 export const TEMPEL: Pos = { karte: "stadt", x: 2, y: 2, blick: "N" };
 /** T106: K.O. in Windhafen, im Kanal oder an der Westküste (mit Hellas Brief) → vor der Tempeltür von Windhafen */
 export const TEMPEL_WINDHAFEN: Pos = { karte: "windhafen", x: 18, y: 1, blick: "N" };
+/** Kapitel „Schatten von Nox“: K.O. in Moorbach, Hexenturm, Tempel & den Sektoren drumherum (mit Hildes Brief) */
+export { TEMPEL_MOORBACH };
 
 export const INTRO: Folie[] = [
   {
@@ -137,6 +148,34 @@ export const HAFEN_GERUECHTE: Geruecht[] = [
   { text: "Der Rattenkönig wohnt ganz im Osten des Kanals. Nehmt Heiltränke mit!", bis: "kanal-rattenkoenig" },
   { text: "Im Südwesten des Kanals steht ein Stein mit einem Rätsel.", bis: "kanal-scherz-nagel" },
   { text: "Kapitän Hinnerk erzählt: Weit draußen im Meer liegen Inseln voller Schätze." },
+  { text: "Die Hexe Hilde wohnt im Moor südlich der Bienenwiese. Sie ist eine gute Hexe!", bis: "auftrag-schatten-erledigt" },
+];
+
+/** Kapitel „Schatten von Nox“: Gerüchte im Gasthaus von Moorbach, eins je Spieltag; `bis` wie V100 */
+export const MOOR_GERUECHTE: Geruecht[] = [
+  { text: "Im Nebelmoor tanzen Irrlichter. Sie schießen von weitem. Lauft schnell zu ihnen hin!" },
+  { text: "Moorkröten sind giftig. Nehmt Gegengift mit!" },
+  { text: "Die Mondlilie wächst nur im Nebelmoor, westlich vom Hexenturm.", bis: "welt-truhe-mondlilie" },
+  { text: "Im Tempelsee wohnt die Krake Kalle. Früher war sie unsere Freundin.", bis: "seetempel-schattenwaechter" },
+  { text: "Kater Mo sucht Helfer für Hildes Turm. Ganz oben sitzt ein Schattenbesen.", bis: "hexenturm-schattenbesen" },
+  { text: "Auf den Krähenhügeln wohnt ein Waldwichtel. Er liebt Rätsel.", bis: "welt-raetsel-wim" },
+  { text: "Im Westen des Nebelmoors steht ein Stein mit einem Rätsel.", bis: "welt-raetsel-schatten" },
+];
+
+/**
+ * V148: Wer Schwimmen, Klettern & Waldwege beibringt, verraten nur die Gasthäuser (Stephan: „das soll nicht bei der
+ * Aufgabe stehen, das ist zu einfach“). `bis` = Fähigkeits-Flag; kommt in jedem Gasthaus mit in die Reihe.
+ */
+export const FAEHIGKEIT_GERUECHTE: Geruecht[] = [
+  { text: "Fischer Fritz am Silberufer schwimmt wie ein Fisch. Vielleicht zeigt er es euch, wenn ihr ihm helft.", bis: "kann-schwimmen" },
+  { text: "Hirtin Lene klettert jeden Tag auf die Berge. Sie kennt sichere Kletterwege.", bis: "kann-klettern" },
+  { text: "Imker Emil findet jeden Weg durch den dichten Urwald. Seine Bienen zeigen ihn ihm.", bis: "kann-waldlaufen" },
+];
+
+/** Sonnendorf nach dem Sieg (V93): Fest – und wer Abenteuer sucht, findet sie im Westen */
+export const SIEG_GERUECHTE: Geruecht[] = [
+  { text: "Ganz Sonnendorf feiert euch! Die Sonne scheint wieder." },
+  { text: "In Windhafen sucht Hafenmeisterin Wiebke tapfere Helden.", bis: "auftrag-kanal-erledigt" },
 ];
 
 export const GERUECHTE: Geruecht[] = [

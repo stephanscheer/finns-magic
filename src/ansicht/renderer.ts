@@ -97,7 +97,7 @@ export function dateiName(slot: string, textur: string): string {
   return slot === textur ? slot : `${slot}-${textur}`;
 }
 /** Sätze unter freiem Himmel (Stadt, Burg): keine Decke, der gemalte Himmel wie draußen (B18) */
-const HIMMEL_SAETZE: Record<Kachelsatz, boolean> = { stadt: true, burg: true, hafen: true, stein: false, kristall: false, kanal: false, palast: false, kerker: false };
+const HIMMEL_SAETZE: Record<Kachelsatz, boolean> = { stadt: true, burg: true, hafen: true, stein: false, kristall: false, kanal: false, palast: false, kerker: false, moor: true, tempel: false, hexe: false };
 /** Alle vorgerenderten Dateien eines Satzes laut slots.json (V112: plus seine Geschäftstüren; B18: ohne Himmels-Decke) */
 
 export function slotDateien(satz: Kachelsatz): { slot: string; textur: string; datei: string }[] {
@@ -401,9 +401,12 @@ const PLATZHALTER: Record<Kachelsatz, { wand: Rgb; fuge: Rgb; tuer: Rgb; boden: 
   kanal: { wand: [84, 74, 62], fuge: [40, 36, 30], tuer: [70, 60, 46], boden: [46, 66, 62], decke: [36, 34, 30] },
   palast: { wand: [176, 150, 112], fuge: [96, 74, 50], tuer: [120, 60, 36], boden: [128, 52, 44], decke: [70, 46, 28] },
   kerker: { wand: [78, 78, 80], fuge: [36, 36, 38], tuer: [60, 52, 46], boden: [70, 66, 56], decke: [44, 44, 46] },
+  moor: { wand: [118, 104, 82], fuge: [64, 54, 40], tuer: [96, 84, 66], boden: [104, 96, 82], decke: [22, 24, 58] },
+  tempel: { wand: [120, 146, 132], fuge: [60, 80, 72], tuer: [100, 120, 110], boden: [60, 110, 130], decke: [70, 92, 96] },
+  hexe: { wand: [104, 100, 96], fuge: [50, 46, 44], tuer: [92, 60, 36], boden: [84, 62, 44], decke: [60, 44, 32] },
 };
 /** V113: Dachfarbe je Satz (Ziegel in der Stadt); fehlt → kein Dach */
-const DACH: Partial<Record<Kachelsatz, Rgb>> = { stadt: [168, 74, 48], hafen: [178, 84, 54] };
+const DACH: Partial<Record<Kachelsatz, Rgb>> = { stadt: [168, 74, 48], hafen: [178, 84, 54], moor: [168, 142, 84] };
 /** V137: Zinnen – Teile je Wandbreite (Zinne, Lücke, … Zinne) und Tiefe der Lücken (Anteil der Wandhöhe) */
 const ZINNEN_TEILE = 7;
 const ZINNEN_TIEFE = 0.2;

@@ -111,6 +111,14 @@ describe("Heimkehr mit dem Sonnenkristall (V89)", () => {
     expect(antwort.folgen.some((f) => f.art === "fund" && f.fund.gegenstaende.some((g) => g.def === "hafenbrief"))).toBe(true);
     expect(s.flags).toContain("auftrag-brief-angenommen");
     expect(untersuche(s).folgen.every((f) => f.art === "text")).toBe(true);
-    expect(hoereGeruecht(s)).toMatch(/feiert/);
+    // V93/V148: nach dem Sieg je Tag ein Gerücht – Fest, Wiebke oder wer Fähigkeiten beibringt
+    const woche = Array.from({ length: 7 }, () => {
+      s.zeit = (s.zeit ?? 8 * 60) + 24 * 60;
+      return hoereGeruecht(s);
+    });
+    expect(woche.some((t) => /feiert/.test(t))).toBe(true);
+    expect(woche.some((t) => /Fischer Fritz/.test(t))).toBe(true);
+    s.flags.push("kann-schwimmen");
+    expect(Array.from({ length: 7 }, () => ((s.zeit! += 24 * 60), hoereGeruecht(s))).some((t) => /Fischer Fritz/.test(t))).toBe(false);
   });
 });

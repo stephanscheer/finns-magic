@@ -149,6 +149,60 @@ const sektoren: Sektor[] = [
       { monster: "koboldkrieger", anzahl: [1, 2] },
     ],
   },
+  // Kapitel „Schatten von Nox“: Süden hinter Dämmerhain & Bienenwiese – Hexenturm, Nebelmoor, Moorbach, Tempelsee
+  {
+    id: "C7",
+    name: "Nebelmoor",
+    stufe: 10,
+    ebene: 3,
+    begegnungen: [
+      { monster: "irrlicht", anzahl: [1, 2] },
+      { monster: "moorkroete", anzahl: [1, 2] },
+      { monster: "schattenwolf", anzahl: [1, 2] },
+    ],
+  },
+  {
+    id: "D7",
+    name: "Hexenturm",
+    stufe: 10,
+    ebene: 3,
+    begegnungen: [
+      { monster: "moorkroete", anzahl: [1, 2] },
+      { monster: "irrlicht", anzahl: [1, 2] },
+      { monster: "schattenwolf", anzahl: [1, 2] },
+    ],
+  },
+  {
+    id: "E7",
+    name: "Krähenhügel",
+    stufe: 10,
+    ebene: 3,
+    begegnungen: [
+      { monster: "schattenwolf", anzahl: [1, 2] },
+      { monster: "leitwolf", anzahl: [1, 2] },
+    ],
+  },
+  {
+    id: "C8",
+    name: "Moorbach",
+    stufe: 10,
+    ebene: 3,
+    begegnungen: [
+      { monster: "moorkroete", anzahl: [1, 2] },
+      { monster: "irrlicht", anzahl: [1, 2] },
+    ],
+  },
+  {
+    id: "D8",
+    name: "Tempelsee",
+    stufe: 10,
+    ebene: 3,
+    begegnungen: [
+      { monster: "moorkroete", anzahl: [1, 2] },
+      { monster: "schattenwolf", anzahl: [1, 2] },
+      { monster: "irrlicht", anzahl: [1, 2] },
+    ],
+  },
 ];
 
 export const SEKTOREN: Record<string, Sektor> = Object.fromEntries(sektoren.map((s) => [s.id, s]));

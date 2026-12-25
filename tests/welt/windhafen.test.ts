@@ -8,7 +8,7 @@ import { hoereGeruecht } from "../../src/engine/stadt";
 import { monsterWerte } from "../../src/regeln/stufen";
 import { MONSTER } from "../../src/daten/monster";
 import { auftrag } from "../../src/welt/auftraege";
-import { HAFEN_GERUECHTE } from "../../src/welt";
+import { FAEHIGKEIT_GERUECHTE, HAFEN_GERUECHTE } from "../../src/welt";
 
 /** T106/T107: Hellas Brief → Windhafen (Pass), Wiebke (Botengang V135, Kanal-Auftrag), Kanal mit Rattenkönig */
 
@@ -104,6 +104,6 @@ describe("Windhafen & Kanal (T106/T107)", () => {
   it("Gasthaus in Windhafen erzählt Hafen-Gerüchte statt Sonnendorf-Neuigkeiten", () => {
     const s = spiel("windhafen", 14, 16, "S");
     setzeFlag(s, "kristall-heim");
-    expect(HAFEN_GERUECHTE.map((g) => g.text)).toContain(hoereGeruecht(s));
+    expect([...HAFEN_GERUECHTE, ...FAEHIGKEIT_GERUECHTE].map((g) => g.text)).toContain(hoereGeruecht(s));
   });
 });

@@ -26,7 +26,8 @@ export const FELLMANTEL = "hat-fellmantel";
 export const WASSERSCHLAUCH = "hat-wasserschlauch";
 export const HITZESCHUTZ = "hat-hitzeschutz";
 
-const WASSER = "Das Wasser ist zu tief. Ihr könnt noch nicht schwimmen. Fischer Fritz kann es euch zeigen.";
+/** V148: Sperr-Sätze verraten nicht, wer es beibringt – das erzählt man sich im Gasthaus (FAEHIGKEIT_GERUECHTE). */
+const WASSER = "Das Wasser ist zu tief. Ihr könnt noch nicht schwimmen.";
 
 /**
  * V148: Fähigkeiten der Gruppe (Stephan: „Schwimmen, Bergsteigen, Waldläufer – nur mit den Skills die Gebiete
@@ -47,9 +48,9 @@ export const GELAENDE: Record<string, GelaendeArt> = {
   ".": { name: "Wiese", braucht: [] },
   ";": { name: "Acker", braucht: [] },
   '"': { name: "Wald", braucht: [] },
-  "&": { name: "Urwald", braucht: [WALDLAEUFER], sperre: "Der Wald ist viel zu dicht. Imker Emil kennt die Waldwege." },
+  "&": { name: "Urwald", braucht: [WALDLAEUFER], sperre: "Der Wald ist viel zu dicht. Ihr findet keinen Weg hindurch." },
   n: { name: "Hügel", braucht: [] },
-  "^": { name: "Berg", braucht: [KLETTERN], sperre: "Der Berg ist zu steil. Hirtin Lene kennt die Kletterwege." },
+  "^": { name: "Berg", braucht: [KLETTERN], sperre: "Der Berg ist zu steil. Ihr könnt noch nicht klettern." },
   M: { name: "Schneeberg", braucht: [KLETTERN, FELLMANTEL], sperre: "Der Berg ist steil und eisig. Das schafft ihr noch nicht." },
   A: { name: "Gipfel", braucht: null, sperre: "Diese Felsen sind viel zu steil." },
   "*": { name: "Schnee", braucht: [FELLMANTEL], sperre: "Dort ist es eisig kalt. Ihr braucht warme Mäntel." },

@@ -40,6 +40,8 @@ const OBJEKT_RANG: Record<SichtObjekt, number> = {
   "treppe-ab": 4,
   "treppe-auf": 4,
   hoehle: 4,
+  hexenturm: 4,
+  tempelruine: 4,
   teleport: 5,
   baum: 6,
   boot: 6,
@@ -68,6 +70,7 @@ function objektBei(s: Spielstand, k: Karte, x: number, y: number): SichtObjekt |
     else if (e.art === "brunnen") o = "brunnen";
     // V111: Stadt/Burg zeichnet das Gelände (auch fern), kein Objekt
     else if (e.art === "treppe" && e.ort) continue;
+    else if (e.art === "treppe" && e.eingang) o = e.eingang;
     else if (e.art === "treppe")
       o = fuehrtHinab(k.def, KARTEN[e.ziel.karte] ?? k.def) ? (istDraussen(k) ? "hoehle" : "treppe-ab") : "treppe-auf";
     else if (e.art === "teleport") o = "teleport";

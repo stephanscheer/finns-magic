@@ -599,6 +599,44 @@ const leuchtturm: StehendeForm = {
   },
 };
 
+/** Hexenturm draußen – schiefer runder Steinturm mit grünem Spitzdach (Platzhalter, bis das Bild lädt) */
+const hexenturm: StehendeForm = {
+  flach: false,
+  breite: 320,
+  hoehe: 900,
+  zeichne(ctx) {
+    pfad(ctx, [[70, 900], [90, 330], [250, 320], [262, 900]]);
+    ctx.fillStyle = verlauf(ctx, 70, 900, "#8a8478", "#4a463e");
+    ctx.fill();
+    pfad(ctx, [[50, 340], [190, 20], [280, 330]]);
+    ctx.fillStyle = verlauf(ctx, 50, 340, "#3c6a48", "#1e3a26");
+    ctx.fill();
+    ctx.fillStyle = "#f0c060";
+    for (const [x, y] of [[150, 450], [180, 640]] as const) ctx.fillRect(x, y, 34, 50);
+    ctx.fillStyle = "#4a2e1a";
+    pfad(ctx, [[130, 900], [130, 800], [166, 770], [202, 800], [202, 900]]);
+    ctx.fill();
+  },
+};
+
+/** Versunkener Tempel draußen – zwei Säulen mit Giebel über einer dunklen Treppe (Platzhalter) */
+const tempelruine: StehendeForm = {
+  flach: false,
+  breite: 520,
+  hoehe: 420,
+  zeichne(ctx) {
+    ctx.fillStyle = "#cfd8cc";
+    for (const x of [90, 380]) ctx.fillRect(x, 120, 50, 280);
+    pfad(ctx, [[60, 130], [260, 30], [460, 130]]);
+    ctx.fill();
+    ctx.fillStyle = "#1a2226";
+    pfad(ctx, [[150, 400], [170, 180], [360, 180], [370, 400]]);
+    ctx.fill();
+    ctx.fillStyle = "#9aa89a";
+    for (let i = 0; i < 4; i++) ctx.fillRect(120 + i * 6, 360 - i * 18, 280 - i * 12, 14);
+  },
+};
+
 /** V136: Marktstand mit gestreiftem Dach */
 const marktstand: StehendeForm = {
   flach: false,
@@ -640,6 +678,8 @@ export const OBJEKT_FORMEN: Record<SichtObjekt, ObjektForm> = {
   boot,
   marktstand,
   leuchtturm,
+  hexenturm,
+  tempelruine,
 };
 
 /**

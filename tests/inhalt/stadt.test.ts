@@ -18,6 +18,8 @@ const PERSONEN_BILDER = [
   "matthes", "rosa", "lorenz", "wilma",
   // V137: Burg Sturmwacht mit Palas, Türmen und Kerker
   "frieda", "hedwig", "pips", "anselm", "selma", "kaspar",
+  // Kapitel „Schatten von Nox“: Hexenturm, Moorbach, Tempel, Krähenhügel
+  "hilde", "mo", "rudi", "quaxi", "bruno", "olli", "kalle", "wim",
 ];
 
 describe("Stadt Eschenfurt (V68)", () => {

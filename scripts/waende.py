@@ -37,9 +37,9 @@ SLOTS = WURZEL / "src" / "ansicht" / "slots.json"
 QUELLE = WURZEL / "assets-quelle" / "texturen"
 TUEREN = QUELLE / "tueren"
 ZIEL = WURZEL / "public" / "wand"
-SAETZE = ("stadt", "stein", "kristall", "burg", "hafen", "kanal", "palast", "kerker")
+SAETZE = ("stadt", "stein", "kristall", "burg", "hafen", "kanal", "palast", "kerker", "moor", "tempel", "hexe")
 # Sätze unter freiem Himmel: keine Decke – der Renderer malt den Himmel wie draußen (B18)
-HIMMEL_SAETZE = ("stadt", "burg", "hafen")
+HIMMEL_SAETZE = ("stadt", "burg", "hafen", "moor")
 TEXTUR_GROESSE = 512
 UEBERABTASTUNG = 2
 WEBP = {"quality": 64, "method": 6, "alpha_quality": 70}

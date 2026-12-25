@@ -473,6 +473,108 @@ const rattenkoenig: Silhouette = {
   },
 };
 
+/** Kapitel „Schatten von Nox“: Irrlicht – grün leuchtende Kugel mit Nebelschweif */
+const irrlicht: Silhouette = {
+  breite: 260,
+  hoehe: 320,
+  zeichne(ctx) {
+    vieleck(ctx, [[100, 170], [160, 170], [150, 310], [130, 250], [110, 300]], "rgba(150,230,200,0.35)");
+    ellipse(ctx, 130, 130, 110, 110, radial(ctx, 130, 130, 120, "rgba(230,255,230,0.95)", "rgba(80,200,150,0.1)"));
+    ellipse(ctx, 130, 130, 55, 55, radial(ctx, 130, 125, 60, "#f4fff4", "#7ee0b0"));
+    auge(ctx, 112, 122, 7, "#1c5a44");
+    auge(ctx, 148, 122, 7, "#1c5a44");
+  },
+};
+
+/** Moorkröte – breite warzige Kröte, sitzend */
+const moorkroete: Silhouette = {
+  breite: 420,
+  hoehe: 300,
+  zeichne(ctx) {
+    for (const s of [-1, 1]) ellipse(ctx, 210 + s * 130, 250, 70, 40, "#4e5a2c");
+    ellipse(ctx, 210, 190, 170, 100, radial(ctx, 210, 170, 180, "#8a9a4a", "#3a4420"));
+    for (const [x, y] of [[150, 150], [260, 140], [200, 220], [300, 200], [120, 210]] as [number, number][]) ellipse(ctx, x, y, 12, 10, "#6a7a36");
+    linie(ctx, [[130, 230], [210, 250], [290, 230]], 6, "#2a3014");
+    for (const s of [-1, 1]) {
+      ellipse(ctx, 210 + s * 70, 110, 34, 32, "#7a8a40");
+      auge(ctx, 210 + s * 70, 106, 18, "#c9a227");
+    }
+  },
+};
+
+/** Schattenwolf – dunkler Wolf mit violetten Augen */
+const schattenwolf: Silhouette = {
+  breite: 460,
+  hoehe: 320,
+  zeichne(ctx) {
+    for (const x of [130, 190, 300, 350]) linie(ctx, [[x, 200], [x, 300]], 26, "#1e1626");
+    ellipse(ctx, 250, 180, 150, 70, radial(ctx, 250, 170, 160, "#4a3a5e", "#120c1a"));
+    linie(ctx, [[390, 170], [440, 110]], 22, "#2a2036");
+    ellipse(ctx, 110, 150, 70, 58, radial(ctx, 110, 140, 70, "#4a3a5e", "#140e1c"));
+    vieleck(ctx, [[70, 110], [80, 60], [100, 100]], "#2a2036");
+    vieleck(ctx, [[120, 100], [140, 55], [150, 100]], "#2a2036");
+    auge(ctx, 90, 145, 9, "#c07aff");
+    auge(ctx, 130, 145, 9, "#c07aff");
+  },
+};
+
+/** Verhexter Besen – Stiel mit Strohbündel und Augen */
+const besen: Silhouette = {
+  breite: 240,
+  hoehe: 520,
+  zeichne(ctx) {
+    linie(ctx, [[120, 20], [120, 300]], 20, "#6b4a2a");
+    vieleck(ctx, [[80, 290], [160, 290], [210, 500], [30, 500]], "#c9a24a");
+    for (let i = 0; i < 9; i++) linie(ctx, [[90 + i * 8, 300], [40 + i * 20, 495]], 3, "#8a6a2a");
+    linie(ctx, [[78, 300], [162, 300]], 12, "#5a3a1a");
+    auge(ctx, 100, 360, 10, "#e8d040");
+    auge(ctx, 140, 360, 10, "#e8d040");
+  },
+};
+
+/** Muschelgolem – Steinriese mit Muscheln und Algen */
+const muschelgolem: Silhouette = {
+  breite: 420,
+  hoehe: 560,
+  zeichne(ctx) {
+    for (const x of [150, 270]) vieleck(ctx, [[x - 45, 360], [x + 45, 360], [x + 50, 550], [x - 50, 550]], "#5a6e62");
+    vieleck(ctx, [[90, 140], [330, 140], [360, 380], [60, 380]], radial(ctx, 210, 230, 220, "#8aa294", "#3a4a42"));
+    for (const s of [-1, 1]) vieleck(ctx, [[210 + s * 120, 160], [210 + s * 190, 180], [210 + s * 200, 420], [210 + s * 130, 420]], "#6a8274");
+    ellipse(ctx, 210, 100, 80, 64, radial(ctx, 210, 90, 80, "#9ab0a2", "#44564c"));
+    for (const [x, y] of [[150, 200], [260, 250], [190, 320], [300, 180]] as [number, number][]) ellipse(ctx, x, y, 18, 14, "#e8dcc8");
+    auge(ctx, 185, 100, 10, "#4ae0e0");
+    auge(ctx, 235, 100, 10, "#4ae0e0");
+  },
+};
+
+/** Schattenaal – dunkler Aal in S-Form mit violetten Streifen */
+const schattenaal: Silhouette = {
+  breite: 420,
+  hoehe: 420,
+  zeichne(ctx) {
+    linie(ctx, [[60, 360], [140, 300], [260, 320], [330, 240], [280, 150], [170, 130], [140, 70]], 46, "#1a1a2e");
+    linie(ctx, [[60, 360], [140, 300], [260, 320], [330, 240], [280, 150], [170, 130], [140, 70]], 8, "#9a5ae0");
+    ellipse(ctx, 140, 70, 40, 30, "#22223a");
+    auge(ctx, 128, 64, 7, "#c07aff");
+  },
+};
+
+/** Schattenwächter – hoher Ritter aus Schatten mit Dreizack */
+const schattenwaechter: Silhouette = {
+  breite: 400,
+  hoehe: 600,
+  zeichne(ctx) {
+    vieleck(ctx, [[120, 160], [280, 160], [330, 590], [70, 590]], radial(ctx, 200, 300, 280, "#3a2a4e", "#0c0814"));
+    vieleck(ctx, [[130, 60], [200, 10], [270, 60], [260, 180], [140, 180]], "#1a1226");
+    linie(ctx, [[340, 40], [340, 590]], 10, "#2a2036");
+    for (const dx of [-22, 0, 22]) linie(ctx, [[340 + dx, 60], [340 + dx, 10]], 7, "#4a3a5e");
+    linie(ctx, [[318, 60], [362, 60]], 7, "#4a3a5e");
+    auge(ctx, 180, 110, 9, "#c07aff");
+    auge(ctx, 220, 110, 9, "#c07aff");
+  },
+};
+
 export const SILHOUETTEN: Record<MonsterBild, Silhouette> = {
   ratte, schleim, kobold, spinne, golem, skelett, morvan, wolf, keiler, hornisse, krebs, troll, assel, rattenkoenig,
+  irrlicht, moorkroete, schattenwolf, besen, muschelgolem, schattenaal, schattenwaechter,
 };

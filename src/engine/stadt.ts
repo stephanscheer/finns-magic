@@ -1,10 +1,10 @@
-import type { Gegenstand, GegenstandDef, Held, Seltenheit, Spielstand, ZauberDef } from "../typen";
+import type { Gegenstand, GegenstandDef, Geruecht, Held, Seltenheit, Spielstand, ZauberDef } from "../typen";
 import { GEGENSTAENDE } from "../daten/gegenstaende";
 import { RAETSEL } from "../daten/raetsel";
 import { ZAUBER } from "../daten/zauber";
 import { epFuerStufe, maxLp, maxZp, trainingsKosten } from "../regeln/formeln";
 import { SCHWIERIGKEIT } from "../regeln/schwierigkeit";
-import { GERUECHTE, HAFEN_GERUECHTE, KARTEN } from "../welt/index";
+import { FAEHIGKEIT_GERUECHTE, GERUECHTE, HAFEN_GERUECHTE, KARTEN, MOOR_GERUECHTE, SIEG_GERUECHTE } from "../welt/index";
 import { zauberSchule } from "../regeln/klassen";
 import { gegenstandWerte, gewichtet, grundtyp, nimmAuf, passtZu, PLAETZE, veredle, verbrauche, verkaufsPreis } from "./gegenstaende";
 import { wurf } from "./rng";
@@ -321,10 +321,21 @@ export function kaufeRaetselTipp(s: Spielstand, raetsel: string): Ergebnis {
   return { ok: true, text: "Merkt euch den Tipp gut!" };
 }
 
+/** V99/V148: Reihe der Sonnendorfer Gerüchte – Tipps vom Keller bis zur Kristallhalle, dann wer Fähigkeiten beibringt */
+const REIHE: Geruecht[] = [...GERUECHTE, ...FAEHIGKEIT_GERUECHTE];
+
+/** Gerüchte, die nicht der Reihe nach kommen, sondern eins je Spieltag (andere Städte, Sonnendorf nach dem Sieg) */
+function tagesGeruechte(s: Spielstand): Geruecht[] | null {
+  if (s.pos.karte === "windhafen") return [...HAFEN_GERUECHTE, ...FAEHIGKEIT_GERUECHTE];
+  if (s.pos.karte === "moorbach") return [...MOOR_GERUECHTE, ...FAEHIGKEIT_GERUECHTE];
+  if (s.flags.includes(KRISTALL_HEIM)) return [...SIEG_GERUECHTE, ...FAEHIGKEIT_GERUECHTE];
+  return null;
+}
+
 /** V99: heute schon ein Gerücht gehört? Dann dieses (sonst null). */
 export function geruechtHeute(s: Spielstand): string | null {
   if (s.geruechtTag !== tagVon(s) || s.geruechtNr === undefined) return null;
-  return s.geruechtNr < 0 ? KEINE_GERUECHTE : (GERUECHTE[s.geruechtNr]?.text ?? null);
+  return s.geruechtNr < 0 ? KEINE_GERUECHTE : (REIHE[s.geruechtNr]?.text ?? null);
 }
 
 /** V100: alle Tipps erledigt → das erzählt man sich dann */
@@ -335,12 +346,11 @@ export const KEINE_GERUECHTE = "Heute gibt es nichts Neues. Ihr habt alle Geheim
  * am selben Tag wieder dasselbe. Nach Morvans Niederlage (V89) reden alle nur vom Sieg.
  */
 export function hoereGeruecht(s: Spielstand): string {
-  // T106: Windhafen hat eigene Gerüchte
-  if (s.pos.karte === "windhafen") {
-    const offen = HAFEN_GERUECHTE.filter((g) => !(g.bis && s.flags.includes(g.bis)));
+  const jeTag = tagesGeruechte(s);
+  if (jeTag) {
+    const offen = jeTag.filter((g) => !(g.bis && s.flags.includes(g.bis)));
     return offen.length ? offen[tagVon(s) % offen.length]!.text : KEINE_GERUECHTE;
   }
-  if (s.flags.includes(KRISTALL_HEIM)) return "Ganz Sonnendorf feiert euch! Die Sonne scheint wieder.";
   if (s.flags.includes("morvan-besiegt")) return "Alle reden nur von euch! Bringt den Kristall zu Hella.";
   const heute = geruechtHeute(s);
   if (heute) return heute;
@@ -348,9 +358,9 @@ export function hoereGeruecht(s: Spielstand): string {
   const ab = s.geruechtNr === undefined || s.geruechtNr < 0 ? 0 : s.geruechtNr + 1;
   s.geruechtTag = tagVon(s);
   s.geruechtNr = -1;
-  for (let k = 0; k < GERUECHTE.length; k++) {
-    const nr = (ab + k) % GERUECHTE.length;
-    const g = GERUECHTE[nr]!;
+  for (let k = 0; k < REIHE.length; k++) {
+    const nr = (ab + k) % REIHE.length;
+    const g = REIHE[nr]!;
     if (g.bis && s.flags.includes(g.bis)) continue;
     s.geruechtNr = nr;
     return g.text;

@@ -171,6 +171,11 @@ Das Gelände des Spiels liegt in `src/welt/aussen/gelaende.ts` (aus `welt.txt`, 
 | F6 | Mühlenufer | Müllerin Mia (Mehl für Koch Kuno), Trollloch |
 | C6 | Westküste | Stufe 9: Straße nach Süden zur Bucht, zwei Kisten in den Hügeln |
 | B6 | Windhafen | Stufe 9: Bucht von Windhafen, Fischerhütten, Kiste; Windhafen ist eine eigene Karte (Hafenbecken mit Stegen und Booten, Mole mit Leuchtturm, Fischmarkt; Hafenmeisterin Wiebke, Kapitän Hinnerk, Fischerjunge Jan, alle fünf Läden mit besserer Ware) mit dem Kanal darunter (Ungeziefer, Rattenkönig) |
+| C7 | Nebelmoor | Stufe 10: Irrlichter und Moorkröten, Mondlilie für Hilde, Ollis Glitzermuschel, Rätselstein, Glücksquelle |
+| D7 | Hexenturm | Hexe Hilde vor ihrem schiefen Turm (drei Stockwerke, Kater Mo, Schattenbesen), Brunos Damm über den Bach |
+| E7 | Krähenhügel | Schattenwölfe von Nox, Wichtel Wim mit Rätsel im Wäldchen zwischen den Bergen |
+| C8 | Moorbach | **Moorbach** als ein Feld (40,112), Dorf auf Stelzen: Froschkönigin Quaxi, Biber Bruno, Otter Olli, Reiher Rudi, alle fünf Läden; nur mit Hildes Brief |
+| D8 | Tempelsee | Insel mit dem versunkenen Tempel (57,123) – nur schwimmend und mit Blubbertrank; Schattenwächter, Krake Kalle, Wasserkristall |
 | F3 | Hügelland | noch zu; dahinter liegt die Burg. Burg Sturmwacht hat vier Ebenen: Erdgeschoss (Burghof, Garten, Turnierplatz, Kapelle, Waffenkammer, Ritterschule, Koch Kuno, Ritter Bertram), Palas (Thronsaal mit Königin Aurelia, Bibliothek, Schatzkammer), Wehrgang mit Türmen (Sterndeuterin, Hornissennest) und Kerker (Kerkermeister Grimm, Zellen) |
 
 Höhlen (eigene kleine Karten, Eingang draußen als Felshügel): Koboldhöhle, Spinnenhöhle, Burgverlies und drei Trolllöcher (C5, E4, F6).
@@ -182,6 +187,12 @@ Aufträge laufen über mehrere Gebiete, z. B. bringt ihr Mias Mehl von der Mühl
 
 Tiere: Wolf, Leitwolf, Keiler, Riesenhornisse, Riesenkrebs, Waldspinne (Stufe 1); in den Höhlen Kobolde, Spinnen, Riesenspinne, Koboldhäuptling und Trolle (Stufe 2). Balance V16 geprüft.
 Die Automap draußen ist eine Weltkarte zum Scrollen; aus Orten und Höhlen gibt es den Knopf „Weltkarte“.
+
+## Die Schatten von Nox (im Spiel)
+
+Nach dem Kanal von Windhafen gibt Hafenmeisterin Wiebke den Schattenstein des Rattenkönigs. Hexe Hilde erkennt ihn: Morvan war nur ein Diener des Schattenfürsten **Nox**. Nox hat die vier Elementkristalle gestohlen, das Land wird grau. Hilde schickt die Gruppe nach der Mondlilie, braut den Blubbertrank und schickt sie in den versunkenen Tempel. Dort befreit sie Krake Kalle und holt den **Wasserkristall** zurück. Als Nächstes wartet der Waldkristall im Uralten Baum (H5).
+
+Wer Schwimmen, Klettern und die Waldwege beibringt, steht nirgends dran – das erzählt man sich im Gasthaus.
 
 ## Später umsetzen
 

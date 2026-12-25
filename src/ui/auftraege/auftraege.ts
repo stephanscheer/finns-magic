@@ -71,19 +71,18 @@ export function zeigeAuftraege(app: App): void {
       }
     }
 
-    // V148: Fähigkeiten der Gruppe – gelernt kräftig, noch nicht gelernt blass mit dem, der sie schenkt
+    // V148: Fähigkeiten der Gruppe – gelernt kräftig, noch nicht gelernt blass (wer sie schenkt, verrät nur das Gasthaus)
     el.append(abschnitt("Fähigkeiten"));
     const faehig = document.createElement("div");
     faehig.className = "af-faehigkeiten";
     for (const f of FAEHIGKEITEN) {
       const kann = s.flags.includes(f.flag);
-      const geber = AUFTRAEGE.find((a) => a.erledigt === f.auftrag)?.geber;
       const k = document.createElement("div");
       k.className = `af-faehigkeit${kann ? " kann" : ""}`;
       const name = document.createElement("b");
       name.textContent = `${f.zeichen} ${f.name}`;
       const wie = document.createElement("span");
-      wie.append(app.lesetext(kann ? "Das könnt ihr!" : geber ? `Hilf ${geber}.` : "Noch nicht."));
+      wie.append(app.lesetext(kann ? "Das könnt ihr!" : "Noch nicht gelernt."));
       k.append(name, wie);
       faehig.append(k);
     }

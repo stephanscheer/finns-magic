@@ -15,6 +15,8 @@ import { auftrag, auftragNurWenn, auftragsGespraeche, botengangAbgabe } from "..
  */
 const BRIEF = auftrag("brief-hella");
 const KANAL = auftrag("kanal-wiebke");
+/** Kapitel „Schatten von Nox“: nach dem Kanal schickt Wiebke den Schattenstein zur Hexe Hilde */
+const SCHATTEN = auftrag("schatten-wiebke");
 
 export const WINDHAFEN: KarteDef = {
   id: "windhafen",
@@ -93,6 +95,27 @@ export const WINDHAFEN: KarteDef = {
     // Nordkai, Hafenmeisterei: Wiebke liest Hellas Brief (V135: Lohn hier), danach ihr Auftrag „Ungeziefer im Kanal“.
     // Brief-Abgabe steht hinten: so kommt pro Antippen nur ein Fenster.
     "7,8": [
+      // nach dem Kanal: der Schattenstein des Rattenkönigs (steht vorn – beim Abgabe-Tippen des Kanals noch nicht dran)
+      ...auftragNurWenn(
+        auftragsGespraeche(
+          SCHATTEN,
+          "wiebke",
+          {
+            geben: [
+              "Im Kanal lag noch etwas. Der Rattenkönig hatte diesen schwarzen Stein.",
+              "Seht ihr die Schatten darin? Mir wird ganz kalt davon.",
+              "Die Hexe Hilde kennt sich mit Zauberdingen aus. Ihr Turm steht im Moor südlich der Bienenwiese.",
+              "Bringt ihr den Stein zu ihr?",
+            ],
+            erinnerung: ["Hildes Turm steht im Moor südlich der Bienenwiese.", "Geht von Sonnendorf aus nach Süden und dann nach Westen."],
+            dank: ["Hat Hilde etwas über den Stein gesagt?", "Passt gut auf euch auf, ihr Helden!"],
+          },
+          [],
+          [{ gib: [{ gegenstand: "schattenstein" }] }],
+        ),
+        { flag: KANAL.erledigt },
+        "N",
+      ),
       ...auftragNurWenn(
         auftragsGespraeche(
           KANAL,
@@ -110,7 +133,8 @@ export const WINDHAFEN: KarteDef = {
           },
           [{ gold: 600 }, { ep: 350 }, { gib: [{ gegenstand: "zwergenarmbrust" }] }],
         ),
-        { flag: BRIEF.erledigt },
+        // erledigt → ab jetzt spricht Wiebke über den Schattenstein (oben)
+        { alle: [{ flag: BRIEF.erledigt }, { nicht: { flag: KANAL.erledigt } }] },
         "N",
       ),
       botengangAbgabe(

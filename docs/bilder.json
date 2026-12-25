@@ -3711,6 +3711,612 @@
     42
    ],
    "gewaehlt": 11
+  },
+  {
+   "id": "monster-irrlicht",
+   "art": "monster",
+   "szene": "a floating will-o'-the-wisp spirit, a glowing ball of pale green and turquoise light with a mischievous little face made of light, thin wisps of mist trailing below it, hovering in the air, full body, front view, centered, whole figure visible with space around it, isolated on plain pure black background, dramatic rim light, exciting but not scary for children, no blood",
+   "seeds": [
+    11,
+    42
+   ],
+   "schwelle": 28,
+   "leuchten": 140,
+   "figuren": [],
+   "gewaehlt": 11,
+   "motiv": true
+  },
+  {
+   "id": "monster-moorkroete",
+   "art": "monster",
+   "szene": "a giant warty swamp toad as big as a pony, olive brown and mossy green bumpy skin, big golden eyes, wide grumpy mouth, sitting on its strong hind legs, wet glistening skin, full body, front view, centered, whole figure visible with space around it, isolated on plain pure black background, dramatic rim light, exciting but not scary for children, no blood",
+   "seeds": [
+    11,
+    42
+   ],
+   "schwelle": 28,
+   "motiv": true,
+   "figuren": [],
+   "gewaehlt": 11
+  },
+  {
+   "id": "monster-schattenwolf",
+   "art": "monster",
+   "szene": "a big wolf made of living shadow, deep purple-black fur that dissolves into wisps of dark smoke at the edges, glowing violet eyes, head lowered, standing on four legs, front three-quarter view, full body, front view, centered, whole figure visible with space around it, isolated on plain pure black background, dramatic rim light, exciting but not scary for children, no blood",
+   "seeds": [
+    11,
+    42
+   ],
+   "schwelle": 20,
+   "motiv": true,
+   "figuren": [],
+   "gewaehlt": 11
+  },
+  {
+   "id": "monster-besen",
+   "art": "monster",
+   "szene": "an enchanted flying broom that came alive, an old crooked wooden handle and a big bundle of golden straw bristles, two small angry glowing yellow eyes peeking out of the bristles, a few loose straws flying around, hovering upright in the air, funny, full body, front view, centered, whole figure visible with space around it, isolated on plain pure black background, dramatic rim light, exciting but not scary for children, no blood",
+   "seeds": [
+    11,
+    42
+   ],
+   "schwelle": 20,
+   "motiv": true,
+   "figuren": [],
+   "gewaehlt": 11
+  },
+  {
+   "id": "monster-muschelgolem",
+   "art": "monster",
+   "szene": "a massive golem made of old pale green temple stones, covered with seashells, barnacles and hanging seaweed, glowing aqua blue eyes, heavy stone fists, standing, full body, front view, centered, whole figure visible with space around it, isolated on plain pure black background, dramatic rim light, exciting but not scary for children, no blood",
+   "seeds": [
+    11,
+    42
+   ],
+   "motiv": true,
+   "figuren": [],
+   "gewaehlt": 11
+  },
+  {
+   "id": "monster-schattenaal",
+   "art": "monster",
+   "szene": "a giant eel made of dark shadow swimming through the air in an S-shaped curve, long smooth blue-black body with glowing violet stripes, small glowing violet eyes, a fin along its back, floating, full body, front view, centered, whole figure visible with space around it, isolated on plain pure black background, dramatic rim light, exciting but not scary for children, no blood",
+   "seeds": [
+    11,
+    42
+   ],
+   "schwelle": 20,
+   "motiv": true,
+   "figuren": [],
+   "gewaehlt": 11
+  },
+  {
+   "id": "monster-schattenwaechter",
+   "art": "monster",
+   "szene": "a tall guardian knight made of living shadow and purple smoke, dark plate armor with glowing violet cracks, a deep hood with only two glowing violet eyes inside, no face visible, holding a long dark trident, standing, full body, front view, centered, whole figure visible with space around it, isolated on plain pure black background, dramatic rim light, exciting but not scary for children, no blood",
+   "seeds": [
+    11,
+    42
+   ],
+   "motiv": true,
+   "figuren": [],
+   "gewaehlt": 42
+  },
+  {
+   "id": "person-hilde",
+   "art": "objekt",
+   "gruppe": "personen",
+   "szene": "a kind old witch woman with a wrinkled friendly smiling face, long grey hair, a tall crooked dark green pointed hat with a patch, a long dark green patched dress and a brown knitted shawl, a small black cat sitting on her shoulder, holding a gnarled wooden staff, realistic proportions, natural-sized eyes, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, legs and feet clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    505,
+    606
+   ],
+   "schwelle": 8,
+   "figuren": [],
+   "gewaehlt": 505
+  },
+  {
+   "id": "person-quaxi",
+   "art": "objekt",
+   "gruppe": "personen",
+   "szene": "a plump friendly anthropomorphic green frog queen standing upright on two legs, a small golden crown on her head, a cape made of big water lily leaves, a pearl necklace, holding a reed sceptre with a pink water lily flower on top, storybook fantasy creature with natural proportions for its kind, friendly face, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, feet clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    505,
+    606
+   ],
+   "schwelle": 8,
+   "figuren": [],
+   "gewaehlt": 505
+  },
+  {
+   "id": "person-bruno",
+   "art": "objekt",
+   "gruppe": "personen",
+   "szene": "a friendly anthropomorphic beaver ferryman standing upright on two legs, brown fur, big orange front teeth, a flat straw hat, a blue neckerchief, a leather apron, holding a long wooden punting pole, storybook fantasy creature with natural proportions for its kind, friendly face, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, feet clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    505,
+    606
+   ],
+   "schwelle": 8,
+   "figuren": [],
+   "gewaehlt": 505
+  },
+  {
+   "id": "person-rudi",
+   "art": "objekt",
+   "gruppe": "personen",
+   "szene": "a tall grey heron standing upright as a village guard, a small shiny brass helmet on its head, a little blue tabard with a green frog emblem, holding a thin reed spear in one wing, storybook fantasy creature with natural proportions for its kind, friendly face, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, feet clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    505,
+    606
+   ],
+   "schwelle": 8,
+   "figuren": [],
+   "gewaehlt": 606
+  },
+  {
+   "id": "person-olli",
+   "art": "objekt",
+   "gruppe": "personen",
+   "szene": "a small cheerful otter child standing upright on two legs, glossy brown fur, a red and white striped shirt, holding a small fishing net, big friendly smile, storybook fantasy creature with natural proportions for its kind, friendly face, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, feet clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    505,
+    606
+   ],
+   "schwelle": 8,
+   "figuren": [],
+   "gewaehlt": 505
+  },
+  {
+   "id": "person-kalle",
+   "art": "objekt",
+   "gruppe": "personen",
+   "szene": "a big friendly purple octopus with large kind round eyes and a gentle smile, standing upright on its curling tentacles, a few shells and pearls on its head, wet glistening skin, storybook fantasy creature with natural proportions for its kind, friendly face, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, feet clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    505,
+    606
+   ],
+   "schwelle": 8,
+   "motiv": true,
+   "figuren": [],
+   "gewaehlt": 505
+  },
+  {
+   "id": "person-wim",
+   "art": "objekt",
+   "gruppe": "personen",
+   "szene": "a small old forest gnome man with a big red mushroom cap hat with white dots, a long white beard, a brown tunic and green trousers, carrying a wicker basket full of mushrooms, storybook fantasy creature with natural proportions for its kind, friendly face, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, feet clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    505,
+    606
+   ],
+   "schwelle": 8,
+   "figuren": [],
+   "gewaehlt": 505
+  },
+  {
+   "id": "ort-moorbach",
+   "art": "objekt",
+   "szene": "a small compact stilt village in a swamp as one tight group, round wooden huts with reed thatched roofs standing on tall wooden stilts, wooden boardwalks and ladders between them, a bigger round reed-roofed great hall in the middle with a small green flag, warm lanterns, compact square composition about as tall as wide, whole village visible, front view slightly from above, centered with space around it, isolated on plain pure black background, no ground, no water, no reflection, no shadow, evenly lit by soft daylight",
+   "seeds": [
+    7,
+    23
+   ],
+   "schwelle": 10,
+   "motiv": true,
+   "figuren": [],
+   "gewaehlt": 23
+  },
+  {
+   "id": "hexenturm",
+   "art": "objekt",
+   "szene": "a crooked tall old round stone witch tower leaning slightly to one side, a pointed dark green slate roof, small windows with warm yellow light, ivy climbing up the stones, a round wooden door at the bottom, tall narrow composition, the whole tower from the bottom stones to the roof tip visible, whole object visible, front view from slightly above, centered with space around it, floating, isolated on plain pure black background, no shadow, no floor, evenly lit from the front with warm daylight",
+   "seeds": [
+    11,
+    42
+   ],
+   "schwelle": 10,
+   "motiv": true,
+   "figuren": [],
+   "gewaehlt": 11
+  },
+  {
+   "id": "tempelruine",
+   "art": "objekt",
+   "szene": "the entrance of an ancient sunken temple, two weathered pale marble columns with a broken triangular pediment carved with waves, wide stone steps leading down into a dark opening, seaweed and seashells on the stones, the whole ruin visible, whole object visible, front view from slightly above, centered with space around it, floating, isolated on plain pure black background, no shadow, no floor, evenly lit from the front with warm daylight",
+   "seeds": [
+    11,
+    42
+   ],
+   "schwelle": 10,
+   "motiv": true,
+   "figuren": [],
+   "gewaehlt": 11
+  },
+  {
+   "id": "gegenstand-schattenstein",
+   "art": "gegenstand",
+   "gruppe": "quest",
+   "szene": "a smooth black stone the size of a fist with swirling violet shadows inside it, a faint violet glow, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "schwelle": 8,
+   "motiv": true,
+   "figuren": [],
+   "gewaehlt": 11
+  },
+  {
+   "id": "gegenstand-hexenbrief",
+   "art": "gegenstand",
+   "gruppe": "quest",
+   "szene": "a folded old parchment letter closed with a green wax seal showing a frog and a crescent moon, tied with a dark green string, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "schwelle": 8,
+   "figuren": [],
+   "gewaehlt": 11
+  },
+  {
+   "id": "gegenstand-mondlilie",
+   "art": "gegenstand",
+   "gruppe": "quest",
+   "szene": "a single silvery white water lily flower glowing softly like moonlight, with a short green stem and one round leaf, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "schwelle": 8,
+   "motiv": true,
+   "figuren": [],
+   "gewaehlt": 11
+  },
+  {
+   "id": "gegenstand-blubbertrank",
+   "art": "gegenstand",
+   "gruppe": "quest",
+   "szene": "a round glass potion bottle with a cork, filled with a bubbling turquoise potion with many small air bubbles rising inside, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "schwelle": 8,
+   "motiv": true,
+   "figuren": [],
+   "gewaehlt": 11
+  },
+  {
+   "id": "gegenstand-wasserkristall",
+   "art": "gegenstand",
+   "gruppe": "quest",
+   "szene": "a large glowing deep blue crystal with swirling water waves visible inside it, radiating cool blue light, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11,
+    42
+   ],
+   "schwelle": 50,
+   "leuchten": 160,
+   "figuren": [],
+   "gewaehlt": null
+  },
+  {
+   "id": "gegenstand-glitzermuschel",
+   "art": "gegenstand",
+   "gruppe": "quest",
+   "szene": "a big spiral seashell with a shiny rainbow mother-of-pearl shimmer, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "schwelle": 8,
+   "motiv": true,
+   "figuren": [],
+   "gewaehlt": null
+  },
+  {
+   "id": "nox-kugel",
+   "art": "bild",
+   "szene": "inside an old witch's cosy tower room at night, a big glowing crystal ball on a wooden table, inside the ball a tiny dark castle on a smoking volcano with purple shadows swirling, candles, shelves with jars and old books, a black cat watching, no people",
+   "figuren": [],
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null
+  },
+  {
+   "id": "vier-kristalle",
+   "art": "bild",
+   "szene": "four large glowing magic crystals floating in a circle in a dark starry sky: an emerald green crystal with tiny leaves inside, a deep blue crystal with swirling waves inside, an ice white crystal covered with frost, a golden crystal with glittering sand inside, soft magical light rays",
+   "figuren": [],
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null
+  },
+  {
+   "id": "graues-land",
+   "art": "bild",
+   "szene": "a beautiful fantasy landscape with rolling hills, a winding river and a forest, the left half in rich warm summer colors, the right half fading into grey colorless dust as if the colors are drained away, dark purple shadows creeping in from the right, dramatic sky",
+   "figuren": [],
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null
+  },
+  {
+   "id": "schattenfeste",
+   "art": "bild",
+   "szene": "far away on the horizon a dark castle of black stone with sharp thin towers on top of a smoking volcano island in a dark sea, small purple glowing windows, dark clouds swirling around it, seen from a rocky shore at dusk",
+   "figuren": [],
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null
+  },
+  {
+   "id": "kalle-frei",
+   "art": "bild",
+   "szene": "a huge friendly purple octopus in a flooded ancient marble temple hall, dark shadow chains breaking apart and dissolving into smoke around its tentacles, a glowing deep blue crystal on an altar behind it, light rays falling from above through the water",
+   "figuren": [],
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null
+  },
+  {
+   "id": "wasserkristall-heim",
+   "art": "bild",
+   "szene": "a misty swamp lake at sunrise coming back to life, a glowing deep blue crystal on a mossy stone pedestal in the middle of the water, bright colors spreading out from it in a big ring, green frogs on lily pads, reeds and dragonflies",
+   "figuren": [],
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null
+  },
+  {
+   "id": "haus-hexe",
+   "art": "bild",
+   "szene": "interior of a cosy witch's cottage, wooden floor, a big black cauldron bubbling with green steam over a small fire, shelves full of jars and herbs, dried herbs hanging from the ceiling beams, a broom in the corner, a round window, empty space in the middle of the room, no people",
+   "figuren": [],
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null
+  },
+  {
+   "id": "haus-froschhalle",
+   "art": "bild",
+   "szene": "interior of a round great hall of a swamp stilt village built from wood and reeds, a high reed thatched ceiling, water lily decorations, a throne made of a giant lily leaf and reeds, green banners, warm lanterns, empty space in the middle of the room, no people",
+   "figuren": [],
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null
+  },
+  {
+   "id": "haus-biberbau",
+   "art": "bild",
+   "szene": "interior of a cosy round beaver lodge made of woven branches and mud, wooden plank floor, fishing nets, oars and a warm lantern, a small round table with a teapot, empty space in the middle of the room, no people",
+   "figuren": [],
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null
+  },
+  {
+   "id": "textur-moor-wand",
+   "art": "textur",
+   "szene": "seamless texture, flat frontal orthographic view, even lighting, flat surface filling the entire square frame edge to edge, straight-on close-up, no horizon, no perspective, no depth, close-up of a flat wall of a stilt house in a swamp village: vertical weathered grey-brown wooden planks, a band of woven dry reed mats across the middle, a small square window with wooden shutters, a bundle of dried reeds",
+   "seeds": [
+    11,
+    42
+   ],
+   "figuren": [],
+   "gewaehlt": null
+  },
+  {
+   "id": "textur-moor-boden",
+   "art": "textur",
+   "szene": "seamless texture seen exactly from straight above, flat surface filling the entire square frame edge to edge, perfectly straight grid, no perspective, no vanishing point, no horizon, no walls, no room, no corridor, even soft light, a wooden boardwalk of weathered grey planks laid side by side, narrow dark gaps between the planks, a little green moss on the wood",
+   "seeds": [
+    7,
+    23
+   ],
+   "figuren": [],
+   "gewaehlt": null
+  },
+  {
+   "id": "tuer-moor",
+   "art": "tuer",
+   "szene": "a simple round-topped door of weathered grey wooden planks with a rope handle, framed by a thick frame of rough grey wooden posts and bundles of woven dry reeds of a swamp stilt house, a threshold of a weathered grey wooden plank, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
+   "seeds": [
+    11,
+    42
+   ],
+   "schwelle": 8,
+   "figuren": [],
+   "gewaehlt": null
+  },
+  {
+   "id": "tuer-moor-offen",
+   "art": "tuer",
+   "szene": "an open house doorway framed by a thick frame of rough grey wooden posts and bundles of woven dry reeds of a swamp stilt house, a threshold of a weathered grey wooden plank, the simple door of weathered grey planks swung wide open inward and standing flat against the left inner side of the doorway, the empty opening of the doorway is pure black, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
+   "seeds": [
+    11,
+    42
+   ],
+   "schwelle": 8,
+   "figuren": [],
+   "gewaehlt": null
+  },
+  {
+   "id": "tuer-moor-tempel",
+   "art": "tuer",
+   "szene": "a white painted arched door with a big golden sun symbol in the middle, framed by a thick frame of rough grey wooden posts and bundles of woven dry reeds of a swamp stilt house, a threshold of a weathered grey wooden plank, a small golden sun sign above the door, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
+   "seeds": [
+    11,
+    42
+   ],
+   "schwelle": 8,
+   "figuren": [],
+   "gewaehlt": null
+  },
+  {
+   "id": "tuer-moor-gasthaus",
+   "art": "tuer",
+   "szene": "a cosy tavern door of honey colored wood with a small round window, framed by a thick frame of rough grey wooden posts and bundles of woven dry reeds of a swamp stilt house, a threshold of a weathered grey wooden plank, a hanging wooden sign showing a foaming mug above the door, a lantern beside the frame, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
+   "seeds": [
+    11,
+    42
+   ],
+   "schwelle": 8,
+   "figuren": [],
+   "gewaehlt": null
+  },
+  {
+   "id": "tuer-moor-schmiede",
+   "art": "tuer",
+   "szene": "a heavy dark oak workshop door with iron bands and rivets, framed by a thick frame of rough grey wooden posts and bundles of woven dry reeds of a swamp stilt house, a threshold of a weathered grey wooden plank, a wooden sign above the door showing a black hammer on an anvil, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
+   "seeds": [
+    11,
+    42
+   ],
+   "schwelle": 8,
+   "figuren": [],
+   "gewaehlt": null
+  },
+  {
+   "id": "tuer-moor-gilde",
+   "art": "tuer",
+   "szene": "a pointed arch door of deep blue painted wood with silver stars and a crescent moon, framed by a thick frame of rough grey wooden posts and bundles of woven dry reeds of a swamp stilt house, a threshold of a weathered grey wooden plank, small glowing blue runes on the posts, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
+   "seeds": [
+    11,
+    42
+   ],
+   "schwelle": 8,
+   "figuren": [],
+   "gewaehlt": null
+  },
+  {
+   "id": "tuer-moor-training",
+   "art": "tuer",
+   "szene": "a strong oak door with iron studs, framed by a thick frame of rough grey wooden posts and bundles of woven dry reeds of a swamp stilt house, a threshold of a weathered grey wooden plank, a painted round shield with two crossed swords hanging above the door, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
+   "seeds": [
+    11,
+    42
+   ],
+   "schwelle": 8,
+   "figuren": [],
+   "gewaehlt": null
+  },
+  {
+   "id": "textur-tempel-wand",
+   "art": "textur",
+   "szene": "seamless texture, flat frontal orthographic view, even lighting, flat surface filling the entire square frame edge to edge, straight-on close-up, no horizon, no perspective, no depth, close-up of a flat wall of ancient pale green marble blocks with carved wave patterns, wet and glistening, seaweed and small seashells along the bottom, soft blue water light",
+   "seeds": [
+    11,
+    42
+   ],
+   "figuren": [],
+   "gewaehlt": null
+  },
+  {
+   "id": "textur-tempel-tuer",
+   "art": "textur",
+   "szene": "seamless texture, flat frontal orthographic view, even lighting, flat surface filling the entire square frame edge to edge, straight-on close-up, no horizon, no perspective, no depth, a heavy round-arched stone temple door carved with waves and a big seashell, wet, pale green marble, filling the frame, seen straight on",
+   "seeds": [
+    11,
+    42
+   ],
+   "figuren": [],
+   "gewaehlt": null
+  },
+  {
+   "id": "textur-tempel-boden",
+   "art": "textur",
+   "szene": "seamless texture seen exactly from straight above, flat surface filling the entire square frame edge to edge, perfectly straight grid, no perspective, no vanishing point, no horizon, no walls, no room, no corridor, even soft light, shallow clear blue water over an old marble floor with a mosaic of waves and fish, small ripples",
+   "seeds": [
+    7,
+    23
+   ],
+   "figuren": [],
+   "gewaehlt": null
+  },
+  {
+   "id": "textur-tempel-decke",
+   "art": "textur",
+   "szene": "seamless texture, flat frontal orthographic view, even lighting, flat surface filling the entire square frame edge to edge, straight-on close-up, no horizon, no perspective, no depth, close-up of a flat ceiling of ancient pale marble blocks seen from directly below, wet, rippling reflections of blue water light",
+   "seeds": [
+    11,
+    42
+   ],
+   "figuren": [],
+   "gewaehlt": null
+  },
+  {
+   "id": "textur-hexe-wand",
+   "art": "textur",
+   "szene": "seamless texture, flat frontal orthographic view, even lighting, flat surface filling the entire square frame edge to edge, straight-on close-up, no horizon, no perspective, no depth, close-up of a flat wall of old grey round field stones, a wooden shelf across the middle with glass jars, candles and old books, warm candle light",
+   "seeds": [
+    11,
+    42
+   ],
+   "figuren": [],
+   "gewaehlt": null
+  },
+  {
+   "id": "textur-hexe-tuer",
+   "art": "textur",
+   "szene": "seamless texture, flat frontal orthographic view, even lighting, flat surface filling the entire square frame edge to edge, straight-on close-up, no horizon, no perspective, no depth, a small round-topped wooden door with iron fittings and a little painted silver crescent moon, filling the frame, surrounded by a narrow grey stone frame, seen straight on",
+   "seeds": [
+    11,
+    42
+   ],
+   "figuren": [],
+   "gewaehlt": null
+  },
+  {
+   "id": "textur-hexe-boden",
+   "art": "textur",
+   "szene": "seamless texture seen exactly from straight above, flat surface filling the entire square frame edge to edge, perfectly straight grid, no perspective, no vanishing point, no horizon, no walls, no room, no corridor, even soft light, old dark wooden floorboards with a few scattered dried herbs and a faded painted silver star",
+   "seeds": [
+    7,
+    23
+   ],
+   "figuren": [],
+   "gewaehlt": null
+  },
+  {
+   "id": "textur-hexe-decke",
+   "art": "textur",
+   "szene": "seamless texture, flat frontal orthographic view, even lighting, flat surface filling the entire square frame edge to edge, straight-on close-up, no horizon, no perspective, no depth, close-up of a flat wooden ceiling seen from directly below, dark beams with bundles of dried herbs hanging, warm candle light",
+   "seeds": [
+    11,
+    42
+   ],
+   "figuren": [],
+   "gewaehlt": null
+  },
+  {
+   "id": "person-mo",
+   "art": "objekt",
+   "gruppe": "personen",
+   "figuren": [],
+   "szene": "a clever black cat with bright green eyes sitting upright like a person, a tiny dark green witch's hat with a patch on its head, a small silver bell on a red collar, storybook fantasy creature with natural proportions for its kind, friendly face, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, feet clearly visible, front view, calm sitting pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    505,
+    606
+   ],
+   "gewaehlt": null,
+   "schwelle": 8,
+   "motiv": true
   }
  ]
 }

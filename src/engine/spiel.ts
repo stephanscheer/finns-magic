@@ -1,7 +1,7 @@
 import type { Held, Karte, Meldung, Pos, Schwierigkeit, Spielstand } from "../typen";
 import { START_GOLD, START_PROVIANT, startHelden } from "../regeln/helden";
 import { SCHWIERIGKEIT } from "../regeln/schwierigkeit";
-import { KARTEN, START, TEMPEL, TEMPEL_WINDHAFEN } from "../welt/index";
+import { KARTEN, START, TEMPEL, TEMPEL_MOORBACH, TEMPEL_WINDHAFEN } from "../welt/index";
 import { hatGegenstand, startRucksack } from "./gegenstaende";
 import { sektorBei } from "./welt/aussen";
 import { istBegehbar, parseKarte } from "./welt/karte";
@@ -81,9 +81,15 @@ export function gruppeBesiegt(s: Spielstand): boolean {
   return s.gruppe.every(istAusser);
 }
 
-/** T106: nächster Tempel – Windhafen für Windhafen, Kanal und die Westküste (nur mit Brief = Pass), sonst Sonnendorf */
+/** Kapitel „Schatten von Nox“: Karten & Sektoren rund um Moorbach (Tempel dort nur mit Hildes Brief = Pass) */
+const MOORBACH_KARTEN = ["moorbach", "hexenturm", "hexenturm-2", "hexenturm-3", "seetempel", "seetempel-2"];
+const MOORBACH_SEKTOREN = ["C7", "D7", "E7", "C8", "D8"];
+
+/** T106: nächster Tempel – Windhafen für Windhafen, Kanal und die Westküste (nur mit Brief = Pass), Moorbach für den Süden, sonst Sonnendorf */
 function naechsterTempel(s: Spielstand): { pos: Pos; ort: string } {
   const { karte: kid, x, y } = s.pos;
+  const sueden = kid === "welt" && MOORBACH_SEKTOREN.includes(sektorBei(x, y)?.id ?? "");
+  if (hatGegenstand(s, "hexenbrief") && (MOORBACH_KARTEN.includes(kid) || sueden)) return { pos: TEMPEL_MOORBACH, ort: "Moorbach" };
   const westen = kid === "welt" && ["B6", "C6"].includes(sektorBei(x, y)?.id ?? "") && hatGegenstand(s, "hafenbrief");
   if (kid === "windhafen" || kid === "kanal" || westen) return { pos: TEMPEL_WINDHAFEN, ort: "Windhafen" };
   return { pos: TEMPEL, ort: "Sonnendorf" };

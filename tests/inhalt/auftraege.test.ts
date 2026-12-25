@@ -74,7 +74,8 @@ describe("Nebenaufträge (V60)", () => {
       expect(abgabe.length, a.id).toBe(1);
       const effekte = (abgabe[0]?.art === "gespraech" && abgabe[0].effekte) || [];
       if (a.gegenstand) expect(effekte.some((f) => "nimm" in f && f.nimm === a.gegenstand), a.id).toBe(true);
-      else expect(effekte.some((f) => "nimm" in f), a.id).toBe(false);
+      // V135: Empfänger darf das mitgegebene Ding behalten (Brief = Pass) oder nehmen (Schattenstein)
+      else if (!a.empfaenger) expect(effekte.some((f) => "nimm" in f), a.id).toBe(false);
       expect(effekte.some((f) => "gold" in f), a.id).toBe(true);
       expect(effekte.some((f) => "ep" in f), a.id).toBe(true);
       // Dank nach dem Auftrag (T106: auch mit Zusatz-Bedingung, z. B. erst nach dem Ende)

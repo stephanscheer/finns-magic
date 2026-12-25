@@ -1,5 +1,5 @@
 import type { KarteDef } from "../../typen";
-import { auftrag, auftragsGespraeche } from "../auftraege";
+import { auftrag, auftragNurWenn, auftragsGespraeche, botengangAbgabe } from "../auftraege";
 import { WELT_GELAENDE } from "./gelaende";
 
 /**
@@ -22,6 +22,11 @@ import { WELT_GELAENDE } from "./gelaende";
  * - E6 Dämmerhain: Spinnenhöhle (Eingang 70,90; Riesenspinne für Ritter Bertram), Kiste im Wald
  * - F6 Mühlenufer: Müllerin Mia an der Mühle (Mehl zu Koch Kuno in die Burg)
  */
+/** Kapitel „Schatten von Nox“: Hildes Aufträge nacheinander (Schattenstein → Mondlilie → Wasserkristall) */
+const SCHATTEN = auftrag("schatten-wiebke");
+const MONDLILIE = auftrag("mondlilie-hilde");
+const KRISTALL = auftrag("kristall-hilde");
+
 export const WELT: KarteDef = {
   id: "welt",
   name: "Leuchtland",
@@ -298,5 +303,228 @@ export const WELT: KarteDef = {
       { art: "sperre", text: "Die Wache sagt: „Ohne Pass kommt hier keiner hinein. Habt ihr einen Brief?“", wenn: { nicht: { hat: "hafenbrief" } } },
       { art: "treppe", ort: "windhafen", ziel: { karte: "windhafen", x: 23, y: 12, blick: "W" }, text: "Die Wache liest Hellas Brief. Ihr dürft nach Windhafen hinein." },
     ],
+
+    // ══ Kapitel „Schatten von Nox“: Süden (C7 Nebelmoor, D7 Hexenturm, E7 Krähenhügel, C8 Moorbach, D8 Tempelsee) ══
+    // ── D7 Hexenturm: Hexe Hilde vor ihrem Turm (Schattenstein → Nox → Mondlilie → Wasserkristall) ──
+    "51,101": [
+      ...auftragNurWenn(
+        auftragsGespraeche(
+          KRISTALL,
+          "hilde",
+          {
+            geben: [
+              "Jetzt könnt ihr in den versunkenen Tempel.",
+              "Er liegt auf einer Insel im Tempelsee, südlich von hier. Ihr müsst hinüberschwimmen.",
+              "Unten wacht ein Schatten von Nox. Holt ihr den Wasserkristall zurück?",
+            ],
+            erinnerung: ["Der Tempel liegt auf der Insel im Tempelsee.", "Der Blubbertrank hilft euch beim Atmen unter Wasser."],
+            abgabe: ["Der Wasserkristall! Ihr habt es geschafft!", "Ich lege ihn in meine Kristallschale. Seht nur!"],
+            dank: ["Der Wasserkristall leuchtet in meiner Schale.", "Bald holen wir die anderen drei zurück!"],
+          },
+          [{ gold: 800 }, { ep: 600 }, { gib: [{ edelsteine: 3 }] }],
+        ),
+        { flag: MONDLILIE.erledigt },
+      ),
+      {
+        art: "geschichte",
+        flag: "nox-wasserkristall",
+        wenn: { flag: KRISTALL.erledigt },
+        folien: [
+          {
+            bild: "wasserkristall-heim",
+            text: [
+              "Der Kristall leuchtet tiefblau. Ein Ring aus Farben fliegt über das Moor.",
+              "Die grauen Blätter werden wieder grün. Die Frösche quaken laut.",
+              "Der Bach murmelt fröhlich, als hätte er lange geschlafen.",
+            ],
+          },
+          {
+            text: [
+              "„Ein Kristall ist wieder frei“, sagt Hilde. „Aber Nox hat noch drei.“",
+              "„Der Waldkristall steckt im Uralten Baum, weit im Osten hinter den Bergen.“",
+              "„Ruht euch gut aus, ihr Helden. Bald geht die Reise weiter!“",
+            ],
+          },
+        ],
+      },
+      ...auftragNurWenn(
+        auftragsGespraeche(
+          MONDLILIE,
+          "hilde",
+          {
+            geben: [
+              "Für den Blubbertrank brauche ich eine Mondlilie.",
+              "Sie wächst im Nebelmoor, westlich von meinem Turm.",
+              "Aber Vorsicht! Dort tanzen Irrlichter. Holt ihr mir die Blume?",
+            ],
+            erinnerung: ["Die Mondlilie wächst im Nebelmoor im Westen.", "Folgt nicht den Irrlichtern. Sie führen euch in die Irre!"],
+            abgabe: [
+              "Eine Mondlilie! Sie leuchtet wie der Mond.",
+              "Einen Moment … blubb, blubb, fertig!",
+              "Hier ist euer Blubbertrank. Damit könnt ihr unter Wasser atmen.",
+            ],
+            // nie zu sehen (danach spricht Hilde über den Wasserkristall)
+            dank: ["Der Blubbertrank brodelt noch in meinem Kessel."],
+          },
+          [{ gold: 300 }, { ep: 350 }, { gib: [{ gegenstand: "blubbertrank" }] }],
+        ),
+        { alle: [{ flag: SCHATTEN.erledigt }, { nicht: { flag: MONDLILIE.erledigt } }] },
+      ),
+      botengangAbgabe(
+        SCHATTEN,
+        "hilde",
+        ["Wiebke schickt euch? Und das ist der schwarze Stein?", "Oh je, ein Schattenstein! Kommt her, ich muss euch etwas zeigen."],
+        [{ nimm: "schattenstein" }, { gold: 300 }, { ep: 300 }, { gib: [{ gegenstand: "hexenbrief" }] }],
+      ),
+      {
+        art: "geschichte",
+        flag: "nox-geschichte",
+        wenn: { flag: SCHATTEN.erledigt },
+        folien: [
+          {
+            bild: "nox-kugel",
+            text: [
+              "Hilde schaut lange in ihre Glaskugel. Darin wirbeln dunkle Schatten.",
+              "„Morvan war nicht allein“, sagt sie leise. „Er war nur ein Diener.“",
+              "„Sein Meister heißt Nox. Man nennt ihn den Schattenfürsten.“",
+            ],
+          },
+          {
+            bild: "vier-kristalle",
+            text: [
+              "„Früher hatte Leuchtland vier Kristalle“, erzählt Hilde.",
+              "„Den Waldkristall, den Wasserkristall, den Eiskristall und den Sandkristall.“",
+              "„Sie machen das Land bunt und lebendig. Sie sind sein Herz.“",
+            ],
+          },
+          {
+            bild: "graues-land",
+            text: [
+              "„Nox hat sie alle gestohlen und versteckt. Seitdem wird das Land langsam grau.“",
+              "„Erst die Blätter, dann die Blumen, dann die Tiere.“",
+              "„Wenn niemand etwas tut, ist bald alles grau und still.“",
+            ],
+          },
+          {
+            bild: "schattenfeste",
+            text: [
+              "„Nox wohnt in seiner Schattenfeste auf dem Feuerberg, weit im Süden im Meer.“",
+              "„Ihr Tor öffnet sich nur mit allen vier Kristallen.“",
+              "„Holt die Kristalle zurück! Dann kann Nox sich nicht mehr verstecken.“",
+            ],
+          },
+          {
+            text: [
+              "„Der erste ist ganz nah: Der Wasserkristall liegt im versunkenen Tempel.“",
+              "„Dort unten kann niemand atmen. Aber ich kann euch einen Blubbertrank brauen!“",
+              "„Und nehmt meinen Brief. Damit lassen euch die Frösche nach Moorbach.“",
+            ],
+          },
+        ],
+      },
+      {
+        art: "gespraech",
+        npc: "Hexe Hilde",
+        bild: "hilde",
+        text: [
+          "Hallo! Ich bin Hilde, die Hexe vom Moor. Keine Angst, ich bin eine gute Hexe.",
+          "Seht ihr die grauen Blätter an meinem Turm? Etwas Böses ist im Land.",
+          "Und in meinem Turm sitzen Schatten! Fragt Kater Mo, er ist drinnen.",
+        ],
+        wenn: { nicht: { flag: SCHATTEN.angenommen } },
+      },
+    ],
+    "52,101": [
+      { art: "treppe", eingang: "hexenturm", ziel: { karte: "hexenturm", x: 3, y: 7, blick: "N" }, text: "Ihr öffnet die runde Tür des Hexenturms." },
+    ],
+    "52,99": [
+      {
+        art: "text",
+        einmal: true,
+        text: ["Vor euch steht ein schiefer alter Turm mitten im Moor.", "Davor wartet eine alte Frau mit einem spitzen Hut."],
+      },
+    ],
+    // Brunos Damm über den Bach (Auftrag `damm-bruno`)
+    "51,106": [{ art: "text", einmal: true, text: ["Hier hat ein Biber einen Damm über den Bach gebaut.", "Dicke Kröten sitzen darauf und quaken laut!"] }],
+    "52,106": [{ art: "kampf", gruppe: [{ monster: "moorkroete", anzahl: 2 }], flag: "welt-kroeten-damm" }],
+    "60,108": [{ art: "truhe", schloss: 10, inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [120, 180] }], flag: "welt-truhe-hexenmoor" }],
+    // ── C7 Nebelmoor ───────────────────────────────────────────────
+    "39,100": [
+      {
+        art: "text",
+        einmal: true,
+        text: ["Hier beginnt das Nebelmoor. Weißer Nebel liegt über dem Wasser.", "Kleine Lichter tanzen in der Ferne. Folgt ihnen lieber nicht!"],
+      },
+    ],
+    "35,104": [{ art: "kampf", gruppe: [{ monster: "irrlicht", anzahl: 1 }, { monster: "moorkroete", anzahl: 1 }], flag: "welt-irrlichter-lilie" }],
+    "35,105": [
+      { art: "text", einmal: true, text: ["Zwischen den Gräsern leuchtet eine weiße Blume.", "Daneben steht eine alte Kiste im Moos."] },
+      { art: "truhe", inhalt: [{ gegenstand: "mondlilie" }, { gold: [40, 80] }], flag: "welt-truhe-mondlilie" },
+    ],
+    "34,102": [{ art: "kampf", gruppe: [{ monster: "irrlicht", anzahl: 2 }], flag: "welt-irrlichter-muschel" }],
+    "33,102": [{ art: "truhe", inhalt: [{ gegenstand: "glitzermuschel" }, { gold: [30, 60] }], flag: "welt-truhe-muschel" }],
+    "38,109": [{ art: "raetsel", raetsel: "stein-schatten", flag: "welt-raetsel-schatten", belohnung: [{ gold: [80, 120] }, { edelsteine: 1 }] }],
+    "45,103": [
+      {
+        art: "brunnen",
+        wert: "glueck",
+        bonus: 2,
+        schritte: 150,
+        text: ["Eine klare Quelle sprudelt aus dem Hügel.", "Ihr trinkt. Ihr fühlt euch, als hättet ihr Glück."],
+      },
+    ],
+    "47,108": [{ art: "truhe", schloss: 9, inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { edelsteine: 1 }], flag: "welt-truhe-nebelmoor" }],
+    // ── E7 Krähenhügel ─────────────────────────────────────────────
+    "70,96": [
+      {
+        art: "text",
+        einmal: true,
+        text: ["Auf den Hügeln krächzen schwarze Krähen. Das Gras ist hier schon grau.", "Schattenwölfe streifen umher. Wer schickt sie nur?"],
+      },
+    ],
+    "72,99": [{ art: "kampf", gruppe: [{ monster: "schattenwolf", anzahl: 2 }], flag: "welt-schattenwoelfe" }],
+    "73,106": [
+      {
+        art: "gespraech",
+        npc: "Wichtel Wim",
+        bild: "wim",
+        text: [
+          "Psst! Ich bin Wim, ein Waldwichtel.",
+          "Seit die Schatten kommen, werden meine Pilze grau.",
+          "Die Hexe im Moor weiß bestimmt, was los ist. Sie wohnt im Westen.",
+          "Aber zuerst ein Rätsel! Wichtel lieben Rätsel.",
+        ],
+        wenn: { nicht: { flag: "welt-raetsel-wim" } },
+      },
+      { art: "raetsel", raetsel: "stein-pilz", flag: "welt-raetsel-wim", belohnung: [{ gold: [80, 120] }, { edelsteine: 1 }] },
+      {
+        art: "gespraech",
+        npc: "Wichtel Wim",
+        bild: "wim",
+        text: ["Richtig geraten! Ihr seid kluge Helden.", "Viel Glück bei der Hexe im Moor!"],
+        wenn: { flag: "welt-raetsel-wim" },
+      },
+    ],
+    "77,106": [{ art: "truhe", schloss: 10, inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [120, 180] }, { edelsteine: 1 }], flag: "welt-truhe-kraehenwald" }],
+    // ── C8 Moorbach: Stadt auf Stelzen, nur mit Hildes Brief (Gegenstück: Tor Nord der Karte moorbach) ──
+    "40,111": [{ art: "text", einmal: true, text: ["Der Weg endet an einem langen Steg.", "Dahinter liegt Moorbach, das Dorf auf Stelzen."] }],
+    "40,112": [
+      { art: "sperre", text: "Ein Reiher bewacht den Steg. „Ohne Pass kommt keiner nach Moorbach!“, klappert er.", wenn: { nicht: { hat: "hexenbrief" } } },
+      { art: "treppe", ort: "moorbach", ziel: { karte: "moorbach", x: 8, y: 0, blick: "S" }, text: "Der Reiher liest Hildes Brief. Ihr dürft nach Moorbach." },
+    ],
+    "35,116": [{ art: "truhe", schloss: 9, inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gegenstand: "grosser-heiltrank" }], flag: "welt-truhe-moorbach" }],
+    // ── D8 Tempelsee: versunkener Tempel auf der Insel – nur schwimmend & mit Blubbertrank ──
+    "56,120": [
+      {
+        art: "text",
+        einmal: true,
+        text: ["Vor euch liegt der Tempelsee. Auf der Insel stehen alte Säulen.", "Die Frösche sagen, dort unten wohnt ein Schatten."],
+      },
+    ],
+    "57,123": [
+      { art: "sperre", text: "Der Tempel liegt tief unter Wasser. Ohne Blubbertrank könnt ihr dort nicht atmen.", wenn: { nicht: { hat: "blubbertrank" } } },
+      { art: "treppe", eingang: "tempelruine", ziel: { karte: "seetempel", x: 7, y: 0, blick: "S" }, text: "Ihr trinkt einen Schluck Blubbertrank und taucht hinab." },
+    ],
+    "61,117": [{ art: "truhe", schloss: 11, inhalt: [{ tabelle: "truhe-land", anzahl: 2 }, { gold: [100, 160] }], flag: "welt-truhe-tempelsee" }],
   },
 };

@@ -51,5 +51,8 @@ if (!ersterBesuch) {
     .then(() => ladeKachelsatz("hafen"))
     .then(() => ladeKachelsatz("kanal"))
     .then(() => ladeKachelsatz("palast"))
-    .then(() => ladeKachelsatz("kerker"));
+    .then(() => ladeKachelsatz("kerker"))
+    .then(() => ladeKachelsatz("moor"))
+    .then(() => ladeKachelsatz("tempel"))
+    .then(() => ladeKachelsatz("hexe"));
 }

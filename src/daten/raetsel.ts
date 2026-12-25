@@ -519,4 +519,34 @@ export const RAETSEL: Record<string, Raetsel> = {
       },
     },
   },
+  // Kapitel „Die Schatten von Nox“: Moorbach (Froschteich) und Rätselsteine draußen
+  "scherz-frosch": scherzfrage(
+    "scherz-frosch",
+    ["Erst bin ich klein und schwarz und habe einen Schwanz.", "Dann wachsen mir Beine.", "Zuletzt hüpfe ich und rufe Quak!", "Was bin ich?"],
+    "Frosch",
+    ["Am Anfang heiße ich Kaulquappe.", "Ich bin grün und sitze gern auf einem Seerosenblatt."],
+    ["K", "U", "A", "E"],
+  ),
+  "stein-schatten": scherzfrage(
+    "stein-schatten",
+    ["Ich folge dir überall hin.", "Ich bin immer da, wenn die Sonne scheint.", "Aber anfassen kannst du mich nie.", "Was bin ich?"],
+    "Schatten",
+    ["Ich bin dunkel und liege auf dem Boden.", "Ich mache alles nach, was du machst."],
+    ["L", "R", "U", "D"],
+  ),
+  "stein-pilz": scherzfrage(
+    "stein-pilz",
+    ["Ich habe einen Hut, aber keinen Kopf.", "Ich habe einen Fuß, aber keinen Schuh.", "Was bin ich?"],
+    "Pilz",
+    ["Ich wachse im Wald auf dem Boden.", "Manche von mir sind rot mit weißen Punkten."],
+    ["E", "A", "T", "S"],
+  ),
+  // versunkener Tempel: Rätselstein in der Nordostecke
+  "stein-schwamm": scherzfrage(
+    "stein-schwamm",
+    ["Ich bin voller Löcher.", "Trotzdem halte ich Wasser fest.", "Was bin ich?"],
+    "Schwamm",
+    ["Man wäscht sich damit in der Badewanne.", "Ich bin weich und wohne auch im Meer."],
+    ["E", "R", "L", "T"],
+  ),
 };
