@@ -409,7 +409,7 @@ const ZINNEN_TEILE = 7;
 const ZINNEN_TIEFE = 0.2;
 type Welt = [number, number, number];
 /** Firsthöhe über der Mauerkrone und Tiefe der Dachfläche (Weltmaß) */
-const DACH_HOEHE = 0.34;
+const DACH_HOEHE = 0.55;
 const DACH_TIEFE = 0.5;
 function rgb(c: Rgb): string {
   return `rgb(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])})`;
@@ -1073,55 +1073,56 @@ export class Renderer {
 
   /**
    * V113: Dach über einer Hauswand, die zur Gruppe zeigt – Ziegelfläche von der Mauerkrone schräg nach hinten hinauf,
-   * Ziegelreihen, dunkle Traufe, heller First. Nur Pfade, kein Bild. Seitenwände bekommen keins: ihr Dach steigt von
-   * der Gasse weg und ist von unten nicht zu sehen; an Hausecken schließt ein Giebel das Dach ab (V140).
+   * Ziegelreihen, dunkle Traufe, heller First. Nur Pfade, kein Bild. V140: auch über Seitenwänden (steigt von der Gasse
+   * weg nach außen); das Dach ist steiler als der Blick von der Gasse zur Traufe, sonst sähe man es nur von unten.
    */
   private dach(satz: Kachelsatz, slot: Slot, farbe: Rgb): void {
-    if (slot.art !== "front") return;
     const k = SLOTS.kamera;
     const hh = k.halbeHoehe;
     const first = hh + DACH_HOEHE;
-    const zf = k.z0 + slot.tiefe;
-    const x0 = slot.spalte - 0.5;
-    this.dachFlaeche(satz, farbe, [[x0, hh, zf], [x0 + 1, hh, zf]], [[x0, first, zf + DACH_TIEFE], [x0 + 1, first, zf + DACH_TIEFE]]);
-    // V140: Hausecke (Stephan: „die Ecken beim Dach fehlen“) – endet die Hauswand neben einer offenen Gasse, schließt ein
-    // Giebeldreieck das Dach seitlich ab; zu sehen nur von der Gassenseite (Gruppe steht weiter außen als die Ecke)
-    const reihe = this.letzte?.sicht.zellen[slot.tiefe];
-    for (const seite of [-1, 1] as const) {
-      const xe = slot.spalte + seite * 0.5;
-      if (seite * xe >= 0) continue;
-      const nachbar = reihe?.[slot.spalte + seite + 2];
-      if (!nachbar?.begehbar || nachbar.vorne !== "offen") continue;
-      this.giebel(satz, farbe, xe, zf, hh, first);
+    const D = DACH_TIEFE;
+    const zellen = this.letzte?.sicht.zellen;
+    const zelle = (t: number, s: number) => zellen?.[t]?.[s + 2];
+    const mauer = (w: SichtWand | undefined) => w !== undefined && w !== "offen" && w !== "tor";
+    const { tiefe: t, spalte: s } = slot;
+    if (slot.art === "front") {
+      const zf = k.z0 + t;
+      const x0 = s - 0.5;
+      // V140: Walm an der Hausecke – läuft das Haus an der Seite nach hinten weiter, endet der First dort eine Dachtiefe früher
+      // (Ecke: daneben öffnet sich die Gasse nach hinten, dort ist die Seitenwand des Hauses zu sehen)
+      const ecke = (r: -1 | 1) => {
+        const neben = zelle(t, s + r);
+        const dahinter = zelle(t + 1, s + r);
+        return !!neben?.begehbar && neben.vorne === "offen" && !!dahinter?.begehbar && mauer(r < 0 ? dahinter.rechts : dahinter.links);
+      };
+      const walmL = ecke(-1) ? D : 0;
+      const walmR = ecke(1) ? D : 0;
+      this.dachFlaeche(satz, farbe, [[x0, hh, zf], [x0 + 1, hh, zf]], [[x0 + walmL, first, zf + D], [x0 + 1 - walmR, first, zf + D]]);
+      return;
     }
-  }
-
-  /** V140: Giebeldreieck unter dem Dachende an der Hausecke (Ebene x = xe): Putz, Balken an der Dachkante */
-  private giebel(satz: Kachelsatz, farbe: Rgb, xe: number, zf: number, hh: number, first: number): void {
-    const ctx = this.ctx;
-    const unten = projiziere(xe, hh, zf);
-    const hinten = projiziere(xe, hh, zf + DACH_TIEFE);
-    const oben = projiziere(xe, first, zf + DACH_TIEFE);
-    const zMitte = zf + DACH_TIEFE * 0.66;
-    const putz = PLATZHALTER[satz].wand;
-    ctx.beginPath();
-    ctx.moveTo(...unten);
-    ctx.lineTo(...hinten);
-    ctx.lineTo(...oben);
-    ctx.closePath();
-    ctx.fillStyle = rgb(inTiefe([putz[0] * 0.85, putz[1] * 0.85, putz[2] * 0.85], zMitte, satz));
-    ctx.fill();
-    // Ortgang: Dachkante als dunkler Ziegelstreifen
-    ctx.strokeStyle = rgb(inTiefe([farbe[0] * 0.5, farbe[1] * 0.5, farbe[2] * 0.5], zMitte, satz));
-    ctx.lineWidth = Math.max(1.5, 6 / zMitte);
-    ctx.beginPath();
-    ctx.moveTo(...unten);
-    ctx.lineTo(...oben);
-    ctx.stroke();
+    // V140: auch Häuser an der Seite der Gasse haben ein Dach (Stephan: „die Hausdächer sind immer noch nix“) –
+    // es steigt von der Traufe über der Wand nach außen zum First; steil genug, dass man es von der Gasse aus sieht
+    const aussen = slot.art === "links" ? -1 : 1;
+    const x = s + aussen * 0.5;
+    const zA = Math.max(k.zNah, k.z0 + t - 1);
+    const zB = k.z0 + t;
+    const xk = x + aussen * D;
+    // Walm vorn, wenn das Haus vorn eine Wand zur Gasse hat (Ecke mit dem vorderen Dach)
+    const vorn = zelle(t - 1, s + aussen);
+    const walm = t > 0 && vorn?.begehbar && mauer(vorn.vorne) ? D : 0;
+    this.dachFlaeche(satz, farbe, [[x, hh, zA], [x, hh, zB]], [[xk, first, zA + walm], [xk, first, zB]]);
   }
 
   /** Dachfläche zwischen Traufe und First (Weltpunkte x, y, z): Ziegelfläche, Ziegelreihen, dunkle Traufe, heller First */
   private dachFlaeche(satz: Kachelsatz, farbe: Rgb, traufeW: [Welt, Welt], kammW: [Welt, Welt]): void {
+    // von unten (Rückseite) nicht zeichnen: Normale nach oben, Blick vom Auge (Ursprung) auf die Fläche
+    const [a, b] = traufeW;
+    const c = kammW[0];
+    const u: Welt = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+    const v: Welt = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    let n: Welt = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    if (n[1] < 0) n = [-n[0], -n[1], -n[2]];
+    if (-(n[0] * a[0] + n[1] * a[1] + n[2] * a[2]) <= 0) return;
     const traufe = traufeW.map((w) => projiziere(...w)) as [[number, number], [number, number]];
     const kamm = kammW.map((w) => projiziere(...w)) as [[number, number], [number, number]];
     const zMitte = (traufeW[0][2] + traufeW[1][2] + kammW[0][2] + kammW[1][2]) / 4;
