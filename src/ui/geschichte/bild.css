@@ -7,7 +7,8 @@
     radial-gradient(ellipse at 50% 35%, rgba(232, 185, 79, 0.18), transparent 60%),
     linear-gradient(160deg, #2e2924, #120f0c 70%);
 }
-.bild-rahmen img {
+.bild-rahmen img,
+.bild-rahmen canvas {
   display: block;
   width: 100%;
   height: 100%;

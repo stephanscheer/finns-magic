@@ -13,6 +13,8 @@ export function zeigeGeschichte(app: App, titel: string, folien: Folie[], fertig
     fertig();
     return;
   }
+  // Folie ohne eigenes Bild → das, was gerade zu sehen war (Wohnhaus oder Gang), statt schwarzer Fläche
+  const kulisse = szenenBild(app.inhalt);
   app.zeige(titel, (el) => {
     el.classList.add("geschichte");
     // alle Sätze in Text-Reihenfolge: je Folie, je Absatz
@@ -55,9 +57,10 @@ export function zeigeGeschichte(app: App, titel: string, folien: Folie[], fertig
     const zeigeFolie = (i: number) => {
       aktuell = i;
       const f = folien[i]!;
-      // ohne Bild → Text über die volle Breite; Platzhalter nur, wenn ein angegebenes Bild fehlt
-      buehne.classList.toggle("ohne-bild", !f.bild);
-      if (f.bild) buehne.replaceChildren(bildMitPlatzhalter(f.bild, "gs-bild"), textHuelle);
+      // ohne Bild & ohne Szene davor → Text über die volle Breite; Platzhalter nur, wenn ein angegebenes Bild fehlt
+      const bild = f.bild ? bildMitPlatzhalter(f.bild, "gs-bild") : kulisse;
+      buehne.classList.toggle("ohne-bild", !bild);
+      if (bild) buehne.replaceChildren(bild, textHuelle);
       else buehne.replaceChildren(textHuelle);
       text.replaceChildren();
       satzSpans = [];
@@ -149,4 +152,27 @@ function knopf(text: string): HTMLButtonElement {
   k.className = "knopf";
   k.textContent = text;
   return k;
+}
+
+/**
+ * Standbild der Szene vor der Geschichte: das Wohnhaus samt Person (Kopie) oder der gezeichnete Gang (Kopie der
+ * Leinwand); sonst nichts.
+ */
+function szenenBild(wurzel: HTMLElement): HTMLElement | undefined {
+  const haus = wurzel.querySelector<HTMLElement>(".haus-szene");
+  if (haus) {
+    const kopie = haus.cloneNode(true) as HTMLElement;
+    kopie.classList.add("gs-bild");
+    return kopie;
+  }
+  const gang = wurzel.querySelector<HTMLCanvasElement>("canvas.sichtfenster-gang");
+  if (!gang?.width) return undefined;
+  const bild = document.createElement("canvas");
+  bild.width = gang.width;
+  bild.height = gang.height;
+  bild.getContext("2d")?.drawImage(gang, 0, 0);
+  const rahmen = document.createElement("div");
+  rahmen.className = "bild-rahmen gs-bild";
+  rahmen.append(bild);
+  return rahmen;
 }

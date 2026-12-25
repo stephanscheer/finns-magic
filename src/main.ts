@@ -40,6 +40,9 @@ const objekte = [...new Set([...personen, "person", "brunnen", "sockel", "truhe"
 // zum Losgehen nötig ist (Stadt, Figuren), sonst ginge alles doppelt übers Netz; die übrigen Orte laden beim Betreten.
 const ersterBesuch = !("serviceWorker" in navigator) || !navigator.serviceWorker.controller;
 const losgehen = ladeKachelsatz("stadt").then(() => ladeFigurenbilder(objekte, Object.keys(SILHOUETTEN) as MonsterBild[]));
+// V139: Innenbilder der Wohnhäuser – auch beim ersten Besuch sofort: das Rathaus ist gleich das erste Ziel
+for (const i of new Set(Object.values(KARTEN).flatMap((k) => Object.values(k.ereignisse).flatMap((l) => l.flatMap((e) => (e.art === "haus" ? [e.innen] : []))))))
+  new Image().src = `img/haus-${i}.webp`;
 if (!ersterBesuch) {
   void losgehen
     .then(() => ladeKachelsatz("stein"))
@@ -48,10 +51,5 @@ if (!ersterBesuch) {
     .then(() => ladeKachelsatz("hafen"))
     .then(() => ladeKachelsatz("kanal"))
     .then(() => ladeKachelsatz("palast"))
-    .then(() => ladeKachelsatz("kerker"))
-    // V139: Innenbilder der Wohnhäuser, damit drinnen kein leerer Raum aufblitzt
-    .then(() => {
-      const innen = new Set(Object.values(KARTEN).flatMap((k) => Object.values(k.ereignisse).flatMap((l) => l.flatMap((e) => (e.art === "haus" ? [e.innen] : [])))));
-      for (const i of innen) new Image().src = `img/haus-${i}.webp`;
-    });
+    .then(() => ladeKachelsatz("kerker"));
 }
