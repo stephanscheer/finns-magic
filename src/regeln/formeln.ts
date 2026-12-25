@@ -124,15 +124,38 @@ export function istAufrecht(h: Held): boolean {
   return !h.zustaende.some((z) => z === "bewusstlos" || z === "tot");
 }
 
-/** Chancen 0–1 für Erkundung. Schloss knacken kann nur der Dieb. */
-export function knackChance(h: Held, schloss: number): number {
-  if (h.klasse !== "dieb" || !kannHandeln(h)) return 0;
-  return begrenze(0.5 + 0.1 * h.stufe + 0.05 * wertBonus(effektiveWerte(h).geschick) - 0.1 * schloss, 0.05, 0.95);
+/**
+ * V145: Schlosskunst – wie schwere Schlösser ein Held schafft (Stephan: „die Diebin soll nicht alle Truhen mit
+ * Stufe 1 gleich öffnen können“). Dieb: Stufe + halber Geschick-Bonus; andere können nicht knacken.
+ */
+export function knackStufe(h: Held): number {
+  return h.klasse === "dieb" ? h.stufe + Math.floor(wertBonus(effektiveWerte(h).geschick) / 2) : 0;
 }
 
-/** Aufbrechen mit Kraft: jeder kann es (nie unmöglich), Barbar ist besonders stark. */
-export function aufbrechChance(h: Held, schloss: number): number {
+/** V145: Kraft zum Aufbrechen einer Truhe: halbe Stufe + halber Kraft-Bonus. */
+export function bruchStufe(h: Held): number {
+  return Math.floor(h.stufe / 2) + Math.max(0, Math.floor(wertBonus(effektiveWerte(h).kraft) / 2));
+}
+
+/** Chancen 0–1 für Erkundung. V145: Schloss knacken nur der Dieb und nur bis zu seiner Schlosskunst. */
+export function knackChance(h: Held, schloss: number): number {
+  if (!kannHandeln(h) || knackStufe(h) < schloss) return 0;
+  return begrenze(0.6 + 0.15 * (knackStufe(h) - schloss), 0.6, 0.95);
+}
+
+/** Falle entschärfen: nur der Dieb. */
+export function entschaerfChance(h: Held, falle: number): number {
+  if (h.klasse !== "dieb" || !kannHandeln(h)) return 0;
+  return begrenze(0.5 + 0.1 * h.stufe + 0.05 * wertBonus(effektiveWerte(h).geschick) - 0.1 * falle, 0.05, 0.95);
+}
+
+/**
+ * Aufbrechen mit Kraft, Barbar ist besonders stark. Tür: jeder kann es (V5: nie unmöglich);
+ * V145 Truhe: nur bis zur eigenen Bruchkraft.
+ */
+export function aufbrechChance(h: Held, schloss: number, truhe = false): number {
   if (!kannHandeln(h)) return 0;
+  if (truhe) return bruchStufe(h) < schloss ? 0 : begrenze(0.5 + 0.15 * (bruchStufe(h) - schloss), 0.5, 0.9);
   const barbar = h.klasse === "barbar" ? 0.2 : 0;
   return begrenze(0.3 + barbar + 0.05 * wertBonus(effektiveWerte(h).kraft) + 0.02 * h.stufe - 0.07 * schloss, 0.05, 0.9);
 }

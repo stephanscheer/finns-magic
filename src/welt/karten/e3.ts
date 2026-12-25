@@ -159,7 +159,7 @@ export const E3: KarteDef = {
         text: ["Ein Brunnen aus blauem Kristall.", "Ihr trinkt. Eure Haut wird hart wie Stein."],
       },
     ],
-    c: [{ art: "truhe", inhalt: [{ tabelle: "e3", anzahl: 2 }], flag: "e3-truhe-grotte" }],
+    c: [{ art: "truhe", schloss: 5, inhalt: [{ tabelle: "e3", anzahl: 2 }], flag: "e3-truhe-grotte" }],
     // Auftrag Kristallsplitter
     "13,9": [{ art: "truhe", inhalt: [{ gegenstand: "kristallsplitter" }, { edelsteine: 2 }], flag: "e3-truhe-splitter" }],
     // V96: Scherzfragen-Stein in der Ecke im Nordwesten

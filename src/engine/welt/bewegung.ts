@@ -1,5 +1,5 @@
 import type { Folge, Karte, Meldung, Pos, Richtung, Spielstand } from "../../typen";
-import { aktuelleKarte, karte, setzeFlag } from "../spiel";
+import { aktuelleKarte, hatFlag, karte, setzeFlag } from "../spiel";
 import { beginneSchonzeit, betrete, tuerEreignis, zufallsBegegnung } from "./ereignisse";
 import { erfuellt } from "./bedingung";
 import { ereignisseBei, flaecheBei, gegenueber, istBegehbar, istFrei, istRandTor, kanteAktuell, kantenFlag, linksVon, rechtsVon, RICHTUNGEN, schritt, torBei, zellSchluessel } from "./karte";
@@ -114,8 +114,9 @@ export function bewege(s: Spielstand, b: Bewegung): Schrittergebnis {
     const t = b === "vor" ? tuerEreignis(s, k, x, y, r) : undefined;
     return stoss("Die Tür ist verschlossen.", t ? [{ art: "tuerZu", zelle: t.zelle, index: t.index }] : []);
   }
-  // Türen öffnen sich nur, wenn die Gruppe auf sie zugeht
-  if (art === "tuer" && b !== "vor") return stoss("Dreht euch zur Tür, um sie zu öffnen.");
+  // Türen öffnen sich nur, wenn die Gruppe auf sie zugeht; V115: eine offen stehende (schon durchschrittene) Tür geht
+  // auch rückwärts und seitwärts (Stephan: „durch eine geöffnete Tür sollte ich auch rückwärts durchkommen“)
+  if (art === "tuer" && b !== "vor" && !hatFlag(s, kantenFlag("durch", k.def.id, x, y, r))) return stoss("Dreht euch zur Tür, um sie zu öffnen.");
   // V101: Tor in eine andere Karte (Stadttor ↔ Außenwelt) bzw. verschlossenes Tor mit eigenem Satz
   const tor = art === "tor" ? torBei(k, x, y, r) : undefined;
   if (tor) {

@@ -52,7 +52,7 @@ export const KANAL: KarteDef = {
     ],
     "4,1": [{ art: "kampf", gruppe: [{ monster: "kanalratte", anzahl: 3 }], flag: "kanal-ratten-eingang" }],
     "1,4": [{ art: "kampf", gruppe: [{ monster: "kanalschleim", anzahl: 2 }], flag: "kanal-schleim" }],
-    "6,0": [{ art: "truhe", inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [90, 150] }], flag: "kanal-truhe-nord" }],
+    "6,0": [{ art: "truhe", schloss: 8, inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [90, 150] }], flag: "kanal-truhe-nord" }],
     "9,2": [{ art: "kampf", gruppe: [{ monster: "riesenassel", anzahl: 2 }], flag: "kanal-asseln" }],
     "7,4": [{ art: "kampf", gruppe: [{ monster: "kanalratte", anzahl: 2 }, { monster: "kanalschleim", anzahl: 1 }], flag: "kanal-hauptgang" }],
     "3,8": [{ art: "kampf", gruppe: [{ monster: "schlammkrebs", anzahl: 2 }], flag: "kanal-krebse" }],
@@ -70,6 +70,7 @@ export const KANAL: KarteDef = {
     "11,5": [
       {
         art: "truhe",
+        schloss: 10,
         inhalt: [{ tabelle: "truhe-land", anzahl: 2 }, { gold: [200, 300] }, { edelsteine: 2 }],
         flag: "kanal-truhe-koenig",
       },

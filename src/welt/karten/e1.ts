@@ -65,7 +65,7 @@ export const E1: KarteDef = {
         flag: "e1-falle-gang",
       },
     ],
-    t: [{ art: "truhe", inhalt: [{ tabelle: "e1", anzahl: 2 }, { gold: [20, 40] }], flag: "e1-truhe-gang" }],
+    t: [{ art: "truhe", schloss: 2, inhalt: [{ tabelle: "e1", anzahl: 2 }, { gold: [20, 40] }], flag: "e1-truhe-gang" }],
     // Weinkeller
     w: [
       {
@@ -175,7 +175,7 @@ export const E1: KarteDef = {
       {
         art: "truhe",
         inhalt: [{ gegenstand: "ring-paul" }, { tabelle: "e1", anzahl: 3 }],
-        schloss: 4,
+        schloss: 2,
         falle: { schaden: 4, entdecken: 3 },
         flag: "e1-truhe-ost",
       },

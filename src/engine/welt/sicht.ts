@@ -1,4 +1,4 @@
-import type { FernZelle, Gebaeude, Kachelsatz, Karte, ObjektLage, Richtung, SichtObjekt, SichtWand, SichtZelle, Sichtfeld, Spielstand, StadtFlaeche, WandArt, WandDeko } from "../../typen";
+import type { FernZelle, Gebaeude, Kachelsatz, Karte, Marke, ObjektLage, Richtung, SichtObjekt, SichtWand, SichtZelle, Sichtfeld, Spielstand, StadtFlaeche, WandArt, WandDeko } from "../../typen";
 import { KARTEN } from "../../welt/index";
 import { erfuellt, istTorRaetsel, personBei, personBild, objektWand, truheOffenFlag } from "./bedingung";
 import { ereignisseBei, flaecheBei, fuehrtHinab, gegenueber, imFeld, istBegehbar, istFrei, kante, kanteAktuell, kantenFlag, linksVon, rechtsVon, schritt } from "./karte";
@@ -279,6 +279,15 @@ function setzeBit(feld: Record<string, string>, k: Karte, x: number, y: number):
 
 export function istGesehen(s: Spielstand, k: Karte, x: number, y: number): boolean {
   return s.gesehen[k.def.id]?.[y * k.breite + x] === "1";
+}
+
+/** V146: eigene Markierung setzen (`null` = entfernen); leere Karten verschwinden aus dem Spielstand. */
+export function setzeMarke(s: Spielstand, karte: string, x: number, y: number, marke: Marke | null): void {
+  const alle = (s.markierungen ??= {});
+  const hier = (alle[karte] ??= {});
+  if (marke) hier[`${x},${y}`] = marke;
+  else delete hier[`${x},${y}`];
+  if (!Object.keys(hier).length) delete alle[karte];
 }
 
 /** V55: Zelle der Gruppe als betreten merken (halbe Zufallsrate beim nächsten Mal). */

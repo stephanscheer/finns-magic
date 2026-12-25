@@ -79,12 +79,12 @@ export const VERLIES: KarteDef = {
     "5,5": [{ art: "inschrift", seite: "S", text: ["An die Wand ist eine Katze gemalt.", "Darunter steht: Mimi, ich komme bald nach Hause!"] }],
     // Zelle 4: verschlossen
     "7,4": [{ art: "tuer", seite: "N", schloss: 4 }],
-    "7,5": [{ art: "truhe", inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [40, 70] }], flag: "verlies-truhe-zelle-zu" }],
+    "7,5": [{ art: "truhe", schloss: 6, inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [40, 70] }], flag: "verlies-truhe-zelle-zu" }],
     // Gitter & alter Gang zur vergessenen Schatzkammer
     "9,5": [{ art: "text", text: ["Hinten im Gang ist ein schweres Eisengitter."] }],
     "10,6": [{ art: "text", einmal: true, text: ["Hinter dem Gitter beginnt ein alter Gang.", "Hier war schon lange keiner mehr."] }],
     "12,4": [{ art: "kampf", gruppe: [{ monster: "schleim", anzahl: 3 }], flag: "verlies-schleime" }],
     "12,0": [{ art: "inschrift", seite: "N", text: ["Die alte Schatzkammer der ersten Burgherren.", "Alle haben sie vergessen. Nur ihr nicht!"] }],
-    "13,0": [{ art: "truhe", inhalt: [{ tabelle: "truhe-land", anzahl: 2 }, { gold: [90, 150] }], flag: "verlies-truhe-schatz" }],
+    "13,0": [{ art: "truhe", schloss: 8, inhalt: [{ tabelle: "truhe-land", anzahl: 2 }, { gold: [90, 150] }], flag: "verlies-truhe-schatz" }],
   },
 };

@@ -289,6 +289,13 @@
 .erk-satz.teil { background: rgba(255, 224, 138, 0.18); }
 .erk-ergebnis { color: var(--markierung); font-weight: 700; }
 .erk-schloss .knopfreihe { justify-content: center; }
+/* V145: wer geht an Truhe/Tür – vier Porträts zur Wahl */
+.erk-wer { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 4px 0 10px; }
+.erk-wer-frage { flex-basis: 100%; margin: 0; text-align: center; color: var(--gold); font-weight: 700; }
+.erk-wer-held { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 74px; padding: 5px 6px; }
+.erk-wer-held img { width: 46px; height: 46px; border-radius: 8px; object-fit: cover; border: 1px solid var(--rand); }
+.erk-wer-held.aktiv { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold), 0 0 12px rgba(232, 185, 79, 0.55); }
+.erk-wer-held:disabled img { filter: grayscale(1) brightness(0.5); }
 
 /* Tablet hoch mit genug Höhe: Minikarte in den Steuerbereich über Kompass & Steuerkreuz statt Einblendung.
    Reicht die Höhe knapp nicht, schrumpft die Sicht (Zeile minmax(0, auto)) – nie Scrollen. */

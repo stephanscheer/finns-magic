@@ -45,7 +45,7 @@ export const KOBOLDHOEHLE: KarteDef = {
     ],
     "3,2": [{ art: "kampf", gruppe: [{ monster: "kobold", anzahl: 2 }], flag: "koboldhoehle-wache" }],
     "5,5": [{ art: "kampf", gruppe: [{ monster: "kobold", anzahl: 1 }, { monster: "koboldschuetze", anzahl: 2 }], flag: "koboldhoehle-lager" }],
-    "7,4": [{ art: "truhe", inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [60, 120] }], flag: "koboldhoehle-truhe-lager" }],
+    "7,4": [{ art: "truhe", schloss: 6, inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [60, 120] }], flag: "koboldhoehle-truhe-lager" }],
     "6,1": [{ art: "kampf", gruppe: [{ monster: "koboldhaeuptling", anzahl: 1 }, { monster: "kobold", anzahl: 1 }], flag: "koboldhoehle-haeuptling" }],
     "7,0": [{ art: "truhe", inhalt: [{ gegenstand: "krone" }, { gold: [30, 50] }], flag: "koboldhoehle-truhe-krone" }],
     "6,7": [{ art: "truhe", inhalt: [{ edelsteine: 1 }, { gegenstand: "heiltrank" }], flag: "koboldhoehle-truhe-ecke" }],

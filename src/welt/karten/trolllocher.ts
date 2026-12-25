@@ -14,7 +14,8 @@ const RASTER = [
   "+-+-+-+-+",
 ];
 
-function trollloch(id: string, name: string, ausgang: Pos, ankunft: string[], gruppe: MonsterGruppe, schatz: Beute[]): KarteDef {
+/** `schloss`: V145 Schloss der Schatzkiste */
+function trollloch(id: string, name: string, ausgang: Pos, ankunft: string[], gruppe: MonsterGruppe, schatz: Beute[], schloss: number): KarteDef {
   return {
     id,
     name,
@@ -28,7 +29,7 @@ function trollloch(id: string, name: string, ausgang: Pos, ankunft: string[], gr
       "0,0": [{ art: "treppe", ziel: ausgang, text: "Ihr klettert hinaus ins Freie." }],
       "1,0": [{ art: "text", einmal: true, text: ankunft }],
       "2,1": [{ art: "kampf", gruppe, flag: `${id}-troll` }],
-      "3,2": [{ art: "truhe", inhalt: schatz, flag: `${id}-truhe` }],
+      "3,2": [{ art: "truhe", schloss, inhalt: schatz, flag: `${id}-truhe` }],
       "1,2": [{ art: "truhe", inhalt: [{ gegenstand: "heiltrank" }, { gold: [10, 20] }], flag: `${id}-truhe-ecke` }],
     },
   };
@@ -41,6 +42,7 @@ export const TROLLLOCH_KORN = trollloch(
   ["Hier riecht es nach nassem Fell.", "Jemand schnarcht laut. Das muss ein Troll sein!"],
   [{ monster: "riesenratte", anzahl: 1 }, { monster: "troll", anzahl: 1 }],
   [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [150, 240] }, { edelsteine: 1 }],
+  7,
 );
 
 export const TROLLLOCH_WEIDE = trollloch(
@@ -50,6 +52,7 @@ export const TROLLLOCH_WEIDE = trollloch(
   ["Überall liegen abgenagte Rübenblätter.", "Hinten brummt ein Troll. Ratten huschen um ihn herum."],
   [{ monster: "riesenratte", anzahl: 1 }, { monster: "troll", anzahl: 1 }],
   [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [180, 270] }, { edelsteine: 1 }],
+  8,
 );
 
 export const TROLLLOCH_MUEHLE = trollloch(
@@ -59,4 +62,5 @@ export const TROLLLOCH_MUEHLE = trollloch(
   ["Im Fels hängt ein Schild: Troll-Höhle. Betreten verboten!", "Dahinter grummelt jemand."],
   [{ monster: "riesenratte", anzahl: 1 }, { monster: "troll", anzahl: 1 }],
   [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [180, 270] }, { edelsteine: 2 }],
+  8,
 );

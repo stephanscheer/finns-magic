@@ -1,4 +1,4 @@
-import type { Gebaeude, Karte, Richtung, Spielstand, WandArt } from "../../typen";
+import type { Gebaeude, Karte, Marke, Richtung, Spielstand, WandArt } from "../../typen";
 import { hatGegenstand } from "../../engine/gegenstaende";
 import { hatFlag, karte } from "../../engine/spiel";
 import { geberOrt } from "../../engine/welt/auftraege";
@@ -32,6 +32,8 @@ export type AutomapDaten = Bereich & {
   kanten: MapKante[];
   pfeil: { x: number; y: number; blick: Richtung };
   auftraggeber: MapGeber[];
+  /** V146: eigene Markierungen im Ausschnitt */
+  marken: { x: number; y: number; marke: Marke }[];
 };
 
 function auftraggeberAuf(s: Spielstand, k: Karte): MapGeber[] {
@@ -74,6 +76,10 @@ export function weltBereich(k: Karte): Bereich {
   const x1 = Math.min(k.breite, (Math.max(...sx) + 2) * g);
   const y1 = Math.min(k.hoehe, (Math.max(...sy) + 2) * g);
   return { x0, y0, breite: x1 - x0, hoehe: y1 - y0 };
+}
+
+function drin(b: Bereich, x: number, y: number): boolean {
+  return x >= b.x0 && y >= b.y0 && x < b.x0 + b.breite && y < b.y0 + b.hoehe;
 }
 
 /** Standard-Ausschnitt: ganze Karte; draußen (V107) der feste Weltausschnitt */
@@ -132,8 +138,10 @@ export function automapDaten(s: Spielstand, k: Karte, bereich: Bereich = standar
     zellen,
     kanten,
     pfeil: { x: s.pos.x, y: s.pos.y, blick: s.pos.blick },
-    auftraggeber: auftraggeberAuf(s, k).filter(
-      (g) => g.x >= bereich.x0 && g.y >= bereich.y0 && g.x < bereich.x0 + bereich.breite && g.y < bereich.y0 + bereich.hoehe,
-    ),
+    auftraggeber: auftraggeberAuf(s, k).filter((g) => drin(bereich, g.x, g.y)),
+    marken: Object.entries(s.markierungen?.[k.def.id] ?? {}).flatMap(([z, marke]) => {
+      const [x, y] = z.split(",").map(Number) as [number, number];
+      return drin(bereich, x, y) ? [{ x, y, marke }] : [];
+    }),
   };
 }

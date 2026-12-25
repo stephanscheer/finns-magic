@@ -1,4 +1,4 @@
-import type { Karte, Spielstand } from "../../typen";
+import type { Karte, Marke, Spielstand } from "../../typen";
 import { spaltenName } from "../../regeln/feld";
 import { SEKTOR_GROESSE, SEKTOREN } from "../../welt/aussen/sektoren";
 import { automapDaten, standardBereich, weltBereich, type AutomapDaten, type Bereich, type MapSymbol } from "./automap-daten";
@@ -12,7 +12,15 @@ export const GELAENDE_KLASSE: Record<string, string> = {
 };
 
 /** Zellgröße in SVG-Einheiten */
-const Z = 32;
+export const Z = 32;
+
+/** V146: eigene Markierungen – Zeichen und Name */
+export const MARKEN: Record<Marke, { zeichen: string; name: string }> = {
+  truhe: { zeichen: "🧰", name: "Truhe" },
+  stern: { zeichen: "⭐", name: "Stern" },
+  frage: { zeichen: "❓", name: "Frage" },
+  achtung: { zeichen: "❗", name: "Achtung" },
+};
 /** Stern als Polygon-Punkte (Spitze oben) um (cx, cy) */
 function stern(cx: number, cy: number, aussen: number, innen: number): string {
   return Array.from({ length: 10 }, (_, i) => {
@@ -190,6 +198,13 @@ function inhalt(d: AutomapDaten): string[] {
     }
     teile.push(`<text class="map-auftrag${klasse}" x="${g.x * Z + Z / 2}" y="${g.y * Z + Z / 2}"><title>${titel}</title>📜</text>`);
     if (g.erledigt) teile.push(`<text class="map-auftrag-haken" x="${g.x * Z + Z * 0.78}" y="${g.y * Z + Z * 0.72}">✓</text>`);
+  }
+  // V146: eigene Markierungen obenauf, gut sichtbar mit dunklem Rand
+  // steht die Gruppe darauf, rückt das Zeichen klein in die Ecke (Pfeil bleibt sichtbar)
+  for (const m of d.marken) {
+    const ecke = m.x === d.pfeil.x && m.y === d.pfeil.y;
+    const [x, y] = ecke ? [m.x * Z + Z * 0.8, m.y * Z + Z * 0.2] : [m.x * Z + Z / 2, m.y * Z + Z / 2];
+    teile.push(`<text class="map-marke${ecke ? " ecke" : ""}" x="${x}" y="${y}"><title>${MARKEN[m.marke].name}</title>${MARKEN[m.marke].zeichen}</text>`);
   }
   return teile;
 }

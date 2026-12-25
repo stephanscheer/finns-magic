@@ -68,7 +68,7 @@ export const WELT: KarteDef = {
       { art: "kampf", gruppe: [{ monster: "riesenkrebs", anzahl: 2 }], flag: "welt-krebse" },
       { art: "truhe", inhalt: [{ gegenstand: "angelhaken" }, { gold: [10, 20] }], flag: "welt-truhe-haken" },
     ],
-    "80,78": [{ art: "truhe", inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [30, 75] }], flag: "welt-truhe-uferwald" }],
+    "80,78": [{ art: "truhe", schloss: 3, inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [30, 75] }], flag: "welt-truhe-uferwald" }],
     "92,66": [
       {
         art: "brunnen",
@@ -160,7 +160,7 @@ export const WELT: KarteDef = {
       },
       [{ gold: 250 }, { ep: 180 }, { gib: [{ gegenstand: "sternenrobe" }] }],
     ),
-    "56,55": [{ art: "truhe", inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { edelsteine: 1 }], flag: "welt-truhe-sternwald" }],
+    "56,55": [{ art: "truhe", schloss: 4, inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { edelsteine: 1 }], flag: "welt-truhe-sternwald" }],
     // ── D5 Rübenhof ────────────────────────────────────────────────
     "52,67": auftragsGespraeche(
       auftrag("keiler-hanne"),
@@ -191,7 +191,7 @@ export const WELT: KarteDef = {
     "42,79": [{ art: "treppe", ziel: { karte: "koboldhoehle", x: 0, y: 1, blick: "S" }, text: "Ihr klettert in die Koboldhöhle." }],
     // V110: Riesenratten im Kornfeld (Auftrag von Wächter Udo)
     "38,72": [{ art: "kampf", gruppe: [{ monster: "riesenratte", anzahl: 5 }], flag: "welt-kornratten" }],
-    "44,74": [{ art: "truhe", inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [45, 90] }], flag: "welt-truhe-feldrand" }],
+    "44,74": [{ art: "truhe", schloss: 2, inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [45, 90] }], flag: "welt-truhe-feldrand" }],
     // V108: Trolllöcher in den Hügeln (C5, E4, F6)
     "34,65": [{ art: "treppe", ziel: { karte: "trollloch-korn", x: 1, y: 0, blick: "O" }, text: "Ihr klettert in ein Trollloch." }],
     "75,48": [{ art: "treppe", ziel: { karte: "trollloch-weide", x: 1, y: 0, blick: "O" }, text: "Ihr klettert in ein Trollloch." }],
@@ -216,7 +216,7 @@ export const WELT: KarteDef = {
       { art: "kampf", gruppe: [{ monster: "hornisse", anzahl: 4 }], flag: "welt-hornissen-emil" },
       { art: "truhe", inhalt: [{ gold: [15, 30] }, { gegenstand: "gegengift" }], flag: "welt-truhe-hornissen" },
     ],
-    "58,92": [{ art: "truhe", inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { edelsteine: 1 }], flag: "welt-truhe-sumpf" }],
+    "58,92": [{ art: "truhe", schloss: 5, inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { edelsteine: 1 }], flag: "welt-truhe-sumpf" }],
     // ── E6 Dämmerhain ──────────────────────────────────────────────
     "70,89": [
       {
@@ -226,7 +226,7 @@ export const WELT: KarteDef = {
       },
     ],
     "70,90": [{ art: "treppe", ziel: { karte: "spinnenhoehle", x: 1, y: 0, blick: "O" }, text: "Ihr klettert in die Spinnenhöhle." }],
-    "75,84": [{ art: "truhe", inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [60, 105] }], flag: "welt-truhe-daemmerhain" }],
+    "75,84": [{ art: "truhe", schloss: 6, inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [60, 105] }], flag: "welt-truhe-daemmerhain" }],
     // ── F6 Mühlenufer ──────────────────────────────────────────────
     "86,87": auftragsGespraeche(
       auftrag("mehl-mia"),
@@ -252,8 +252,8 @@ export const WELT: KarteDef = {
         text: ["Hier beginnt die Westküste. Die Straße führt nach Windhafen.", "Die Monster hier sind sehr stark. Bleibt auf der Straße!"],
       },
     ],
-    "38,82": [{ art: "truhe", inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [90, 150] }], flag: "welt-truhe-westkueste" }],
-    "41,93": [{ art: "truhe", inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { edelsteine: 2 }], flag: "welt-truhe-westwald" }],
+    "38,82": [{ art: "truhe", schloss: 7, inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [90, 150] }], flag: "welt-truhe-westkueste" }],
+    "41,93": [{ art: "truhe", schloss: 6, inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { edelsteine: 2 }], flag: "welt-truhe-westwald" }],
     "29,93": [{ art: "truhe", inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gegenstand: "grosser-heiltrank" }], flag: "welt-truhe-fischerhuette" }],
     "25,88": [
       {

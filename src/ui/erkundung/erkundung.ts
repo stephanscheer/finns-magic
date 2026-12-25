@@ -28,6 +28,7 @@ import { karteSvg } from "../karte/karte-svg";
 import { portraetLeiste } from "../portraets";
 import { zeigeRaetsel } from "../raetsel/raetsel";
 import { merkeRaetselOffen } from "../../engine/raetsel";
+import { kannHandeln } from "../../regeln/formeln";
 import { zeigeArena } from "../stadt/arena";
 import { zeigeGebaeude } from "../stadt/gebaeude";
 import { zeigeHaus } from "../stadt/haus";
@@ -567,6 +568,8 @@ export function zeigeErkundung(app: App): void {
       app.dialog((d, schliessen) => {
         d.classList.add("erk-dialog", "erk-schloss");
         let meldungen: Meldung[] = erste;
+        /** V145: wer es tut – Kind wählt per Porträt, sonst der Vorschlag */
+        let wahl: number | undefined;
         const taste = (ev: KeyboardEvent) => {
           if (ev.key === "Escape") weg();
         };
@@ -576,7 +579,7 @@ export function zeigeErkundung(app: App): void {
           weiter();
         };
         const zeichne = () => {
-          const lage = schlossLage(s, v);
+          const lage = schlossLage(s, v, wahl);
           const titel = document.createElement("h2");
           titel.textContent = v.art === "truhe" ? "Eine Truhe" : "Verschlossene Tür";
           const text = document.createElement("div");
@@ -592,10 +595,38 @@ export function zeigeErkundung(app: App): void {
             p.textContent = app.namen(m.text);
             text.append(p);
           }
+          // V145: Heldenwahl (Stephan: „ich will aussuchen, wer die Kiste öffnet“)
+          const wer = document.createElement("div");
+          wer.className = "erk-wer";
+          if (lage.wer !== undefined) {
+            const frage = document.createElement("p");
+            frage.className = "erk-wer-frage";
+            frage.textContent = v.art === "truhe" ? "Wer geht an die Truhe?" : "Wer geht an die Tür?";
+            wer.append(frage);
+            s.gruppe.forEach((h, i) => {
+              const b = knopf("", i === lage.wer ? "erk-wer-held aktiv" : "erk-wer-held");
+              const bild = document.createElement("img");
+              bild.alt = "";
+              bild.src = `img/portraet-${h.id}.webp`;
+              const name = document.createElement("span");
+              name.textContent = h.name;
+              b.append(bild, name);
+              b.disabled = !kannHandeln(h);
+              b.setAttribute("aria-pressed", String(i === lage.wer));
+              b.addEventListener("click", () => {
+                wahl = i;
+                meldungen = [];
+                ton.spiele("klick");
+                zeichne();
+              });
+              wer.append(b);
+            });
+          }
           const reihe = document.createElement("div");
           reihe.className = "knopfreihe";
           for (const opt of lage.optionen) {
-            const k = knopf(opt.text, opt.id === "oeffnen" || opt.id === "schluessel" ? "haupt" : "");
+            const k = knopf(opt.grund ? `${opt.text}: ${opt.grund}` : opt.text, opt.grund ? "" : opt.id === "oeffnen" || opt.id === "schluessel" || opt.id === "knacken" ? "haupt" : "");
+            k.disabled = !!opt.grund;
             k.addEventListener("click", () => {
               const r = versuche(s, v, opt);
               for (const m of r.meldungen) if (m.ton) ton.spiele(m.ton);
@@ -632,7 +663,7 @@ export function zeigeErkundung(app: App): void {
           const zurueck = knopf("Weggehen");
           zurueck.addEventListener("click", weg);
           reihe.append(zurueck);
-          d.replaceChildren(titel, text, reihe);
+          d.replaceChildren(titel, text, ...(lage.wer !== undefined ? [wer] : []), reihe);
         };
         zeichne();
         window.addEventListener("keydown", taste);

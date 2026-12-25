@@ -105,12 +105,12 @@ export const BURG: KarteDef = {
     // Gebäude (V94: hinaus zur Hofseite)
     "16,14": [{ art: "laden", gebaeude: "schmiede" }],
     "18,15": [{ art: "inschrift", seite: "N", text: ["Die alte Rüstkammer: rostige Helme und stumpfe Schwerter.", "Die guten Sachen gibt es in der Waffenkammer."] }],
-    "18,17": [{ art: "truhe", inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [40, 80] }], flag: "burg-truhe-ruestkammer" }],
+    "18,17": [{ art: "truhe", schloss: 6, inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [40, 80] }], flag: "burg-truhe-ruestkammer" }],
     // ── Wassergraben & West-Zwinger ──────────────────────────────────
     "10,12": [{ art: "text", text: ["Ihr geht über die Brücke.", "Unten im Wassergraben schwimmen Enten."] }],
     "0,12": [{ art: "text", text: ["Der Zwinger ist ein schmaler Weg zwischen den Mauern.", "Über den Wassergraben seht ihr den Burggarten."] }],
     "0,4": [{ art: "geheim", seite: "O", finden: 2 }],
-    "0,3": [{ art: "truhe", inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [30, 60] }], flag: "burg-truhe-zwinger" }],
+    "0,3": [{ art: "truhe", schloss: 5, inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [30, 60] }], flag: "burg-truhe-zwinger" }],
     // ── Burggarten ───────────────────────────────────────────────────
     "1,4": [{ art: "geheim", seite: "W", finden: 2 }],
     "1,6": [
@@ -219,6 +219,6 @@ export const BURG: KarteDef = {
     "16,4": [{ art: "laden", gebaeude: "training" }],
     // ── Ost-Zwinger ──────────────────────────────────────────────────
     "19,7": [{ art: "inschrift", seite: "O", text: ["Durch eine schmale Schießscharte seht ihr hohe Berge im Osten."] }],
-    "19,9": [{ art: "truhe", inhalt: [{ edelsteine: 2 }, { gold: [40, 70] }], flag: "burg-truhe-ostzwinger" }],
+    "19,9": [{ art: "truhe", schloss: 7, inhalt: [{ edelsteine: 2 }, { gold: [40, 70] }], flag: "burg-truhe-ostzwinger" }],
   },
 };

@@ -91,7 +91,7 @@ export const BURG_TURM: KarteDef = {
     "9,5": [{ art: "text", einmal: true, text: ["Es summt laut!", "Hinter dem Schornstein im Süden hängt ein riesiges Hornissennest."] }],
     "9,7": [
       { art: "kampf", gruppe: [{ monster: "hornisse", anzahl: 3 }], flag: "burg-turm-hornissen" },
-      { art: "truhe", inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { edelsteine: 2 }, { gold: [50, 90] }], flag: "burg-turm-truhe-nest" },
+      { art: "truhe", schloss: 7, inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { edelsteine: 2 }, { gold: [50, 90] }], flag: "burg-turm-truhe-nest" },
     ],
     // ── Wehrgang West mit Zinnen-Nische, Nordwestturm ────────────────
     "5,0": [{ art: "text", text: ["Ihr schaut zwischen den Zinnen hindurch.", "Im Norden liegen grüne Hügel und dunkle Wälder."] }],

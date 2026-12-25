@@ -481,7 +481,7 @@ export const STADT: KarteDef = {
     ],
     // Bootshaus: Geheimtür im Norden der Ufergasse
     "15,18": [{ art: "geheim", seite: "N", finden: 1 }],
-    "15,17": [{ art: "truhe", inhalt: [{ gold: [15, 25] }], flag: "stadt-kiste-bootshaus" }],
+    "15,17": [{ art: "truhe", schloss: 1, inhalt: [{ gold: [15, 25] }], flag: "stadt-kiste-bootshaus" }],
 
     // ── Süden: Hühnerhof & Gärten ──
     "1,17": [{ art: "raetsel", raetsel: "stadt-ei", flag: "stadt-raetsel-ei", belohnung: [{ gold: [10, 20] }, { gegenstand: "heiltrank" }] }],

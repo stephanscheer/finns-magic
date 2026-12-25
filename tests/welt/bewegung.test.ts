@@ -71,6 +71,14 @@ describe("Bewegung (V7)", () => {
     expect(wo(z)).toBe("test 2 0 W");
   });
 
+  it("V115: durch die Tür gegangen → sie steht offen, rückwärts geht es zurück", () => {
+    const s = spiel(2, 0, "O");
+    bewege(s, "vor");
+    expect(wo(s)).toBe("test 3 0 O");
+    bewege(s, "zurueck");
+    expect(wo(s)).toBe("test 2 0 O");
+  });
+
   it("verschlossene Tür → Folge tuerZu, nach offen-Flag passierbar", () => {
     const s = spiel(2, 0, "S");
     const r = bewege(s, "vor");
@@ -408,6 +416,51 @@ describe("Truhe: öffnen, dann Inhalt nehmen (V58)", () => {
     expect(anteil).toBeGreaterThan(0.12);
     expect(anteil).toBeLessThan(0.28);
     expect(leer([{ gegenstand: "heiltrank" }, { gold: [5, 10] }])).toBe(0);
+  });
+
+  /** Truhe der Testkarte vorübergehend mit Schloss/Falle */
+  const mitTruhe = <T>(extra: { schloss?: number; falle?: { schaden: number; entdecken: number } }, f: (s: Spielstand) => T): T => {
+    const s = spiel(0, 0, "N", "testsicht");
+    const e = aktuelleKarte(s).ereignisse["0,0"]![0]!;
+    if (e.art !== "truhe") throw new Error("keine Truhe");
+    const vorher = { schloss: e.schloss, falle: e.falle };
+    Object.assign(e, extra);
+    try {
+      return f(s);
+    } finally {
+      Object.assign(e, vorher);
+    }
+  };
+  const lia = (s: Spielstand) => s.gruppe.findIndex((h) => h.klasse === "dieb");
+
+  it("V145: Schloss zu schwer für die Diebin auf Stufe 1 → gesperrt mit Stufen-Hinweis; später schafft sie es", () => {
+    mitTruhe({ schloss: 4 }, (s) => {
+      const i = lia(s);
+      const lage = schlossLage(s, truhe, i);
+      expect(lage.wer).toBe(i);
+      expect(lage.optionen.find((o) => o.id === "knacken")?.grund).toBe("zu schwer");
+      expect(lage.text.join(" ")).toMatch(/Ab Stufe \d+ schafft/);
+      expect(versuche(s, truhe, { id: "knacken", text: "Knacken", held: i }).offen).toBe(false);
+      s.gruppe[i]!.stufe = 5;
+      expect(schlossLage(s, truhe, i).optionen.find((o) => o.id === "knacken")?.grund).toBeUndefined();
+    });
+  });
+
+  it("V145: leichtes Schloss knackt die Diebin auf Stufe 1, Aufbrechen nur mit genug Kraft", () => {
+    mitTruhe({ schloss: 2 }, (s) => {
+      const i = lia(s);
+      expect(schlossLage(s, truhe, i).optionen.find((o) => o.id === "knacken")?.grund).toBeUndefined();
+      const ida = s.gruppe.findIndex((h) => h.klasse === "zauberer");
+      expect(schlossLage(s, truhe, ida).optionen.find((o) => o.id === "aufbrechen")?.grund).toBe("zu schwer");
+    });
+  });
+
+  it("V145: wer an die Truhe geht, bekommt die Falle ab – die anderen nicht", () => {
+    mitTruhe({ falle: { schaden: 3, entdecken: 9 } }, (s) => {
+      const lp = s.gruppe.map((h) => h.lp);
+      versuche(s, truhe, { id: "oeffnen", text: "Öffnen", held: 0 });
+      expect(s.gruppe.map((h) => h.lp)).toEqual([lp[0]! - 3, ...lp.slice(1)]);
+    });
   });
 
   it("alter Spielstand mit gesetztem Truhen-Flag → leer", () => {

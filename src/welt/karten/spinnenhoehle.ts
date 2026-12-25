@@ -48,6 +48,6 @@ export const SPINNENHOEHLE: KarteDef = {
     "6,4": [{ art: "kampf", gruppe: [{ monster: "hoehlenspinne", anzahl: 2 }], flag: "spinnenhoehle-hinten" }],
     "7,6": [{ art: "truhe", inhalt: [{ gegenstand: "heiltrank" }, { gegenstand: "gegengift" }, { gold: [15, 30] }], flag: "spinnenhoehle-truhe-gang" }],
     "6,1": [{ art: "kampf", gruppe: [{ monster: "riesenspinne", anzahl: 1 }, { monster: "waldspinne", anzahl: 1 }], flag: "spinnenhoehle-riesenspinne" }],
-    "7,0": [{ art: "truhe", inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [120, 180] }, { edelsteine: 1 }], flag: "spinnenhoehle-truhe-nest" }],
+    "7,0": [{ art: "truhe", schloss: 7, inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [120, 180] }, { edelsteine: 1 }], flag: "spinnenhoehle-truhe-nest" }],
   },
 };

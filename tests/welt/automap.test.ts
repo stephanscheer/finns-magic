@@ -3,7 +3,7 @@ import type { Spielstand } from "../../src/typen";
 import { aktuelleKarte, neuesSpiel, setzeFlag } from "../../src/engine/spiel";
 import { bewege } from "../../src/engine/welt/bewegung";
 import { kantenFlag } from "../../src/engine/welt/karte";
-import { markiereGesehen } from "../../src/engine/welt/sicht";
+import { markiereGesehen, setzeMarke } from "../../src/engine/welt/sicht";
 import { automapDaten } from "../../src/ui/karte/automap-daten";
 import { karteSvg } from "../../src/ui/karte/karte-svg";
 import { geberOrt } from "../../src/engine/welt/auftraege";
@@ -118,5 +118,19 @@ describe("Automap (V10)", () => {
     expect(art()).toBe("wand");
     setzeFlag(s, kantenFlag("geheim", "test", 1, 1, "S"));
     expect(art()).toBe("tuer");
+  });
+});
+
+describe("Eigene Markierungen (V146)", () => {
+  it("setzen, umsetzen, wegnehmen – erscheinen auf Karte und Minikarte", () => {
+    const s = schaue("test", 0, 2, "O");
+    setzeMarke(s, "test", 3, 2, "truhe");
+    expect(automapDaten(s, aktuelleKarte(s)).marken).toEqual([{ x: 3, y: 2, marke: "truhe" }]);
+    expect(karteSvg(s, aktuelleKarte(s), 3)).toContain("🧰");
+    setzeMarke(s, "test", 3, 2, "stern");
+    expect(automapDaten(s, aktuelleKarte(s)).marken).toEqual([{ x: 3, y: 2, marke: "stern" }]);
+    setzeMarke(s, "test", 3, 2, null);
+    expect(automapDaten(s, aktuelleKarte(s)).marken).toEqual([]);
+    expect(s.markierungen).toEqual({});
   });
 });

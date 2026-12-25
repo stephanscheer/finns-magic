@@ -221,7 +221,7 @@ export const WINDHAFEN: KarteDef = {
     "6,5": [{ art: "geheim", seite: "W", finden: 4 }],
     "5,5": [
       { art: "text", einmal: true, text: ["Ein enges Versteck! Hier lagerten einst die Schmuggler.", "In der Ecke steht noch eine Kiste."] },
-      { art: "truhe", inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [80, 140] }, { edelsteine: 1 }], flag: "windhafen-versteck" },
+      { art: "truhe", schloss: 9, inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [80, 140] }, { edelsteine: 1 }], flag: "windhafen-versteck" },
     ],
     // Wäschegarten
     "4,1": [{ art: "text", einmal: true, text: ["Im kleinen Garten flattert Wäsche im Wind.", "Möwen sitzen auf der Mauer und schauen euch an."] }],

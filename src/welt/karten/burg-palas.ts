@@ -81,7 +81,7 @@ export const BURG_PALAS: KarteDef = {
     // Schatzkammer hinter der verschlossenen Tür
     "5,1": [{ art: "tuer", seite: "W", schloss: 6 }],
     "4,0": [{ art: "inschrift", seite: "N", text: ["Die Schatzkammer von Sturmwacht.", "Gold, Edelsteine und alte Schätze der Könige."] }],
-    "3,0": [{ art: "truhe", inhalt: [{ tabelle: "truhe-land", anzahl: 2 }, { gold: [150, 250] }], flag: "burg-palas-truhe-schatz" }],
+    "3,0": [{ art: "truhe", schloss: 9, inhalt: [{ tabelle: "truhe-land", anzahl: 2 }, { gold: [150, 250] }], flag: "burg-palas-truhe-schatz" }],
     "3,1": [{ art: "truhe", inhalt: [{ edelsteine: 3 }, { gegenstand: "grosser-heiltrank" }], flag: "burg-palas-truhe-edelsteine" }],
     // Königliche Gemächer
     "13,0": [{ art: "inschrift", seite: "N", text: ["Das Bett der Königin.", "Auf dem Kissen sitzt ein kleiner Teddy aus Samt."] }],
@@ -104,7 +104,7 @@ export const BURG_PALAS: KarteDef = {
     "3,5": [{ art: "inschrift", seite: "O", text: ["Ein Wandteppich: Ritter Sturm kämpft mit einem Drachen.", "Der Drache sieht eher müde aus."] }],
     "0,7": [{ art: "inschrift", seite: "W", text: ["Ein Bild: König Hartmut der Gütige.", "Er war Aurelias Vater und lächelt freundlich."] }],
     "4,7": [{ art: "inschrift", seite: "S", text: ["Ein Bild: Aurelia als kleines Mädchen.", "Sie hält ein Holzschwert und lacht."] }],
-    "3,8": [{ art: "truhe", inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [40, 80] }], flag: "burg-palas-truhe-gast" }],
+    "3,8": [{ art: "truhe", schloss: 6, inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [40, 80] }], flag: "burg-palas-truhe-gast" }],
     // ── Ostflügel: Bibliothek mit Rätselstein, Kartenzimmer ──────────
     "15,7": [
       {

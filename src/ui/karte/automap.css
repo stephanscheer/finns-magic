@@ -55,3 +55,11 @@
   .automap-leiste { flex-direction: column; justify-content: flex-end; align-items: stretch; }
   .automap-legende { flex-direction: column; }
 }
+
+/* V146: Markierungen setzen */
+.automap-flaeche .map-svg { cursor: pointer; }
+.automap-marken-hinweis { flex-basis: 100%; color: var(--gold); }
+.automap-marke-wahl h2 { text-align: center; }
+.automap-marke-wahl .knopfreihe { justify-content: center; flex-wrap: wrap; }
+.automap-marke-wahl .knopf { font-size: 1.15em; }
+.automap-marke-wahl .knopf.aktiv { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }

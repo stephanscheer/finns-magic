@@ -110,7 +110,7 @@ export const E2: KarteDef = {
         flag: "e2-truhe-schluessel",
       },
     ],
-    "0,4": [{ art: "truhe", inhalt: [{ tabelle: "e2", anzahl: 2 }], flag: "e2-truhe-dunkel" }],
+    "0,4": [{ art: "truhe", schloss: 3, inhalt: [{ tabelle: "e2", anzahl: 2 }], flag: "e2-truhe-dunkel" }],
     // Kreuzung hinter dem Gitter
     j: [
       {
@@ -156,7 +156,7 @@ export const E2: KarteDef = {
       {
         art: "truhe",
         inhalt: [{ gegenstand: "amulett-greta" }, { gold: [20, 40] }],
-        schloss: 4,
+        schloss: 2,
         flag: "e2-truhe-amulett",
       },
     ],

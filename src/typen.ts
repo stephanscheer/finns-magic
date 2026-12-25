@@ -167,6 +167,8 @@ export type Spielstand = {
   /** V99: ein Gerücht je Spieltag – Tag und Nummer des zuletzt gehörten (nächster Tag → nächstes Gerücht) */
   geruechtTag?: number;
   geruechtNr?: number;
+  /** V146: eigene Markierungen auf der Karte: je Karten-id „x,y“ → Zeichen */
+  markierungen?: Record<string, Record<string, Marke>>;
   /** V142: Rätsel, die gesehen, aber noch nicht gelöst sind (Reihenfolge: zuerst gesehen zuerst) */
   raetselOffen?: string[];
   /** V142: Rätsel, für die die Gruppe im Gasthaus einen Tipp gekauft hat */
@@ -181,6 +183,9 @@ export type Spielstand = {
   statistik: { spielzeitSek: number; kaempfe: number; siege: number; schritte: number; funde: number };
   beendet?: boolean;
 };
+
+/** V146: Markierung, die das Kind selbst auf die Karte setzt (Stephan: „ungeöffnete Truhen merken“) */
+export type Marke = "truhe" | "stern" | "frage" | "achtung";
 
 export type MonsterGruppe = { monster: string; anzahl: number }[];
 export type KampfStart = {

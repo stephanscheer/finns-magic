@@ -1,8 +1,9 @@
-import type { Karte, Spielstand } from "../../typen";
+import type { Karte, Marke, Spielstand } from "../../typen";
 import type { App } from "../app";
 import { aktuelleKarte, karte } from "../../engine/spiel";
 import { istDraussen, ortsName, ortVon, weltOrt } from "../../engine/welt/aussen";
-import { karteSvg, symbolBild, weltkarteSvg } from "./karte-svg";
+import { istGesehen, setzeMarke } from "../../engine/welt/sicht";
+import { karteSvg, MARKEN, symbolBild, weltkarteSvg, Z } from "./karte-svg";
 import "./automap.css";
 
 /** V101: Legende draußen – Geländefarben statt Gebäude */
@@ -38,8 +39,40 @@ export function zeigeAutomap(app: App, fertig: () => void): void {
         flaeche.scrollTop = welt.mitte.y - flaeche.clientHeight / 2;
       });
     };
+    /** welche Karte gerade zu sehen ist (V107: aus dem Ort heraus auch die Weltkarte) – für Markierungen (V146) */
+    let gezeigt: { k: Karte; s: Spielstand } = { k, s: s0 };
+    const zeichneNeu = () => {
+      if (istDraussen(gezeigt.k)) {
+        const links = flaeche.scrollLeft;
+        const oben = flaeche.scrollTop;
+        flaeche.innerHTML = weltkarteSvg(gezeigt.s, gezeigt.k).svg;
+        flaeche.scrollLeft = links;
+        flaeche.scrollTop = oben;
+      } else flaeche.innerHTML = karteSvg(gezeigt.s, gezeigt.k);
+    };
     if (draussen) zeigeWelt(s0, k);
     else flaeche.innerHTML = karteSvg(s0, k);
+
+    // V146: Antippen einer gesehenen Zelle → eigene Markierung setzen oder wegnehmen
+    flaeche.addEventListener("click", (ev) => {
+      if (flaeche.dataset.gezogen) {
+        delete flaeche.dataset.gezogen;
+        return;
+      }
+      const svg = flaeche.querySelector("svg");
+      const ctm = svg?.getScreenCTM();
+      if (!svg || !ctm) return;
+      const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(ctm.inverse());
+      const x = Math.floor(p.x / Z);
+      const y = Math.floor(p.y / Z);
+      const gk = gezeigt.k;
+      if (x < 0 || y < 0 || x >= gk.breite || y >= gk.hoehe || !istGesehen(s0, gk, x, y)) return;
+      markeWaehlen(app, s0.markierungen?.[gk.def.id]?.[`${x},${y}`], (marke) => {
+        setzeMarke(s0, gk.def.id, x, y, marke);
+        app.speichern();
+        zeichneNeu();
+      });
+    });
     const leiste = document.createElement("div");
     leiste.className = "automap-leiste";
     // V65: eigene Position als Feld wie bei „Schiffe versenken“
@@ -66,8 +99,9 @@ export function zeigeAutomap(app: App, fertig: () => void): void {
       `<span><b>▼▲</b> Treppe</span><span>${symbolBild("tempel")} Tempel</span><span>${symbolBild("gilde")} Magiergilde</span>` +
       `<span>${symbolBild("schmiede")} Schmiede</span><span>${symbolBild("gasthaus")} Gasthaus</span>` +
       `<span>🏆 Arena</span>${auftraege}`;
+    const markenLegende = `<span class="automap-marken-hinweis">Tippe auf die Karte: ${Object.values(MARKEN).map((m) => m.zeichen).join(" ")} merken</span>`;
     const zeigeLegende = (welt: boolean) => {
-      legende.innerHTML = welt ? legendeWelt : legendeOrt;
+      legende.innerHTML = (welt ? legendeWelt : legendeOrt) + markenLegende;
       legende.prepend(ort);
     };
     zeigeLegende(draussen);
@@ -90,8 +124,11 @@ export function zeigeAutomap(app: App, fertig: () => void): void {
         welt = !welt;
         umschalten.textContent = welt ? "Ortskarte" : "Weltkarte";
         zeigeLegende(welt);
-        if (welt) zeigeWelt({ ...s0, pos: { ...ortDraussen, blick: s0.pos.blick } }, wk);
-        else {
+        if (welt) {
+          gezeigt = { k: wk, s: { ...s0, pos: { ...ortDraussen, blick: s0.pos.blick } } };
+          zeigeWelt(gezeigt.s, wk);
+        } else {
+          gezeigt = { k, s: s0 };
           flaeche.classList.remove("welt");
           flaeche.innerHTML = karteSvg(s0, k);
         }
@@ -101,6 +138,7 @@ export function zeigeAutomap(app: App, fertig: () => void): void {
     leiste.append(zurueck);
     el.append(flaeche, leiste);
     const taste = (ev: KeyboardEvent) => {
+      if (app.dialogOffen) return;
       if (ev.key === "Escape" || ev.key === "m" || ev.key === "M") {
         ev.preventDefault();
         fertig();
@@ -122,6 +160,8 @@ function scrollbar(flaeche: HTMLElement): void {
   });
   flaeche.addEventListener("pointermove", (ev) => {
     if (!start) return;
+    // gezogen statt getippt → danach keine Markierung setzen (V146)
+    if (Math.abs(ev.clientX - start.x) + Math.abs(ev.clientY - start.y) > 6) flaeche.dataset.gezogen = "1";
     flaeche.scrollLeft = start.links - (ev.clientX - start.x);
     flaeche.scrollTop = start.oben - (ev.clientY - start.y);
   });
@@ -131,4 +171,46 @@ function scrollbar(flaeche: HTMLElement): void {
   };
   flaeche.addEventListener("pointerup", ende);
   flaeche.addEventListener("pointercancel", ende);
+}
+
+/** V146: kleines Fenster mit den Markierungen; vorhandene → zusätzlich „Wegnehmen“ */
+function markeWaehlen(app: App, jetzt: Marke | undefined, fertig: (marke: Marke | null) => void): void {
+  app.dialog((d, schliessen) => {
+    d.classList.add("automap-marke-wahl");
+    const titel = document.createElement("h2");
+    titel.textContent = "Was willst du dir hier merken?";
+    const reihe = document.createElement("div");
+    reihe.className = "knopfreihe";
+    const knopf = (text: string, klasse: string, wert: Marke | null) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = `knopf ${klasse}`;
+      b.textContent = text;
+      b.addEventListener("click", () => {
+        schliessen();
+        fertig(wert);
+      });
+      return b;
+    };
+    for (const [id, m] of Object.entries(MARKEN) as [Marke, (typeof MARKEN)[Marke]][]) {
+      reihe.append(knopf(`${m.zeichen} ${m.name}`, id === jetzt ? "aktiv" : "", id));
+    }
+    if (jetzt) reihe.append(knopf("✖ Wegnehmen", "", null));
+    const zurueck = document.createElement("button");
+    zurueck.type = "button";
+    zurueck.className = "knopf haupt";
+    zurueck.textContent = "Zurück";
+    zurueck.addEventListener("click", schliessen);
+    const unten = document.createElement("div");
+    unten.className = "knopfreihe";
+    unten.append(zurueck);
+    d.append(titel, reihe, unten);
+    const taste = (ev: KeyboardEvent) => {
+      if (ev.key !== "Escape") return;
+      ev.preventDefault();
+      schliessen();
+    };
+    window.addEventListener("keydown", taste);
+    return () => window.removeEventListener("keydown", taste);
+  });
 }
