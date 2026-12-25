@@ -1095,9 +1095,19 @@ export class Renderer {
         const dahinter = zelle(t + 1, s + r);
         return !!neben?.begehbar && neben.vorne === "offen" && !!dahinter?.begehbar && mauer(r < 0 ? dahinter.rechts : dahinter.links);
       };
+      // Innenecke (Kehle): stößt die Seitenwand der eigenen Gasse an diese Wand, läuft der First eine Dachtiefe weiter
+      // hinaus – dort trifft er den First des Seitendachs, ohne Lücke dazwischen
+      const hier = zelle(t, s);
+      const kehleL = hier?.begehbar && mauer(hier.links) ? D : 0;
+      const kehleR = hier?.begehbar && mauer(hier.rechts) ? D : 0;
       const walmL = ecke(-1) ? D : 0;
       const walmR = ecke(1) ? D : 0;
-      this.dachFlaeche(satz, farbe, [[x0, hh, zf], [x0 + 1, hh, zf]], [[x0 + walmL, first, zf + D], [x0 + 1 - walmR, first, zf + D]]);
+      this.dachFlaeche(
+        satz,
+        farbe,
+        [[x0, hh, zf], [x0 + 1, hh, zf]],
+        [[x0 + walmL - kehleL, first, zf + D], [x0 + 1 - walmR + kehleR, first, zf + D]],
+      );
       return;
     }
     // V140: auch Häuser an der Seite der Gasse haben ein Dach (Stephan: „die Hausdächer sind immer noch nix“) –
@@ -1110,7 +1120,9 @@ export class Renderer {
     // Walm vorn, wenn das Haus vorn eine Wand zur Gasse hat (Ecke mit dem vorderen Dach)
     const vorn = zelle(t - 1, s + aussen);
     const walm = t > 0 && vorn?.begehbar && mauer(vorn.vorne) ? D : 0;
-    this.dachFlaeche(satz, farbe, [[x, hh, zA], [x, hh, zB]], [[xk, first, zA + walm], [xk, first, zB]]);
+    // Innenecke (Kehle) hinten: endet die Gasse an einer Wand, läuft der First bis über deren Dach weiter
+    const kehle = mauer(zelle(t, s)?.vorne) ? D : 0;
+    this.dachFlaeche(satz, farbe, [[x, hh, zA], [x, hh, zB]], [[xk, first, zA + walm], [xk, first, zB + kehle]]);
   }
 
   /** Dachfläche zwischen Traufe und First (Weltpunkte x, y, z): Ziegelfläche, Ziegelreihen, dunkle Traufe, heller First */
