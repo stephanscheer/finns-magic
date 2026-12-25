@@ -18,7 +18,8 @@ export default defineConfig({
     VitePWA({
       registerType: "autoUpdate",
       injectRegister: null,
-      includeAssets: ["img/*.webp", "monster/*.webp", "wand/**/*.webp", "icons/*.png", "fonts/OFL.txt"],
+      // Icons erfasst schon `globPatterns` – sonst stünden sie doppelt im Offline-Speicher
+      includeManifestIcons: false,
       manifest: {
         name: "Finns Magic",
         short_name: "Finns Magic",
