@@ -308,6 +308,7 @@ V118: Hügel draußen (Stephan: „komische Hügel, sieht nicht fertig aus“, �
 V119: Himmel draußen (Stephan: „die Wolken sehen ganz schlimm aus“): gemalter Rundblick `img/himmel/tag.webp` (FLUX Art `himmel`, Bild + Spiegelbild → waagrecht nahtlos) als Muster, je Blickrichtung ein Viertel gedreht, unten in den Horizont-Dunst; ⊥ gezeichnete Ellipsen-Wolken; Bilder nacheinander mit Abkühlpause (`BILDER_PAUSE`, Stephan: „Pause, damit mein Rechner nicht pustet“)
 V120: Treppe, Höhleneingang & Stadt/Burg-Feld ⊥ automatisch (Stephan: „nicht automatisch die Minen betreten … nochmal Space drücken, ggf. mit Frage“): Betreten → Folge `treppe` = Frage mit 2 Knöpfen (Stadt/Höhle „<Name> betreten?“ Hineingehen; hinaus „Hinausgehen?“ Hinaus; sonst „Treppe nach unten/oben. Hinab-/Hinaufsteigen?“ Hinab/Hinauf | Bleiben); Enter/Leertaste = ja, Esc = Bleiben; auf dem Feld stehend ✋/Leertaste fragt erneut; erst `nimmTreppe` wechselt Karte (Schonzeit wie bisher); Teleport bleibt sofort; Ankunft per Tor ⊥ Frage
 V121: Höhlen immer dunkel (Stephan: „in einer Höhle sollte es immer dunkel sein, da muss man Licht zaubern“): Koboldhöhle, Spinnenhöhle, Trolllöcher `dunkel` wie E2 (V63) → ohne Licht schwarz, Hinweis „Es ist stockdunkel …“ beim Hineingehen; Licht-Zauber | Fackel
+V122: Truhen mal leer (Stephan: „es kann auch mal ne Kiste leer sein“): Glückstruhe (Inhalt nur `tabelle`/`gold`, ≥1 Eintrag) beim Öffnen mit `LEER_CHANCE` 20 % leer → Meldung „Die Truhe ist leer. Schade!“, Flag gesetzt (Bild `truhe-leer`, ⊥ Nehmen); Truhen mit festem Fund (Gegenstand, Edelsteine, Auftrag) ⊥ leer; Falle springt trotzdem
 
 ## §T Aufgaben
 
@@ -414,6 +415,7 @@ T99|x|Rätselsteine ohne Wort „Scherzfrage“ („Rate mal!“), Uhr-Rätsel �
 T100|x|Orte als ein Feld mit Ortsbild (Sonnendorf, Burg), E5 Sonnenfelder offen, F3 Hügelland; Burgtür & Geschäftstüren freigestellt in der Mauer; Dächer in der Stadt; Schmiede je Ort mit Ladenstufe; Tests|V111,V112,V113,V114,V110,V101,V106,V49
 T101|x|Türen passend zum Mauerwerk (je Ort gemalt, Licht & Rahmen angeglichen), offene Türen nach dem Durchgehen, Königin ohne Krone bis zum Auftrag, Rätsel-Erfahrung in der Burg, Hügelland ohne Kuppen, gemalter Himmel, Tests|V112,V115,V116,V117,V118,V119
 T102|x|Treppen/Höhlen/Städte erst nach Frage, Höhlen dunkel, Troll & Monster vollständig freigestellt, Tests|V120,V121
+T103|x|Freistell-Prüfung aller Monster/Objekte/Gegenstände (`bilder.py vergleich`), 20 Bilder auf Vision, Bergfuß weich, leere Truhen, Tests|V74,V122
 
 ## §B Bugs
 
@@ -433,3 +435,4 @@ B12|2026-12-22|Personen wechseln kurz vor Ankunft das Aussehen: während `person
 B13|2026-12-22|Turmduell-Kartenbilder nur halb zu sehen (Stephan): feste Bildhöhe 15vh × volle Kartenbreite + `cover` → auf breiten/flachen Bildschirmen schmaler Streifen|V85
 B14|2026-12-22|iPad: Auftraggeber mit Gegenstand leuchtet nicht auf der Karte – Safari ignoriert CSS `filter` (drop-shadow) an SVG-Kindern → Leuchten als pulsierender SVG-Kreis + Ring, Legende „abgeben“|V64
 B15|2026-12-23|Troll im Kampf „nur halb drauf“ (Stephan): Helligkeitsschlüssel macht dunkle Schattenfurchen, die mit dem Rand verbunden sind, bis ins Innere durchsichtig (Beine, Brust weg); auch Kobold, Keiler, Morvan, Golem, Wolf, Schleim löchrig → `motiv: true` in bilder.json = Vision-Maske wie bei Menschen (Spinne bleibt Schlüssel: Vision füllt Zwischenräume der Beine)|V74
+B16|2026-12-25|„Immer mal wieder Personen und Gegenstände nur halb drauf“ (Stephan, offene Truhe, Krebse): B15 nur für gemeldete Monster behoben, ⊥ Prüfung aller Freistellungen → `bilder.py vergleich` (ausgeliefert vs. Vision vor Magenta) über alle 98 Motive; 20 weitere auf `motiv: true` (Krebs, offene/leere Truhe, Brunnen, Sockel, Helme, Kettenhemd, Tränke, Krone …); Vision schlechter bei Ringen/Ketten/Bögen/Spinne (füllt Löcher schwarz) → Schlüssel bleibt; neue Freistellung ⇒ `vergleich` ansehen. Berge: Fuß 16 % weich ausgeblendet (⊥ graue Kante)|V74

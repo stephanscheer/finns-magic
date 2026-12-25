@@ -279,7 +279,8 @@
     42
    ],
    "gewaehlt": 11,
-   "schwelle": 28
+   "schwelle": 28,
+   "motiv": true
   },
   {
    "id": "portraet-torvik",
@@ -472,7 +473,8 @@
     42
    ],
    "gewaehlt": 42,
-   "schwelle": 20
+   "schwelle": 20,
+   "motiv": true
   },
   {
    "id": "truhe-leer",
@@ -484,7 +486,8 @@
     42
    ],
    "gewaehlt": 42,
-   "schwelle": 20
+   "schwelle": 20,
+   "motiv": true
   },
   {
    "id": "brunnen",
@@ -496,7 +499,8 @@
     42
    ],
    "gewaehlt": 11,
-   "schwelle": 8
+   "schwelle": 8,
+   "motiv": true
   },
   {
    "id": "person",
@@ -521,7 +525,8 @@
    ],
    "gewaehlt": 42,
    "schwelle": 8,
-   "leuchten": 130
+   "leuchten": 130,
+   "motiv": true
   },
   {
    "id": "figur-torvik",
@@ -866,7 +871,8 @@
     11
    ],
    "gewaehlt": 11,
-   "schwelle": 3
+   "schwelle": 3,
+   "motiv": true
   },
   {
    "id": "gegenstand-plattenpanzer",
@@ -938,7 +944,8 @@
     11
    ],
    "gewaehlt": 11,
-   "schwelle": 8
+   "schwelle": 8,
+   "motiv": true
   },
   {
    "id": "gegenstand-eisenhelm",
@@ -950,7 +957,8 @@
     11
    ],
    "gewaehlt": 11,
-   "schwelle": 8
+   "schwelle": 8,
+   "motiv": true
   },
   {
    "id": "gegenstand-zauberhut",
@@ -962,7 +970,8 @@
     11
    ],
    "gewaehlt": 11,
-   "schwelle": 8
+   "schwelle": 8,
+   "motiv": true
   },
   {
    "id": "gegenstand-hoernerhelm",
@@ -974,7 +983,8 @@
     11
    ],
    "gewaehlt": 11,
-   "schwelle": 8
+   "schwelle": 8,
+   "motiv": true
   },
   {
    "id": "gegenstand-kupferring",
@@ -1072,7 +1082,8 @@
     42
    ],
    "gewaehlt": 42,
-   "schwelle": 20
+   "schwelle": 20,
+   "motiv": true
   },
   {
    "id": "gegenstand-gegengift",
@@ -1084,7 +1095,8 @@
     11
    ],
    "gewaehlt": 11,
-   "schwelle": 8
+   "schwelle": 8,
+   "motiv": true
   },
   {
    "id": "gegenstand-grosser-heiltrank",
@@ -1206,7 +1218,8 @@
     11
    ],
    "gewaehlt": 11,
-   "schwelle": 8
+   "schwelle": 8,
+   "motiv": true
   },
   {
    "id": "gegenstand-angelhaken",
@@ -1230,7 +1243,8 @@
     11
    ],
    "gewaehlt": 11,
-   "schwelle": 8
+   "schwelle": 8,
+   "motiv": true
   },
   {
    "id": "gegenstand-rolle-arkan",
@@ -1704,7 +1718,8 @@
     11
    ],
    "gewaehlt": 11,
-   "schwelle": 8
+   "schwelle": 8,
+   "motiv": true
   },
   {
    "id": "gegenstand-kristallstab",
@@ -1754,7 +1769,8 @@
     11
    ],
    "gewaehlt": 11,
-   "schwelle": 24
+   "schwelle": 24,
+   "motiv": true
   },
   {
    "id": "gegenstand-zwergenarmbrust",
@@ -1826,7 +1842,8 @@
     11
    ],
    "gewaehlt": 11,
-   "schwelle": 8
+   "schwelle": 8,
+   "motiv": true
   },
   {
    "id": "gegenstand-runenring",
@@ -2788,7 +2805,8 @@
    ],
    "gewaehlt": 11,
    "gruppe": "quest",
-   "schwelle": 8
+   "schwelle": 8,
+   "motiv": true
   },
   {
    "id": "gegenstand-schluesselbund",
@@ -2800,7 +2818,8 @@
    ],
    "gewaehlt": 11,
    "gruppe": "quest",
-   "schwelle": 8
+   "schwelle": 8,
+   "motiv": true
   },
   {
    "id": "gegenstand-mehlsack",
@@ -2812,7 +2831,8 @@
    ],
    "gewaehlt": 11,
    "gruppe": "quest",
-   "schwelle": 8
+   "schwelle": 8,
+   "motiv": true
   },
   {
    "id": "monster-troll",

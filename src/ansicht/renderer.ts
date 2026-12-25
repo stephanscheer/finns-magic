@@ -653,14 +653,16 @@ export class Renderer {
     if (!ctx) throw new Error("Canvas 2D nicht verfügbar");
     if (bild && inhalt) {
       ctx.drawImage(bild, inhalt.x, inhalt.y, inhalt.w, inhalt.h, 0, 0, c.width, c.height);
-      // Bäume: Grasfleck am Fuß des Bildes ausblenden (der Boden kommt aus dem Gelände)
-      if (p.art === "baum" || p.art === "tanne" || p.art === "birke") {
-        const g = ctx.createLinearGradient(0, c.height * 0.93, 0, c.height);
+      // Bäume: Grasfleck am Fuß des Bildes ausblenden (der Boden kommt aus dem Gelände);
+      // Berge: graue Geröllkante am Fuß weich in den Boden laufen lassen (⊥ harte waagrechte Linie)
+      const fuss = p.art === "baum" || p.art === "tanne" || p.art === "birke" ? 0.07 : schluessel === "gelaende-berg" ? 0.16 : 0;
+      if (fuss) {
+        const g = ctx.createLinearGradient(0, c.height * (1 - fuss), 0, c.height);
         g.addColorStop(0, "rgba(0,0,0,0)");
         g.addColorStop(1, "rgba(0,0,0,1)");
         ctx.globalCompositeOperation = "destination-out";
         ctx.fillStyle = g;
-        ctx.fillRect(0, c.height * 0.93, c.width, c.height * 0.07);
+        ctx.fillRect(0, c.height * (1 - fuss), c.width, c.height * fuss);
         ctx.globalCompositeOperation = "source-over";
       }
       // Schneeberg & Gipfel: Bergbild kühler bzw. dunkler

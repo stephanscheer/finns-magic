@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { Folge, Spielstand } from "../../src/typen";
+import type { Beute, Folge, Spielstand } from "../../src/typen";
 import { aktuelleKarte, neuesSpiel, setzeFlag } from "../../src/engine/spiel";
 import { epFuerStufe } from "../../src/regeln/formeln";
 import { bewege, schrittZurueck } from "../../src/engine/welt/bewegung";
@@ -379,6 +379,35 @@ describe("Truhe: öffnen, dann Inhalt nehmen (V58)", () => {
     expect(nimm.fund).toBeDefined();
     expect(sichtfeld(s, aktuelleKarte(s)).zellen[0]![2]!.objekt).toBe("truhe-leer");
     expect(untersuche(s).meldungen).toEqual([{ text: "Die Truhe ist leer." }]);
+  });
+
+  it("V122: Glückstruhe (nur Zufallsbeute/Gold) ist mal leer, Truhe mit festem Fund nie", () => {
+    const leer = (inhalt: Beute[]) => {
+      let n = 0;
+      for (let seed = 1; seed <= 400; seed++) {
+        const s = neuesSpiel(1, "normal", seed);
+        s.pos = { karte: "testsicht", x: 0, y: 0, blick: "N" };
+        const e = aktuelleKarte(s).ereignisse["0,0"]![0]!;
+        if (e.art !== "truhe") throw new Error("keine Truhe");
+        const vorher = e.inhalt;
+        e.inhalt = inhalt;
+        try {
+          const auf = versuche(s, truhe, { id: "oeffnen", text: "Öffnen" });
+          if (auf.meldungen.some((m) => m.text === "Die Truhe ist leer. Schade!")) {
+            n++;
+            expect(sichtfeld(s, aktuelleKarte(s)).zellen[0]![2]!.objekt).toBe("truhe-leer");
+            expect(schlossLage(s, truhe).optionen).toEqual([]);
+          }
+        } finally {
+          e.inhalt = vorher;
+        }
+      }
+      return n / 400;
+    };
+    const anteil = leer([{ tabelle: "e1", anzahl: 1 }, { gold: [5, 10] }]);
+    expect(anteil).toBeGreaterThan(0.12);
+    expect(anteil).toBeLessThan(0.28);
+    expect(leer([{ gegenstand: "heiltrank" }, { gold: [5, 10] }])).toBe(0);
   });
 
   it("alter Spielstand mit gesetztem Truhen-Flag → leer", () => {

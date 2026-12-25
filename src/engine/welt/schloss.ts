@@ -60,6 +60,7 @@ export function schlossLage(s: Spielstand, v: Verschluss): SchlossLage {
   const optionen: SchlossOption[] = [];
   const name = (i: number) => s.gruppe[i]!.name;
 
+  if (e.art === "truhe" && hatFlag(s, e.flag)) return { text: ["Die Truhe ist leer."], optionen: [] };
   if (e.art === "truhe" && hatFlag(s, truheOffenFlag(e))) {
     // V58: offen & voll → nur noch herausnehmen
     return { text: ["Die Truhe ist offen.", "Darin liegt etwas!"], optionen: [{ id: "nehmen", text: "Nehmen" }] };
@@ -109,10 +110,24 @@ function schliesseAuf(s: Spielstand, k: Karte, e: Truhe | Tuer, v: Verschluss, i
   setzeFlag(s, kantenFlag("offen", k.def.id, x, y, e.seite));
 }
 
-/** V58: Deckel auf (Falle schnappt jetzt zu, falls noch scharf) – Inhalt bleibt drin, bis „Nehmen“. */
+/** V122: Anteil leerer Truhen unter den Glückstruhen (nur Zufallsbeute & Gold, kein fester Fund) */
+export const LEER_CHANCE = 0.2;
+
+/** V122: Glückstruhe = Inhalt nur aus Beutetabellen und Gold → darf auch mal leer sein (Auftrags-/feste Funde nie) */
+export function istGlueckstruhe(e: Truhe): boolean {
+  return e.inhalt.length > 0 && e.inhalt.every((b) => "tabelle" in b || "gold" in b);
+}
+
+/** V58: Deckel auf (Falle schnappt jetzt zu, falls noch scharf) – Inhalt bleibt drin, bis „Nehmen“; V122: Glückstruhe mal leer. */
 function oeffneTruhe(s: Spielstand, e: Truhe, id: string, meldungen: Meldung[]): Versuch {
   if (falleAktiv(s, e, id)) meldungen.push(...falleSpringt(s, e, id));
   setzeFlag(s, truheOffenFlag(e));
+  if (istGlueckstruhe(e) && chance(s, LEER_CHANCE)) {
+    // V122: leer – gleich als ausgeräumt markieren (Bild „leere Truhe“), kein Fund
+    setzeFlag(s, e.flag);
+    meldungen.push({ text: "Die Truhe ist leer. Schade!", ton: "truhe" });
+    return { meldungen, offen: true };
+  }
   meldungen.push({ text: "Die Truhe ist offen!", ton: "truhe" });
   return { meldungen, offen: true };
 }

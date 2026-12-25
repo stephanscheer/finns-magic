@@ -16,6 +16,9 @@
                                                zauber        → public/img/zauber/<zauberId>.webp (256×256, Zauberbuch V87)
                                                boden         → public/img/boden/<name>.webp (512×512, Außenwelt-Boden V105)
 
+  python3 scripts/bilder.py vergleich [id ...] Freistellen prüfen: ausgeliefert vs. Vision-Maske vor Magenta
+                                               → bilder-roh/_vergleich-<n>.jpg (B15; besser → "motiv": true)
+
   BILDER_PAUSE=60 python3 scripts/bilder.py alle   mit Abkühlpause (Sekunden) nach jedem Bild
 """
 import fcntl
@@ -272,6 +275,54 @@ def export(ids: list[str]) -> None:
         print("noch nicht gewählt:", ", ".join(offen))
 
 
+def ausgabe_pfad(bild: dict) -> Path:
+    """Ausgelieferte freigestellte Datei eines Monster-/Objekt-/Gegenstandsbildes."""
+    if bild["art"] == "monster":
+        return ROOT / "public" / "monster" / f"{bild['id'].removeprefix('monster-')}.webp"
+    if bild["art"] == "objekt":
+        return ROOT / "public" / "objekte" / f"{bild['id']}.webp"
+    return IMG / "gegenstand" / f"{bild.get('ziele', [bild['id'].removeprefix('gegenstand-')])[0]}.webp"
+
+
+def vergleich(ids: list[str]) -> None:
+    """
+    B15: Freistellen prüfen – je Motiv oben die ausgelieferte Datei, unten dieselbe Quelle mit Vision-Maske, vor Magenta
+    (Löcher fallen sofort auf). Besser unten → `"motiv": true` in docs/bilder.json, dann `export <id>`.
+    → bilder-roh/_vergleich-<n>.jpg
+    """
+    import tempfile
+
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import freistellen as f
+
+    arten = {"monster": "", "objekt": "--objekte", "gegenstand": "--gegenstaende"}
+    paare = [(b, ROH / f"{b['id']}-{b['gewaehlt']}.png") for b in auswahl(ids)
+             if b["art"] in arten and b["gewaehlt"] is not None and ausgabe_pfad(b).exists()]
+    paare = [(b, q) for b, q in paare if q.exists()]
+    with tempfile.TemporaryDirectory() as tmp:
+        masken = f.vision_masken([q for _, q in paare], Path(tmp))
+        kante, je_bogen = 190, 16
+        for n in range(0, len(paare), je_bogen):
+            bogen = Image.new("RGB", (8 * kante, 2 * (2 * kante + 20)), (200, 40, 200))
+            stift = ImageDraw.Draw(bogen)
+            for i, (b, q) in enumerate(paare[n:n + je_bogen]):
+                _, groesse, laengste, quadrat, max_bytes = f.MODI[arten[b["art"]]]
+                vision = f.freistellen(q, b["id"], b.get("schwelle") or f.SCHWARZ, Path(tmp), groesse, laengste,
+                                       b.get("kalt", 0), b.get("leuchten", 0), b["art"] != "monster", quadrat,
+                                       max_bytes, masken.get(q)) if q in masken else None
+                x, y = (i % 8) * kante, (i // 8) * (2 * kante + 20)
+                stift.text((x + 3, y + 2), b["id"][:28] + (" (motiv)" if b.get("motiv") else ""), fill="white")
+                for reihe, pfad in enumerate((ausgabe_pfad(b), vision)):
+                    if pfad is None:
+                        continue
+                    teil = Image.open(pfad).convert("RGBA")
+                    teil.thumbnail((kante - 6, kante - 6))
+                    bogen.paste(teil, (x + 3, y + 18 + reihe * kante), teil)
+            ziel = ROH / f"_vergleich-{n // je_bogen}.jpg"
+            bogen.save(ziel, quality=88)
+            print("Vergleich:", ziel, flush=True)
+
+
 if __name__ == "__main__":
     befehl, *args = sys.argv[1:] or ["help"]
-    {"gen": gen, "sheet": sheet, "alle": alle, "export": export}.get(befehl, lambda _: print(__doc__))(args)
+    {"gen": gen, "sheet": sheet, "alle": alle, "export": export, "vergleich": vergleich}.get(befehl, lambda _: print(__doc__))(args)
