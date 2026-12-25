@@ -3313,6 +3313,314 @@
    "gewaehlt": 11,
    "gruppe": "quest",
    "schwelle": 8
+  },
+  {
+   "id": "textur-palast-wand",
+   "art": "textur",
+   "figuren": [],
+   "szene": "seamless texture, flat frontal orthographic view, even lighting, flat surface filling the entire square frame edge to edge, straight-on close-up, no horizon, no perspective, no depth, close-up of a flat wall surface of warm beige sandstone blocks in neat straight rows, a narrow red cloth banner with a small golden crown hanging flat against the wall in the middle, no candles, no doors, no floor",
+   "seeds": [
+    7,
+    23
+   ],
+   "gewaehlt": 23
+  },
+  {
+   "id": "textur-palast-boden",
+   "art": "textur",
+   "figuren": [],
+   "szene": "seamless texture seen exactly from straight above, flat surface filling the entire square frame edge to edge, perfectly straight grid, no perspective, no vanishing point, no horizon, no walls, no room, no corridor, even soft light, a checkerboard of perfect square polished marble tiles, dark red squares and cream white squares, thin grey joints",
+   "seeds": [
+    7,
+    23
+   ],
+   "gewaehlt": 23
+  },
+  {
+   "id": "textur-palast-decke",
+   "art": "textur",
+   "figuren": [],
+   "szene": "seamless texture, flat frontal orthographic view, even lighting, flat surface filling the entire square frame edge to edge, straight-on close-up, no horizon, no perspective, no depth, close-up of a flat wooden ceiling seen from directly below, dark brown oak beams in parallel rows with lighter planks between them, warm candle light",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42
+  },
+  {
+   "id": "tuer-palast",
+   "art": "tuer",
+   "figuren": [],
+   "szene": "a tall arched door of polished reddish oak with golden iron fittings and a small golden crown above, framed by a rounded arch of warm beige sandstone blocks, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
+   "seeds": [
+    11,
+    42
+   ],
+   "schwelle": 8,
+   "gewaehlt": 11
+  },
+  {
+   "id": "tuer-palast-offen",
+   "art": "tuer",
+   "figuren": [],
+   "szene": "an open arched doorway framed by a rounded arch of warm beige sandstone blocks, the polished reddish oak door with golden fittings swung wide open inward and standing flat against the left inner side, the empty opening of the doorway is pure black, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
+   "seeds": [
+    11,
+    42
+   ],
+   "schwelle": 8,
+   "gewaehlt": 11
+  },
+  {
+   "id": "textur-kerker-wand",
+   "art": "textur",
+   "figuren": [],
+   "szene": "seamless texture, flat frontal orthographic view, even lighting, flat surface filling the entire square frame edge to edge, straight-on close-up, no horizon, no perspective, no depth, close-up of a flat dungeon wall of rough dark grey stone blocks, damp, a rusty iron ring with a short chain fixed in the middle, dim torch light",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42
+  },
+  {
+   "id": "textur-kerker-boden",
+   "art": "textur",
+   "figuren": [],
+   "szene": "seamless texture seen exactly from straight above, flat surface filling the entire square frame edge to edge, perfectly straight grid, no perspective, no vanishing point, no horizon, no walls, no room, no corridor, even soft light, old uneven dark grey cobblestones with a little scattered yellow straw",
+   "seeds": [
+    7,
+    23
+   ]
+  },
+  {
+   "id": "textur-kerker-decke",
+   "art": "textur",
+   "figuren": [],
+   "szene": "seamless texture, flat frontal orthographic view, even lighting, flat surface filling the entire square frame edge to edge, straight-on close-up, no horizon, no perspective, no depth, close-up of a flat low ceiling of rough dark grey stone blocks seen from directly below, damp, a few cobwebs in the joints",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42
+  },
+  {
+   "id": "tuer-kerker",
+   "art": "tuer",
+   "figuren": [],
+   "szene": "a heavy dungeon cell door made of thick vertical rusty iron bars with a crossbar and a big padlock, the space behind the bars is pure black, framed by a square frame of rough dark grey stone blocks, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
+   "seeds": [
+    11,
+    42
+   ],
+   "schwelle": 8,
+   "gewaehlt": 11
+  },
+  {
+   "id": "tuer-kerker-offen",
+   "art": "tuer",
+   "figuren": [],
+   "szene": "an open dungeon cell doorway framed by a square frame of rough dark grey stone blocks, the rusty iron bar door swung wide open inward and standing flat against the left inner side, the empty opening of the doorway is pure black, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
+   "seeds": [
+    11,
+    42
+   ],
+   "schwelle": 8,
+   "gewaehlt": 11
+  },
+  {
+   "id": "boot",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "a small old wooden rowing boat painted blue and white with two oars resting inside and a coiled rope, seen from the side at a slight angle, whole object visible, front view from slightly above, centered with space around it, floating, isolated on plain pure black background, no shadow, no floor, evenly lit from the front with warm daylight, no water",
+   "seeds": [
+    11,
+    42
+   ],
+   "schwelle": 8,
+   "motiv": true,
+   "gewaehlt": 11
+  },
+  {
+   "id": "marktstand",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "a small medieval market stall with a red and white striped cloth awning on wooden poles, a wooden counter with baskets of red apples, fresh fish and bread, whole object visible, front view from slightly above, centered with space around it, floating, isolated on plain pure black background, no shadow, no floor, evenly lit from the front with warm daylight",
+   "seeds": [
+    11,
+    42
+   ],
+   "schwelle": 8,
+   "motiv": true,
+   "gewaehlt": 42
+  },
+  {
+   "id": "leuchtturm",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "a tall slender old lighthouse tower painted in red and white stripes with a glass lantern room and a small red roof on top, standing on a small base of grey rocks, the whole lighthouse from the rocks to the roof visible, tall narrow composition, whole object visible, front view from slightly above, centered with space around it, floating, isolated on plain pure black background, no shadow, no floor, evenly lit from the front with warm daylight, no water",
+   "seeds": [
+    11,
+    42
+   ],
+   "schwelle": 8,
+   "motiv": true,
+   "gewaehlt": 11
+  },
+  {
+   "id": "person-tilda",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "a sturdy friendly shipwright woman in her forties, braided red hair, rolled-up sleeves, brown leather apron with wood shavings, holding a wooden mallet, realistic proportions, natural-sized eyes, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, legs and shoes clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    101,
+    202
+   ],
+   "gruppe": "personen",
+   "schwelle": 8
+  },
+  {
+   "id": "person-merle",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "a cheerful plump fishmonger woman in her fifties, blue headscarf, red and white striped apron, proudly holding up a big silver fish, realistic proportions, natural-sized eyes, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, legs and shoes clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    101,
+    202
+   ],
+   "gruppe": "personen",
+   "schwelle": 8
+  },
+  {
+   "id": "person-klaas",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "an old weather-beaten sailor with a short white beard and a pipe, navy blue sailor's cap, thick knitted grey sweater, kind twinkling eyes, realistic proportions, natural-sized eyes, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, legs and shoes clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    101,
+    202
+   ],
+   "gruppe": "personen",
+   "schwelle": 8
+  },
+  {
+   "id": "person-matthes",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "a stout friendly miller in his fifties, white flour dust on his clothes, white cap, rolled sleeves, apron, carrying a sack of grain on his shoulder, realistic proportions, natural-sized eyes, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, legs and shoes clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    101,
+    202
+   ],
+   "gruppe": "personen",
+   "schwelle": 8
+  },
+  {
+   "id": "person-rosa",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "a cheerful plump market woman in her forties, colorful headscarf, green dress with a white apron, holding a basket of red apples and turnips, realistic proportions, natural-sized eyes, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, legs and shoes clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    101,
+    202
+   ],
+   "gruppe": "personen",
+   "schwelle": 8
+  },
+  {
+   "id": "person-lorenz",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "a calm old fisherman with a grey beard and a straw hat, simple brown clothes, holding a long fishing rod and a small bucket, realistic proportions, natural-sized eyes, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, legs and shoes clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    101,
+    202
+   ],
+   "gruppe": "personen",
+   "schwelle": 8
+  },
+  {
+   "id": "person-wilma",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "a young huntress in her twenties, green hooded cloak, leather vest, a short wooden bow in her hand and a quiver of arrows on her back, friendly confident face, realistic proportions, natural-sized eyes, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, legs and shoes clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    101,
+    202
+   ],
+   "gruppe": "personen",
+   "schwelle": 8
+  },
+  {
+   "id": "person-frieda",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "a sturdy friendly stable mistress in her forties, braided red hair with a bit of straw in it, rolled-up sleeves, leather apron, holding a horse brush, broad grin, realistic proportions, natural-sized eyes, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, legs and shoes clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    101,
+    202
+   ],
+   "gruppe": "personen",
+   "schwelle": 8
+  },
+  {
+   "id": "person-hedwig",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "an elderly castle gardener woman, wide straw hat, green apron over a brown dress, holding pruning shears and a red rose, realistic proportions, natural-sized eyes, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, legs and shoes clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    101,
+    202
+   ],
+   "gruppe": "personen",
+   "schwelle": 8
+  },
+  {
+   "id": "person-pips",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "a young court jester in a red and yellow costume with a three-pointed cap with little bells, holding a jester's stick, big cheeky smile, realistic proportions, natural-sized eyes, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, legs and shoes clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    101,
+    202
+   ],
+   "gruppe": "personen",
+   "schwelle": 8
+  },
+  {
+   "id": "person-anselm",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "a thin old librarian in a dark blue robe, round spectacles, long white beard, holding an open old book, realistic proportions, natural-sized eyes, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, legs and shoes clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    101,
+    202
+   ],
+   "gruppe": "personen",
+   "schwelle": 8
+  },
+  {
+   "id": "person-selma",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "an elderly stargazer woman in a midnight-blue robe with small silver stars, grey hair in a bun, holding a brass telescope, realistic proportions, natural-sized eyes, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, legs and shoes clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    101,
+    202
+   ],
+   "gruppe": "personen",
+   "schwelle": 8
+  },
+  {
+   "id": "person-kaspar",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "a scruffy friendly young man in patched grey clothes, messy hair, crumbs on his chin, holding a wooden soup bowl and spoon, realistic proportions, natural-sized eyes, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, legs and shoes clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    101,
+    202
+   ],
+   "gruppe": "personen",
+   "schwelle": 8
   }
  ]
 }

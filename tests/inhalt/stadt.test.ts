@@ -13,7 +13,11 @@ const PERSONEN_BILDER = [
   // V110: Burgpass
   "udo",
   // T106: Windhafen
-  "wiebke", "hinnerk", "jan",
+  "wiebke", "hinnerk", "jan", "tilda", "merle", "klaas",
+  // Sonnendorf-Erweiterung: Mühlenviertel, Wochenmarkt, Dorfteich, Dorfwiese
+  "matthes", "rosa", "lorenz", "wilma",
+  // V137: Burg Sturmwacht mit Palas, Türmen und Kerker
+  "frieda", "hedwig", "pips", "anselm", "selma", "kaspar",
 ];
 
 describe("Stadt Eschenfurt (V68)", () => {

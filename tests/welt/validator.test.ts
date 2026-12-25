@@ -11,7 +11,7 @@ import { RAETSEL } from "../../src/daten/raetsel";
 import { ZAUBER } from "../../src/daten/zauber";
 import { objektWand } from "../../src/engine/welt/bedingung";
 import { KRISTALL_HEIM } from "../../src/engine/welt/ereignisse";
-import { ereignisseBei, gegenueber, istBegehbar, istRandTor, kante, kantenFlag, parseKarte, RICHTUNGEN, schritt, torBei } from "../../src/engine/welt/karte";
+import { ereignisseBei, gegenueber, istBegehbar, istFrei, istRandTor, kante, kantenFlag, parseKarte, RICHTUNGEN, schritt, torBei } from "../../src/engine/welt/karte";
 import { GELAENDE, gelaendeBei, sektorBei } from "../../src/engine/welt/aussen";
 import { KARTEN, START, TEMPEL, TEMPEL_WINDHAFEN } from "../../src/welt/index";
 import { AUFTRAEGE } from "../../src/welt/auftraege";
@@ -45,6 +45,8 @@ function alleEreignisse(): Zelle[] {
   return aus;
 }
 const wo = (z: { k: Karte; x: number; y: number }) => `${z.k.def.id} ${z.x},${z.y}`;
+/** V136: Schmuck (Boot im Hafenbecken) darf auf freien, nicht begehbaren Zellen stehen (Wasser) – nie im Fels */
+const dekoAufFreiemFeld = (z: Zelle) => z.e.art === "deko" && !istBegehbar(z.k, z.x, z.y) && istFrei(z.k, z.x, z.y);
 
 // ── Referenzen einsammeln ────────────────────────────────────────────────
 
@@ -272,14 +274,14 @@ const zellErreicht = (r: Ergebnis, karte: string, x: number, y: number) =>
 // ── Tests ────────────────────────────────────────────────────────────────
 
 describe("Karten-Validator", () => {
-  it("feste Karten stadt, e1–e3 vorhanden, 16×16, richtige Ebene", () => {
+  it("feste Karten stadt, e1–e3 vorhanden, 16×16 (Sonnendorf erweitert: 24×19), richtige Ebene", () => {
     for (const [id, ebene] of Object.entries(FESTE_KARTEN)) {
       const d = KARTEN[id];
       expect(d, id).toBeDefined();
       expect(d!.id).toBe(id);
       expect(d!.ebene, id).toBe(ebene);
       const k = karten[id];
-      expect(k && [k.breite, k.hoehe], id).toEqual([16, 16]);
+      expect(k && [k.breite, k.hoehe], id).toEqual(id === STADT ? [24, 19] : [16, 16]);
     }
     for (const [schl, d] of Object.entries(KARTEN)) expect(d.id).toBe(schl);
   });
@@ -294,7 +296,7 @@ describe("Karten-Validator", () => {
       const k = karten[p.karte];
       if (!k || !istBegehbar(k, p.x, p.y)) fehler.push(`${p.karte} ${p.x},${p.y}`);
     }
-    for (const z of alleEreignisse()) if (!istBegehbar(z.k, z.x, z.y)) fehler.push(wo(z));
+    for (const z of alleEreignisse()) if (!istBegehbar(z.k, z.x, z.y) && !dekoAufFreiemFeld(z)) fehler.push(wo(z));
     expect(fehler).toEqual([]);
   });
 
@@ -409,7 +411,7 @@ describe("Karten-Validator", () => {
     it("jede Karte und jede Ereignis-Zelle ist vom Start erreichbar", () => {
       const fehler: string[] = [];
       for (const k of geparst) if (![...r.erreicht].some((n) => n.startsWith(`${k.def.id}:`))) fehler.push(`Karte ${k.def.id}`);
-      for (const z of alleEreignisse()) if (!zellErreicht(r, z.k.def.id, z.x, z.y)) fehler.push(`${wo(z)} (${z.e.art})`);
+      for (const z of alleEreignisse()) if (!zellErreicht(r, z.k.def.id, z.x, z.y) && !dekoAufFreiemFeld(z)) fehler.push(`${wo(z)} (${z.e.art})`);
       expect([...new Set(fehler)]).toEqual([]);
     });
 

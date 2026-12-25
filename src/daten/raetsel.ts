@@ -84,7 +84,7 @@ export const RAETSEL: Record<string, Raetsel> = {
     ["Du brauchst mich nach dem Baden.", "Ich hänge im Badezimmer."],
     ["E", "O", "S", "R"],
   ),
-  // V106: Wachturm der Burg Sturmwacht, Kornfelder (C5)
+  // V106/V138: Bibliothek im Palas der Burg Sturmwacht, Kornfelder (C5)
   "scherz-wuerfel": scherzfrage(
     "scherz-wuerfel",
     ["Ich habe viele Augen, aber ich sehe nichts.", "Was bin ich?"],
@@ -386,6 +386,37 @@ export const RAETSEL: Record<string, Raetsel> = {
         loesung: "BRUNNEN",
         optionen: ["A", "M"],
         hilfen: ["Ich plätschere leise.", "Das Wort fängt mit B an.", "Die Lösung ist BRUNNEN."],
+      },
+    },
+  },
+  // Stadt: Rätselstein im Hühnerhof (Volksrätsel, Gold + Heiltrank)
+  "stadt-ei": {
+    id: "stadt-ei",
+    varianten: {
+      leicht: {
+        frage: ["Auf einem Stein im Hühnerhof steht ein Rätsel.", "Ein weißes Häuschen ohne Tür und Fenster.", "Drinnen wohnt ein gelber Schatz. Was ist das?"],
+        typ: "auswahl",
+        loesung: "Ei",
+        optionen: ["Stein", "Ei", "Haus"],
+        hilfen: ["Ein Huhn legt es.", "Die Lösung ist Ei."],
+      },
+      normal: {
+        frage: ["Auf einem Stein im Hühnerhof steht ein Rätsel.", "Ein weißes Häuschen ohne Tür und Fenster.", "Drinnen wohnt ein gelber Schatz. Was ist das?"],
+        typ: "wort",
+        loesung: "EI",
+        optionen: ["A", "U"],
+        hilfen: ["Ein Huhn legt es.", "Zu Ostern malt man es bunt an.", "Die Lösung ist EI."],
+      },
+      schwer: {
+        frage: [
+          "Auf einem Stein im Hühnerhof steht ein Rätsel.",
+          "Ein weißes Häuschen ohne Tür und Fenster. Drinnen wohnt ein gelber Schatz.",
+          "Wer hinaus will, muss die Wand zerbrechen. Was ist das?",
+        ],
+        typ: "wort",
+        loesung: "EI",
+        optionen: ["A", "U", "N", "S"],
+        hilfen: ["Aus ihm schlüpft ein Küken.", "Ein Huhn legt es.", "Die Lösung ist EI."],
       },
     },
   },

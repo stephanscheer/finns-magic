@@ -10,7 +10,7 @@ import {
   beantworte, beginneSchonzeit, nimmTreppe, hinweisVorne, personDa, raetselFalsch, raetselGeloest, raetselHinfort, raste, RAST_PROVIANT, tippeObjekt, untersuche,
 } from "../../engine/welt/ereignisse";
 import { pruefeFalle, schlossLage, versuche, type Verschluss } from "../../engine/welt/schloss";
-import { markiereGesehen, sichtbareZellen, sichtfeld } from "../../engine/welt/sicht";
+import { istSchmuck, markiereGesehen, sichtbareZellen, sichtfeld } from "../../engine/welt/sicht";
 import { istDraussen, ortsName } from "../../engine/welt/aussen";
 import { ton } from "../../ton/ton";
 import { zeigeEnde } from "../ende/ende";
@@ -463,7 +463,7 @@ export function zeigeErkundung(app: App): void {
       for (const { t, v } of sichtbar) {
         const zelle = sicht.zellen[t]![v + 2]!;
         const objekt = zelle.objekt;
-        if (!objekt) continue;
+        if (!objekt || istSchmuck(objekt)) continue;
         // V66: eigenes Personenbild → Antipp-Feld passt zum gezeichneten Bild
         const r = objektRechteck(t, v, objekt, zelle.person, zelle.objektLage);
         if (p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h) {

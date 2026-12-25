@@ -237,6 +237,52 @@ function texturZelle(ctx: CanvasRenderingContext2D, muster: CanvasPattern, kache
   }
 }
 
+/** V136: Farben & Tönung der Stadtflächen (Wasser im Hafenbecken, Wiese im Park) */
+export const WASSER_FARBE: Rgb = [52, 104, 150];
+export const WIESE_FARBE: Rgb = WIESE;
+export const WASSER_TOENUNG = "rgba(20,50,90,0.35)";
+export const WIESE_TOENUNG = "rgba(150,205,90,0.18)";
+/** Kaimauer am Rand des Wassers: Steinfarbe & Breite (Weltmaß) */
+const KAI: Rgb = [150, 144, 132];
+const KAI_FUGE: Rgb = [70, 66, 60];
+const KAI_BREITE = 0.08;
+
+/**
+ * V136: Stadtfläche einer Zelle (ohne Abdunklung – die legt der Renderer über alle Flächen zusammen):
+ * Textur bzw. Farbe, beim Wasser an den Seiten `ufer` (1 fern, 2 nah, 4 links, 8 rechts) ein Streifen Kaimauer.
+ */
+export function zeichneStadtFlaeche(
+  ctx: CanvasRenderingContext2D, f: { t: number; s: number; flaeche: string; ufer: number }, muster: CanvasPattern | null, farbe: Rgb,
+): void {
+  const boden = -K.halbeHoehe;
+  const { t, s } = f;
+  const zA = Math.max(K.zNah, K.z0 + t - 1);
+  const zB = K.z0 + t;
+  const punkt = (u: number, z: number): [number, number] => projiziere(s - 0.5 + u, boden, z);
+  viereck(ctx, punkt(0, zA), punkt(1, zA), punkt(1, zB), punkt(0, zB));
+  ctx.fillStyle = rgb(farbe);
+  ctx.fill();
+  ctx.strokeStyle = rgb(farbe);
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  if (muster) texturZelle(ctx, muster, f.flaeche === "wasser" ? KACHEL.wasser : KACHEL.gras, s, t, zA, zB);
+  if (!f.ufer) return;
+  const b = KAI_BREITE;
+  const streifen: [number, number, number, number][] = [];
+  if (f.ufer & 1) streifen.push([0, 1, zB - b, zB]);
+  if (f.ufer & 2 && t > 0) streifen.push([0, 1, zA, zA + b]);
+  if (f.ufer & 4) streifen.push([0, b, zA, zB]);
+  if (f.ufer & 8) streifen.push([1 - b, 1, zA, zB]);
+  for (const [u0, u1, z0, z1] of streifen) {
+    viereck(ctx, punkt(u0, z0), punkt(u1, z0), punkt(u1, z1), punkt(u0, z1));
+    ctx.fillStyle = rgb(KAI);
+    ctx.fill();
+    ctx.strokeStyle = rgb(KAI_FUGE);
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+}
+
 /** Dunst über dem ganzen Boden: Bildzeile y ↔ Tiefe z = Brennweite·halbeHöhe / (y − Horizont) */
 function dunstVerlauf(ctx: CanvasRenderingContext2D, dunst: Rgb): void {
   const g = ctx.createLinearGradient(0, K.mitteY, 0, HOEHE);

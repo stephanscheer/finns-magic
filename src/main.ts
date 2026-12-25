@@ -42,4 +42,6 @@ void ladeKachelsatz("stadt")
   .then(() => ladeKachelsatz("kristall"))
   .then(() => ladeKachelsatz("burg"))
   .then(() => ladeKachelsatz("hafen"))
-  .then(() => ladeKachelsatz("kanal"));
+  .then(() => ladeKachelsatz("kanal"))
+  .then(() => ladeKachelsatz("palast"))
+  .then(() => ladeKachelsatz("kerker"));

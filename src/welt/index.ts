@@ -4,6 +4,8 @@ import { E2 } from "./karten/e2";
 import { E3 } from "./karten/e3";
 import { STADT } from "./karten/stadt";
 import { BURG } from "./karten/burg";
+import { BURG_PALAS } from "./karten/burg-palas";
+import { BURG_TURM } from "./karten/burg-turm";
 import { VERLIES } from "./karten/verlies";
 import { KOBOLDHOEHLE } from "./karten/koboldhoehle";
 import { SPINNENHOEHLE } from "./karten/spinnenhoehle";
@@ -20,6 +22,8 @@ export const KARTEN: Record<string, KarteDef> = {
   e3: E3,
   welt: WELT,
   burg: BURG,
+  "burg-palas": BURG_PALAS,
+  "burg-turm": BURG_TURM,
   verlies: VERLIES,
   koboldhoehle: KOBOLDHOEHLE,
   spinnenhoehle: SPINNENHOEHLE,
@@ -34,7 +38,7 @@ export const START: Pos = { karte: "stadt", x: 7, y: 7, blick: "N" };
 /** Hier erwacht die Gruppe nach K.O. (V15): vor der Tempeltür */
 export const TEMPEL: Pos = { karte: "stadt", x: 2, y: 2, blick: "N" };
 /** T106: K.O. in Windhafen, im Kanal oder an der Westküste (mit Hellas Brief) → vor der Tempeltür von Windhafen */
-export const TEMPEL_WINDHAFEN: Pos = { karte: "windhafen", x: 5, y: 2, blick: "N" };
+export const TEMPEL_WINDHAFEN: Pos = { karte: "windhafen", x: 18, y: 1, blick: "N" };
 
 export const INTRO: Folie[] = [
   {
@@ -151,7 +155,9 @@ export const GERUECHTE: Geruecht[] = [
   { text: "Morvan zaubert aus der Ferne. Bringt viele Heiltränke mit!", bis: "morvan-besiegt" },
   { text: "In der Arena übt Kampfmeisterin Runa mit euch. Dort stirbt niemand." },
   // V106: Burg & Höhlen
-  { text: "Die Zugbrücke der Burg Sturmwacht ist offen. Die Königin sucht mutige Helden." },
+  // V138: Königin oben im Palas
+  { text: "Die Zugbrücke der Burg Sturmwacht ist offen. Die Königin wartet oben im Palas." },
+  { text: "Auf dem Wehrgang der Burg summt ein großes Hornissennest.", bis: "burg-turm-hornissen" },
   { text: "In den Hügeln hinter den Kornfeldern wohnen Kobolde in einer Höhle.", bis: "koboldhoehle-haeuptling" },
   { text: "Im Dämmerhain südlich der Stadt gibt es eine Höhle voller Spinnen.", bis: "spinnenhoehle-riesenspinne" },
   { text: "In manchen Hügeln wohnen Trolle in kleinen Löchern. Sie sind stark, aber ihre Schätze sind groß." },

@@ -5,7 +5,7 @@ import { WELT_GELAENDE } from "./gelaende";
 /**
  * V101: Außenwelt „Leuchtland“ – eine Karte aus Gelände (160 × 160), offen sind die Sektoren aus `SEKTOREN`.
  * Ereignisse über Weltkoordinaten "x,y". V111: Städte & Burg sind je ein Feld wie eine Treppe (`treppe` mit `ort`):
- * Sonnendorf (72,68, Sektor E5 Sonnenfelder) ↔ Stadttor Ost (Stadt 15,4); Burg Sturmwacht (88,48, F4) ↔ Burgtor (Burg 8,15).
+ * Sonnendorf (72,68, Sektor E5 Sonnenfelder) ↔ Stadttor Ost (Stadt 23,5); Burg Sturmwacht (88,48, F4) ↔ Burgtor (Burg 10,19).
  *
  * Sonnenwiesen rund um Sonnendorf:
  * - E5 Sonnenfelder: Sonnendorf, Felder, Teich, Wäldchen
@@ -32,7 +32,7 @@ export const WELT: KarteDef = {
   ereignisse: {
     // ── E5 Sonnenfelder: Sonnendorf (V111, Gegenstück: Stadttor Ost der Stadtkarte) ──
     "72,68": [
-      { art: "treppe", ort: "sonnendorf", ziel: { karte: "stadt", x: 15, y: 4, blick: "W" }, text: "Ihr geht durch das Tor nach Sonnendorf." },
+      { art: "treppe", ort: "sonnendorf", ziel: { karte: "stadt", x: 23, y: 5, blick: "W" }, text: "Ihr geht durch das Tor nach Sonnendorf." },
       {
         art: "text",
         einmal: true,
@@ -46,7 +46,7 @@ export const WELT: KarteDef = {
     // ── F4 Burg Sturmwacht (V106/V111) – nur mit Burgpass (V110, Wächter Udo) ──
     "88,48": [
       { art: "sperre", text: "Die Zugbrücke bleibt oben. Ohne Burgpass kommt keiner hinein!", wenn: { nicht: { hat: "burgpass" } } },
-      { art: "treppe", ort: "burg", ziel: { karte: "burg", x: 8, y: 15, blick: "N" }, text: "Die Zugbrücke geht herunter. Ihr geht in die Burg." },
+      { art: "treppe", ort: "burg", ziel: { karte: "burg", x: 10, y: 19, blick: "N" }, text: "Die Zugbrücke geht herunter. Ihr geht in die Burg." },
     ],
     // ── F5 Silberufer ──────────────────────────────────────────────
     "86,72": auftragsGespraeche(
@@ -265,7 +265,7 @@ export const WELT: KarteDef = {
     // Stadttor Windhafen – nur mit Hellas Brief (Gegenstück: Tor Ost der Karte windhafen)
     "24,88": [
       { art: "sperre", text: "Die Wache sagt: „Ohne Pass kommt hier keiner hinein. Habt ihr einen Brief?“", wenn: { nicht: { hat: "hafenbrief" } } },
-      { art: "treppe", ort: "windhafen", ziel: { karte: "windhafen", x: 15, y: 7, blick: "W" }, text: "Die Wache liest Hellas Brief. Ihr dürft nach Windhafen hinein." },
+      { art: "treppe", ort: "windhafen", ziel: { karte: "windhafen", x: 23, y: 12, blick: "W" }, text: "Die Wache liest Hellas Brief. Ihr dürft nach Windhafen hinein." },
     ],
   },
 };

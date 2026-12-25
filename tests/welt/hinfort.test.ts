@@ -47,7 +47,7 @@ describe("HINFORT beim Rätselstein (V91)", () => {
       return s.gruppe[0]!.ep - vorher;
     };
     expect(ep({ karte: "stadt", x: 1, y: 11 })).toBe(raetselEp(1));
-    expect(ep({ karte: "burg", x: 15, y: 0 })).toBe(raetselEp(8));
+    expect(ep({ karte: "burg-palas", x: 14, y: 5 })).toBe(raetselEp(8));
     expect(raetselEp(8)).toBe(120);
     expect(raetselEp(1)).toBe(12);
   });

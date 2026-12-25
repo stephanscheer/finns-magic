@@ -29,10 +29,12 @@ Gemeinsame Typen: `src/typen.ts`. Zufall: nur `src/engine/rng.ts` (V1).
 
 ## Feste IDs (alle Slices verlassen sich darauf)
 
-**Karten**: `stadt` (Ebene 0, Satz `stadt`), `e1` Alte Keller (1, `stein`), `e2` Zwergenmine (2, `stein`), `e3` Kristallhalle (3, `kristall`). Je 16×16 Zellen.
+**Karten**: `stadt` (Ebene 0, Satz `stadt`, 24×19, V138), `e1` Alte Keller (1, `stein`), `e2` Zwergenmine (2, `stein`), `e3` Kristallhalle (3, `kristall`). Dungeons je 16×16 Zellen.
 `welt` Außenwelt (V101, Ebene 0, Satz `stadt` für Mauern & Tore): 160×160 Gelände-Felder (`src/welt/aussen/`), offene Sektoren in `SEKTOREN`, Regeln in `src/engine/welt/aussen.ts`, Ansicht draußen in `src/ansicht/gelaende.ts`.
-`burg` Burg Sturmwacht (V106, Ebene 0, Satz `burg`), Höhlen (Ebene 1, Satz `stein`, `KarteDef.stufe` = Balance-Stufe): `verlies`, `koboldhoehle`, `spinnenhoehle`, `trollloch-korn`, `trollloch-weide`, `trollloch-muehle`.
-`windhafen` zweite Stadt (T106, Satz `hafen`, Stufe 9, `ladenStufe` 3, Tor → Außenwelt 24,88), `kanal` Kanal von Windhafen (T107, Satz `kanal`, Stufe 9, Dunkelzonen `~`).
+`burg` Burg Sturmwacht (V106, Ebene 0, Satz `burg`, 20×20) mit `burg-palas` (V137, Stockwerk 1, Satz `palast`) und `burg-turm` (Stockwerk 2, Satz `burg`), Kerker `verlies` (Ebene 1, Satz `kerker`), Höhlen (Ebene 1, Satz `stein`, `KarteDef.stufe` = Balance-Stufe): `koboldhoehle`, `spinnenhoehle`, `trollloch-korn`, `trollloch-weide`, `trollloch-muehle`.
+`windhafen` zweite Stadt (T106, Satz `hafen`, 24×20, Hafenbecken, Stufe 9, `ladenStufe` 3, Tor → Außenwelt 24,88), `kanal` Kanal von Windhafen (T107, Satz `kanal`, Stufe 9, Dunkelzonen `~`).
+
+**Stadtflächen** (V136): Rasterzellen `=` Wasser, `*` Baum (nicht begehbar, Sicht frei), `,` Wiese; Ereignis `deko` (Boot, Marktstand, Busch, Leuchtturm). Treppenrichtung nach `ebene − stockwerk` (`fuehrtHinab`).
 
 **Helden** (`HeldId`): `torvik` Barbar, `lysa` Diebin, `hagen` Kleriker, `mira` Zauberin. Werte laut SPEC §C.
 Startzauber: Ida (`mira`) `funke`, `licht`; Ben (`hagen`) `heilen`, `segen`. Startgeld/-proviant: Konstanten `START_GOLD`, `START_PROVIANT` in `src/regeln/helden.ts`.

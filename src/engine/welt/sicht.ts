@@ -1,7 +1,7 @@
-import type { FernZelle, Gebaeude, Karte, ObjektLage, Richtung, SichtObjekt, SichtWand, SichtZelle, Sichtfeld, Spielstand, WandArt, WandDeko } from "../../typen";
+import type { FernZelle, Gebaeude, Kachelsatz, Karte, ObjektLage, Richtung, SichtObjekt, SichtWand, SichtZelle, Sichtfeld, Spielstand, StadtFlaeche, WandArt, WandDeko } from "../../typen";
 import { KARTEN } from "../../welt/index";
 import { erfuellt, istTorRaetsel, personBei, objektWand, truheOffenFlag } from "./bedingung";
-import { ereignisseBei, imFeld, istBegehbar, kante, kanteAktuell, kantenFlag, linksVon, rechtsVon, schritt } from "./karte";
+import { ereignisseBei, flaecheBei, fuehrtHinab, gegenueber, imFeld, istBegehbar, istFrei, kante, kanteAktuell, kantenFlag, linksVon, rechtsVon, schritt } from "./karte";
 import { nachtStaerke } from "../zeit";
 import { feldZufall, gelaendeBei, istDraussen, istMauer, ortBei } from "./aussen";
 
@@ -41,7 +41,18 @@ const OBJEKT_RANG: Record<SichtObjekt, number> = {
   "treppe-auf": 4,
   hoehle: 4,
   teleport: 5,
+  baum: 6,
+  boot: 6,
+  marktstand: 6,
+  busch: 6,
+  leuchtturm: 6,
 };
+
+/** V136: Schmuck (Bäume, Boote, Marktstände) – nur zu sehen, nicht anzutippen */
+const SCHMUCK: ReadonlySet<SichtObjekt> = new Set(["baum", "boot", "marktstand", "busch", "leuchtturm"]);
+export function istSchmuck(o: SichtObjekt): boolean {
+  return SCHMUCK.has(o);
+}
 
 /** Sichtbares Objekt einer Zelle (nur Ereignisse mit erfüllter `wenn`-Bedingung, Zustand aus Flags). */
 function objektBei(s: Spielstand, k: Karte, x: number, y: number): SichtObjekt | undefined {
@@ -58,10 +69,13 @@ function objektBei(s: Spielstand, k: Karte, x: number, y: number): SichtObjekt |
     // V111: Stadt/Burg zeichnet das Gelände (auch fern), kein Objekt
     else if (e.art === "treppe" && e.ort) continue;
     else if (e.art === "treppe")
-      o = (KARTEN[e.ziel.karte]?.ebene ?? k.def.ebene) > k.def.ebene ? (istDraussen(k) ? "hoehle" : "treppe-ab") : "treppe-auf";
+      o = fuehrtHinab(k.def, KARTEN[e.ziel.karte] ?? k.def) ? (istDraussen(k) ? "hoehle" : "treppe-ab") : "treppe-auf";
     else if (e.art === "teleport") o = "teleport";
+    else if (e.art === "deko") o = e.objekt;
     if (o && (!best || OBJEKT_RANG[o] < OBJEKT_RANG[best])) best = o;
   }
+  // V136: Baum auf seiner Zelle
+  if (!best && flaecheBei(k, x, y) === "*") best = "baum";
   // V57: Person, solange mit ihr etwas zu reden ist (Gespräch oder ihre Geschichte)
   if (personBei(s, k, x, y) && (!best || OBJEKT_RANG.person < OBJEKT_RANG[best])) best = "person";
   return best;
@@ -118,6 +132,8 @@ export function sichtfeld(s: Spielstand, k: Karte): Sichtfeld {
   const art = (x: number, y: number, r: Richtung) => (draussen ? kante(k, x, y, r) : kanteAktuell(s, k, x, y, r));
   // V112: Tür in ein Geschäft (diese oder die Nachbarzelle) zeigt dessen eigene Tür; V115: durchschrittene Tür steht offen
   const wand = (x: number, y: number, r: Richtung): SichtWand => {
+    // V136: am Kartenrand geht das Wasser weiter (offene See statt Mauer)
+    if (!draussen && flaecheBei(k, x, y) === "=" && !imFeld(k, schritt(x, y, r).x, schritt(x, y, r).y)) return "offen";
     const w = SICHT[art(x, y, r)];
     if (w !== "tuer") return w;
     const n = schritt(x, y, r);
@@ -131,16 +147,21 @@ export function sichtfeld(s: Spielstand, k: Karte): Sichtfeld {
     for (let v = -2; v <= 2; v++) {
       const { x, y } = zelleRelativ(s, t, v);
       const g = draussen ? gelaendeBei(k, x, y) : "";
-      if (draussen ? !imFeld(k, x, y) || istMauer(g) : !istBegehbar(k, x, y)) {
+      // V136: Wasser & Baum in der Stadt – nicht begehbar, aber offen (Wände ringsum & Objekt sichtbar)
+      const frei = !draussen && istFrei(k, x, y);
+      if (!frei && (draussen ? !imFeld(k, x, y) || istMauer(g) : !istBegehbar(k, x, y))) {
         reihe.push({ begehbar: false, vorne: "wand", links: "wand", rechts: "wand" });
         continue;
       }
       const zelle: SichtZelle = {
-        begehbar: true,
+        begehbar: !frei,
         vorne: wand(x, y, blick),
         links: wand(x, y, linksVon(blick)),
         rechts: wand(x, y, rechtsVon(blick)),
       };
+      if (frei) zelle.frei = true;
+      const flaeche = STADT_FLAECHE[flaecheBei(k, x, y)];
+      if (!draussen && flaeche) zelle.flaeche = flaeche;
       if (draussen) {
         zelle.gelaende = g;
         zelle.zufall = feldZufall(x, y);
@@ -157,6 +178,10 @@ export function sichtfeld(s: Spielstand, k: Karte): Sichtfeld {
       if (objekt === "person" || objekt === "brunnen" || objekt === "sockel") {
         const wand = objektWand(k, x, y);
         zelle.objektLage = wand ? objektLage(wand, blick) : "mitte";
+      } else if (objekt && istSchmuck(objekt)) {
+        // V136: Schmuck steht frei in der Zelle oder (Marktstand) an der Wand des `deko`-Ereignisses
+        const deko = ereignisseBei(k, x, y).find((e) => e.art === "deko");
+        zelle.objektLage = deko?.art === "deko" && deko.wand ? objektLage(deko.wand, blick) : "mitte";
       }
       const deko = dekoBei(s, k, x, y, blick);
       if (deko) zelle.deko = deko;
@@ -165,12 +190,57 @@ export function sichtfeld(s: Spielstand, k: Karte): Sichtfeld {
     zellen.push(reihe);
   }
   // V86: draußen (Ebene 0) wird es abends dunkler
-  const feld: Sichtfeld = { satz: k.def.satz, zellen, dunkel: istDunkel(s, k), nacht: k.def.ebene === 0 ? nachtStaerke(s) : 0, blick };
+  const feld: Sichtfeld = { satz: k.def.satz, zellen, dunkel: istDunkel(s, k), nacht: k.def.ebene === 0 && !INNEN.has(k.def.satz) ? nachtStaerke(s) : 0, blick };
+  if (k.def.zinnen) feld.zinnen = true;
   if (draussen) {
     feld.draussen = true;
     feld.fern = fernsicht(s, k);
+  } else if (k.flaechen && /[=,*]/.test(k.flaechen)) {
+    const flaechen = stadtFlaechen(s, k);
+    if (flaechen.length) feld.flaechen = flaechen;
   }
   return feld;
+}
+
+function klemme(w: number, n: number): number {
+  return Math.min(n - 1, Math.max(0, w));
+}
+
+/** V137: Innenräume auf Ebene 0 (Palas) – Kerzenlicht, nachts nicht dunkler */
+const INNEN: ReadonlySet<Kachelsatz> = new Set(["palast"]);
+
+/** V136: Stadtfläche → Boden im Sichtfenster (Baum steht auf Wiese) */
+const STADT_FLAECHE: Partial<Record<string, StadtFlaeche>> = { "=": "wasser", "*": "wiese", ",": "wiese" };
+/** V136: so weit reicht der Blick übers Hafenbecken (Wände zeichnet die Ansicht nur bis Tiefe 3) */
+export const STADT_FERN = 6;
+
+/**
+ * V136: Wasser- & Wiesenzellen im Blickkegel bis `STADT_FERN` (Kegel wie draußen); `ufer` = Bitmaske der Seiten
+ * ohne Wasser daneben (1 fern, 2 nah, 4 links, 8 rechts) → dort zeichnet die Ansicht die Kaimauer.
+ */
+function stadtFlaechen(s: Spielstand, k: Karte): NonNullable<Sichtfeld["flaechen"]> {
+  const aus: NonNullable<Sichtfeld["flaechen"]> = [];
+  const blick = s.pos.blick;
+  const seiten: [Richtung, number][] = [[blick, 1], [gegenueber(blick), 2], [linksVon(blick), 4], [rechtsVon(blick), 8]];
+  for (let t = 0; t <= STADT_FERN; t++) {
+    const w = Math.min(STADT_FERN, Math.ceil(0.85 * (t + 1)) + 1);
+    for (let v = -w; v <= w; v++) {
+      const { x, y } = zelleRelativ(s, t, v);
+      // jenseits des Kartenrands: offene See, wo der Rand Wasser ist
+      const innen = imFeld(k, x, y);
+      const flaeche = STADT_FLAECHE[flaecheBei(k, innen ? x : klemme(x, k.breite), innen ? y : klemme(y, k.hoehe))];
+      if (!flaeche || (!innen && flaeche !== "wasser")) continue;
+      let ufer = 0;
+      if (flaeche === "wasser") {
+        for (const [r, bit] of seiten) {
+          const n = schritt(x, y, r);
+          if (innen && imFeld(k, n.x, n.y) && flaecheBei(k, n.x, n.y) !== "=") ufer |= bit;
+        }
+      }
+      aus.push({ t, s: v, flaeche, ufer });
+    }
+  }
+  return aus;
 }
 
 /** V106: Fluss & Bach – angrenzendes Land ist Ufer (Schilf) */
@@ -246,7 +316,7 @@ export function sichtbareZellen(s: Spielstand, k: Karte): { x: number; y: number
       const n = schritt(c.x, c.y, r);
       const frei = draussen
         ? kante(k, c.x, c.y, r) === "offen" && imFeld(k, n.x, n.y) && !istMauer(gelaendeBei(k, n.x, n.y))
-        : kanteAktuell(s, k, c.x, c.y, r) === "offen" && istBegehbar(k, n.x, n.y);
+        : kanteAktuell(s, k, c.x, c.y, r) === "offen" && (istBegehbar(k, n.x, n.y) || istFrei(k, n.x, n.y));
       if (frei) offen.push({ ...n, t, v });
     };
     if (c.t < MAX_TIEFE) weiter(blick, c.t + 1, c.v);

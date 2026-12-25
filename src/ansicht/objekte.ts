@@ -523,6 +523,107 @@ const teleport: FlacheForm = {
   },
 };
 
+/** V136: Laubbaum (Ersatz, solange `objekte/gelaende-baum.webp` fehlt) */
+const baum: StehendeForm = {
+  flach: false,
+  breite: 400,
+  hoehe: 500,
+  zeichne(ctx) {
+    ctx.fillStyle = verlauf(ctx, 300, 500, "#5a3c22", "#2a1a0c");
+    pfad(ctx, [[180, 500], [220, 500], [214, 280], [186, 280]]);
+    ctx.fill();
+    for (const [x, y, r] of [[200, 170, 150], [110, 240, 95], [290, 240, 95], [200, 90, 95]] as const) {
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = verlauf(ctx, y - r, y + r, "#5f9a3c", "#24461a");
+      ctx.fill();
+    }
+  },
+};
+
+/** V136: Busch */
+const busch: StehendeForm = {
+  flach: false,
+  breite: 450,
+  hoehe: 300,
+  zeichne(ctx) {
+    for (const [x, y, r] of [[225, 170, 130], [110, 210, 90], [340, 210, 90]] as const) {
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = verlauf(ctx, y - r, y + r, "#5b8e38", "#22401a");
+      ctx.fill();
+    }
+  },
+};
+
+/** V136: Ruderboot im Hafenbecken */
+const boot: StehendeForm = {
+  flach: false,
+  breite: 600,
+  hoehe: 200,
+  zeichne(ctx) {
+    pfad(ctx, [[10, 40], [590, 40], [520, 190], [80, 190]]);
+    ctx.fillStyle = verlauf(ctx, 40, 190, "#e8e4da", "#3e5a7a");
+    ctx.fill();
+    ctx.fillStyle = "#6a4a2a";
+    ctx.fillRect(10, 30, 580, 18);
+  },
+};
+
+/** V136: Leuchtturm auf Felsen (Mole Windhafen) */
+const leuchtturm: StehendeForm = {
+  flach: false,
+  breite: 300,
+  hoehe: 900,
+  zeichne(ctx) {
+    pfad(ctx, [[20, 900], [280, 900], [250, 820], [50, 820]]);
+    ctx.fillStyle = "#5a5650";
+    ctx.fill();
+    for (let i = 0; i < 6; i++) {
+      const y0 = 820 - i * 110;
+      const y1 = y0 - 110;
+      const w0 = 90 - i * 6;
+      const w1 = 90 - (i + 1) * 6;
+      pfad(ctx, [[150 - w0, y0], [150 + w0, y0], [150 + w1, y1], [150 - w1, y1]]);
+      ctx.fillStyle = i % 2 ? "#b8302a" : "#f2ece0";
+      ctx.fill();
+    }
+    ctx.fillStyle = "#2a2a2a";
+    ctx.fillRect(80, 90, 140, 24);
+    leuchten(ctx, 150, 60, 90, "rgba(255,220,120,0.8)");
+    ctx.fillStyle = "#f4d27a";
+    ctx.fillRect(105, 30, 90, 60);
+    pfad(ctx, [[95, 30], [205, 30], [150, 0]]);
+    ctx.fillStyle = "#b8302a";
+    ctx.fill();
+  },
+};
+
+/** V136: Marktstand mit gestreiftem Dach */
+const marktstand: StehendeForm = {
+  flach: false,
+  breite: 500,
+  hoehe: 450,
+  zeichne(ctx) {
+    ctx.fillStyle = "#4a3018";
+    ctx.fillRect(40, 90, 16, 360);
+    ctx.fillRect(444, 90, 16, 360);
+    ctx.fillStyle = verlauf(ctx, 280, 450, "#7a5430", "#3a2410");
+    ctx.fillRect(20, 280, 460, 170);
+    for (let i = 0; i < 8; i++) {
+      ctx.fillStyle = i % 2 ? "#f2ece0" : "#b8302a";
+      pfad(ctx, [[20 + i * 57.5, 120], [77.5 + i * 57.5, 120], [70 + i * 52.5, 20], [30 + i * 52.5, 20]]);
+      ctx.fill();
+    }
+    for (const [x, c] of [[110, "#c83a2a"], [200, "#d8a040"], [300, "#9ab0b8"], [390, "#c83a2a"]] as const) {
+      ctx.beginPath();
+      ctx.ellipse(x, 275, 40, 18, 0, 0, Math.PI * 2);
+      ctx.fillStyle = c;
+      ctx.fill();
+    }
+  },
+};
+
 export const OBJEKT_FORMEN: Record<SichtObjekt, ObjektForm> = {
   truhe,
   "truhe-offen": offeneTruhe(true),
@@ -534,6 +635,11 @@ export const OBJEKT_FORMEN: Record<SichtObjekt, ObjektForm> = {
   sockel,
   teleport,
   hoehle,
+  baum,
+  busch,
+  boot,
+  marktstand,
+  leuchtturm,
 };
 
 /**

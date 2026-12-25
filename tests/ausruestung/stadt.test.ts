@@ -137,7 +137,7 @@ describe("Schmiede-Sortiment (V49)", () => {
       const s = stand(seed);
       betreteSchmiede(s);
       const inStadt = structuredClone(s.schmieden!.stadt!.waren);
-      s.pos = { karte: "burg", x: 14, y: 6, blick: "O" };
+      s.pos = { karte: "burg", x: 16, y: 14, blick: "O" };
       betreteSchmiede(s);
       const inBurg = s.schmieden!.burg!.waren;
       for (const h of s.gruppe) expect(inBurg.some((g) => passtZu(h, g).ok), `${seed} ${h.name}`).toBe(true);
@@ -156,10 +156,10 @@ describe("Schmiede-Sortiment (V49)", () => {
     let hafen = 0;
     for (let seed = 1; seed <= 30; seed++) {
       const s = stand(seed);
-      s.pos = { karte: "burg", x: 14, y: 6, blick: "O" };
+      s.pos = { karte: "burg", x: 16, y: 14, blick: "O" };
       betreteSchmiede(s);
       const inBurg = s.schmieden!.burg!.waren;
-      s.pos = { karte: "windhafen", x: 6, y: 12, blick: "S" };
+      s.pos = { karte: "windhafen", x: 19, y: 13, blick: "S" };
       betreteSchmiede(s);
       const imHafen = s.schmieden!.windhafen!.waren;
       for (const h of s.gruppe) expect(imHafen.some((g) => passtZu(h, g).ok), `${seed} ${h.name}`).toBe(true);

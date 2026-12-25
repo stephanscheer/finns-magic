@@ -34,7 +34,7 @@ describe("Windhafen & Kanal (T106/T107)", () => {
     expect(zu.meldungen.map((m) => m.text).join(" ")).toMatch(/Pass/);
     nimmAuf(s, { def: "hafenbrief" });
     nimm(s, bewege(s, "vor"));
-    expect(wo(s)).toBe("windhafen 15,7 W");
+    expect(wo(s)).toBe("windhafen 23,12 W");
     bewege(s, "links");
     bewege(s, "links");
     bewege(s, "vor");
@@ -42,7 +42,7 @@ describe("Windhafen & Kanal (T106/T107)", () => {
   });
 
   it("V135: Wiebke nimmt Hellas Brief an (Lohn hier, Brief bleibt Pass), danach erst ihr Kanal-Auftrag", () => {
-    const s = spiel("windhafen", 2, 3, "S");
+    const s = spiel("windhafen", 7, 9, "N");
     nimmAuf(s, { def: "hafenbrief" });
     setzeFlag(s, BRIEF.angenommen);
     const gold = s.gold;
@@ -65,7 +65,7 @@ describe("Windhafen & Kanal (T106/T107)", () => {
   });
 
   it("Kanal-Treppe am Kai führt hinab und zurück; Rattenkönig-Kampf setzt den Beweis", () => {
-    const s = spiel("windhafen", 2, 12, "W");
+    const s = spiel("windhafen", 10, 9, "N");
     nimm(s, bewege(s, "vor"));
     expect(wo(s)).toBe("kanal 1,0 O");
     const boss = Object.values(karte("kanal").def.ereignisse)
@@ -75,7 +75,7 @@ describe("Windhafen & Kanal (T106/T107)", () => {
     bewege(s, "links");
     bewege(s, "links");
     nimm(s, bewege(s, "vor"));
-    expect(wo(s)).toBe("windhafen 2,12 O");
+    expect(wo(s)).toBe("windhafen 10,9 S");
   });
 
   it("V125: Westküste, Windhafen und Kanal sind Gebietsstufe 9 – Ungeziefer wächst mit", () => {
@@ -90,18 +90,18 @@ describe("Windhafen & Kanal (T106/T107)", () => {
   it("K.O. im Kanal oder an der Westküste mit Brief → Tempel von Windhafen; ohne Brief → Sonnendorf", () => {
     const imKanal = spiel("kanal", 11, 6, "N");
     expect(gruppeImTempel(imKanal)[0]!.text).toBe("Ihr erwacht im Tempel von Windhafen.");
-    expect(wo(imKanal)).toBe("windhafen 5,2 N");
+    expect(wo(imKanal)).toBe("windhafen 18,1 N");
     const draussen = spiel("welt", 33, 85, "S");
     gruppeImTempel(draussen);
     expect(wo(draussen)).toBe("stadt 2,2 N");
     const mitBrief = spiel("welt", 33, 85, "S");
     nimmAuf(mitBrief, { def: "hafenbrief" });
     gruppeImTempel(mitBrief);
-    expect(wo(mitBrief)).toBe("windhafen 5,2 N");
+    expect(wo(mitBrief)).toBe("windhafen 18,1 N");
   });
 
   it("Gasthaus in Windhafen erzählt Hafen-Gerüchte statt Sonnendorf-Neuigkeiten", () => {
-    const s = spiel("windhafen", 10, 2, "N");
+    const s = spiel("windhafen", 14, 16, "S");
     setzeFlag(s, "kristall-heim");
     expect(HAFEN_GERUECHTE.map((g) => g.text)).toContain(hoereGeruecht(s));
   });

@@ -170,8 +170,8 @@ Das Gelände des Spiels liegt in `src/welt/aussen/gelaende.ts` (aus `welt.txt`, 
 | E6 | Dämmerhain | Spinnenhöhle (Riesenspinne für Ritter Bertram), Kiste im Wald |
 | F6 | Mühlenufer | Müllerin Mia (Mehl für Koch Kuno), Trollloch |
 | C6 | Westküste | Stufe 9: Straße nach Süden zur Bucht, zwei Kisten in den Hügeln |
-| B6 | Windhafen | Stufe 9: Bucht von Windhafen, Fischerhütten, Kiste; Windhafen ist eine eigene Karte (Hafenmeisterin Wiebke, Kapitän Hinnerk, Fischerjunge Jan, alle fünf Läden mit besserer Ware) mit dem Kanal darunter (Ungeziefer, Rattenkönig) |
-| F3 | Hügelland | noch zu; dahinter liegt die Burg. Burg Sturmwacht ist eine eigene Karte: Königin Aurelia, Ritter Bertram, Koch Kuno, Kerkermeister Grimm (Burgverlies), Kapelle, Waffenkammer, Ritterschule |
+| B6 | Windhafen | Stufe 9: Bucht von Windhafen, Fischerhütten, Kiste; Windhafen ist eine eigene Karte (Hafenbecken mit Stegen und Booten, Mole mit Leuchtturm, Fischmarkt; Hafenmeisterin Wiebke, Kapitän Hinnerk, Fischerjunge Jan, alle fünf Läden mit besserer Ware) mit dem Kanal darunter (Ungeziefer, Rattenkönig) |
+| F3 | Hügelland | noch zu; dahinter liegt die Burg. Burg Sturmwacht hat vier Ebenen: Erdgeschoss (Burghof, Garten, Turnierplatz, Kapelle, Waffenkammer, Ritterschule, Koch Kuno, Ritter Bertram), Palas (Thronsaal mit Königin Aurelia, Bibliothek, Schatzkammer), Wehrgang mit Türmen (Sterndeuterin, Hornissennest) und Kerker (Kerkermeister Grimm, Zellen) |
 
 Höhlen (eigene kleine Karten, Eingang draußen als Felshügel): Koboldhöhle, Spinnenhöhle, Burgverlies und drei Trolllöcher (C5, E4, F6).
 Aufträge laufen über mehrere Gebiete, z. B. bringt ihr Mias Mehl von der Mühle in die Burgküche.

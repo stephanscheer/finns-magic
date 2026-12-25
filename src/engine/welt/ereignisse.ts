@@ -6,7 +6,7 @@ import { auftragZuFlag } from "./auftraege";
 import { SCHWIERIGKEIT } from "../../regeln/schwierigkeit";
 import { entferneGegenstand, gegenstandName, wuerfleBeute } from "../gegenstaende";
 import { aktuelleKarte, hatFlag, istAusser, karte, setzeFlag } from "../spiel";
-import { ereignisseBei, gegenueber, kante, kanteAktuell, kantenFlag, schritt, zellSchluessel } from "./karte";
+import { ereignisseBei, fuehrtHinab, gegenueber, kante, kanteAktuell, kantenFlag, schritt, zellSchluessel } from "./karte";
 import { istDunkel, markiereBesucht, markiereGesehen } from "./sicht";
 import type { Schrittergebnis } from "./bewegung";
 import { erfuellt, istTorRaetsel, personBei, truheOffenFlag } from "./bedingung";
@@ -319,7 +319,7 @@ function treppenFrage(k: Karte, e: Extract<Ereignis, { art: "treppe" | "teleport
     ? [`${ziel.def.name} betreten?`, "Hineingehen"]
     : istDraussen(ziel)
       ? ["Hier geht es hinaus ins Freie. Hinausgehen?", "Hinaus"]
-      : ziel.def.ebene > k.def.ebene
+      : fuehrtHinab(k.def, ziel.def)
         ? ["Eine Treppe nach unten. Hinabsteigen?", "Hinab"]
         : ["Eine Treppe nach oben. Hinaufsteigen?", "Hinauf"];
   return { art: "treppe", frage, knopf, zelle, index };
@@ -341,7 +341,7 @@ export function nimmTreppe(s: Spielstand, zelle: string, index: number): Schritt
   const e = k.ereignisse[zelle]?.[index];
   if (e?.art !== "treppe") throw new Error(`keine Treppe bei ${zelle}#${index}`);
   const ziel = karte(e.ziel.karte);
-  const text = e.text ?? (ziel.def.ebene > k.def.ebene ? "Ihr steigt die Treppe hinab." : "Ihr steigt die Treppe hinauf.");
+  const text = e.text ?? (fuehrtHinab(k.def, ziel.def) ? "Ihr steigt die Treppe hinab." : "Ihr steigt die Treppe hinauf.");
   const dunkelVorher = istDunkel(s, k);
   const meldungen = wechsle(s, e.ziel, text, "schritt");
   // V63: im Dunkeln angekommen (Höhlen, Mine) → Licht-Hinweis

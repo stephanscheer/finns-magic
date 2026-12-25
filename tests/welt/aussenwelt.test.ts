@@ -30,7 +30,7 @@ function nimm(s: Spielstand, r: { folgen: Folge[] }) {
 
 describe("Außenwelt (V101–V104)", () => {
   it("V101/V111: Sonnendorf ist ein Feld draußen – Stadttor hinaus aufs Feld, Schritt aufs Feld wieder hinein", () => {
-    const s = spiel("stadt", 15, 4, "O");
+    const s = spiel("stadt", 23, 5, "O");
     const raus = bewege(s, "vor");
     expect(wo(s)).toBe("welt 72,68 O");
     expect(raus.folgen.some((f) => f.art === "text" && f.text.join(" ").includes("Sonnenwiesen"))).toBe(true);
@@ -47,7 +47,7 @@ describe("Außenwelt (V101–V104)", () => {
     expect(wo(s)).toBe("welt 72,68 W");
     expect(frage.folgen).toMatchObject([{ art: "treppe", frage: "Sonnendorf betreten?", knopf: "Hineingehen" }]);
     const rein = nimm(s, frage);
-    expect(wo(s)).toBe("stadt 15,4 W");
+    expect(wo(s)).toBe("stadt 23,5 W");
     expect(texte(rein)).toContain("Sonnendorf");
     bewege(s, "rechts");
     bewege(s, "rechts");
@@ -92,7 +92,7 @@ describe("Außenwelt (V101–V104)", () => {
     expect(texte(zu)).toContain("Burgpass");
     nimmAuf(s, { def: "burgpass" });
     nimm(s, bewege(s, "vor"));
-    expect(wo(s)).toBe("burg 8,15 N");
+    expect(wo(s)).toBe("burg 10,19 N");
     bewege(s, "rechts");
     bewege(s, "rechts");
     bewege(s, "vor");
@@ -172,7 +172,7 @@ describe("Außenwelt (V101–V104)", () => {
     for (const f of beantworte(s, geben.zelle, geben.index, true).folgen) if (f.art === "fund") f.fund.gegenstaende.forEach((g) => nimmAuf(s, g));
     expect(hatGegenstand(s, "mehlsack")).toBe(true);
     expect(auftragsStatus(s, a)).toBe("offen");
-    s.pos = { karte: "burg", x: 1, y: 8, blick: "S" };
+    s.pos = { karte: "burg", x: 14, y: 2, blick: "N" };
     bewege(s, "vor");
     untersuche(s);
     expect(hatGegenstand(s, "mehlsack")).toBe(false);

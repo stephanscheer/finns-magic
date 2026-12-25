@@ -1,7 +1,7 @@
 import type { KarteDef } from "../../typen";
 
 /**
- * T107: Kanal unter Windhafen (Treppe am Kai, Karte windhafen 1,12). Flaches Wasser im Gang; vorn fällt Licht
+ * T107: Kanal unter Windhafen (Treppe am Nordkai, Karte windhafen 10,8). Flaches Wasser im Gang; vorn fällt Licht
  * durch Gitter, der Osten und die Rätsel-Ecke sind dunkel (`~`, V133) → Fackel oder Licht-Zauber.
  * Ungeziefer: Kanalratten, Kanalschleim, Riesenasseln, Schlammkrebse. Ganz im Osten der Rattenkönig
  * (Flag `kanal-rattenkoenig` = Beweis für Wiebkes Auftrag), dahinter sein Schatz. Rätsel-Stein im Südwesten.
@@ -42,7 +42,7 @@ export const KANAL: KarteDef = {
     { monster: "riesenassel", anzahl: [1, 2] },
   ],
   ereignisse: {
-    "0,0": [{ art: "treppe", ziel: { karte: "windhafen", x: 2, y: 12, blick: "O" }, text: "Ihr steigt hinauf nach Windhafen." }],
+    "0,0": [{ art: "treppe", ziel: { karte: "windhafen", x: 10, y: 9, blick: "S" }, text: "Ihr steigt hinauf nach Windhafen." }],
     "1,0": [
       {
         art: "text",

@@ -14,6 +14,11 @@ import {
   zeichneHimmel,
   zeichneMauer,
   zeichneSterne,
+  zeichneStadtFlaeche,
+  WASSER_FARBE,
+  WASSER_TOENUNG,
+  WIESE_FARBE,
+  WIESE_TOENUNG,
   type BodenArt,
   type GelaendeSprite,
 } from "./gelaende";
@@ -92,7 +97,7 @@ export function dateiName(slot: string, textur: string): string {
   return slot === textur ? slot : `${slot}-${textur}`;
 }
 /** Sätze unter freiem Himmel (Stadt, Burg): keine Decke, der gemalte Himmel wie draußen (B18) */
-const HIMMEL_SAETZE: Record<Kachelsatz, boolean> = { stadt: true, burg: true, hafen: true, stein: false, kristall: false, kanal: false };
+const HIMMEL_SAETZE: Record<Kachelsatz, boolean> = { stadt: true, burg: true, hafen: true, stein: false, kristall: false, kanal: false, palast: false, kerker: false };
 /** Alle vorgerenderten Dateien eines Satzes laut slots.json (V112: plus seine Geschäftstüren; B18: ohne Himmels-Decke) */
 
 export function slotDateien(satz: Kachelsatz): { slot: string; textur: string; datei: string }[] {
@@ -113,13 +118,19 @@ export function slotDateien(satz: Kachelsatz): { slot: string; textur: string; d
  * Farbe in Tiefe z: Licht-Abfall, dann Übergang in die Nebelfarbe des Satzes
  * (gleiche Formel wie `licht_und_nebel` in scripts/waende.py).
  */
-export function inTiefe(farbe: Rgb, z: number, satz: Kachelsatz): Rgb {
+/** Abdunklung in Tiefe z: Helligkeit (Fackel-/Tageslicht-Abfall) & Nebelanteil des Kachelsatzes */
+function tiefenAnteile(z: number, satz: Kachelsatz): { hell: number; nebelAnteil: number } {
   const d = SLOTS.abdunklung;
   const at = SLOTS.atmosphaere[satz];
   const hell = Math.min(1, (d.a / (z + d.b)) ** d.exponent);
   const t = Math.min(1, Math.max(0, (z - at.nebelAb) / (at.nebelBis - at.nebelAb)));
-  const f = t * t * (3 - 2 * t);
-  return [0, 1, 2].map((i) => farbe[i]! * hell * (1 - f) + at.nebel[i]! * f) as Rgb;
+  return { hell, nebelAnteil: t * t * (3 - 2 * t) };
+}
+
+export function inTiefe(farbe: Rgb, z: number, satz: Kachelsatz): Rgb {
+  const { hell, nebelAnteil: f } = tiefenAnteile(z, satz);
+  const nebel = SLOTS.atmosphaere[satz].nebel;
+  return [0, 1, 2].map((i) => farbe[i]! * hell * (1 - f) + nebel[i]! * f) as Rgb;
 }
 
 /** Weltpunkt (x quer, y Höhe über Augenhöhe, z Tiefe) → Bildschirm */
@@ -166,8 +177,10 @@ function standort(tiefe: number, spalte: number, objekt?: SichtObjekt, lage?: Ob
 }
 
 /** Bild-Schlüssel: Person mit eigener Bild-id → `person-<id>` (V66), sonst die Objekt-id */
+/** V136: Bäume & Büsche der Stadt nutzen die Bilder der Außenwelt */
+const OBJEKT_BILD: Partial<Record<SichtObjekt, string>> = { baum: "gelaende-baum", busch: "gelaende-busch" };
 function bildSchluessel(objekt: SichtObjekt, person?: string): string {
-  return objekt === "person" && person ? `person-${person}` : objekt;
+  return objekt === "person" && person ? `person-${person}` : (OBJEKT_BILD[objekt] ?? objekt);
 }
 
 /**
@@ -386,9 +399,14 @@ const PLATZHALTER: Record<Kachelsatz, { wand: Rgb; fuge: Rgb; tuer: Rgb; boden: 
   burg: { wand: [128, 126, 120], fuge: [62, 60, 56], tuer: [96, 62, 34], boden: [96, 94, 88], decke: [22, 24, 58] },
   hafen: { wand: [196, 190, 176], fuge: [110, 104, 96], tuer: [52, 74, 104], boden: [112, 108, 100], decke: [22, 24, 58] },
   kanal: { wand: [84, 74, 62], fuge: [40, 36, 30], tuer: [70, 60, 46], boden: [46, 66, 62], decke: [36, 34, 30] },
+  palast: { wand: [176, 150, 112], fuge: [96, 74, 50], tuer: [120, 60, 36], boden: [128, 52, 44], decke: [70, 46, 28] },
+  kerker: { wand: [78, 78, 80], fuge: [36, 36, 38], tuer: [60, 52, 46], boden: [70, 66, 56], decke: [44, 44, 46] },
 };
 /** V113: Dachfarbe je Satz (Ziegel in der Stadt); fehlt → kein Dach */
 const DACH: Partial<Record<Kachelsatz, Rgb>> = { stadt: [168, 74, 48], hafen: [178, 84, 54] };
+/** V137: Zinnen – Teile je Wandbreite (Zinne, Lücke, … Zinne) und Tiefe der Lücken (Anteil der Wandhöhe) */
+const ZINNEN_TEILE = 7;
+const ZINNEN_TIEFE = 0.2;
 /** Firsthöhe über der Mauerkrone und Tiefe der Dachfläche (Weltmaß) */
 const DACH_HOEHE = 0.34;
 const DACH_TIEFE = 0.5;
@@ -503,6 +521,11 @@ export class Renderer {
   private letzte: { sicht: Sichtfeld; monster: MonsterImBild[] } | null = null;
   /** V101: draußen – Figuren & Monster im hellen Dunst statt im Dunkel der Ferne */
   private draussen = false;
+  /** V137: Zwischenbild für Mauern mit Zinnen; ob die Karte Zinnen hat */
+  private zinnenLeinwand: Leinwand | null = null;
+  private zinnen = false;
+  /** V136: Zwischenbild der Stadtflächen (einmal angelegt, je Bild geleert) */
+  private flaechenLeinwand: Leinwand | null = null;
   /** V101: Dunkelheit draußen in Stufen 0–4 (Dunstfarbe der gecachten Sprites) */
   private nachtStufe = 0;
 
@@ -567,6 +590,7 @@ export class Renderer {
   zeichne(sicht: Sichtfeld, monster: MonsterImBild[] = []): void {
     this.letzte = { sicht, monster };
     this.draussen = !!sicht.draussen;
+    this.zinnen = !!sicht.zinnen;
     this.nachtStufe = this.draussen ? Math.round((sicht.nacht ?? 0) * 4) : 0;
     if (!this.saetze.has(sicht.satz)) {
       this.saetze.add(sicht.satz);
@@ -601,6 +625,7 @@ export class Renderer {
         zeichneSterne(ctx, sicht.nacht ?? 0);
       } else this.flaeche(sicht.satz, "decke");
       this.flaeche(sicht.satz, "boden");
+      if (sicht.flaechen) this.stadtBoden(sicht.satz, sicht.flaechen);
     }
 
     MONSTER_LAGE.clear();
@@ -763,7 +788,7 @@ export class Renderer {
       const neu: [number, number][] = [];
       for (let s = -2; s <= 2; s++) {
         const zelle = sicht.zellen[t]?.[s + 2];
-        if (!zelle?.begehbar) continue;
+        if (!zelle?.begehbar && !zelle?.frei) continue;
         const kandidaten: ["front" | "links" | "rechts", SichtWand][] = [["front", zelle.vorne]];
         if (s <= 0) kandidaten.push(["links", zelle.links]);
         if (s >= 0) kandidaten.push(["rechts", zelle.rechts]);
@@ -898,16 +923,60 @@ export class Renderer {
       ctx.globalCompositeOperation = "source-over";
       return;
     }
-    const nebel = SLOTS.atmosphaere[satz].nebel;
-    const weiss = inTiefe([255, 255, 255], z, satz);
-    const anteil = 1 - (weiss[0] - nebel[0]) / (255 - nebel[0]);
-    if (anteil <= 0) return;
+    // erst abdunkeln (Licht-Abfall), dann in den Nebel tauchen – auch heller Dunst (Hafen) wie bei den Wänden
+    const { hell, nebelAnteil } = tiefenAnteile(z, satz);
     ctx.globalCompositeOperation = "source-atop";
-    ctx.globalAlpha = anteil * 0.85;
-    ctx.fillStyle = rgb(nebel);
-    ctx.fillRect(0, 0, c.width, c.height);
+    if (hell < 1) {
+      ctx.globalAlpha = (1 - hell) * 0.85;
+      ctx.fillStyle = "#000";
+      ctx.fillRect(0, 0, c.width, c.height);
+    }
+    if (nebelAnteil > 0) {
+      ctx.globalAlpha = nebelAnteil;
+      ctx.fillStyle = rgb(SLOTS.atmosphaere[satz].nebel);
+      ctx.fillRect(0, 0, c.width, c.height);
+    }
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = "source-over";
+  }
+
+  /**
+   * V136: Wasser & Wiese der Stadt über dem Pflasterboden (fern → nah), wie die Wände nach Tiefe abgedunkelt
+   * und im Nebel; am Rand des Wassers eine Kaimauer aus Stein.
+   */
+  private stadtBoden(satz: Kachelsatz, flaechen: NonNullable<Sichtfeld["flaechen"]>): void {
+    this.flaechenLeinwand ??= leinwand(BREITE, HOEHE);
+    const c = this.flaechenLeinwand;
+    const ctx = c.getContext("2d");
+    if (!ctx) return;
+    ctx.globalCompositeOperation = "source-over";
+    ctx.clearRect(0, 0, BREITE, HOEHE);
+    for (const f of [...flaechen].sort((a, b) => b.t - a.t)) {
+      const wasser = f.flaeche === "wasser";
+      const muster = this.bodenTextur(wasser ? "wasser" : "gras", wasser ? WASSER_TOENUNG : WIESE_TOENUNG);
+      zeichneStadtFlaeche(ctx, f, muster, wasser ? WASSER_FARBE : WIESE_FARBE);
+    }
+    // Abdunklung hängt nur von der Tiefe ab, also von der Bildzeile: ein Verlauf über alle Flächen (source-atop)
+    const k = SLOTS.kamera;
+    const schwarz = ctx.createLinearGradient(0, k.mitteY, 0, HOEHE);
+    const nebel = ctx.createLinearGradient(0, k.mitteY, 0, HOEHE);
+    const n = SLOTS.atmosphaere[satz].nebel;
+    const stufen = 16;
+    for (let i = 0; i <= stufen; i++) {
+      const anteil = i / stufen;
+      const y = k.mitteY + (HOEHE - k.mitteY) * anteil;
+      const z = y > k.mitteY ? (k.brennweite * k.halbeHoehe) / (y - k.mitteY) : 1e6;
+      const { hell, nebelAnteil } = tiefenAnteile(z, satz);
+      schwarz.addColorStop(anteil, `rgba(0,0,0,${1 - hell})`);
+      nebel.addColorStop(anteil, `rgba(${n[0]},${n[1]},${n[2]},${nebelAnteil})`);
+    }
+    ctx.globalCompositeOperation = "source-atop";
+    ctx.fillStyle = schwarz;
+    ctx.fillRect(0, k.mitteY, BREITE, HOEHE - k.mitteY);
+    ctx.fillStyle = nebel;
+    ctx.fillRect(0, k.mitteY, BREITE, HOEHE - k.mitteY);
+    ctx.globalCompositeOperation = "source-over";
+    this.ctx.drawImage(c, 0, 0);
   }
 
   private flaeche(satz: Kachelsatz, art: "boden" | "decke"): void {
@@ -950,11 +1019,55 @@ export class Renderer {
   private wand(satz: Kachelsatz, teil: WandTeil): void {
     const r = teil.slot.rahmen;
     const bild = this.wandBild(satz, `${dateiName(teil.id, teil.textur)}.webp`);
-    if (bild) this.ctx.drawImage(bild, r.x, r.y, r.w, r.h);
+    if (bild && this.zinnen && teil.textur === "wand") this.zinnenWand(bild, teil.slot);
+    else if (bild) this.ctx.drawImage(bild, r.x, r.y, r.w, r.h);
     else this.platzhalterWand(satz, teil);
     if (teil.deko) this.deko(satz, teil.slot, teil.deko);
     const dach = DACH[satz];
     if (dach && !this.draussen && teil.slot.art === "front" && teil.textur !== "tor") this.dach(satz, teil.slot, dach);
+  }
+
+  /**
+   * V137: Mauer mit Zinnen – Wandbild in ein Zwischenbild, oben Lücken ausschneiden (perspektivisch richtig:
+   * gleich breite Zinnen in Weltmaß), dann aufs Bild; durch die Lücken sieht man, was dahinter schon gemalt ist.
+   */
+  private zinnenWand(bild: HTMLImageElement, slot: Slot): void {
+    const r = slot.rahmen;
+    this.zinnenLeinwand ??= leinwand(BREITE, HOEHE);
+    const ctx = this.zinnenLeinwand.getContext("2d");
+    if (!ctx) return;
+    ctx.globalCompositeOperation = "source-over";
+    ctx.clearRect(r.x, r.y, r.w, r.h);
+    ctx.drawImage(bild, r.x, r.y, r.w, r.h);
+    const [ol, or, ur, ul] = slot.ecken as [[number, number], [number, number], [number, number], [number, number]];
+    const hl = ul[1] - ol[1];
+    const hr = ur[1] - or[1];
+    // Weltanteil w (0 links … 1 rechts) → Punkt auf Ober-/Unterkante; Gewicht ∝ 1/z ∝ Bildhöhe der Kante
+    const auf = (a: [number, number], b: [number, number], w: number): [number, number] => {
+      const ga = (1 - w) * hl;
+      const gb = w * hr;
+      return [(a[0] * ga + b[0] * gb) / (ga + gb), (a[1] * ga + b[1] * gb) / (ga + gb)];
+    };
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.fillStyle = "#000";
+    for (let i = 1; i < ZINNEN_TEILE; i += 2) {
+      const w0 = i / ZINNEN_TEILE;
+      const w1 = (i + 1) / ZINNEN_TEILE;
+      const o0 = auf(ol, or, w0);
+      const o1 = auf(ol, or, w1);
+      const u0 = auf(ul, ur, w0);
+      const u1 = auf(ul, ur, w1);
+      const tief = (o: [number, number], u: [number, number]): [number, number] => [o[0] + (u[0] - o[0]) * ZINNEN_TIEFE, o[1] + (u[1] - o[1]) * ZINNEN_TIEFE];
+      ctx.beginPath();
+      ctx.moveTo(o0[0], o0[1] - 2);
+      ctx.lineTo(o1[0], o1[1] - 2);
+      ctx.lineTo(...tief(o1, u1));
+      ctx.lineTo(...tief(o0, u0));
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.globalCompositeOperation = "source-over";
+    this.ctx.drawImage(this.zinnenLeinwand, r.x, r.y, r.w, r.h, r.x, r.y, r.w, r.h);
   }
 
   /**

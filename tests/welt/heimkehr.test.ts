@@ -39,7 +39,7 @@ describe("Heimkehr mit dem Sonnenkristall (V89)", () => {
       s.pos = { karte: "stadt", x, y, blick: "N" };
       return untersuche(s).folgen.flatMap((f) => (f.art === "text" ? f.text : []));
     };
-    for (const [x, y] of [[9, 0], [11, 6], [15, 4]] as const) {
+    for (const [x, y] of [[9, 0], [11, 6], [23, 5]] as const) {
       const t = texte(x, y).join(" ");
       expect(t).toMatch(/Hella/);
       expect(t).not.toMatch(/nie richtig hell|Holt ihr die Sonne|fehlt/);

@@ -5,8 +5,15 @@ import { auftrag, auftragNurWenn, auftragsGespraeche } from "../auftraege";
  * Sonnendorf (V68): verwinkelte Gassen, kleine Plätze (Marktplatz, Tempelplatz, Gasthof, Schmiedeplatz),
  * Sackgassen; kein gerader Gang länger als 5 Felder. Gebäude: Tür D, dahinter eine Zelle mit `laden`.
  * Arena (V83): offener Hof (6–10, 2–3), Eingang von Norden bei (6,1), Kampfmeisterin Runa an der Ostwand (10,2).
- * Keller-Eingang im Südosten → e1. Stadttor `T` im Ostrand (15,4) führt hinaus in die Außenwelt (V101, Feld 80,68).
- * Ereignisse über Koordinaten "x,y".
+ * Keller-Eingang im Südosten → e1. Ereignisse über Koordinaten "x,y".
+ * Erweiterung nach Osten & Süden (24×19, alter Kern 0–15 × 0–14 unverändert):
+ * - Mühlenviertel (16–22, 0–5): Mühlbach `=` von Norden, Brücke (18,4), Sonnenmühle mit Müller Matthes (19,3),
+ *   Kräutergarten mit Kiste (17,0), Mühlgarten (21–22, 1–2).
+ * - Torplatz (21–23, 4–8): Stadttor `T` im Ostrand (23,5) mit Torwache Kai → Außenwelt (V101, Feld 72,68).
+ * - Wochenmarkt (15–18, 6–9) am Bach mit Marktfrau Rosa (17,6); Brücke (19,9) hinüber zum Obstgarten (20–22, 9–13).
+ * - Dorfwiese (18–22, 14–18) mit Jägerin Wilma (22,17); Dorfteich (13–16, 15–17) mit Fischer Lorenz (12,16),
+ *   Bootshaus hinter einer Geheimtür (15,17).
+ * - Süden: Hühnerhof mit Rätselstein (1–3, 15–18), Gärten (5–7, 16–18), Gasse zum Teich.
  */
 /** V89: Flag des Endgegner-Kampfs (e3) – danach reden die Leute vom Sieg, Hella führt zum Ende */
 const SIEG = "morvan-besiegt";
@@ -23,42 +30,48 @@ export const STADT: KarteDef = {
   /** V125: Gebietsstufe */
   stufe: 1,
   raster: [
-    "############+-+###+-+############",
-    "############|.|###|.|############",
-    "####+-+-+-+-+ +###+ +-+-+########",
-    "####|.|. . . .|###|. . .|########",
-    "####+D+ +-+-+ +-+-+-+-+ +-+-+####",
-    "####|. .|###|. . . . .|. .D.|####",
-    "##+-+ + +-+-+ + + + + + + +-+-+##",
-    "##|. . . . .|. . . . .|. . . .|##",
-    "##+ +-+-+-+ +-+-+-+-+-+-+ +-+ +-+",
-    "##|.|#####|. . .|#######|.|#|.|.T",
-    "+-+ +-+###+D+-+ +###+-+-+ +#+ + +",
-    "|. . .|###|.|#|.|###|. . .|#|. .|",
-    "+-+-+ +#+-+-+-+ +-+#+ +-+-+#+ +-+",
-    "####|.|#|. . . . .|#|. .|###|.|##",
-    "####+ +#+ +-+ + + +-+ +-+#+-+ +##",
-    "####|.|#|.|#|. . . . .|###|. .|##",
-    "####+ +-+ +#+ + + +-+-+###+ +-+##",
-    "####|. . .|#|. . .|#######|.|####",
-    "##+-+ +-+ +#+-+-+ +-+-+###+ +-+##",
-    "##|. .|#|.|#####|. .D.|###|. .|##",
-    "##+ +-+#+-+#####+-+ +-+###+ +-+##",
-    "##|.|###########|. .|#####|. .|##",
-    "##+ +-+-+#######+-+ +-+-+#+-+ +##",
-    "##|. . .|#########|. . .|###|.|##",
-    "##+-+-+ +-+-+#+-+-+ +-+ +-+#+ +-+",
-    "######|. .D.|#|. . .|#|. .|#|. .|",
-    "####+-+ + +-+#+ +-+-+#+-+ +-+ +-+",
-    "####|. . . .|#|.|#######|. . .D.|",
-    "##+-+-+ +-+ +-+ +-+#####+-+-+-+-+",
-    "##|. . .|#|. . . .|##############",
-    "##+-+-+-+#+-+-+-+-+##############",
-    "#################################",
-    "#################################",
+    "############+-+###+-+#############+-+-+##########",
+    "############|.|###|.|#############|, =|##########",
+    "####+-+-+-+-+ +###+ +-+-+#########+ + +###+-+-+##",
+    "####|.|. . . .|###|. . .|#########|, =|###|. ,|##",
+    "####+D+ +-+-+ +-+-+-+-+ +-+-+#####+ + +###+ + +##",
+    "####|. .|###|. . . . .|. .D.|#####|. =|###|. *|##",
+    "##+-+ + +-+-+ + + + + + + +-+-+###+ + +-+-+ +-+##",
+    "##|. . . . .|. . . . .|. . . .|###|. = . . .|####",
+    "##+ +-+-+-+ +-+-+-+-+-+-+ +-+ +-+-+ + + +-+ +-+##",
+    "##|.|#####|. . .|#######|.|#|.|. . . . .|#|. .|##",
+    "+-+ +-+###+D+-+ +###+-+-+ +#+ + + +-+ +-+#+ + +-+",
+    "|. . .|###|.|#|.|###|. . .|#|. . .|#|=|###|. . .T",
+    "+-+-+ +#+-+-+-+ +-+#+ +-+-+#+ +-+ +-+ +-+#+-+ +-+",
+    "####|.|#|. . . . .|#|. .|###|.|#|. . = =|###|.|##",
+    "####+ +#+ +-+ + + +-+ +-+#+-+ +#+ + +-+ +#+-+ +##",
+    "####|.|#|.|#|. . . . .|###|. .|#|. .|#|=|#|. .|##",
+    "####+ +-+ +#+ + + +-+-+###+ +-+-+ + +-+ +#+ +-+##",
+    "####|. . .|#|. . .|#######|.|#|. . . . =|#|.|####",
+    "##+-+ +-+ +#+-+-+ +-+-+###+ +-+ +-+-+ + +-+ +####",
+    "##|. .|#|.|#####|. .D.|###|. .|.|###|. . , ,|####",
+    "##+ +-+#+-+#####+-+ +-+###+ +-+ +###+-+ + + +-+##",
+    "##|.|###########|. .|#####|. . .|#####|= * , *|##",
+    "##+ +-+-+#######+-+ +-+-+#+-+ +-+#####+ + + + +##",
+    "##|. . .|#########|. . .|###|.|#######|= , , ,|##",
+    "##+-+-+ +-+-+#+-+-+ +-+ +-+#+ +-+-+-+-+ + +-+ +##",
+    "######|. .D.|#|. . .|#|. .|#|. .|= = = = *|#|,|##",
+    "####+-+ + +-+#+ +-+-+#+-+ +-+ +-+ +-+-+-+-+#+ +##",
+    "####|. . . .|#|.|#######|. . .D.|=|#########|,|##",
+    "##+-+-+ +-+ +-+ +-+#####+-+-+-+-+ +###+-+-+-+ +##",
+    "##|. . .|#|. . . .|#############|=|###|* , , ,|##",
+    "##+-+ +-+#+-+-+ +-+#######+-+-+-+ +#+-+ + +-+-+##",
+    "####|.|#######|.|#########|= = = =|#|, , ,|######",
+    "##+-+ +-+#+-+-+ +-+#+-+-+-+ + + + +#+ + + +-+-+##",
+    "##|, , ,|#|, , . .|#|. .|. . = = .|#|, * , , ,|##",
+    "##+ + + +#+ +-+-+ +-+ + + + + +-+ +-+ +-+ + + +##",
+    "##|, * ,|#|,|###|. . . .|. = =|.|. . ,|#|, * ,|##",
+    "##+-+ + +#+ +-+-+-+ +-+ + + + +S+-+-+ +-+ + +-+##",
+    "####|, ,|#|, , ,|#|.|#|. . . . .|###|* , , ,|####",
+    "####+-+-+#+-+-+-+#+-+#+-+-+-+-+-+###+-+-+-+-+####",
   ],
   // V101/V111: Stadttor Ost → Sonnendorf-Feld draußen (Sektor E5 Sonnenfelder)
-  tore: [{ x: 15, y: 4, seite: "O", ziel: { karte: "welt", x: 72, y: 68, blick: "O" } }],
+  tore: [{ x: 23, y: 5, seite: "O", ziel: { karte: "welt", x: 72, y: 68, blick: "O" } }],
   ereignisse: {
     // Gebäude
     "2,1": [{ art: "laden", gebaeude: "tempel" }],
@@ -325,7 +338,7 @@ export const STADT: KarteDef = {
       },
     ],
     // Stadttor im Osten (V101): führt hinaus in die Sonnenwiesen, davor die Torwache
-    "15,4": [
+    "23,5": [
       {
         art: "gespraech",
         npc: "Torwache Kai",
@@ -367,5 +380,104 @@ export const STADT: KarteDef = {
         belohnung: [{ gegenstand: "silberring" }, { gold: [20, 30] }],
       },
     ],
+    // Marktplatz: Marktstände neben Brunnen und Hella
+    "8,8": [{ art: "deko", objekt: "marktstand", wand: "O" }],
+    "10,7": [{ art: "deko", objekt: "marktstand", wand: "O" }],
+
+    // ── Mühlenviertel ──
+    // Kräutergarten am Bach (Sackgasse)
+    "17,0": [{ art: "truhe", inhalt: [{ gold: [3, 8] }, { gegenstand: "heiltrank" }], flag: "stadt-kiste-kraeuter" }],
+    "19,3": [
+      {
+        art: "gespraech",
+        npc: "Müller Matthes",
+        bild: "matthes",
+        wand: "N",
+        text: [
+          "Ich bin Matthes, der Müller. Der Bach dreht mein Mühlrad.",
+          "Seid ihr müde oder verletzt? Dann macht eine Rast mit dem Zelt-Knopf.",
+          "Für eine Rast braucht ihr Proviant. Den gibt es im Gasthaus.",
+        ],
+        wenn: { nicht: { flag: HEIM } },
+      },
+      {
+        art: "gespraech",
+        npc: "Müller Matthes",
+        bild: "matthes",
+        wand: "N",
+        text: ["Die Sonne ist zurück! Mein Korn wird wieder golden.", "Danke, ihr Helden. Das Brot schmeckt jetzt viel besser."],
+        wenn: { flag: HEIM },
+      },
+    ],
+    "20,3": [
+      {
+        art: "inschrift",
+        seite: "N",
+        text: ["Sonnenmühle", "Das Wasser dreht das Rad. Das Rad mahlt das Korn.", "Aus dem Korn backt Paul das Brot für Sonnendorf."],
+      },
+    ],
+    "22,1": [{ art: "deko", objekt: "busch" }],
+
+    // ── Wochenmarkt am Bach ──
+    "17,6": [
+      {
+        art: "gespraech",
+        npc: "Marktfrau Rosa",
+        bild: "rosa",
+        wand: "N",
+        text: [
+          "Frische Äpfel! Dicke Rüben! Willkommen auf dem Wochenmarkt!",
+          "Habt ihr Sachen, die ihr nicht braucht? Die kauft euch die Schmiede ab.",
+          "Von dem Gold kauft ihr dann bessere Waffen.",
+        ],
+      },
+    ],
+    "16,7": [{ art: "deko", objekt: "marktstand", wand: "W" }],
+    "18,8": [{ art: "deko", objekt: "marktstand", wand: "N" }],
+
+    // ── Dorfwiese & Dorfteich ──
+    "22,17": [
+      {
+        art: "gespraech",
+        npc: "Jägerin Wilma",
+        bild: "wilma",
+        wand: "S",
+        text: [
+          "Ich bin Wilma, die Jägerin. Hier übe ich mit meinem Bogen.",
+          "Mit Schleuder oder Bogen trefft ihr Feinde, die noch weiter weg sind.",
+          "Schaut mal in der Schmiede nach!",
+        ],
+      },
+    ],
+    "12,16": [
+      {
+        art: "gespraech",
+        npc: "Fischer Lorenz",
+        bild: "lorenz",
+        wand: "W",
+        text: [
+          "Pst, nicht so laut! Sonst schwimmen die Fische weg.",
+          "Gleich hinter dem Teich führt eine Treppe in den Keller.",
+          "Habt ihr genug Erfahrung? Dann werdet ihr in der Trainingshalle stärker.",
+        ],
+      },
+    ],
+    "14,16": [{ art: "deko", objekt: "boot" }],
+    "13,18": [
+      {
+        art: "inschrift",
+        seite: "S",
+        text: ["Am Dorfteich", "Hier fing Hella als Kind den größten Fisch von Sonnendorf.", "Er war so lang wie ihr Arm!"],
+      },
+    ],
+    // Bootshaus: Geheimtür im Norden der Ufergasse
+    "15,18": [{ art: "geheim", seite: "N", finden: 1 }],
+    "15,17": [{ art: "truhe", inhalt: [{ gold: [15, 25] }], flag: "stadt-kiste-bootshaus" }],
+
+    // ── Süden: Hühnerhof & Gärten ──
+    "1,17": [{ art: "raetsel", raetsel: "stadt-ei", flag: "stadt-raetsel-ei", belohnung: [{ gold: [10, 20] }, { gegenstand: "heiltrank" }] }],
+    "3,18": [{ art: "deko", objekt: "busch" }],
+    "5,17": [{ art: "deko", objekt: "busch" }],
+    "9,18": [{ art: "deko", objekt: "busch" }],
   },
 };

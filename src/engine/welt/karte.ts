@@ -32,6 +32,23 @@ export function imFeld(k: Karte, x: number, y: number): boolean {
 export function istBegehbar(k: Karte, x: number, y: number): boolean {
   return imFeld(k, x, y) && k.begehbar[y * k.breite + x]!;
 }
+/** V136: Stadtfläche der Zelle ("=" Wasser, "*" Baum, "," Wiese, sonst ".") */
+export function flaecheBei(k: Karte, x: number, y: number): string {
+  return (imFeld(k, x, y) && k.flaechen?.[y * k.breite + x]) || ".";
+}
+/** V136: Wasser & Baum – nicht begehbar, aber man sieht darüber hinweg */
+export function istFrei(k: Karte, x: number, y: number): boolean {
+  const f = flaecheBei(k, x, y);
+  return f === "=" || f === "*";
+}
+/** V137: Höhenlage einer Karte (größer = tiefer): Dungeon-Ebene minus Stockwerk */
+function lage(def: KarteDef): number {
+  return def.ebene - (def.stockwerk ?? 0);
+}
+/** V137: Treppe von `von` nach `nach` führt hinab (Kerker, Dungeon) statt hinauf (Obergeschoss, Turm, zurück) */
+export function fuehrtHinab(von: KarteDef, nach: KarteDef): boolean {
+  return lage(nach) > lage(von);
+}
 export function zellSchluessel(x: number, y: number): string {
   return `${x},${y}`;
 }
@@ -96,16 +113,20 @@ export function parseKarte(def: KarteDef): Karte {
   const begehbar: boolean[] = [];
   const dunkel: boolean[] = [];
   const marken: Karte["marken"] = {};
+  let flaechen = "";
 
   for (let y = 0; y < hoehe; y++) {
     for (let x = 0; x < breite; x++) {
       const z = r[2 * y + 1]![2 * x + 1]!;
-      if (z === "#") {
+      // V136: Wasser & Baum sperren, Wiese ist Boden
+      const frei = z === "=" || z === "*";
+      flaechen += frei || z === "," ? z : ".";
+      if (z === "#" || frei) {
         begehbar.push(false);
         dunkel.push(false);
         continue;
       }
-      if (z !== "." && z !== "~" && !MARKE.test(z)) fehler(`unbekanntes Zellzeichen "${z}" bei ${x},${y}`);
+      if (z !== "." && z !== "~" && z !== "," && !MARKE.test(z)) fehler(`unbekanntes Zellzeichen "${z}" bei ${x},${y}`);
       begehbar.push(true);
       dunkel.push(z === "~" || !!def.dunkel);
       if (MARKE.test(z)) {
@@ -116,7 +137,12 @@ export function parseKarte(def: KarteDef): Karte {
   }
 
   const kanten: Record<string, WandArt> = {};
-  const offenZu = (x: number, y: number) => x >= 0 && y >= 0 && x < breite && y < hoehe && begehbar[y * breite + x]!;
+  // V136: zu Wasser & Bäumen bleibt eine offene Kante offen (Sicht), nur zu Fels wird sie zur Wand
+  const offenZu = (x: number, y: number) => {
+    if (x < 0 || y < 0 || x >= breite || y >= hoehe) return false;
+    const f = flaechen[y * breite + x];
+    return begehbar[y * breite + x]! || f === "=" || f === "*";
+  };
   // Waagrechte Kanten (Nordseite jeder Zellzeile inkl. Südrand), senkrechte Kanten (Westseite jeder Spalte inkl. Ostrand)
   for (let y = 0; y <= hoehe; y++) {
     for (let x = 0; x < breite; x++) {
@@ -143,7 +169,7 @@ export function parseKarte(def: KarteDef): Karte {
   }
 
   const ereignisse = ereignisseAufloesen(def, breite, hoehe, marken, fehler);
-  return { def, breite, hoehe, begehbar, dunkel, marken, ereignisse, kanten };
+  return { def, breite, hoehe, begehbar, dunkel, flaechen, marken, ereignisse, kanten };
 }
 
 /** V101: Tor an der Kante (x, y, seite) – von dieser oder der anderen Seite aus eingetragen; sonst undefined */

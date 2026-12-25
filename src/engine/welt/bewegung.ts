@@ -2,7 +2,7 @@ import type { Folge, Karte, Meldung, Pos, Richtung, Spielstand } from "../../typ
 import { aktuelleKarte, karte, setzeFlag } from "../spiel";
 import { beginneSchonzeit, betrete, tuerEreignis, zufallsBegegnung } from "./ereignisse";
 import { erfuellt } from "./bedingung";
-import { ereignisseBei, gegenueber, istBegehbar, istRandTor, kanteAktuell, kantenFlag, linksVon, rechtsVon, RICHTUNGEN, schritt, torBei, zellSchluessel } from "./karte";
+import { ereignisseBei, flaecheBei, gegenueber, istBegehbar, istFrei, istRandTor, kanteAktuell, kantenFlag, linksVon, rechtsVon, RICHTUNGEN, schritt, torBei, zellSchluessel } from "./karte";
 import { istDraussen, sperre, sperrEreignis } from "./aussen";
 import { istBesucht, istDunkel, markiereBesucht, markiereGesehen } from "./sicht";
 import { MINUTEN_JE_SCHRITT, vergehe } from "../zeit";
@@ -127,6 +127,8 @@ export function bewege(s: Spielstand, b: Bewegung): Schrittergebnis {
   // V101/V102: draußen sagt das Gelände, warum es nicht weitergeht (Wasser, Berg, Sektor zu, Troll …)
   const grund = istDraussen(k) ? sperre(s, k, ziel.x, ziel.y) : null;
   if (grund) return stoss(grund);
+  // V136: Hafenbecken & Bäume in der Stadt
+  if (art === "offen" && istFrei(k, ziel.x, ziel.y)) return stoss(flaecheBei(k, ziel.x, ziel.y) === "=" ? "Dort ist Wasser." : "Dort steht ein Baum.");
   if ((art !== "offen" && art !== "tuer") || !istBegehbar(k, ziel.x, ziel.y)) return stoss("Hier ist eine Wand.");
   const zu = sperrEreignis(s, k, ziel.x, ziel.y);
   if (zu) return stoss(zu);

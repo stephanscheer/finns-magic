@@ -3,7 +3,7 @@ import { hatGegenstand } from "../../engine/gegenstaende";
 import { hatFlag, karte } from "../../engine/spiel";
 import { geberOrt } from "../../engine/welt/auftraege";
 import { AUFTRAEGE } from "../../welt/auftraege";
-import { ereignisseBei, imFeld, kante, kanteAktuell } from "../../engine/welt/karte";
+import { ereignisseBei, flaecheBei, fuehrtHinab, imFeld, kante, kanteAktuell } from "../../engine/welt/karte";
 import { istBesucht, istGesehen } from "../../engine/welt/sicht";
 import { gelaendeBei, istDraussen, istMauer } from "../../engine/welt/aussen";
 import { SEKTOR_GROESSE, SEKTOREN } from "../../welt/aussen/sektoren";
@@ -46,13 +46,16 @@ function auftraggeberAuf(s: Spielstand, k: Karte): MapGeber[] {
   return aus;
 }
 
+/** V136: Stadtfläche → Geländezeichen der Kartenfarbe (Wasser, Wald, Wiese wie draußen) */
+const STADT_GELAENDE: Partial<Record<string, string>> = { "=": "-", "*": '"', ",": "." };
+
 function symbolBei(k: Karte, x: number, y: number): MapSymbol | undefined {
   for (const e of ereignisseBei(k, x, y)) {
     if (e.art === "laden") return e.gebaeude;
     if (e.art === "gespraech" && e.arena) return "arena";
     if (e.art === "teleport") return "teleport";
     if (e.art === "treppe" && e.ort) return "ort";
-    if (e.art === "treppe") return karte(e.ziel.karte).def.ebene > k.def.ebene ? "runter" : "rauf";
+    if (e.art === "treppe") return fuehrtHinab(k.def, karte(e.ziel.karte).def) ? "runter" : "rauf";
     if (e.art === "brunnen") return "brunnen";
   }
   return undefined;
@@ -112,6 +115,10 @@ export function automapDaten(s: Spielstand, k: Karte, bereich: Bereich = standar
       const sym = symbolBei(k, x, y);
       if (sym) z.symbol = sym;
       if (draussen) z.gelaende = gelaendeBei(k, x, y);
+      else {
+        const g = STADT_GELAENDE[flaecheBei(k, x, y)];
+        if (g) z.gelaende = g;
+      }
       zellen.push(z);
       // Jede Kante genau einmal: N & W immer, S & O nur wenn der Nachbar nicht gesehen ist
       kanteDazu(x, y, "N", x, y, x + 1, y);

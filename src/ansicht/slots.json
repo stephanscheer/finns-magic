@@ -15,12 +15,14 @@
   "exponent": 0.85
  },
  "atmosphaere": {
-  "stadt": {"nebel": [34, 40, 72], "nebelAb": 2.0, "nebelBis": 6.5, "licht": [1.0, 0.95, 0.88]},
+  "stadt": {"nebel": [176, 194, 212], "nebelAb": 2.0, "nebelBis": 6.5, "licht": [1.0, 0.95, 0.88]},
   "stein": {"nebel": [0, 0, 0], "nebelAb": 2.8, "nebelBis": 6.0, "licht": [1.0, 0.88, 0.72]},
   "kristall": {"nebel": [2, 8, 18], "nebelAb": 2.8, "nebelBis": 6.0, "licht": [0.86, 0.95, 1.08]},
-  "burg": {"nebel": [34, 40, 72], "nebelAb": 2.0, "nebelBis": 6.5, "licht": [1.0, 0.96, 0.9]},
-  "hafen": {"nebel": [40, 52, 80], "nebelAb": 2.0, "nebelBis": 6.5, "licht": [1.0, 0.97, 0.94]},
-  "kanal": {"nebel": [4, 12, 10], "nebelAb": 2.4, "nebelBis": 5.8, "licht": [0.86, 0.98, 0.9]}
+  "burg": {"nebel": [176, 194, 212], "nebelAb": 2.0, "nebelBis": 6.5, "licht": [1.0, 0.96, 0.9]},
+  "hafen": {"nebel": [176, 194, 212], "nebelAb": 2.0, "nebelBis": 6.5, "licht": [1.0, 0.97, 0.94]},
+  "kanal": {"nebel": [4, 12, 10], "nebelAb": 2.4, "nebelBis": 5.8, "licht": [0.86, 0.98, 0.9]},
+  "palast": {"nebel": [20, 12, 6], "nebelAb": 2.6, "nebelBis": 6.2, "licht": [1.0, 0.9, 0.76]},
+  "kerker": {"nebel": [0, 0, 0], "nebelAb": 2.4, "nebelBis": 5.6, "licht": [1.0, 0.86, 0.7]}
  },
  "objekte": {
   "tiefe0Z": 0.95,
@@ -35,7 +37,12 @@
    "person": {"hoehe": 0.64, "tiefe0": false, "vorne": true},
    "sockel": {"hoehe": 0.56, "tiefe0": false},
    "teleport": {"breite": 0.7, "hoehe": 0.7, "tiefe0": true},
-   "hoehle": {"hoehe": 0.8, "tiefe0": false}
+   "hoehle": {"hoehe": 0.8, "tiefe0": false},
+   "baum": {"hoehe": 1.05, "tiefe0": false},
+   "busch": {"hoehe": 0.24, "tiefe0": false},
+   "boot": {"hoehe": 0.2, "tiefe0": false},
+   "marktstand": {"hoehe": 0.6, "tiefe0": false},
+   "leuchtturm": {"hoehe": 1.9, "tiefe0": false}
   }
  },
  "monster": {

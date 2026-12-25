@@ -189,7 +189,43 @@ export const TEST_DAEMMER: KarteDef = {
   ereignisse: {},
 };
 
+/**
+ * V136/V137: Hafen 4×3 mit Becken "=" (1,1)/(2,1), Baum "*" (3,1), Wiese "," (0,2), Treppe a (3,2) ins Obergeschoss
+ */
+export const TEST_HAFEN: KarteDef = {
+  id: "testhafen",
+  name: "Testhafen",
+  satz: "hafen",
+  ebene: 0,
+  raster: [
+    "+-+-+-+-+",
+    "|. . . .|",
+    "+ + + + +",
+    "|. = = *|",
+    "+ + + + +",
+    "|, . . a|",
+    "+-+-+-+-+",
+  ],
+  ereignisse: {
+    a: [{ art: "treppe", ziel: { karte: "testoben", x: 0, y: 0, blick: "S" } }],
+    "0,0": [{ art: "deko", objekt: "marktstand", wand: "N" }],
+  },
+};
+
+/** V137: Obergeschoss (Stockwerk 1) mit Treppe zurück hinab in den Hafen */
+export const TEST_OBEN: KarteDef = {
+  id: "testoben",
+  name: "Testsaal",
+  satz: "palast",
+  ebene: 0,
+  stockwerk: 1,
+  raster: ["+-+-+", "|. .|", "+-+-+"],
+  ereignisse: { "1,0": [{ art: "treppe", ziel: { karte: "testhafen", x: 3, y: 2, blick: "W" } }] },
+};
+
 export const KARTEN_TEST: Record<string, KarteDef> = {
+  testhafen: TEST_HAFEN,
+  testoben: TEST_OBEN,
   testdaemmer: TEST_DAEMMER,
   testmia: TEST_MIA,
   testhella: TEST_HELLA,
