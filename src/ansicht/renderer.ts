@@ -407,6 +407,7 @@ const DACH: Partial<Record<Kachelsatz, Rgb>> = { stadt: [168, 74, 48], hafen: [1
 /** V137: Zinnen – Teile je Wandbreite (Zinne, Lücke, … Zinne) und Tiefe der Lücken (Anteil der Wandhöhe) */
 const ZINNEN_TEILE = 7;
 const ZINNEN_TIEFE = 0.2;
+type Welt = [number, number, number];
 /** Firsthöhe über der Mauerkrone und Tiefe der Dachfläche (Weltmaß) */
 const DACH_HOEHE = 0.34;
 const DACH_TIEFE = 0.5;
@@ -1024,7 +1025,7 @@ export class Renderer {
     else this.platzhalterWand(satz, teil);
     if (teil.deko) this.deko(satz, teil.slot, teil.deko);
     const dach = DACH[satz];
-    if (dach && !this.draussen && teil.slot.art === "front" && teil.textur !== "tor") this.dach(satz, teil.slot, dach);
+    if (dach && !this.draussen && teil.textur !== "tor") this.dach(satz, teil.slot, dach);
   }
 
   /**
@@ -1073,17 +1074,57 @@ export class Renderer {
   /**
    * V113: Dach über einer Hauswand, die zur Gruppe zeigt – Ziegelfläche von der Mauerkrone schräg nach hinten hinauf,
    * Ziegelreihen, dunkle Traufe, heller First. Nur Pfade, kein Bild. Seitenwände bekommen keins: ihr Dach steigt von
-   * der Gasse weg und ist von unten nicht zu sehen.
+   * der Gasse weg und ist von unten nicht zu sehen; an Hausecken schließt ein Giebel das Dach ab (V140).
    */
   private dach(satz: Kachelsatz, slot: Slot, farbe: Rgb): void {
+    if (slot.art !== "front") return;
     const k = SLOTS.kamera;
     const hh = k.halbeHoehe;
-    const zf = k.z0 + slot.tiefe;
     const first = hh + DACH_HOEHE;
+    const zf = k.z0 + slot.tiefe;
     const x0 = slot.spalte - 0.5;
-    const traufe = [projiziere(x0, hh, zf), projiziere(x0 + 1, hh, zf)] as const;
-    const kamm = [projiziere(x0, first, zf + DACH_TIEFE), projiziere(x0 + 1, first, zf + DACH_TIEFE)] as const;
-    const zMitte = zf + DACH_TIEFE / 2;
+    this.dachFlaeche(satz, farbe, [[x0, hh, zf], [x0 + 1, hh, zf]], [[x0, first, zf + DACH_TIEFE], [x0 + 1, first, zf + DACH_TIEFE]]);
+    // V140: Hausecke (Stephan: „die Ecken beim Dach fehlen“) – endet die Hauswand neben einer offenen Gasse, schließt ein
+    // Giebeldreieck das Dach seitlich ab; zu sehen nur von der Gassenseite (Gruppe steht weiter außen als die Ecke)
+    const reihe = this.letzte?.sicht.zellen[slot.tiefe];
+    for (const seite of [-1, 1] as const) {
+      const xe = slot.spalte + seite * 0.5;
+      if (seite * xe >= 0) continue;
+      const nachbar = reihe?.[slot.spalte + seite + 2];
+      if (!nachbar?.begehbar || nachbar.vorne !== "offen") continue;
+      this.giebel(satz, farbe, xe, zf, hh, first);
+    }
+  }
+
+  /** V140: Giebeldreieck unter dem Dachende an der Hausecke (Ebene x = xe): Putz, Balken an der Dachkante */
+  private giebel(satz: Kachelsatz, farbe: Rgb, xe: number, zf: number, hh: number, first: number): void {
+    const ctx = this.ctx;
+    const unten = projiziere(xe, hh, zf);
+    const hinten = projiziere(xe, hh, zf + DACH_TIEFE);
+    const oben = projiziere(xe, first, zf + DACH_TIEFE);
+    const zMitte = zf + DACH_TIEFE * 0.66;
+    const putz = PLATZHALTER[satz].wand;
+    ctx.beginPath();
+    ctx.moveTo(...unten);
+    ctx.lineTo(...hinten);
+    ctx.lineTo(...oben);
+    ctx.closePath();
+    ctx.fillStyle = rgb(inTiefe([putz[0] * 0.85, putz[1] * 0.85, putz[2] * 0.85], zMitte, satz));
+    ctx.fill();
+    // Ortgang: Dachkante als dunkler Ziegelstreifen
+    ctx.strokeStyle = rgb(inTiefe([farbe[0] * 0.5, farbe[1] * 0.5, farbe[2] * 0.5], zMitte, satz));
+    ctx.lineWidth = Math.max(1.5, 6 / zMitte);
+    ctx.beginPath();
+    ctx.moveTo(...unten);
+    ctx.lineTo(...oben);
+    ctx.stroke();
+  }
+
+  /** Dachfläche zwischen Traufe und First (Weltpunkte x, y, z): Ziegelfläche, Ziegelreihen, dunkle Traufe, heller First */
+  private dachFlaeche(satz: Kachelsatz, farbe: Rgb, traufeW: [Welt, Welt], kammW: [Welt, Welt]): void {
+    const traufe = traufeW.map((w) => projiziere(...w)) as [[number, number], [number, number]];
+    const kamm = kammW.map((w) => projiziere(...w)) as [[number, number], [number, number]];
+    const zMitte = (traufeW[0][2] + traufeW[1][2] + kammW[0][2] + kammW[1][2]) / 4;
     const ctx = this.ctx;
     const ton = (f: number) => rgb(inTiefe([farbe[0] * f, farbe[1] * f, farbe[2] * f], zMitte, satz));
     const mix = (a: [number, number], b: [number, number], t: number): [number, number] => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
