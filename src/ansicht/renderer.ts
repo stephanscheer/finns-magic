@@ -91,12 +91,16 @@ export function slotId(art: SlotArt, tiefe: number, spalte: number): string {
 export function dateiName(slot: string, textur: string): string {
   return slot === textur ? slot : `${slot}-${textur}`;
 }
-/** Alle vorgerenderten Dateien eines Satzes laut slots.json (V112: plus seine Geschäftstüren) */
+/** Sätze unter freiem Himmel (Stadt, Burg): keine Decke, der gemalte Himmel wie draußen (B18) */
+const HIMMEL_SAETZE: Record<Kachelsatz, boolean> = { stadt: true, burg: true, stein: false, kristall: false };
+/** Alle vorgerenderten Dateien eines Satzes laut slots.json (V112: plus seine Geschäftstüren; B18: ohne Himmels-Decke) */
+
 export function slotDateien(satz: Kachelsatz): { slot: string; textur: string; datei: string }[] {
   const liste: { slot: string; textur: string; datei: string }[] = [];
   const laeden = (SLOTS.ladenTueren[satz] ?? []).map((g) => `tuer-${g}`);
   for (const [slot, def] of Object.entries(SLOTS.slots)) {
-    if (!def) continue;
+    // B18: unter freiem Himmel keine Decke – dort malt der Renderer den Himmel
+    if (!def || (def.art === "decke" && HIMMEL_SAETZE[satz])) continue;
     const texturen = SLOTS.texturen[def.art];
     for (const textur of texturen.includes("tuer") ? [...texturen, ...laeden] : texturen) {
       liste.push({ slot, textur, datei: `${dateiName(slot, textur)}.webp` });
@@ -220,9 +224,13 @@ function objektBox(tiefe: number, spalte: number, objekt?: SichtObjekt, person?:
   return { x: x - w / 2, y: unten - h, w, h };
 }
 
+/** Objekte mit Leuchtschein im Bild (FLUX-Feld `leuchten`): nur deren Rand wird weich ausgeblendet (B17) */
+const LEUCHTEND: ReadonlySet<SichtObjekt> = new Set(["sockel"]);
+
 /**
- * Bild-Sprites: Leuchtschein, der am Bildrand abgeschnitten ist, links/rechts/oben weich ausblenden
- * (destination-in, einmal im Cache); unten bleibt hart, dort stehen die Füße.
+ * Bild-Sprites mit Leuchtschein (`LEUCHTEND`): Schein, der am Bildrand abgeschnitten ist, links/rechts/oben weich
+ * ausblenden (destination-in, einmal im Cache); unten bleibt hart, dort stehen die Füße. B17: ⊥ für feste Dinge –
+ * sonst schimmert hinter Truhe & Co. am Rand die Landschaft durch.
  */
 function randWeich(ctx: CanvasRenderingContext2D, c: Leinwand): void {
   const rand = 0.08;
@@ -377,8 +385,6 @@ const PLATZHALTER: Record<Kachelsatz, { wand: Rgb; fuge: Rgb; tuer: Rgb; boden: 
   kristall: { wand: [56, 62, 110], fuge: [110, 190, 240], tuer: [60, 52, 82], boden: [48, 50, 74], decke: [34, 36, 66] },
   burg: { wand: [128, 126, 120], fuge: [62, 60, 56], tuer: [96, 62, 34], boden: [96, 94, 88], decke: [22, 24, 58] },
 };
-/** Sätze unter freiem Himmel: Decke = Himmel, nicht in die Tiefe abgedunkelt */
-const HIMMEL_SAETZE: Record<Kachelsatz, boolean> = { stadt: true, burg: true, stein: false, kristall: false };
 /** V113: Dachfarbe je Satz (Ziegel in der Stadt); fehlt → kein Dach */
 const DACH: Partial<Record<Kachelsatz, Rgb>> = { stadt: [168, 74, 48] };
 /** Firsthöhe über der Mauerkrone und Tiefe der Dachfläche (Weltmaß) */
@@ -586,8 +592,12 @@ export class Renderer {
     } else {
       ctx.fillStyle = rgb(SLOTS.atmosphaere[sicht.satz].nebel);
       ctx.fillRect(0, 0, BREITE, HOEHE);
-      this.flaeche(sicht.satz, "decke");
-      this.himmelNacht(sicht.nacht ?? 0);
+      if (HIMMEL_SAETZE[sicht.satz]) {
+        // B18: Stadt & Burg unter demselben gemalten Himmel wie draußen (Tageszeit, Sterne, dreht mit dem Blick)
+        zeichneHimmel(ctx, sicht.nacht ?? 0, this.bild("img/himmel/tag.webp"), sicht.blick);
+        this.himmelNacht(sicht.nacht ?? 0);
+        zeichneSterne(ctx, sicht.nacht ?? 0);
+      } else this.flaeche(sicht.satz, "decke");
       this.flaeche(sicht.satz, "boden");
     }
 
@@ -861,7 +871,7 @@ export class Renderer {
     if (!ctx) throw new Error("Canvas 2D nicht verfügbar");
     if (bild && inhalt) {
       ctx.drawImage(bild, inhalt.x, inhalt.y, inhalt.w, inhalt.h, 0, 0, c.width, c.height);
-      randWeich(ctx, c);
+      if (LEUCHTEND.has(objekt)) randWeich(ctx, c);
     } else if (!form.flach) {
       ctx.scale(c.width / form.breite, c.height / form.hoehe);
       form.zeichne(ctx);
@@ -913,7 +923,7 @@ export class Renderer {
     const g = this.ctx.createLinearGradient(0, horizont, 0, rand);
     g.addColorStop(0, rgb(SLOTS.atmosphaere[satz].nebel));
     g.addColorStop(0.25, rgb(inTiefe(farbe, SLOTS.kamera.z0 + 3, satz)));
-    g.addColorStop(1, rgb(HIMMEL_SAETZE[satz] && art === "decke" ? farbe : inTiefe(farbe, SLOTS.kamera.z0 - 0.5, satz)));
+    g.addColorStop(1, rgb(inTiefe(farbe, SLOTS.kamera.z0 - 0.5, satz)));
     this.ctx.fillStyle = g;
     this.ctx.fillRect(r.x, r.y, r.w, r.h);
   }

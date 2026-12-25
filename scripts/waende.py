@@ -13,7 +13,7 @@ eigene Texturen `tuer-<gebaeude>`. Großflächiges Licht im Türbild wird heraus
 Rahmensteine Farbe & Kontrast der Mauer.
 
 Fehlt eine Textur, erzeugt das Skript einen prozeduralen Ersatz (Stein-Mauer, Holztür,
-Steinboden, Gewölbe; Stadt: Fachwerk, Kopfsteinpflaster, Nachthimmel; Kristall: leuchtender
+Steinboden, Gewölbe; Stadt: Fachwerk, Kopfsteinpflaster (Himmel malt der Renderer); Kristall: leuchtender
 Kristallfels). Das Tor (Gitter) ist immer prozedural.
 
 Aufruf:
@@ -38,7 +38,7 @@ QUELLE = WURZEL / "assets-quelle" / "texturen"
 TUEREN = QUELLE / "tueren"
 ZIEL = WURZEL / "public" / "wand"
 SAETZE = ("stadt", "stein", "kristall", "burg")
-# Sätze unter freiem Himmel: Decke = durchgehendes Himmelsbild (decke.png wie die Stadt)
+# Sätze unter freiem Himmel: keine Decke – der Renderer malt den Himmel wie draußen (B18)
 HIMMEL_SAETZE = ("stadt", "burg")
 TEXTUR_GROESSE = 512
 UEBERABTASTUNG = 2
@@ -283,20 +283,6 @@ def kopfstein(rng, n, basis=(0.42, 0.4, 0.38)) -> np.ndarray:
     return farbe(basis, wert)
 
 
-def nachthimmel(rng, n) -> np.ndarray:
-    u, v = gitter(n)
-    oben = np.array([0.04, 0.05, 0.14])
-    unten = np.array([0.22, 0.14, 0.26])  # Dämmerung am Horizont
-    bild = oben[None, None, :] * (1 - v[..., None]) + unten[None, None, :] * v[..., None]
-    wolken = np.clip(fbm(rng, n, 3, 5) - 0.5, 0, 1) * 0.35
-    bild = bild + wolken[..., None] * np.array([0.25, 0.22, 0.35])
-    sterne = rng.random((n, n)) > 0.9975
-    glanz = rng.random((n, n)) * 0.6 + 0.4
-    stern_bild = Image.fromarray((sterne * glanz * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.7))
-    s = np.asarray(stern_bild, np.float32) / 255 * 2.2 * (1 - v)
-    return np.clip(bild + s[..., None], 0, 1)
-
-
 def kristallfels(rng, n, kristalle=14, leuchten=1.0) -> np.ndarray:
     fels = farbe((0.2, 0.2, 0.32), 0.6 + 0.6 * fbm(rng, n, 5))
     schicht = Image.new("RGB", (n, n), (0, 0, 0))
@@ -347,10 +333,10 @@ def ersatz(satz: str, name: str, rng: np.random.Generator, n: int) -> np.ndarray
                 "boden": lambda: steinboden(rng, n), "decke": lambda: gewoelbe(rng, n)}[name]()
     if satz == "stadt":
         return {"wand": lambda: fachwerk(rng, n), "tuer": lambda: holztuer(rng, n, holz=(0.38, 0.22, 0.12)),
-                "boden": lambda: kopfstein(rng, n), "decke": lambda: nachthimmel(rng, n)}[name]()
+                "boden": lambda: kopfstein(rng, n)}[name]()
     if satz == "burg":
         return {"wand": lambda: steinmauer(rng, n), "tuer": lambda: holztuer(rng, n),
-                "boden": lambda: kopfstein(rng, n), "decke": lambda: nachthimmel(rng, n)}[name]()
+                "boden": lambda: kopfstein(rng, n)}[name]()
     return {"wand": lambda: kristallfels(rng, n),
             "tuer": lambda: holztuer(rng, n, holz=(0.22, 0.2, 0.3), eisen=(0.4, 0.6, 0.75)),
             "boden": lambda: np.clip(steinboden(rng, n, basis=(0.24, 0.24, 0.34)) * 0.8 + kristallfels(rng, n, 6, 0.4) * 0.3, 0, 1),
@@ -612,16 +598,6 @@ def offene_tuer_ersatz(wand: np.ndarray) -> np.ndarray:
     return np.concatenate([aus, deck[..., None]], axis=2)
 
 
-def himmel_bild(satz: str, daten: dict) -> np.ndarray:
-    """Ein durchgehendes Himmelsbild über die ganze Breite (ohne Perspektive), unten in den Dunst."""
-    B, cy = daten["breite"], daten["kamera"]["mitteY"]
-    bild = skaliere(lade_bild(satz, "decke"), B, cy)
-    nebel = np.array(daten["atmosphaere"][satz]["nebel"], np.float32) / 255
-    w = glatt((np.linspace(0, 1, cy, dtype=np.float32)[:, None] - 0.5) / 0.5)[..., None]
-    rgb = bild * (1 - w) + nebel * w
-    return np.concatenate([rgb, np.ones((cy, B, 1), np.float32)], axis=2)
-
-
 def mip_stufen(tex: np.ndarray) -> list[np.ndarray]:
     stufen = [tex]
     while stufen[-1].shape[0] > 4:
@@ -636,13 +612,13 @@ def lade_texturen(satz: str, daten: dict) -> dict[str, list[np.ndarray]]:
     n = TEXTUR_GROESSE
     roh: dict[str, np.ndarray] = {}
     for name in ("wand", "tuer", "boden", "decke"):
+        if satz in HIMMEL_SAETZE and name == "decke":
+            continue  # Himmel malt der Renderer (B18)
         if (QUELLE / satz / f"{name}.png").exists():
             bild = lade_bild(satz, name)
             if name == "tuer":
                 roh[name] = bild
                 continue
-            if satz in HIMMEL_SAETZE and name == "decke":
-                continue  # Himmel: eigenes Bild, siehe himmel_bild
             bild = beleuchtung_ausgleichen(bild, ZIEL_HELL[satz][name])
             # Wände reihen sich nur waagrecht aneinander, Boden & Decke in beide Richtungen
             bild = nahtlos(bild, (1,) if name == "wand" else (0, 1))
@@ -785,7 +761,6 @@ def verkleinern(rgb: np.ndarray, alpha: np.ndarray, w: int, h: int, s: int) -> I
 def rendere_satz(satz: str, daten: dict) -> None:
     print(f"Satz {satz}")
     tex = lade_texturen(satz, daten)
-    himmel = himmel_bild(satz, daten) if satz in HIMMEL_SAETZE and (QUELLE / satz / "decke.png").exists() else None
     ordner = ZIEL / satz
     ordner.mkdir(parents=True, exist_ok=True)
     for alt in ordner.glob("*.webp"):
@@ -799,12 +774,9 @@ def rendere_satz(satz: str, daten: dict) -> None:
         if "tuer" in namen:
             namen = namen + [f"tuer-{g}" for g in daten.get("ladenTueren", {}).get(satz, [])]
         for name in namen:
-            if name == "decke" and himmel is not None:
-                r = slot["rahmen"]
-                teil = himmel[r["y"]:r["y"] + r["h"], r["x"]:r["x"] + r["w"]]
-                bild = Image.fromarray((teil * 255 + 0.5).astype(np.uint8))
-            else:
-                bild = rendere_slot(slot, tex[name], daten, satz)
+            if name not in tex:
+                continue  # Decke unter freiem Himmel (B18)
+            bild = rendere_slot(slot, tex[name], daten, satz)
             pfad = ordner / f"{datei_name(sid, name)}.webp"
             bild.save(pfad, "WEBP", **WEBP)
             summe += pfad.stat().st_size

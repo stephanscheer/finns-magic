@@ -165,10 +165,9 @@ export function sichtfeld(s: Spielstand, k: Karte): Sichtfeld {
     zellen.push(reihe);
   }
   // V86: draußen (Ebene 0) wird es abends dunkler
-  const feld: Sichtfeld = { satz: k.def.satz, zellen, dunkel: istDunkel(s, k), nacht: k.def.ebene === 0 ? nachtStaerke(s) : 0 };
+  const feld: Sichtfeld = { satz: k.def.satz, zellen, dunkel: istDunkel(s, k), nacht: k.def.ebene === 0 ? nachtStaerke(s) : 0, blick };
   if (draussen) {
     feld.draussen = true;
-    feld.blick = blick;
     feld.fern = fernsicht(s, k);
   }
   return feld;
