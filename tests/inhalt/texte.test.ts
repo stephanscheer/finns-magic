@@ -162,9 +162,13 @@ describe("Rätsel (V6)", () => {
     }
   });
 
-  it("leicht ist immer Auswahl, normal höchstens 3 Zahl-Rätsel (V17)", () => {
+  it("leicht wird frei eingegeben (Wort-Kacheln mit Ablenkern | Ziffern), normal höchstens 3 Zahl-Rätsel (V17)", () => {
     const rs = Object.values(RAETSEL);
-    for (const r of rs) expect(r.varianten.leicht.typ, r.id).toBe("auswahl");
+    for (const r of rs) {
+      const v = r.varianten.leicht;
+      expect(v.typ, r.id).not.toBe("auswahl");
+      if (v.typ === "wort") expect(v.optionen?.length, r.id).toBeGreaterThanOrEqual(2);
+    }
     expect(rs.filter((r) => r.varianten.normal.typ === "zahl").length).toBeLessThanOrEqual(3);
   });
 

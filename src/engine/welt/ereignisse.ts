@@ -13,6 +13,7 @@ import { erfuellt, istTorRaetsel, personBei, truheOffenFlag } from "./bedingung"
 import { schlafe, tagVon } from "../zeit";
 import { gelaendeBei, istAbseits, istDraussen, sektorBei } from "./aussen";
 import { raetselEp, STUFE_NACH_EBENE } from "../../regeln/stufen";
+import { vergissRaetsel } from "../raetsel";
 
 export const RAST_PROVIANT = 1;
 /** V55: Schonzeit (Schritte ohne Zufallsbegegnung) nach Kampf-Ende/Flucht und Treppe/Teleport */
@@ -641,6 +642,7 @@ export function raetselGeloest(s: Spielstand, zelle: string, index: number): { f
   const e = k.ereignisse[zelle]?.[index];
   if (e?.art !== "raetsel") throw new Error(`kein Rätsel bei ${zelle}#${index}`);
   setzeFlag(s, e.flag);
+  vergissRaetsel(s, e.raetsel);
   const meldungen = gibErfahrung(s, raetselEp(gebietsStufe(k, s.pos)));
   if (!e.belohnung?.length) return { fund: null, meldungen };
   s.statistik.funde++;

@@ -1,5 +1,6 @@
 import type { Gegenstand, GegenstandDef, Held, Seltenheit, Spielstand, ZauberDef } from "../typen";
 import { GEGENSTAENDE } from "../daten/gegenstaende";
+import { RAETSEL } from "../daten/raetsel";
 import { ZAUBER } from "../daten/zauber";
 import { epFuerStufe, maxLp, maxZp, trainingsKosten } from "../regeln/formeln";
 import { SCHWIERIGKEIT } from "../regeln/schwierigkeit";
@@ -305,6 +306,19 @@ export function kaufeProviant(s: Spielstand): Ergebnis {
   s.gold -= PROVIANT_PREIS;
   s.proviant += PROVIANT_PAKET;
   return { ok: true, text: `${PROVIANT_PAKET} Proviant gekauft.` };
+}
+
+/** V142: Preis eines Rätsel-Tipps im Gasthaus */
+export const RAETSEL_TIPP_PREIS = 5;
+
+/** V142: Tipp zu einem offenen Rätsel kaufen – im Rätsel steht er dann gleich von Anfang an da. */
+export function kaufeRaetselTipp(s: Spielstand, raetsel: string): Ergebnis {
+  if (!s.raetselOffen?.includes(raetsel) || !RAETSEL[raetsel]) return { ok: false, grund: "Dieses Rätsel ist schon gelöst." };
+  if (s.raetselTipps?.includes(raetsel)) return { ok: false, grund: "Den Tipp habt ihr schon." };
+  if (s.gold < RAETSEL_TIPP_PREIS) return ZU_WENIG_GOLD;
+  s.gold -= RAETSEL_TIPP_PREIS;
+  (s.raetselTipps ??= []).push(raetsel);
+  return { ok: true, text: "Merkt euch den Tipp gut!" };
 }
 
 /** V99: heute schon ein Gerücht gehört? Dann dieses (sonst null). */

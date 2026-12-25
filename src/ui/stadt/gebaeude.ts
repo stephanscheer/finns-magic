@@ -3,10 +3,13 @@ import { gegenstandWerte, RUCKSACK_PLAETZE, verkaufsPreis } from "../../engine/g
 import { zauberSchule } from "../../regeln/klassen";
 import {
   AUFTRAG_GEHOERT, betreteSchmiede, EDELSTEIN_PREIS, geruechtHeute, kaufeEdelstein, GASTHAUS_FACKEL, entgiftenPreis, gildeBeitreten, GILDE_BEITRAG, gildeZauber, heilenPreis, hoereGeruecht, istTot, kannZauberKaufen,
-  kaufen, kaufeProviant, kaufeWare, kaufeZauber, PROVIANT_PAKET, PROVIANT_PREIS, schmiedeTraenke, schmiedeWaren, SPENDE, spenden, tempelEntgiften,
+  kaufen, kaufeProviant, kaufeRaetselTipp, kaufeWare, RAETSEL_TIPP_PREIS, kaufeZauber, PROVIANT_PAKET, PROVIANT_PREIS, schmiedeTraenke, schmiedeWaren, SPENDE, spenden, tempelEntgiften,
   tempelHeilen, tempelWiederbeleben, trainiere, trainingsStand, verkaufen, wiederbelebenPreis, type Ergebnis,
 } from "../../engine/stadt";
 import { maxLp } from "../../regeln/formeln";
+import { RAETSEL } from "../../daten/raetsel";
+import { raetselVariante } from "../../engine/raetsel";
+import { zerlegeSaetze } from "../vorlesen";
 import { ton } from "../../ton/ton";
 import type { App } from "../app";
 import { el, gegenstandZeile, heldMarken, iconVon, knopf } from "../held/gegenstand";
@@ -27,8 +30,11 @@ const GRUSS: Record<Gebaeude, string> = {
   gilde: "Willkommen in der Magiergilde.",
   tempel: "Hier heilen wir Wunden und Gift.",
   training: "Mit Erfahrung und Gold werdet ihr stärker.",
-  gasthaus: "Setzt euch! Hier gibt es Essen und Neuigkeiten.",
+  gasthaus: "Setzt euch! Hier gibt es Essen, Neuigkeiten und Tipps für Rätsel.",
 };
+
+/** V75/V143: Esc, Pfeil nach unten oder S = „Hinaus“ */
+export const HINAUS_TASTEN = new Set(["Escape", "ArrowDown", "s", "S"]);
 
 /** V109: Schmiede-Reiter nach Warenart (Kaufen & Verkaufen) */
 type WarenArt = "waffen" | "ruestung" | "sonstiges";
@@ -345,16 +351,43 @@ export function zeigeGebaeude(app: App, g: Gebaeude, fertig: () => void): void {
         }));
       }
       liste.append(gerueche);
+
+      // V142: Tipps zu Rätseln, die noch offen sind – im Rätsel steht der Tipp dann gleich da
+      for (const id of s.raetselOffen ?? []) {
+        const r = RAETSEL[id];
+        if (!r) continue;
+        const v = raetselVariante(r, s.schwierigkeit);
+        const text = el("div", "gg-text geb-tipp");
+        text.append(lese("gg-name", raetselFrage(v.frage)));
+        if (s.raetselTipps?.includes(id)) {
+          text.append(lese("gg-werte", `Tipp: ${v.hilfen[0]!}`));
+          liste.append(zeile(text, []));
+        } else {
+          text.append(lese("gg-werte", `${GEGNERIN} kennt einen Tipp dafür.`));
+          const k = knopf("Tipp kaufen", "", () => tu(kaufeRaetselTipp(s, id)));
+          k.disabled = s.gold < RAETSEL_TIPP_PREIS;
+          liste.append(zeile(text, [`${RAETSEL_TIPP_PREIS} Gold`, k]));
+        }
+      }
     }
 
     zeichne();
     // V75: Esc = „Hinaus“ (offener Dialog darüber, z. B. Eltern-Menü, schließt zuerst sich selbst)
+    // Stephan: „mit dem Pfeil nach unten die Schmiede verlassen“ – wie ein Schritt zurück auf die Straße
     const taste = (ev: KeyboardEvent) => {
-      if (ev.key !== "Escape" || app.dialogOffen) return;
+      if (!HINAUS_TASTEN.has(ev.key) || app.dialogOffen) return;
       ev.preventDefault();
       fertig();
     };
     window.addEventListener("keydown", taste);
     return () => window.removeEventListener("keydown", taste);
   });
+}
+
+/** V142: die eigentliche Frage eines Rätsels (letzter Fragesatz; nur „Was bin ich?“ → mit dem Satz davor). */
+function raetselFrage(frage: string[]): string {
+  const saetze = frage.flatMap(zerlegeSaetze).map((t) => t.replace(/^[„“"]+|[„“"]+$/g, ""));
+  const i = saetze.findLastIndex((t) => t.includes("?"));
+  if (i < 0) return saetze.at(-1) ?? "";
+  return i > 0 && saetze[i]!.split(" ").length <= 3 ? `${saetze[i - 1]!} ${saetze[i]!}` : saetze[i]!;
 }

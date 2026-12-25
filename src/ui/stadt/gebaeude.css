@@ -122,3 +122,7 @@
   .geb-zeile { flex-wrap: wrap; }
   .geb-rechts { max-width: none; width: 100%; }
 }
+
+/* V142: Rätsel-Tipps im Gasthaus */
+.geb-tipp p { margin: 0; }
+.geb-tipp .gg-werte { margin-top: 3px; }

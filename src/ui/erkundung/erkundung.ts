@@ -27,6 +27,7 @@ import { zeigeAutomap } from "../karte/automap";
 import { karteSvg } from "../karte/karte-svg";
 import { portraetLeiste } from "../portraets";
 import { zeigeRaetsel } from "../raetsel/raetsel";
+import { merkeRaetselOffen } from "../../engine/raetsel";
 import { zeigeArena } from "../stadt/arena";
 import { zeigeGebaeude } from "../stadt/gebaeude";
 import { zeigeHaus } from "../stadt/haus";
@@ -440,10 +441,14 @@ export function zeigeErkundung(app: App): void {
                   if (fund) warteschlange.unshift({ art: "fund", fund });
                   warteschlange.unshift({ art: "text", text: ["Rätsel gelöst!", ...meldungen.map((m) => m.text)] });
                   if (meldungen.some((m) => m.ton === "stufe")) ton.spiele("stufe");
-                } else if (ergebnis === "falsch") {
-                  // V91: HINFORT an den Anfang der Ebene
-                  warteschlange.unshift(...raetselFalsch(s, f.zelle, f.index));
-                  ton.spiele("zauber-heimweg");
+                } else {
+                  // V142: offen → das Gasthaus kennt einen Tipp dazu
+                  merkeRaetselOffen(s, e.raetsel);
+                  if (ergebnis === "falsch") {
+                    // V91: HINFORT an den Anfang der Ebene
+                    warteschlange.unshift(...raetselFalsch(s, f.zelle, f.index));
+                    ton.spiele("zauber-heimweg");
+                  }
                 }
                 app.speichern();
                 fertig();

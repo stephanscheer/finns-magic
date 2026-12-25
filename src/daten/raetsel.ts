@@ -2,31 +2,31 @@ import type { Raetsel } from "../typen";
 
 /**
  * V96: Scherzfrage (Stephan: „ein paar schwere Rätsel, auch bei Leicht“) – dieselbe knifflige Frage in allen
- * Schwierigkeiten; leicht mit drei Antworten zur Auswahl, normal & schwer mit Buchstaben-Kacheln (schwer: mehr Ablenker).
+ * Schwierigkeiten mit Buchstaben-Kacheln (leicht & normal 2 Ablenker, schwer 4).
  */
 function scherzfrage(
   id: string,
   frage: string[],
   wort: string,
-  auswahl: [string, string, string],
   hilfen: [string, string],
   ablenker: [string, string, string, string],
 ): Raetsel {
   const vor = "Ein Stein mit einem lachenden Gesicht ruft: „Rate mal!“";
   const gross = wort.toLocaleUpperCase("de");
-  return {
-    id,
-    varianten: {
-      leicht: { frage: [vor, ...frage], typ: "auswahl", loesung: wort, optionen: auswahl, hilfen: [...hilfen, `Die Lösung ist ${wort}.`] },
-      normal: { frage: [vor, ...frage], typ: "wort", loesung: gross, optionen: ablenker.slice(0, 2), hilfen: [...hilfen, `Die Lösung ist ${gross}.`] },
-      schwer: { frage: [vor, ...frage], typ: "wort", loesung: gross, optionen: ablenker, hilfen: [...hilfen, `Die Lösung ist ${gross}.`] },
-    },
-  };
+  const kacheln = (ablenker: string[]) => ({
+    frage: [vor, ...frage],
+    typ: "wort" as const,
+    loesung: gross,
+    optionen: ablenker,
+    hilfen: [...hilfen, `Die Lösung ist ${gross}.`],
+  });
+  return { id, varianten: { leicht: kacheln(ablenker.slice(0, 2)), normal: kacheln(ablenker.slice(0, 2)), schwer: kacheln(ablenker) } };
 }
 
 /**
  * Rätsel-Inhalte. Je Rätsel drei Varianten nach Schwierigkeit (V17):
- * leicht = immer Auswahl (gut lösbar beim Lesenlernen); normal & schwer = Typ frei (auswahl | zahl | wort),
+ * leicht = frei eingeben (Stephan: „auch auf einfach als Freitext, mit paar Buchstaben mehr“): Wort per Kacheln mit
+ * 2 Ablenkern, Zahl per Ziffernblock, einfache Fragen; normal & schwer = Typ frei (auswahl | zahl | wort),
  * abwechslungsreich: Reime, Gegenteile, Reihen & Muster, Wochentage, Logik, Anfangsbuchstaben, „Was bin ich?“.
  * Höchstens 3 normal-Varianten sind Rechenaufgaben. Schwerer (Nebenweg, Gold): `mine-stein` (Zahlenreihe)
  * und `kristall-funkeln` (Logik mit mehreren Bedingungen); Scherzfragen (V96) in allen Schwierigkeiten knifflig.
@@ -39,7 +39,6 @@ export const RAETSEL: Record<string, Raetsel> = {
     "scherz-kamm",
     ["Ich habe viele Zähne, aber ich beiße nie.", "Was bin ich?"],
     "Kamm",
-    ["Hund", "Kamm", "Krokodil"],
     ["Du brauchst mich für deine Haare.", "Ich reime mich auf Lamm."],
     ["L", "T", "O", "U"],
   ),
@@ -47,7 +46,6 @@ export const RAETSEL: Record<string, Raetsel> = {
     "scherz-nase",
     ["Ich habe Flügel und kann nicht fliegen.", "Ich habe nur ein Bein und kann doch laufen.", "Was bin ich?"],
     "Nase",
-    ["Vogel", "Nase", "Stuhl"],
     ["Ich bin mitten in deinem Gesicht.", "Wenn du Schnupfen hast, laufe ich."],
     ["R", "O", "L", "I"],
   ),
@@ -55,7 +53,6 @@ export const RAETSEL: Record<string, Raetsel> = {
     "scherz-loch",
     ["Je mehr man von mir wegnimmt, desto größer werde ich.", "Was bin ich?"],
     "Loch",
-    ["Berg", "Loch", "Kuchen"],
     ["Man gräbt mich mit einer Schaufel.", "Ein Maulwurf macht viele davon."],
     ["A", "U", "S", "E"],
   ),
@@ -63,7 +60,6 @@ export const RAETSEL: Record<string, Raetsel> = {
     "scherz-flasche",
     ["Ich habe einen Hals, aber keinen Kopf.", "Ich habe einen Bauch, aber keine Beine.", "Was bin ich?"],
     "Flasche",
-    ["Giraffe", "Flasche", "Schlange"],
     ["In mir ist oft Saft oder Wasser.", "Man macht mich mit einem Korken zu."],
     ["R", "N", "O", "T"],
   ),
@@ -71,7 +67,6 @@ export const RAETSEL: Record<string, Raetsel> = {
     "scherz-buch",
     ["Ich habe einen Rücken, aber keinen Bauch.", "Ich habe viele Seiten, aber keine Arme.", "Was bin ich?"],
     "Buch",
-    ["Pferd", "Buch", "Tisch"],
     ["Du kannst mich lesen.", "In mir stehen Geschichten."],
     ["A", "L", "E", "R"],
   ),
@@ -80,7 +75,6 @@ export const RAETSEL: Record<string, Raetsel> = {
     "scherz-handtuch",
     ["Ich werde immer nasser, je mehr ich trockne.", "Was bin ich?"],
     "Handtuch",
-    ["Regen", "Handtuch", "Sonne"],
     ["Du brauchst mich nach dem Baden.", "Ich hänge im Badezimmer."],
     ["E", "O", "S", "R"],
   ),
@@ -89,7 +83,6 @@ export const RAETSEL: Record<string, Raetsel> = {
     "scherz-wuerfel",
     ["Ich habe viele Augen, aber ich sehe nichts.", "Was bin ich?"],
     "Würfel",
-    ["Eule", "Würfel", "Fenster"],
     ["Du brauchst mich für ein Brettspiel.", "Ich habe sechs Seiten."],
     ["A", "N", "S", "I"],
   ),
@@ -97,7 +90,6 @@ export const RAETSEL: Record<string, Raetsel> = {
     "scherz-kerze",
     ["Je länger ich brenne, desto kürzer werde ich.", "Was bin ich?"],
     "Kerze",
-    ["Feuer", "Kerze", "Sonne"],
     ["Ich bin aus Wachs.", "Ich stehe auf dem Geburtstagskuchen."],
     ["A", "N", "I", "L"],
   ),
@@ -106,7 +98,6 @@ export const RAETSEL: Record<string, Raetsel> = {
     "scherz-bruecke",
     ["Ich gehe über das Wasser und werde nie nass.", "Was bin ich?"],
     "Brücke",
-    ["Ente", "Brücke", "Schiff"],
     ["Ich bin aus Holz oder aus Stein.", "Man läuft auf mir über den Fluss."],
     ["A", "N", "S", "T"],
   ),
@@ -114,7 +105,6 @@ export const RAETSEL: Record<string, Raetsel> = {
     "scherz-nagel",
     ["Ich habe einen Kopf, aber kein Gesicht.", "Man haut mir auf den Kopf, und ich halte still.", "Was bin ich?"],
     "Nagel",
-    ["Hammer", "Nagel", "Ball"],
     ["Ich bin aus Eisen und spitz.", "Der Hammer haut mich ins Holz."],
     ["R", "O", "S", "T"],
   ),
@@ -124,10 +114,10 @@ export const RAETSEL: Record<string, Raetsel> = {
     varianten: {
       leicht: {
         frage: ["Knorz brummt: „Ich habe ein Bett, aber ich schlafe nie.", "Ich laufe, aber ich habe keine Beine. Was bin ich?“"],
-        typ: "auswahl",
-        loesung: "Fluss",
-        optionen: ["Bär", "Fluss", "Stein"],
-        hilfen: ["Fische schwimmen in mir.", "Über mich führt diese Brücke.", "Die Lösung ist Fluss."],
+        typ: "wort",
+        loesung: "FLUSS",
+        optionen: ["B", "T"],
+        hilfen: ["Fische schwimmen in mir.", "Über mich führt diese Brücke.", "Die Lösung ist FLUSS."],
       },
       normal: {
         frage: ["Knorz brummt: „Ich habe ein Bett, aber ich schlafe nie.", "Ich laufe, aber ich habe keine Beine. Was bin ich?“"],
@@ -152,9 +142,8 @@ export const RAETSEL: Record<string, Raetsel> = {
       // V99 (Stephan: „Katze zu leicht – Bremer Stadtmusikanten“): Tipp im Gasthaus (1. Gerücht)
       leicht: {
         frage: ["Die Tür spricht: „Ich lasse euch durch, wenn ihr klug seid.“", "Wie viele Beine haben die Bremer Stadtmusikanten zusammen?"],
-        typ: "auswahl",
+        typ: "zahl",
         loesung: "14",
-        optionen: ["12", "14", "16"],
         hilfen: ["Es sind ein Esel, ein Hund, eine Katze und ein Hahn.", "Drei Tiere haben 4 Beine. Der Hahn hat 2.", "Die Lösung ist 14."],
       },
       normal: {
@@ -180,10 +169,10 @@ export const RAETSEL: Record<string, Raetsel> = {
     varianten: {
       leicht: {
         frage: ["Auf einem alten Fass steht eine Frage.", "Welches Tier fängt Mäuse?"],
-        typ: "auswahl",
-        loesung: "Katze",
-        optionen: ["Fisch", "Katze", "Schnecke"],
-        hilfen: ["Das Tier sagt Miau.", "Die Lösung ist Katze."],
+        typ: "wort",
+        loesung: "KATZE",
+        optionen: ["F", "S"],
+        hilfen: ["Das Tier sagt Miau.", "Die Lösung ist KATZE."],
       },
       normal: {
         frage: [
@@ -216,9 +205,8 @@ export const RAETSEL: Record<string, Raetsel> = {
     varianten: {
       leicht: {
         frage: ["Ein alter Stein spricht: „Löst mein Rätsel. Dann gibt es Gold!“", "Wie viele Räder hat ein Fahrrad?"],
-        typ: "auswahl",
+        typ: "zahl",
         loesung: "2",
-        optionen: ["1", "2", "4"],
         hilfen: ["Eins vorne, eins hinten.", "Die Lösung ist 2."],
       },
       normal: {
@@ -253,10 +241,10 @@ export const RAETSEL: Record<string, Raetsel> = {
     varianten: {
       leicht: {
         frage: ["Auf einem Zwergenstein steht: „Wer das weiß, bekommt Gold.“", "Was setzt ein Zwerg in der Mine auf den Kopf?"],
-        typ: "auswahl",
-        loesung: "Helm",
-        optionen: ["Topf", "Helm", "Hut aus Papier"],
-        hilfen: ["Er schützt den Kopf vor Steinen.", "Die Lösung ist Helm."],
+        typ: "wort",
+        loesung: "HELM",
+        optionen: ["T", "U"],
+        hilfen: ["Er schützt den Kopf vor Steinen.", "Die Lösung ist HELM."],
       },
       normal: {
         frage: [
@@ -294,10 +282,10 @@ export const RAETSEL: Record<string, Raetsel> = {
     varianten: {
       leicht: {
         frage: ["Das Zwergentor brummt: „Sagt mir, was wir suchen!“", "Was graben Zwerge in der Mine?"],
-        typ: "auswahl",
-        loesung: "Gold",
-        optionen: ["Eis", "Gold", "Wolken"],
-        hilfen: ["Es glänzt gelb und ist wertvoll.", "Die Lösung ist Gold."],
+        typ: "wort",
+        loesung: "GOLD",
+        optionen: ["E", "W"],
+        hilfen: ["Es glänzt gelb und ist wertvoll.", "Die Lösung ist GOLD."],
       },
       normal: {
         frage: [
@@ -328,9 +316,8 @@ export const RAETSEL: Record<string, Raetsel> = {
     varianten: {
       leicht: {
         frage: ["Die Truhe hat ein Schloss mit einer Frage.", "Wie viele Beine hat eine Spinne?"],
-        typ: "auswahl",
+        typ: "zahl",
         loesung: "8",
-        optionen: ["4", "6", "8"],
         hilfen: ["Es sind mehr als bei einem Käfer.", "Die Lösung ist 8."],
       },
       normal: {
@@ -362,10 +349,10 @@ export const RAETSEL: Record<string, Raetsel> = {
     varianten: {
       leicht: {
         frage: ["Auf einem alten Wegstein steht eine Frage.", "Was backt der Bäcker?"],
-        typ: "auswahl",
-        loesung: "Brot",
-        optionen: ["Steine", "Brot", "Schuhe"],
-        hilfen: ["Man isst es zum Frühstück.", "Die Lösung ist Brot."],
+        typ: "wort",
+        loesung: "BROT",
+        optionen: ["S", "C"],
+        hilfen: ["Man isst es zum Frühstück.", "Die Lösung ist BROT."],
       },
       normal: {
         frage: [
@@ -395,10 +382,10 @@ export const RAETSEL: Record<string, Raetsel> = {
     varianten: {
       leicht: {
         frage: ["Auf einem Stein im Hühnerhof steht ein Rätsel.", "Ein weißes Häuschen ohne Tür und Fenster.", "Drinnen wohnt ein gelber Schatz. Was ist das?"],
-        typ: "auswahl",
-        loesung: "Ei",
-        optionen: ["Stein", "Ei", "Haus"],
-        hilfen: ["Ein Huhn legt es.", "Die Lösung ist Ei."],
+        typ: "wort",
+        loesung: "EI",
+        optionen: ["S", "H"],
+        hilfen: ["Ein Huhn legt es.", "Die Lösung ist EI."],
       },
       normal: {
         frage: ["Auf einem Stein im Hühnerhof steht ein Rätsel.", "Ein weißes Häuschen ohne Tür und Fenster.", "Drinnen wohnt ein gelber Schatz. Was ist das?"],
@@ -426,10 +413,10 @@ export const RAETSEL: Record<string, Raetsel> = {
     varianten: {
       leicht: {
         frage: ["Ein Kristall funkelt und fragt:", "Was ist kalt und glitzert?"],
-        typ: "auswahl",
-        loesung: "Eis",
-        optionen: ["Feuer", "Eis", "Brot"],
-        hilfen: ["Im Winter ist der See davon bedeckt.", "Die Lösung ist Eis."],
+        typ: "wort",
+        loesung: "EIS",
+        optionen: ["F", "B"],
+        hilfen: ["Im Winter ist der See davon bedeckt.", "Die Lösung ist EIS."],
       },
       normal: {
         frage: [
@@ -472,10 +459,10 @@ export const RAETSEL: Record<string, Raetsel> = {
     varianten: {
       leicht: {
         frage: ["Das Tor zum Thron flüstert: „Nur Kluge dürfen hinein.“", "Welche Farbe hat die Sonne?"],
-        typ: "auswahl",
-        loesung: "Gelb",
-        optionen: ["Blau", "Gelb", "Grün"],
-        hilfen: ["Sie hat die Farbe einer Banane.", "Die Lösung ist Gelb."],
+        typ: "wort",
+        loesung: "GELB",
+        optionen: ["A", "R"],
+        hilfen: ["Sie hat die Farbe einer Banane.", "Die Lösung ist GELB."],
       },
       normal: {
         frage: [
@@ -504,11 +491,11 @@ export const RAETSEL: Record<string, Raetsel> = {
     id: "kristall-spiegel",
     varianten: {
       leicht: {
-        frage: ["Ein großer Spiegel aus Kristall fragt:", "Was siehst du, wenn du in einen Spiegel schaust?"],
-        typ: "auswahl",
-        loesung: "Mich selbst",
-        optionen: ["Einen Hund", "Mich selbst", "Den Mond"],
-        hilfen: ["Winke mal. Wer winkt zurück?", "Die Lösung ist: Mich selbst."],
+        frage: ["Ein großer Spiegel aus Kristall fragt:", "Wen siehst du, wenn du in einen Spiegel schaust?"],
+        typ: "wort",
+        loesung: "MICH",
+        optionen: ["U", "O"],
+        hilfen: ["Winke mal. Wer winkt zurück?", "Die Lösung ist MICH."],
       },
       normal: {
         frage: [

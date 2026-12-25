@@ -142,3 +142,21 @@
   .portraet-balken { height: 10px; }
   .portraet-zahl { font-size: 9px; line-height: 10px; }
 }
+
+/* V144: Held kann trainieren → goldener Stern oben rechts am Bild */
+.portraet-stern {
+  position: absolute;
+  top: -1px;
+  right: 1px;
+  font-size: 1.25em;
+  line-height: 1;
+  color: #ffd75e;
+  text-shadow: 0 0 4px rgba(255, 200, 60, 0.9), 0 1px 2px #000;
+  animation: portraet-stern 1.6s ease-in-out infinite;
+  pointer-events: none;
+}
+.portraet-stern[hidden] { display: none; }
+@keyframes portraet-stern {
+  50% { transform: scale(1.2); text-shadow: 0 0 9px rgba(255, 210, 80, 1), 0 1px 2px #000; }
+}
+:root[data-effekte="reduziert"] .portraet-stern { animation: none; }

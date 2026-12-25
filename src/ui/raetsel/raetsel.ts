@@ -19,7 +19,8 @@ export type RaetselErgebnis = "geloest" | "offen" | "falsch";
 const HINFORT_MS = 1600;
 
 /**
- * Rätsel (Variante nach app.spiel.schwierigkeit): Auswahl | Ziffernblock | Buchstaben-Kacheln, Hilfen (V6).
+ * Rätsel (Variante nach app.spiel.schwierigkeit): Auswahl | Ziffernblock | Buchstaben-Kacheln, Hilfen (V6),
+ * Tipp aus dem Gasthaus (V142).
  * `hinfort` (V91): Warnung über der Frage; die erste falsche Antwort beendet das Rätsel mit „falsch“.
  */
 export function zeigeRaetsel(app: App, raetselId: string, fertig: (ergebnis: RaetselErgebnis) => void, hinfort = false): void {
@@ -61,6 +62,12 @@ export function zeigeRaetsel(app: App, raetselId: string, fertig: (ergebnis: Rae
     unten.append(eingabe, abbrechen);
     el.append(oben, unten);
 
+    // V142: im Gasthaus gekaufter Tipp steht gleich da; Fehlversuche zeigen dann die nächsten Hilfen
+    const gekauft = spiel.raetselTipps?.includes(raetselId) ? 1 : 0;
+    if (gekauft) {
+      hilfe.hidden = false;
+      hilfe.replaceChildren(app.lesetext(`Tipp aus dem Gasthaus: ${v.hilfen[0]!}`));
+    }
     let fehlversuche = 0;
     let geloest = false;
 
@@ -98,7 +105,7 @@ export function zeigeRaetsel(app: App, raetselId: string, fertig: (ergebnis: Rae
       ton.spiele("falsch");
       meldung.className = "rt-meldung schlecht";
       meldung.textContent = "Leider falsch. Versuch es noch mal!";
-      const h = hilfeNach(v, fehlversuche);
+      const h = hilfeNach(v, fehlversuche + gekauft);
       if (h) {
         hilfe.hidden = false;
         hilfe.replaceChildren(app.lesetext(`Tipp: ${h}`));

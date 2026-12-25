@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { buchstaben, hilfeNach, pruefeAntwort, raetselRng, raetselVariante, wortKacheln } from "../../src/engine/raetsel";
+import { buchstaben, hilfeNach, merkeRaetselOffen, pruefeAntwort, raetselRng, raetselVariante, wortKacheln } from "../../src/engine/raetsel";
+import { kaufeRaetselTipp, RAETSEL_TIPP_PREIS } from "../../src/engine/stadt";
+import { neuesSpiel } from "../../src/engine/spiel";
 import type { Raetsel, RaetselVariante } from "../../src/typen";
 
 const zahl: RaetselVariante = { frage: ["Wie viele Beine hat eine Spinne?"], typ: "zahl", loesung: "8", hilfen: ["Mehr als sechs.", "Die Lösung ist 8."] };
@@ -65,5 +67,30 @@ describe("Buchstaben-Kacheln", () => {
     const a = wortKacheln(wort, raetselRng(spielRng, "sonne"));
     const b = wortKacheln(wort, raetselRng(spielRng, "sonne"));
     expect(a).toEqual(b);
+  });
+});
+
+describe("Rätsel-Tipp im Gasthaus (V142)", () => {
+  it("nur für offene Rätsel, einmal, kostet Gold", () => {
+    const s = neuesSpiel(1, "leicht", 7);
+    s.gold = RAETSEL_TIPP_PREIS + 1;
+    expect(kaufeRaetselTipp(s, "keller-fass").ok).toBe(false);
+    merkeRaetselOffen(s, "keller-fass");
+    merkeRaetselOffen(s, "keller-fass");
+    expect(s.raetselOffen).toEqual(["keller-fass"]);
+    expect(kaufeRaetselTipp(s, "keller-fass").ok).toBe(true);
+    expect(s.gold).toBe(1);
+    expect(s.raetselTipps).toEqual(["keller-fass"]);
+    s.gold = 100;
+    expect(kaufeRaetselTipp(s, "keller-fass").ok).toBe(false);
+    expect(s.gold).toBe(100);
+  });
+
+  it("zu wenig Gold → kein Tipp", () => {
+    const s = neuesSpiel(1, "leicht", 7);
+    s.gold = RAETSEL_TIPP_PREIS - 1;
+    merkeRaetselOffen(s, "mine-tor");
+    expect(kaufeRaetselTipp(s, "mine-tor").ok).toBe(false);
+    expect(s.raetselTipps ?? []).toEqual([]);
   });
 });

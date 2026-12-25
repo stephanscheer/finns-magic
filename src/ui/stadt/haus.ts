@@ -1,6 +1,7 @@
 import type { HausInnen } from "../../typen";
 import type { App } from "../app";
 import { el, knopf } from "../held/gegenstand";
+import { HINAUS_TASTEN } from "./gebaeude";
 import "./haus.css";
 
 /** V139: Wer im Haus ist: Name & Bild-id der Person (fehlt → niemand da) */
@@ -37,9 +38,9 @@ export function zeigeHaus(app: App, haus: HausBesuch, sprechen: () => void, fert
 
     // die Person spricht sofort, sobald das Innenbild steht
     if (haus.npc && sofort) queueMicrotask(sprechen);
-    // V75: Esc = „Hinaus“ (ein offener Dialog darüber schließt zuerst sich selbst)
+    // V75/V143: Esc | Pfeil nach unten = „Hinaus“ (ein offener Dialog darüber schließt zuerst sich selbst)
     const taste = (ev: KeyboardEvent) => {
-      if (ev.key !== "Escape" || app.dialogOffen) return;
+      if (!HINAUS_TASTEN.has(ev.key) || app.dialogOffen) return;
       ev.preventDefault();
       fertig();
     };

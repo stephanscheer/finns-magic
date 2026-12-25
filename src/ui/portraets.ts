@@ -1,5 +1,6 @@
 import type { HeldZustand } from "../typen";
 import { maxLp, maxZp } from "../regeln/formeln";
+import { trainingsStand } from "../engine/stadt";
 import type { App } from "./app";
 import { zeigeErkundung } from "./erkundung/erkundung";
 import { zeigeHeldBogen } from "./held/heldbogen";
@@ -61,7 +62,13 @@ export function portraetLeiste(app: App, opt: { beiAntippen?: (index: number) =>
     const ko = document.createElement("span");
     ko.className = "portraet-ko";
     ko.setAttribute("aria-hidden", "true");
-    bild.append(initiale, img, zustaende, ko);
+    // V144: genug Erfahrung → Stern (Stephan: „wenn ich trainieren kann, ein Stern am Char“)
+    const stern = document.createElement("span");
+    stern.className = "portraet-stern";
+    stern.textContent = "★";
+    stern.title = "Kann in der Trainingshalle stärker werden";
+    stern.setAttribute("aria-hidden", "true");
+    bild.append(initiale, img, zustaende, ko, stern);
 
     const name = document.createElement("span");
     name.className = "portraet-name";
@@ -70,7 +77,7 @@ export function portraetLeiste(app: App, opt: { beiAntippen?: (index: number) =>
     const zp = balken("zp");
     knopf.append(bild, name, lp.el, zp.el);
     el.append(knopf);
-    return { knopf, zustaende, ko, lp, zp };
+    return { knopf, zustaende, ko, stern, lp, zp };
   });
 
   const aktualisiere = () => {
@@ -95,10 +102,12 @@ export function portraetLeiste(app: App, opt: { beiAntippen?: (index: number) =>
         .map((z) => ZUSTAND[z].symbol)
         .join("");
       const zustandText = h.zustaende.map((z) => ZUSTAND[z].name).join(", ");
+      const training = !tot && trainingsStand(h).epFehlen === 0;
+      k.stern.hidden = !training;
       k.knopf.classList.toggle("ausser", ausser);
       k.knopf.setAttribute(
         "aria-label",
-        `${h.name}: ${lp} von ${ml} Lebenspunkten${mz > 0 ? `, ${h.zp} von ${mz} Zauberpunkten` : ""}${zustandText ? `, ${zustandText}` : ""}`,
+        `${h.name}: ${lp} von ${ml} Lebenspunkten${mz > 0 ? `, ${h.zp} von ${mz} Zauberpunkten` : ""}${zustandText ? `, ${zustandText}` : ""}${training ? ", kann trainieren" : ""}`,
       );
     });
   };

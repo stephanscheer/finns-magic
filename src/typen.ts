@@ -167,6 +167,10 @@ export type Spielstand = {
   /** V99: ein Gerücht je Spieltag – Tag und Nummer des zuletzt gehörten (nächster Tag → nächstes Gerücht) */
   geruechtTag?: number;
   geruechtNr?: number;
+  /** V142: Rätsel, die gesehen, aber noch nicht gelöst sind (Reihenfolge: zuerst gesehen zuerst) */
+  raetselOffen?: string[];
+  /** V142: Rätsel, für die die Gruppe im Gasthaus einen Tipp gekauft hat */
+  raetselTipps?: string[];
   /** V88: Ort, an dem „Heimweg“ zuletzt aus einem Dungeon in die Stadt gebracht hat (Rückweg aus der Stadt) */
   rueckweg?: Pos;
   gildeMitglied: boolean;

@@ -1,4 +1,4 @@
-import type { Raetsel, RaetselVariante, Schwierigkeit } from "../typen";
+import type { Raetsel, RaetselVariante, Schwierigkeit, Spielstand } from "../typen";
 import { wurf, type MitRng } from "./rng";
 
 /** Rätsel-Logik (pur, V1): Variante nach Schwierigkeit (V17), Prüfung, Hilfen-Folge (V6), Buchstaben-Kacheln. */
@@ -21,6 +21,17 @@ function normalform(typ: RaetselVariante["typ"], antwort: string): string {
 export function pruefeAntwort(v: RaetselVariante, antwort: string): boolean {
   const a = normalform(v.typ, antwort);
   return a !== "" && a === normalform(v.typ, v.loesung);
+}
+
+/** V142: Rätsel nicht gelöst (später lösen | HINFORT) → offen; das Gasthaus verkauft Tipps dazu. */
+export function merkeRaetselOffen(s: Spielstand, raetsel: string): void {
+  if (!s.raetselOffen?.includes(raetsel)) (s.raetselOffen ??= []).push(raetsel);
+}
+
+/** V142: gelöst → nicht mehr offen, der gekaufte Tipp ist erledigt. */
+export function vergissRaetsel(s: Spielstand, raetsel: string): void {
+  s.raetselOffen = s.raetselOffen?.filter((r) => r !== raetsel);
+  s.raetselTipps = s.raetselTipps?.filter((r) => r !== raetsel);
 }
 
 /** Hilfe nach `fehlversuche` Fehlversuchen (V6): keine vor dem 1., n-te nach dem n-ten, danach bleibt die letzte (nennt die Lösung). */

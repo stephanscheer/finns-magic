@@ -5,6 +5,7 @@ import { ton } from "../../ton/ton";
 import { ARENA_KAEMPFE } from "../../welt/arena";
 import type { App } from "../app";
 import { el, knopf } from "../held/gegenstand";
+import { HINAUS_TASTEN } from "./gebaeude";
 import "./arena.css";
 
 /** „30 Gold + Silberring“ */
@@ -59,7 +60,7 @@ export function zeigeArena(app: App, text: string[], fertig: (nr: number | null)
     d.append(gruss, liste, reihe);
     ((erster as HTMLButtonElement | null) ?? nein).focus({ preventScroll: true });
     const taste = (ev: KeyboardEvent) => {
-      if (ev.key !== "Escape") return;
+      if (!HINAUS_TASTEN.has(ev.key)) return;
       ev.preventDefault();
       los(null);
     };
