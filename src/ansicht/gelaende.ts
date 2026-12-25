@@ -259,6 +259,10 @@ export function zeichneStadtFlaeche(
   const zA = Math.max(K.zNah, K.z0 + t - 1);
   const zB = K.z0 + t;
   const punkt = (u: number, z: number): [number, number] => projiziere(s - 0.5 + u, boden, z);
+  if (f.flaeche === "bruecke") {
+    zeichneBruecke(ctx, f, zA, zB);
+    return;
+  }
   viereck(ctx, punkt(0, zA), punkt(1, zA), punkt(1, zB), punkt(0, zB));
   ctx.fillStyle = rgb(farbe);
   ctx.fill();
@@ -281,6 +285,65 @@ export function zeichneStadtFlaeche(
     ctx.lineWidth = 1;
     ctx.stroke();
   }
+}
+
+/** V136: Holzbrücke & Holzsteg – Bohlen, Fugen, Geländer */
+const HOLZ: Rgb = [134, 92, 54];
+const HOLZ_DUNKEL: Rgb = [112, 74, 42];
+const HOLZ_FUGE: Rgb = [54, 34, 18];
+const GELAENDER: Rgb = [92, 60, 32];
+const BOHLEN = 7;
+/** Geländerhöhe & Stärke der Pfosten (Weltmaß) */
+const GELAENDER_HOEHE = 0.17;
+const GELAENDER_STAERKE = 0.022;
+
+/**
+ * V136: Holzbrücke auf einer Zelle: Bohlen quer zur Laufrichtung (Laufrichtung = zwischen den Seiten ohne Wasser),
+ * an den Seiten zum Wasser (`ufer`) ein Geländer aus Pfosten und zwei Latten.
+ */
+function zeichneBruecke(ctx: CanvasRenderingContext2D, f: { t: number; s: number; ufer: number }, zA: number, zB: number): void {
+  const boden = -K.halbeHoehe;
+  const x0 = f.s - 0.5;
+  const p = (u: number, z: number, y = 0): [number, number] => projiziere(x0 + u, boden + y, z);
+  // Wasser links/rechts (oder gar keins) → Weg führt in die Tiefe, Bohlen liegen quer (gleiche Tiefe je Fuge)
+  const quer = (f.ufer & 12) !== 0 || (f.ufer & 3) === 0;
+  for (let i = 0; i < BOHLEN; i++) {
+    const a = i / BOHLEN;
+    const b = (i + 1) / BOHLEN;
+    const [u0, u1, z0, z1] = quer ? [0, 1, zA + (zB - zA) * a, zA + (zB - zA) * b] : [a, b, zA, zB];
+    viereck(ctx, p(u0, z0), p(u1, z0), p(u1, z1), p(u0, z1));
+    ctx.fillStyle = rgb(i % 2 ? HOLZ : HOLZ_DUNKEL);
+    ctx.fill();
+    ctx.strokeStyle = rgb(HOLZ_FUGE);
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+  const seiten: [number, [number, number, number, number]][] = [
+    [1, [0, 1, zB, zB]],
+    [2, [0, 1, zA, zA]],
+    [4, [0, 0, zA, zB]],
+    [8, [1, 1, zA, zB]],
+  ];
+  ctx.strokeStyle = rgb(GELAENDER);
+  ctx.lineCap = "round";
+  for (const [bit, [ua, ub, za, zb]] of seiten) {
+    if (!(f.ufer & bit) || (bit === 2 && f.t === 0)) continue;
+    const zm = Math.max(K.zNah, (za + zb) / 2);
+    ctx.lineWidth = Math.max(1, (K.brennweite * GELAENDER_STAERKE) / zm);
+    ctx.beginPath();
+    for (const w of [0.05, 0.5, 0.95]) {
+      const u = ua + (ub - ua) * w;
+      const z = Math.max(K.zNah, za + (zb - za) * w);
+      ctx.moveTo(...p(u, z));
+      ctx.lineTo(...p(u, z, GELAENDER_HOEHE));
+    }
+    for (const h of [GELAENDER_HOEHE, GELAENDER_HOEHE * 0.55]) {
+      ctx.moveTo(...p(ua, Math.max(K.zNah, za), h));
+      ctx.lineTo(...p(ub, Math.max(K.zNah, zb), h));
+    }
+    ctx.stroke();
+  }
+  ctx.lineCap = "butt";
 }
 
 /** Dunst über dem ganzen Boden: Bildzeile y ↔ Tiefe z = Brennweite·halbeHöhe / (y − Horizont) */

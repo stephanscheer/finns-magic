@@ -3561,14 +3561,14 @@
    "id": "person-frieda",
    "art": "objekt",
    "figuren": [],
-   "szene": "a sturdy friendly stable mistress in her forties, braided red hair with a bit of straw in it, rolled-up sleeves, leather apron, holding a horse brush, broad grin, realistic proportions, natural-sized eyes, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, legs and shoes clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "szene": "a sturdy cheerful stable mistress in her fifties, short curly grey-blonde hair under a brown felt hat, rosy cheeks, dark green wool jacket over a blue shirt, brown breeches and tall black riding boots, holding a leather bridle in one hand and a carrot in the other, realistic proportions, natural-sized eyes, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, legs and shoes clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
    "seeds": [
-    101,
-    202
+    303,
+    404
    ],
    "gruppe": "personen",
    "schwelle": 8,
-   "gewaehlt": 202
+   "gewaehlt": 404
   },
   {
    "id": "person-hedwig",

@@ -69,7 +69,7 @@ npm run build    # fertige App nach dist/
 
 ### Karten bearbeiten
 
-Eine Karte ist ein Raster aus (2·Höhe+1) Zeilen à (2·Breite+1) Zeichen, Dungeons meist 16×16 Zellen, Städte größer. Zellen liegen auf ungeraden Positionen, Wände und Türen dazwischen (`D` Tür, `L` verschlossen, `S` geheim, `T` Tor). In Städten gibt es außerdem Wasser `=`, Bäume `*` und Wiese `,`. Buchstaben in Zellen sind Marken für Ereignisse (Kampf, Truhe, Rätsel, Treppe …). Das Format ist an `KarteDef` in `src/typen.ts` beschrieben. `npm test` prüft danach, ob alles erreichbar ist und kein Weg in eine Sackgasse führt; `npm run balance` prüft die Kämpfe.
+Eine Karte ist ein Raster aus (2·Höhe+1) Zeilen à (2·Breite+1) Zeichen, Dungeons meist 16×16 Zellen, Städte größer. Zellen liegen auf ungeraden Positionen, Wände und Türen dazwischen (`D` Tür, `L` verschlossen, `S` geheim, `T` Tor). In Städten gibt es außerdem Wasser `=`, Bäume `*`, Wiese `,` und Holzbrücken `%`. Buchstaben in Zellen sind Marken für Ereignisse (Kampf, Truhe, Rätsel, Treppe …). Das Format ist an `KarteDef` in `src/typen.ts` beschrieben. `npm test` prüft danach, ob alles erreichbar ist und kein Weg in eine Sackgasse führt; `npm run balance` prüft die Kämpfe.
 
 ### Bilder erzeugen
 

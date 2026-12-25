@@ -953,7 +953,7 @@ export class Renderer {
     ctx.clearRect(0, 0, BREITE, HOEHE);
     for (const f of [...flaechen].sort((a, b) => b.t - a.t)) {
       const wasser = f.flaeche === "wasser";
-      const muster = this.bodenTextur(wasser ? "wasser" : "gras", wasser ? WASSER_TOENUNG : WIESE_TOENUNG);
+      const muster = f.flaeche === "bruecke" ? null : this.bodenTextur(wasser ? "wasser" : "gras", wasser ? WASSER_TOENUNG : WIESE_TOENUNG);
       zeichneStadtFlaeche(ctx, f, muster, wasser ? WASSER_FARBE : WIESE_FARBE);
     }
     // Abdunklung hängt nur von der Tiefe ab, also von der Bildzeile: ein Verlauf über alle Flächen (source-atop)

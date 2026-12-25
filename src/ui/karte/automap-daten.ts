@@ -47,7 +47,7 @@ function auftraggeberAuf(s: Spielstand, k: Karte): MapGeber[] {
 }
 
 /** V136: Stadtfläche → Geländezeichen der Kartenfarbe (Wasser, Wald, Wiese wie draußen) */
-const STADT_GELAENDE: Partial<Record<string, string>> = { "=": "-", "*": '"', ",": "." };
+const STADT_GELAENDE: Partial<Record<string, string>> = { "=": "-", "*": '"', ",": ".", "%": "H" };
 
 function symbolBei(k: Karte, x: number, y: number): MapSymbol | undefined {
   for (const e of ereignisseBei(k, x, y)) {

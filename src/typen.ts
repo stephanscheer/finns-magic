@@ -244,7 +244,7 @@ export type Einstellungen = {
  * Zellen auf (ungerade Spalte, ungerade Zeile): "." Boden, "#" Fels (nicht begehbar),
  *   "~" Boden dunkel (Dunkelzone), Buchstabe a–z/A–Z/0–9 = Boden mit Marke (Schlüssel für `ereignisse`).
  *   V136 Stadtflächen: "=" Wasser, "*" Baum (beide nicht begehbar, man sieht darüber hinweg, Kanten dorthin offen),
- *   "," Wiese/Garten (begehbar, Grasboden).
+ *   "," Wiese/Garten (begehbar, Grasboden), "%" Holzbrücke/Holzsteg (begehbar, Planken, Geländer zum Wasser).
  * Kanten (genau eine Koordinate gerade): " " offen, "#" "|" "-" Wand, "D" Tür, "L" verschlossene Tür
  *   (braucht `tuer`-Ereignis an einer Nachbarzelle mit passender `seite`), "S" Geheimtür (sieht aus wie Wand),
  *   "T" Tor/Gitter (zu, bis Flag aus einem `hebel` es öffnet).
@@ -374,7 +374,7 @@ export type Karte = {
   /** Index y*breite+x → false = Fels */
   begehbar: boolean[];
   dunkel: boolean[];
-  /** V136: Stadtfläche je Zelle ("=" Wasser, "*" Baum, "," Wiese, sonst "."); fehlt draußen */
+  /** V136: Stadtfläche je Zelle ("=" Wasser, "*" Baum, "," Wiese, "%" Holzbrücke, sonst "."); fehlt draußen */
   flaechen?: string;
   /** Marke → Zelle */
   marken: Record<string, { x: number; y: number }>;
@@ -408,7 +408,7 @@ export type SichtObjekt =
 /** V136: Schmuck-Objekte (`deko`-Ereignis) */
 export type DekoObjekt = "boot" | "marktstand" | "busch" | "leuchtturm";
 /** V136: Boden einer Stadtzelle, der nicht der Pflasterboden des Kachelsatzes ist */
-export type StadtFlaeche = "wasser" | "wiese";
+export type StadtFlaeche = "wasser" | "wiese" | "bruecke";
 /** V77: Person, Brunnen oder Sockel steht an der Wand vor / hinter / links / rechts in ihrer Zelle (relativ zum Blick); ohne Wand „mitte“ */
 export type ObjektLage = "vorne" | "hinten" | "links" | "rechts" | "mitte";
 /** Schmuck an einer Wand der Zelle (V46). */
@@ -446,7 +446,10 @@ export type Sichtfeld = {
   blick?: Richtung;
   /** V101: draußen alle Geländezellen im Blickkegel bis Tiefe `FERN_TIEFE` (Boden, Bäume, Berge am Horizont) */
   fern?: FernZelle[];
-  /** V136: Stadt – Wasser- & Wiesenzellen bis `STADT_FERN` (Tiefe t, Spalte s); `ufer` Bitmaske 1 fern, 2 nah, 4 links, 8 rechts */
+  /**
+   * V136: Stadt – Wasser-, Wiesen- & Brückenzellen bis `STADT_FERN` (Tiefe t, Spalte s); `ufer` Bitmaske 1 fern, 2 nah,
+   * 4 links, 8 rechts: beim Wasser Seiten mit Land (Kaimauer), bei der Brücke Seiten mit Wasser (Geländer)
+   */
   flaechen?: { t: number; s: number; flaeche: StadtFlaeche; ufer: number }[];
   /** V137: Mauern mit Zinnen (Wehrgang) */
   zinnen?: true;

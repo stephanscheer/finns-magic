@@ -190,7 +190,8 @@ export const TEST_DAEMMER: KarteDef = {
 };
 
 /**
- * V136/V137: Hafen 4×3 mit Becken "=" (1,1)/(2,1), Baum "*" (3,1), Wiese "," (0,2), Treppe a (3,2) ins Obergeschoss
+ * V136/V137: Hafen 4×3 mit Becken "=" (1,1)/(2,1), Holzsteg "%" (0,1), Baum "*" (3,1), Wiese "," (0,2),
+ * Treppe a (3,2) ins Obergeschoss
  */
 export const TEST_HAFEN: KarteDef = {
   id: "testhafen",
@@ -201,7 +202,7 @@ export const TEST_HAFEN: KarteDef = {
     "+-+-+-+-+",
     "|. . . .|",
     "+ + + + +",
-    "|. = = *|",
+    "|% = = *|",
     "+ + + + +",
     "|, . . a|",
     "+-+-+-+-+",

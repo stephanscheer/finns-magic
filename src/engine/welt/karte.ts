@@ -120,13 +120,13 @@ export function parseKarte(def: KarteDef): Karte {
       const z = r[2 * y + 1]![2 * x + 1]!;
       // V136: Wasser & Baum sperren, Wiese ist Boden
       const frei = z === "=" || z === "*";
-      flaechen += frei || z === "," ? z : ".";
+      flaechen += frei || z === "," || z === "%" ? z : ".";
       if (z === "#" || frei) {
         begehbar.push(false);
         dunkel.push(false);
         continue;
       }
-      if (z !== "." && z !== "~" && z !== "," && !MARKE.test(z)) fehler(`unbekanntes Zellzeichen "${z}" bei ${x},${y}`);
+      if (z !== "." && z !== "~" && z !== "," && z !== "%" && !MARKE.test(z)) fehler(`unbekanntes Zellzeichen "${z}" bei ${x},${y}`);
       begehbar.push(true);
       dunkel.push(z === "~" || !!def.dunkel);
       if (MARKE.test(z)) {

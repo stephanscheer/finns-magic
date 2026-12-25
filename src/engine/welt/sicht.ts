@@ -195,7 +195,7 @@ export function sichtfeld(s: Spielstand, k: Karte): Sichtfeld {
   if (draussen) {
     feld.draussen = true;
     feld.fern = fernsicht(s, k);
-  } else if (k.flaechen && /[=,*]/.test(k.flaechen)) {
+  } else if (k.flaechen && /[=,*%]/.test(k.flaechen)) {
     const flaechen = stadtFlaechen(s, k);
     if (flaechen.length) feld.flaechen = flaechen;
   }
@@ -210,13 +210,14 @@ function klemme(w: number, n: number): number {
 const INNEN: ReadonlySet<Kachelsatz> = new Set(["palast"]);
 
 /** V136: Stadtfläche → Boden im Sichtfenster (Baum steht auf Wiese) */
-const STADT_FLAECHE: Partial<Record<string, StadtFlaeche>> = { "=": "wasser", "*": "wiese", ",": "wiese" };
+const STADT_FLAECHE: Partial<Record<string, StadtFlaeche>> = { "=": "wasser", "*": "wiese", ",": "wiese", "%": "bruecke" };
 /** V136: so weit reicht der Blick übers Hafenbecken (Wände zeichnet die Ansicht nur bis Tiefe 3) */
 export const STADT_FERN = 6;
 
 /**
- * V136: Wasser- & Wiesenzellen im Blickkegel bis `STADT_FERN` (Kegel wie draußen); `ufer` = Bitmaske der Seiten
- * ohne Wasser daneben (1 fern, 2 nah, 4 links, 8 rechts) → dort zeichnet die Ansicht die Kaimauer.
+ * V136: Wasser-, Wiesen- & Brückenzellen im Blickkegel bis `STADT_FERN` (Kegel wie draußen); `ufer` = Bitmaske
+ * (1 fern, 2 nah, 4 links, 8 rechts): beim Wasser die Seiten mit Land (Kaimauer; unter einer Brücke fließt es weiter),
+ * bei der Holzbrücke die Seiten mit Wasser (Geländer).
  */
 function stadtFlaechen(s: Spielstand, k: Karte): NonNullable<Sichtfeld["flaechen"]> {
   const aus: NonNullable<Sichtfeld["flaechen"]> = [];
@@ -231,10 +232,12 @@ function stadtFlaechen(s: Spielstand, k: Karte): NonNullable<Sichtfeld["flaechen
       const flaeche = STADT_FLAECHE[flaecheBei(k, innen ? x : klemme(x, k.breite), innen ? y : klemme(y, k.hoehe))];
       if (!flaeche || (!innen && flaeche !== "wasser")) continue;
       let ufer = 0;
-      if (flaeche === "wasser") {
+      if (innen && (flaeche === "wasser" || flaeche === "bruecke")) {
         for (const [r, bit] of seiten) {
           const n = schritt(x, y, r);
-          if (innen && imFeld(k, n.x, n.y) && flaecheBei(k, n.x, n.y) !== "=") ufer |= bit;
+          if (!imFeld(k, n.x, n.y)) continue;
+          const f = flaecheBei(k, n.x, n.y);
+          if (flaeche === "wasser" ? f !== "=" && f !== "%" : f === "=") ufer |= bit;
         }
       }
       aus.push({ t, s: v, flaeche, ufer });

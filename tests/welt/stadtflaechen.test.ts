@@ -42,8 +42,12 @@ describe("Stadtflächen: Wasser, Baum, Wiese (V136)", () => {
     const sicht = sichtfeld(s, aktuelleKarte(s));
     const wasser = sicht.zellen[1]![2]!;
     expect([wasser.begehbar, wasser.frei, wasser.flaeche, wasser.vorne]).toEqual([false, true, "wasser", "offen"]);
-    // Blick Süden: fern = (1,2) Boden, nah = (1,0) Boden, links = Osten (2,1) Wasser, rechts = Westen (0,1) Boden
-    expect(sicht.flaechen?.find((f) => f.t === 1 && f.s === 0)).toEqual({ t: 1, s: 0, flaeche: "wasser", ufer: 1 | 2 | 8 });
+    // Blick Süden: fern = (1,2) Boden, nah = (1,0) Boden, links = Osten (2,1) Wasser, rechts = Westen (0,1) Holzsteg
+    // → Kaimauer nur fern & nah, unter dem Steg fließt das Wasser weiter
+    expect(sicht.flaechen?.find((f) => f.t === 1 && f.s === 0)).toEqual({ t: 1, s: 0, flaeche: "wasser", ufer: 1 | 2 });
+    // Holzsteg (0,1) von (0,0) nach Süden: Geländer nur links (Osten, Wasser), nicht zum Kartenrand
+    const steg = spiel(0, 0, "S");
+    expect(sichtfeld(steg, aktuelleKarte(steg)).flaechen?.find((f) => f.t === 1 && f.s === 0)).toEqual({ t: 1, s: 0, flaeche: "bruecke", ufer: 4 });
     const baum = spiel(3, 0, "S");
     expect(sichtfeld(baum, aktuelleKarte(baum)).zellen[1]![2]!.objekt).toBe("baum");
     const markt = spiel(0, 1, "N");
