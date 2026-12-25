@@ -2,6 +2,8 @@
 .map-svg { width: 100%; height: 100%; }
 .map-boden { fill: #4a3f30; }
 .map-boden.dunkel { fill: #2c2620; }
+/* V124: nur gesehen, nie dort gewesen → blass (besuchte Felder kräftig) */
+.map-svg .blass, .map-legende-form .blass { opacity: 0.38; }
 /* V101: Gelände der Außenwelt */
 .g-wiese { fill: #6f9a45; }
 .g-acker { fill: #a8954a; }

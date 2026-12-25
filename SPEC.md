@@ -196,7 +196,7 @@ V6: ∀ Rätsel auf Pflichtweg: ∀ Variante `hilfen` ≥ 2 & letzte nennt Lösu
 V7: Bewegung: ⊥ durch Wand/geschlossene Tür; Drehen ändert nur `blick`; Seitschritt & Rückschritt = Bewegung ohne Drehen
 V8: Renderer zeichnet fern→nah; ∀ Slot aus `slots.json`; pro Schritt ≤ 60 `drawImage` (inkl. Objekte & Deko), ⊥ Pixel-Schleifen zur Laufzeit; draußen (V101) zusätzlich ≤ `MAX_GELAENDE` = 60 Gelände-Figuren (nächste bleiben)
 V9: `public/wand/<satz>/` ∀ Slot aus `slots.json` vorhanden ∀ Satz; Geometrie nur in `slots.json`
-V10: Automap zeigt nur gesehene Zellen/Wände; Geheimtür erst nach Entdecken; Pfeil = `pos.blick`; Truhen ⊥ auf Automap & Minikarte (V107)
+V10: Automap zeigt nur gesehene Zellen/Wände (besuchte kräftig, nur gesehene blass, V124); Geheimtür erst nach Entdecken; Pfeil = `pos.blick`; Truhen ⊥ auf Automap & Minikarte (V107)
 V11: Autosave nach ∀ Schritt, Ereignis, Kampfende, Kauf; Reload → gleiche Pos & Zustand. Reload im Kampf → Kampf ab Kampfstart
 V12: Save-Version ≠ v1 | kaputtes JSON → Hinweis „Spielstand unlesbar“ + Neustart-Option, ⊥ Absturz
 V13: localStorage wirft → ⊥ leere Seite; Spiel läuft, Hinweis sichtbar
@@ -309,6 +309,8 @@ V119: Himmel draußen (Stephan: „die Wolken sehen ganz schlimm aus“): gemalt
 V120: Treppe, Höhleneingang & Stadt/Burg-Feld ⊥ automatisch (Stephan: „nicht automatisch die Minen betreten … nochmal Space drücken, ggf. mit Frage“): Betreten → Folge `treppe` = Frage mit 2 Knöpfen (Stadt/Höhle „<Name> betreten?“ Hineingehen; hinaus „Hinausgehen?“ Hinaus; sonst „Treppe nach unten/oben. Hinab-/Hinaufsteigen?“ Hinab/Hinauf | Bleiben); Enter/Leertaste = ja, Esc = Bleiben; auf dem Feld stehend ✋/Leertaste fragt erneut; erst `nimmTreppe` wechselt Karte (Schonzeit wie bisher); Teleport bleibt sofort; Ankunft per Tor ⊥ Frage
 V121: Höhlen immer dunkel (Stephan: „in einer Höhle sollte es immer dunkel sein, da muss man Licht zaubern“): Koboldhöhle, Spinnenhöhle, Trolllöcher `dunkel` wie E2 (V63) → ohne Licht schwarz, Hinweis „Es ist stockdunkel …“ beim Hineingehen; Licht-Zauber | Fackel
 V122: Truhen mal leer (Stephan: „es kann auch mal ne Kiste leer sein“): Glückstruhe (Inhalt nur `tabelle`/`gold`, ≥1 Eintrag) beim Öffnen mit `LEER_CHANCE` 20 % leer → Meldung „Die Truhe ist leer. Schade!“, Flag gesetzt (Bild `truhe-leer`, ⊥ Nehmen); Truhen mit festem Fund (Gegenstand, Edelsteine, Auftrag) ⊥ leer; Falle springt trotzdem
+V123: Kampf – nichts vor den Monstern (Stephan: „mach bitte, dass im Kampf nichts vor den Monstern steht“): Objekt | Gelände-Figur (⊥ Mauer/Dach) mit Tiefe ≤ Entfernung eines Monsters, deren Bildrechteck dessen Rechteck schneidet → nicht gezeichnet (davor & daneben in seiner Zelle); dahinter & abseits bleibt
+V124: Karte: besuchte Felder kräftig, nur gesehene blass (Stephan: „bei M&M nur Felder, wo man war … so weiß man genau, dass man da schon war“): `MapZelle.besucht`/`MapKante.besucht` aus `besucht`-Bitset (Mauerfeld draußen neben besuchtem = besucht); Klasse `blass` (Deckkraft 0,38) für Zellen, Symbole, Wände, Türen; Legende „da wart ihr“ / „nur gesehen“; Automap, Weltkarte & Minikarte gleich
 
 ## §T Aufgaben
 
@@ -416,6 +418,7 @@ T100|x|Orte als ein Feld mit Ortsbild (Sonnendorf, Burg), E5 Sonnenfelder offen,
 T101|x|Türen passend zum Mauerwerk (je Ort gemalt, Licht & Rahmen angeglichen), offene Türen nach dem Durchgehen, Königin ohne Krone bis zum Auftrag, Rätsel-Erfahrung in der Burg, Hügelland ohne Kuppen, gemalter Himmel, Tests|V112,V115,V116,V117,V118,V119
 T102|x|Treppen/Höhlen/Städte erst nach Frage, Höhlen dunkel, Troll & Monster vollständig freigestellt, Tests|V120,V121
 T103|x|Freistell-Prüfung aller Monster/Objekte/Gegenstände (`bilder.py vergleich`), 20 Bilder auf Vision, Bergfuß weich, leere Truhen, Tests|V74,V122
+T104|x|Kampfbild ohne Verdecken, Karte besucht/gesehen, Tests|V123,V124
 
 ## §B Bugs
 

@@ -598,11 +598,19 @@ export class Renderer {
       for (const [spalte, r] of reiheAnordnen(e, reihe, sicht)) MONSTER_LAGE.set(`${e}|${spalte}`, r);
     }
 
+    // V123: im Kampf steht nichts vor den Monstern – Objekt oder Gelände-Figur bis zur Tiefe eines Monsters,
+    // die sein Bild überdeckt (davor oder daneben in seiner Zelle), wird weggelassen
+    const lagen = [...MONSTER_LAGE].map(([schluessel, r]) => ({ e: Number(schluessel.split("|")[0]), r }));
+    const vorMonster = (tiefe: number, r: Rechteck): boolean =>
+      lagen.some(({ e, r: m }) => tiefe <= e && r.x < m.x + m.w && r.x + r.w > m.x && r.y < m.y + m.h && r.y + r.h > m.y);
     for (let t = 3; t >= 0; t--) {
-      for (const p of gelaende) if (p.tiefe === t) this.gelaendeFigur(p);
+      for (const p of gelaende) if (p.tiefe === t) this.gelaendeFigur(p, lagen.length ? vorMonster : undefined);
       for (const teil of teile) {
         if (teil.art === "wand" && teil.slot.tiefe === t) this.wand(sicht.satz, teil);
-        else if (teil.art === "objekt" && teil.tiefe === t) this.objekt(sicht.satz, teil);
+        else if (teil.art === "objekt" && teil.tiefe === t) {
+          if (lagen.length && vorMonster(t, objektRechteck(t, teil.spalte, teil.objekt, teil.person, teil.lage))) continue;
+          this.objekt(sicht.satz, teil);
+        }
       }
       if (t === 0) continue;
       const hier = monster.filter((m) => m.entfernung === t).sort((a, b) => Math.abs(b.spalte) - Math.abs(a.spalte));
@@ -617,8 +625,11 @@ export class Renderer {
     ctx.globalAlpha = 1;
   }
 
-  /** V101: Baum, Busch, Hügel oder Berg – Bild `objekte/gelaende-*.webp`, solange es fehlt die gezeichnete Form */
-  private gelaendeFigur(p: GelaendeSprite): void {
+  /**
+   * V101: Baum, Busch, Fels oder Berg – Bild `objekte/gelaende-*.webp`, solange es fehlt die gezeichnete Form.
+   * `weglassen`: V123 im Kampf – Figur überdeckt ein Monster → nicht zeichnen (Mauern & Dächer bleiben)
+   */
+  private gelaendeFigur(p: GelaendeSprite, weglassen?: (tiefe: number, r: Rechteck) => boolean): void {
     if (p.art === "mauer" || p.art === "dach") {
       zeichneMauer(this.ctx, p, this.dunst());
       return;
@@ -628,7 +639,7 @@ export class Renderer {
     const inhalt = bild && schluessel ? BILD_INHALT.get(schluessel) : undefined;
     const seite = bild && inhalt ? inhalt.w / inhalt.h : FORM_SEITE[p.art];
     const r = spriteRechteck(p, seite);
-    if (r.w < 1 || r.x > BREITE || r.x + r.w < 0) return;
+    if (r.w < 1 || r.x > BREITE || r.x + r.w < 0 || weglassen?.(p.tiefe, r)) return;
     const sprite = this.gelaendeSprite(p, bild, schluessel);
     const ctx = this.ctx;
     if (p.spiegeln) {

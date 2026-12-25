@@ -302,6 +302,32 @@ describe("Renderer", () => {
     expect(nah).toEqual(["wand/stein/front-0-0-tuer.webp", "wand/stein/links-0-0-wand.webp", "wand/stein/rechts-0-0-wand.webp"]);
   });
 
+  it("V123: im Kampf steht nichts vor den Monstern – Truhe davor entfällt, dahinter bleibt sie", async () => {
+    const { canvas, aufrufe } = fakeCanvas();
+    const r = new Renderer(canvas);
+    await r.lade("stein");
+    const mitTruhe = (tiefe: number) => {
+      const s = gang();
+      s.zellen[tiefe]![2]!.objekt = "truhe";
+      return s;
+    };
+    const sprites = async (s: Sichtfeld, monster: MonsterImBild[]) => {
+      r.zeichne(s, monster);
+      await new Promise((fertig) => setTimeout(fertig, 0));
+      aufrufe.length = 0;
+      r.zeichne(s, monster);
+      return gezeichneteBilder(aufrufe).filter((b) => b === "sprite" || b.startsWith("objekte/")).length;
+    };
+    const spinne: MonsterImBild[] = [{ bild: "spinne", entfernung: 2, spalte: 0 }];
+    // ohne Kampf ist die Truhe zu sehen
+    expect(await sprites(mitTruhe(1), [])).toBe(1);
+    // Truhe vor der Spinne (und in ihrer Zelle) → nur die Spinne
+    expect(await sprites(mitTruhe(1), spinne)).toBe(1);
+    expect(await sprites(mitTruhe(2), spinne)).toBe(1);
+    // Truhe hinter der Spinne → beide
+    expect(await sprites(mitTruhe(3), spinne)).toBe(2);
+  });
+
   it("im Dunkeln ohne Licht: keine Wände, Objekte, Deko – nur schwacher Boden-Schimmer; Monster bleiben sichtbar (V63)", async () => {
     const { canvas, aufrufe } = fakeCanvas();
     const r = new Renderer(canvas);

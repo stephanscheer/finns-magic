@@ -74,6 +74,25 @@ describe("Automap (V10)", () => {
     expect(karteSvg(s, k, 3)).toContain('class="map-auftrag erledigt"');
   });
 
+  it("V124: besuchte Felder kräftig, nur gesehene blass (Zellen, Wände, Minikarte)", () => {
+    const s = schaue("test", 0, 2, "O");
+    s.besucht = {};
+    const k = aktuelleKarte(s);
+    const besucht = () => automapDaten(s, k).zellen.filter((z) => z.besucht).map((z) => `${z.x},${z.y}`);
+    expect(besucht()).toEqual([]);
+    expect(karteSvg(s, k, 3)).toContain('class="map-boden blass"');
+    bewege(s, "vor");
+    bewege(s, "vor");
+    expect(besucht()).toEqual(["1,2", "2,2"]);
+    const kanten = automapDaten(s, k).kanten;
+    // Südwand unter dem besuchten Feld (1,2) kräftig, Wände nur gesehener Felder blass
+    expect(kanten.find((kt) => kt.x1 === 1 && kt.y1 === 3 && kt.x2 === 2)?.besucht).toBe(true);
+    expect(kanten.some((kt) => !kt.besucht)).toBe(true);
+    const mini = karteSvg(s, k, 3);
+    expect(mini).toMatch(/class="map-boden" x="32" y="64"/);
+    expect(mini).toMatch(/class="map-boden blass" x="0" y="64"/);
+  });
+
   it("V64/V65: geberOrt findet die Zelle des Auftraggebers", () => {
     expect(geberOrt(TEST_AUFTRAG)).toEqual({ karte: "testmia", x: 1, y: 0 });
     expect(geberOrt({ ...TEST_AUFTRAG, geber: "Niemand" })).toBeUndefined();

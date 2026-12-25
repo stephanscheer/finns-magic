@@ -10,6 +10,12 @@ function gelaendeLegende(klasse: string, name: string): string {
   return `<span><svg class="map-legende-form" viewBox="0 0 10 10" aria-hidden="true"><rect class="${klasse}" width="10" height="10"/></svg> ${name}</span>`;
 }
 
+/** V124: kräftig = dort gewesen, blass = nur gesehen */
+function besuchtLegende(klasse: string): string {
+  const feld = (extra: string) => `<svg class="map-legende-form" viewBox="0 0 10 10" aria-hidden="true"><rect class="${klasse}${extra}" width="10" height="10"/></svg>`;
+  return `<span>${feld("")} da wart ihr</span><span>${feld(" blass")} nur gesehen</span>`;
+}
+
 /**
  * Vollbild-Automap der aktuellen Karte (V10); V107 draußen die ganze erkundete Welt zum Scrollen
  * (Ziehen mit Finger/Maus oder Rollrad), beim Öffnen auf die Gruppe zentriert.
@@ -47,6 +53,7 @@ export function zeigeAutomap(app: App, fertig: () => void): void {
     const auftraege = `<span>📜 Auftrag</span><span><b class="legende-glanz">📜</b> abgeben</span><span><b class="legende-haken">✓</b> erledigt</span>`;
     const legendeWelt =
       `<span><b class="pfeil">▲</b> Ihr</span>` +
+      besuchtLegende("g-wiese") +
       gelaendeLegende("g-wiese", "Wiese") +
       gelaendeLegende("g-wald", "Wald") +
       gelaendeLegende("g-strasse", "Straße") +
@@ -55,7 +62,7 @@ export function zeigeAutomap(app: App, fertig: () => void): void {
       gelaendeLegende("g-mauer", "Mauer") +
       `<span>🏰 Stadt</span><span>▼ Höhle</span><span>◎ Quelle</span>${auftraege}`;
     const legendeOrt =
-      `<span><b class="pfeil">▲</b> Ihr</span><span><b class="tuer">▬</b> Tür</span>` +
+      `<span><b class="pfeil">▲</b> Ihr</span>${besuchtLegende("map-boden")}<span><b class="tuer">▬</b> Tür</span>` +
       `<span><b>▼▲</b> Treppe</span><span>${symbolBild("tempel")} Tempel</span><span>${symbolBild("gilde")} Magiergilde</span>` +
       `<span>${symbolBild("schmiede")} Schmiede</span><span>${symbolBild("gasthaus")} Gasthaus</span>` +
       `<span>🏆 Arena</span>${auftraege}`;

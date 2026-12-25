@@ -4,16 +4,22 @@ import { hatFlag, karte } from "../../engine/spiel";
 import { geberOrt } from "../../engine/welt/auftraege";
 import { AUFTRAEGE } from "../../welt/auftraege";
 import { ereignisseBei, imFeld, kante, kanteAktuell } from "../../engine/welt/karte";
-import { istGesehen } from "../../engine/welt/sicht";
+import { istBesucht, istGesehen } from "../../engine/welt/sicht";
 import { gelaendeBei, istDraussen, istMauer } from "../../engine/welt/aussen";
 import { SEKTOR_GROESSE, SEKTOREN } from "../../welt/aussen/sektoren";
 
 /** V107: Truhen erscheinen nicht auf den Karten (Stephan: „sonst findet man die zu schnell“) */
 export type MapSymbol = "runter" | "rauf" | "teleport" | "brunnen" | "arena" | "ort" | Gebaeude;
-/** `gelaende`: V101 draußen das Geländezeichen der Zelle (Farbe auf der Karte) */
-export type MapZelle = { x: number; y: number; dunkel: boolean; symbol?: MapSymbol; gelaende?: string };
-/** Kante als Strecke in Zellkoordinaten (Ecken), Art wie die Gruppe sie kennt (Geheimtür ungefunden = Wand). */
-export type MapKante = { x1: number; y1: number; x2: number; y2: number; art: Exclude<WandArt, "offen" | "geheim"> };
+/**
+ * `gelaende`: V101 draußen das Geländezeichen der Zelle (Farbe auf der Karte);
+ * `besucht`: V124 die Gruppe stand dort (kräftig) – sonst nur gesehen (blass)
+ */
+export type MapZelle = { x: number; y: number; dunkel: boolean; besucht: boolean; symbol?: MapSymbol; gelaende?: string };
+/**
+ * Kante als Strecke in Zellkoordinaten (Ecken), Art wie die Gruppe sie kennt (Geheimtür ungefunden = Wand);
+ * `besucht`: V124 an mindestens einer Seite eine besuchte Zelle
+ */
+export type MapKante = { x1: number; y1: number; x2: number; y2: number; art: Exclude<WandArt, "offen" | "geheim">; besucht: boolean };
 /**
  * V64: Auftraggeber eines angenommenen Auftrags (auch auf ungesehener Zelle); `gefunden` = Gegenstand dabei → hervorgehoben;
  * `erledigt` → bleibt ausgegraut auf der Karte (V82)
@@ -74,30 +80,35 @@ export function standardBereich(k: Karte): Bereich {
 
 /**
  * Nur gesehene Zellen und deren Wände (V10) im Ausschnitt `bereich` (Standard: `standardBereich`); Pfeil = pos.blick.
+ * V124: besuchte Zellen (dort gestanden, wie bei den Klassikern) kräftig, nur gesehene blass.
  * V101 draußen: Zellen mit Gelände; Wände nur an Mauern & Toren; Mauerfelder (Stadt, Haus) neben gesehenen Feldern
- * gelten als gesehen, damit Sonnendorf auf der Karte als Block erscheint.
+ * gelten als gesehen (neben besuchten als besucht), damit Sonnendorf auf der Karte als Block erscheint.
  */
 export function automapDaten(s: Spielstand, k: Karte, bereich: Bereich = standardBereich(k)): AutomapDaten {
   const zellen: MapZelle[] = [];
   const kanten: MapKante[] = [];
   const draussen = istDraussen(k);
+  /** Mauerfeld draußen: gilt als gesehen/besucht, wenn ein Nachbar es ist */
+  const nebenMauer = (x: number, y: number, gilt: (x: number, y: number) => boolean): boolean =>
+    draussen &&
+    istMauer(gelaendeBei(k, x, y)) &&
+    [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => imFeld(k, x + dx!, y + dy!) && gilt(x + dx!, y + dy!));
+  const gesehen = (x: number, y: number): boolean =>
+    imFeld(k, x, y) && (istGesehen(s, k, x, y) || nebenMauer(x, y, (a, b) => istGesehen(s, k, a, b)));
+  const besucht = (x: number, y: number): boolean =>
+    imFeld(k, x, y) && (istBesucht(s, k, x, y) || nebenMauer(x, y, (a, b) => istBesucht(s, k, a, b)));
   const kanteDazu = (x: number, y: number, seite: Richtung, x1: number, y1: number, x2: number, y2: number) => {
     const a = draussen ? kante(k, x, y, seite) : kanteAktuell(s, k, x, y, seite);
     if (a === "offen") return;
-    kanten.push({ x1, y1, x2, y2, art: a === "geheim" ? "wand" : a });
-  };
-  const gesehen = (x: number, y: number): boolean => {
-    if (!imFeld(k, x, y)) return false;
-    if (istGesehen(s, k, x, y)) return true;
-    if (!draussen || !istMauer(gelaendeBei(k, x, y))) return false;
-    return [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => istGesehen(s, k, x + dx!, y + dy!) && imFeld(k, x + dx!, y + dy!));
+    const [nx, ny] = seite === "N" ? [x, y - 1] : seite === "S" ? [x, y + 1] : seite === "W" ? [x - 1, y] : [x + 1, y];
+    kanten.push({ x1, y1, x2, y2, art: a === "geheim" ? "wand" : a, besucht: besucht(x, y) || besucht(nx, ny) });
   };
   const x1 = Math.min(k.breite, bereich.x0 + bereich.breite);
   const y1 = Math.min(k.hoehe, bereich.y0 + bereich.hoehe);
   for (let y = Math.max(0, bereich.y0); y < y1; y++) {
     for (let x = Math.max(0, bereich.x0); x < x1; x++) {
       if (!gesehen(x, y)) continue;
-      const z: MapZelle = { x, y, dunkel: k.dunkel[y * k.breite + x]! };
+      const z: MapZelle = { x, y, dunkel: k.dunkel[y * k.breite + x]!, besucht: besucht(x, y) };
       const sym = symbolBei(k, x, y);
       if (sym) z.symbol = sym;
       if (draussen) z.gelaende = gelaendeBei(k, x, y);

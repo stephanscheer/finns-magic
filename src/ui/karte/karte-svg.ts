@@ -145,23 +145,25 @@ function pfeil(d: AutomapDaten): string {
 /** Zellen, Symbole, Wände & Türen, Auftraggeber */
 function inhalt(d: AutomapDaten): string[] {
   const teile: string[] = [];
+  // V124: nur gesehen (nie dort gewesen) → blass
+  const blass = (besucht: boolean) => (besucht ? "" : " blass");
   for (const z of d.zellen) {
     const klasse = z.gelaende !== undefined ? `map-gelaende g-${GELAENDE_KLASSE[z.gelaende] ?? "wiese"}` : `map-boden${z.dunkel ? " dunkel" : ""}`;
-    teile.push(`<rect class="${klasse}" x="${z.x * Z}" y="${z.y * Z}" width="${Z}" height="${Z}"/>`);
+    teile.push(`<rect class="${klasse}${blass(z.besucht)}" x="${z.x * Z}" y="${z.y * Z}" width="${Z}" height="${Z}"/>`);
   }
   for (const z of d.zellen) {
     if (!z.symbol) continue;
     const sym = SYMBOL[z.symbol];
     teile.push(
       sym.form
-        ? `<g class="map-form" transform="translate(${z.x * Z + Z / 2} ${z.y * Z + Z / 2})"><title>${sym.name}</title>${sym.form}</g>`
-        : `<text class="map-symbol ${z.symbol}" x="${z.x * Z + Z / 2}" y="${z.y * Z + Z / 2}"><title>${sym.name}</title>${sym.zeichen}</text>`,
+        ? `<g class="map-form${blass(z.besucht)}" transform="translate(${z.x * Z + Z / 2} ${z.y * Z + Z / 2})"><title>${sym.name}</title>${sym.form}</g>`
+        : `<text class="map-symbol ${z.symbol}${blass(z.besucht)}" x="${z.x * Z + Z / 2}" y="${z.y * Z + Z / 2}"><title>${sym.name}</title>${sym.zeichen}</text>`,
     );
   }
   for (const kt of d.kanten) {
     const linie = `x1="${kt.x1 * Z}" y1="${kt.y1 * Z}" x2="${kt.x2 * Z}" y2="${kt.y2 * Z}"`;
-    if (kt.art === "wand") teile.push(`<line class="map-wand" ${linie}/>`);
-    else if (kt.art === "tor") teile.push(`<line class="map-tor" ${linie}/>`);
+    if (kt.art === "wand") teile.push(`<line class="map-wand${blass(kt.besucht)}" ${linie}/>`);
+    else if (kt.art === "tor") teile.push(`<line class="map-tor${blass(kt.besucht)}" ${linie}/>`);
     else {
       // Tür: Wandstück mit Türblatt in der Mitte
       const mx = ((kt.x1 + kt.x2) / 2) * Z;
@@ -170,8 +172,8 @@ function inhalt(d: AutomapDaten): string[] {
       const w = waag ? Z * 0.5 : Z * 0.22;
       const h = waag ? Z * 0.22 : Z * 0.5;
       teile.push(
-        `<line class="map-wand" ${linie}/>`,
-        `<rect class="map-tuer${kt.art === "verschlossen" ? " zu" : ""}" x="${mx - w / 2}" y="${my - h / 2}" width="${w}" height="${h}"/>`,
+        `<line class="map-wand${blass(kt.besucht)}" ${linie}/>`,
+        `<rect class="map-tuer${kt.art === "verschlossen" ? " zu" : ""}${blass(kt.besucht)}" x="${mx - w / 2}" y="${my - h / 2}" width="${w}" height="${h}"/>`,
       );
     }
   }
