@@ -112,11 +112,11 @@ export function zeigeKampf(app: App, kampf: KampfStart, fertig: (e: KampfErgebni
       knoepfe[art] = b;
       aktionen.append(b);
     };
-    knopf("schiessen", "🏹", "Schießen", "F", () => {
+    // V147: Fernangriff der ganzen Gruppe – Schützen schießen, Zauberer wirken ihren Zauber aus dem Zauberbuch
+    knopf("schiessen", "🏹", "Fernangriff", "F", () => {
       // V33: Schüsse treffen nur die vorderste Reihe (auf Entfernung 2–3); Ziel weiter hinten → nach vorn wechseln
       const fern = waehleZiel(k, ziel, "fern");
-      if (!fern) return app.hinweis("Zu nah zum Schießen.");
-      if (fern.nr !== ziel) {
+      if (fern && fern.nr !== ziel) {
         const alt = ziel === undefined ? undefined : k.monster[ziel];
         if (alt && !alt.tot) app.hinweis("Die vorderen Monster sind im Weg.");
         ziel = fern.nr;

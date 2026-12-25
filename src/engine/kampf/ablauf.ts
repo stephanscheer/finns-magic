@@ -3,7 +3,7 @@ import { istAufrecht, kannHandeln, maxLp } from "../../regeln/formeln";
 import { zauberSchule } from "../../regeln/klassen";
 import { chance, zufall } from "../rng";
 import { setzeFlag } from "../spiel";
-import { entferneZustand } from "../zauber";
+import { entferneZustand, fernZauberVon } from "../zauber";
 import {
   benutzbarImKampf, benutzen, kannSchiessen, nahkampf, schuss, zauberGrund, zaubern, type HeldAktion,
 } from "./aktionen";
@@ -12,7 +12,6 @@ import { monsterZug, nachruecken } from "./monsterzug";
 import { heldTempo, sichtbareMonster, waehleZiel, werteVon, type Kampf, type KampfEreignis, type Teilnehmer } from "./zustand";
 
 /** Schadenszauber des Schnellkampfs, stärkster zuerst */
-const SCHNELL_ZAUBER = ["eispfeil", "funke"];
 const GIFT_SCHADEN = 1;
 const AUFWACH_CHANCE = 0.5;
 
@@ -134,9 +133,13 @@ export function kannAktion(k: Kampf, s: Spielstand, art: HeldAktion["art"] | "sc
   switch (art) {
     case "angreifen":
       return waehleZiel(k, undefined, "nah") ? { ok: true } : { ok: false, grund: "Kein Monster nah genug." };
-    case "schiessen":
-      if (schuetzen(k, s, i).length === 0) return { ok: false, grund: "Niemand hat eine Fernwaffe." };
+    case "schiessen": {
+      // V147: Fernangriff geht, sobald einer schießen oder zaubern kann
+      const reihe = nochDran(k, s, i);
+      if (reihe.some((j) => fernZauberBereit(k, s, j))) return { ok: true };
+      if (!reihe.some((j) => kannSchiessen(s, j))) return { ok: false, grund: "Niemand kann aus der Ferne angreifen." };
       return waehleZiel(k, undefined, "fern") ? { ok: true } : { ok: false, grund: "Zu nah zum Schießen." };
+    }
     case "zaubern":
       return zauberSchule(h.klasse) && h.zauber.length > 0 ? { ok: true } : { ok: false, grund: `${h.name} kann nicht zaubern.` };
     case "benutzen":
@@ -156,10 +159,55 @@ export function kannAktion(k: Kampf, s: Spielstand, art: HeldAktion["art"] | "sc
   }
 }
 
-/** Helden, die bei „Schießen“ mitschießen: aktiver Held + alle, die in dieser Runde noch dran kommen. */
-export function schuetzen(k: Kampf, s: Spielstand, aktiv: number): number[] {
+/** Aktiver Held + alle, die in dieser Runde noch dran kommen (und handeln können). */
+function nochDran(k: Kampf, s: Spielstand, aktiv: number): number[] {
   const spaeter = k.reihenfolge.slice(k.zug).flatMap((t) => (t.art === "held" ? [t.index] : []));
-  return [aktiv, ...spaeter.filter((i) => i !== aktiv)].filter((i) => !k.fertig[i] && kannSchiessen(s, i));
+  return [aktiv, ...spaeter.filter((i) => i !== aktiv)].filter((i) => !k.fertig[i] && kannHandeln(s.gruppe[i]!));
+}
+
+/** V147: Fernangriffs-Zauber des Helden, wenn er ihn gerade wirken kann */
+function fernZauberBereit(k: Kampf, s: Spielstand, i: number): string | null {
+  const z = fernZauberVon(s.gruppe[i]!);
+  return z && !zauberGrund(k, s, i, z) ? z : null;
+}
+
+/**
+ * V147: Fernangriff der Gruppe (Stephan: „etwas wie alle Fernangriff“) – alle, die in dieser Runde noch dran sind:
+ * Schützen schießen (Salve), Zauberer wirken ihren Fernangriffs-Zauber (Zauberbuch), wer beides nicht kann, schlägt
+ * zu (Monster nah) oder wehrt ab. Gibt false, wenn niemand aus der Ferne angreifen kann.
+ */
+function fernangriff(k: Kampf, s: Spielstand, aktiv: number, zielWahl: number | undefined, ev: KampfEreignis[]): boolean {
+  const reihe = nochDran(k, s, aktiv);
+  const zauberer = reihe.flatMap((j) => {
+    const z = fernZauberBereit(k, s, j);
+    return z ? [{ j, z }] : [];
+  });
+  const schuetzen = reihe.filter((j) => !zauberer.some((x) => x.j === j) && kannSchiessen(s, j));
+  if (!zauberer.length && !(schuetzen.length && waehleZiel(k, zielWahl, "fern"))) return false;
+  const getan = new Set<number>();
+  for (const j of schuetzen) {
+    const ziel = waehleZiel(k, zielWahl, "fern");
+    if (!ziel) break;
+    schuss(k, s, j, ziel, ev);
+    getan.add(j);
+  }
+  for (const { j, z } of zauberer) {
+    const ziel = waehleZiel(k, zielWahl);
+    if (!ziel) break;
+    if (zaubern(k, s, j, { art: "zaubern", zauber: z, ziel: ziel.nr }, ev)) getan.add(j);
+  }
+  for (const j of reihe) {
+    if (getan.has(j) || !waehleZiel(k, zielWahl)) continue;
+    const nah = waehleZiel(k, zielWahl, "nah");
+    if (nah) nahkampf(k, s, j, nah, ev);
+    else {
+      k.abwehr[j] = true;
+      ev.push({ art: "abwehr", held: j, text: `${s.gruppe[j]!.name} wehrt ab.` });
+    }
+    getan.add(j);
+  }
+  for (const j of getan) k.fertig[j] = true;
+  return true;
 }
 
 /** Flucht-Chance: Tempo der Gruppe gegen Tempo der Monster */
@@ -190,15 +238,12 @@ export function handle(k: Kampf, s: Spielstand, a: HeldAktion): KampfEreignis[] 
     }
     case "schiessen": {
       // V33: nur auf Entfernung 2–3; gewähltes Ziel zu nah → nächstes Ziel in 2–3
-      const wer = a.allein ? (kannSchiessen(s, i) ? [i] : []) : schuetzen(k, s, i);
-      if (wer.length === 0 || !waehleZiel(k, a.ziel, "fern")) return [];
-      for (const j of wer) {
+      if (a.allein) {
         const ziel = waehleZiel(k, a.ziel, "fern");
-        if (!ziel) break;
-        schuss(k, s, j, ziel, ev);
-        k.fertig[j] = true;
-      }
-      gehandelt = k.fertig[i]!;
+        if (!kannSchiessen(s, i) || !ziel) return [];
+        schuss(k, s, i, ziel, ev);
+      } else if (!fernangriff(k, s, i, a.ziel, ev)) return [];
+      gehandelt = k.fertig[i] || !!a.allein;
       break;
     }
     case "zaubern":
@@ -243,7 +288,7 @@ const HEIL_SCHWELLE = 0.4;
 
 /**
  * Standardaktion wie ein vernünftiger Spieler (Schnellkampf):
- * Heiler heilt den schwächsten Helden unter 40 % LP, Zauberer wirft Eispfeil/Funke (jede Entfernung),
+ * Heiler heilt den schwächsten Helden unter 40 % LP, Zauberer wirft seinen Fernangriffs-Zauber (V147, jede Entfernung),
  * sonst Monster auf Entfernung 1 → Angreifen, sonst Schießen auf Entfernung 2–3 (allein), sonst Abwehren.
  */
 export function standardAktion(k: Kampf, s: Spielstand, i: number, ziel?: number): HeldAktion {
@@ -257,9 +302,9 @@ export function standardAktion(k: Kampf, s: Spielstand, i: number, ziel?: number
   }
   const zielMonster = waehleZiel(k, ziel);
   if (zielMonster) {
-    for (const id of SCHNELL_ZAUBER) {
-      if (h.zauber.includes(id) && !zauberGrund(k, s, i, id)) return { art: "zaubern", zauber: id, ziel: zielMonster.nr };
-    }
+    // V147: derselbe Zauber wie beim Fernangriff (im Zauberbuch gewählt)
+    const id = fernZauberBereit(k, s, i);
+    if (id) return { art: "zaubern", zauber: id, ziel: zielMonster.nr };
   }
   const nah = waehleZiel(k, ziel, "nah");
   if (nah) return { art: "angreifen", ziel: nah.nr };

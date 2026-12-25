@@ -1,6 +1,6 @@
 import type { Ereignis, Fund, Held, Karte, Meldung, Spielstand } from "../../typen";
 import { chance } from "../rng";
-import { aufbrechChance, entdeckChance, entschaerfChance, kannHandeln, knackChance, knackStufe, bruchStufe, maxLp } from "../../regeln/formeln";
+import { aufbrechChance, entdeckChance, entschaerfChance, kannHandeln, knackChance } from "../../regeln/formeln";
 import { ZAUBER } from "../../daten/zauber";
 import { hatGegenstand, wuerfleBeute } from "../gegenstaende";
 import { kannZaubern, zahleZauber } from "../zauber";
@@ -11,11 +11,10 @@ import { kantenFlag } from "./karte";
 
 /** Truhe oder verschlossene Tür (aus Folge `truhe` / `tuerZu`). */
 export type Verschluss = { art: "truhe" | "tuer"; zelle: string; index: number };
-export type OptionId = "oeffnen" | "nehmen" | "schluessel" | "knacken" | "aufbrechen" | "zauber" | "entschaerfen";
-/** `held` = wer es tut; `grund` → Knopf gesperrt (z. B. „zu schwer“) */
+export type OptionId = "oeffnen" | "nehmen" | "schluessel" | "knacken" | "aufbrechen" | "zauber";
+/** `held` = wer es tut (Knopf mit Porträt); `grund` → Knopf gesperrt (z. B. „zu schwer“) */
 export type SchlossOption = { id: OptionId; text: string; held?: number; grund?: string };
-/** `wer`: V145 gewählter Held (Heldenwahl im Dialog); fehlt → keine Wahl nötig (offene Truhe, leer) */
-export type SchlossLage = { text: string[]; optionen: SchlossOption[]; wer?: number };
+export type SchlossLage = { text: string[]; optionen: SchlossOption[] };
 export type Versuch = { meldungen: Meldung[]; offen: boolean; fund?: Fund };
 
 export const ZAUBER_OEFFNEN = "oeffnen";
@@ -59,28 +58,29 @@ export function zauberOeffnetBis(h: Held): number {
   return h.stufe + 2;
 }
 
-/**
- * V145: Vorschlag, wer es tut: verschlossen → wer das Schloss am sichersten aufbekommt (Dieb vor Zauber vor Kraft),
- * sonst wer die meisten Lebenspunkte hat (falls eine Falle zuschnappt).
- */
-function vorschlag(s: Spielstand, e: Truhe | Tuer, zu: boolean): number {
-  const schloss = e.schloss;
-  if (zu && schloss !== undefined) {
-    const dieb = besterHeld(s, (h) => knackChance(h, schloss), istDieb);
-    if (dieb !== null && knackChance(s.gruppe[dieb]!, schloss) > 0) return dieb;
-    const zauberer = s.gruppe.findIndex((h) => kannHandeln(h) && h.zauber.includes(ZAUBER_OEFFNEN) && zauberOeffnetBis(h) >= schloss);
-    if (zauberer >= 0) return zauberer;
-    const starker = besterHeld(s, (h) => aufbrechChance(h, schloss, e.art === "truhe"));
-    if (starker !== null) return starker;
+/** V145: wer eine Truhe ohne bekannte Falle aufmacht – wer am meisten Lebenspunkte hat */
+function staerkster(s: Spielstand): number {
+  return besterHeld(s, (h) => h.lp) ?? 0;
+}
+
+/** V145: was ein Held mit diesem Schloss tun würde – Dieb knackt, Zauberer mit „Öffnen“ zaubert, sonst Kraft */
+function heldOption(s: Spielstand, e: Truhe | Tuer, i: number, schloss: number): SchlossOption {
+  const h = s.gruppe[i]!;
+  const zuSchwer = { grund: "zu schwer" };
+  if (!kannHandeln(h)) return { id: "aufbrechen", text: `${h.name} kann nicht`, held: i, grund: "kann nicht" };
+  if (istDieb(h)) return { id: "knacken", text: `${h.name} knackt`, held: i, ...(knackChance(h, schloss) > 0 ? {} : zuSchwer) };
+  if (h.zauber.includes(ZAUBER_OEFFNEN) && zauberOeffnetBis(h) >= schloss && kannZaubern(s, i, ZAUBER_OEFFNEN, "erkundung").ok) {
+    return { id: "zauber", text: `${h.name} zaubert`, held: i };
   }
-  return besterHeld(s, (h) => h.lp / Math.max(1, maxLp(h)) + h.lp / 1000) ?? 0;
+  return { id: "aufbrechen", text: `${h.name} bricht auf`, held: i, ...(aufbrechChance(h, schloss, e.art === "truhe") > 0 ? {} : zuSchwer) };
 }
 
 /**
- * Text & mögliche Handlungen für den Truhen-/Tür-Dialog. V145: `wahl` = wer es tut (Stephan: „ich will aussuchen,
- * wer die Kiste öffnet“); ohne Wahl der Vorschlag. Was der Held nicht kann, kommt als gesperrter Knopf mit Grund.
+ * Text & Knöpfe für den Truhen-/Tür-Dialog. V145 (Stephan: „aussuchen, wer die Kiste öffnet“, „nicht zu kompliziert“):
+ * verschlossen → je Held ein Knopf mit dem, was er tut („Lia knackt“, „Tom bricht auf“, „Ida zaubert“), zu schwer →
+ * gesperrt; bekannte Falle → je Held „öffnet“ (die Diebin entschärft dabei); sonst einfach „Öffnen“.
  */
-export function schlossLage(s: Spielstand, v: Verschluss, wahl?: number): SchlossLage {
+export function schlossLage(s: Spielstand, v: Verschluss): SchlossLage {
   const { k, e, id } = hole(s, v);
   const zu = istVerschlossen(s, k, e, v, id);
   const text: string[] = [];
@@ -91,42 +91,32 @@ export function schlossLage(s: Spielstand, v: Verschluss, wahl?: number): Schlos
     // V58: offen & voll → nur noch herausnehmen
     return { text: ["Die Truhe ist offen.", "Darin liegt etwas!"], optionen: [{ id: "nehmen", text: "Nehmen" }] };
   }
+  const falle = falleAktiv(s, e, id) && hatFlag(s, `falleGesehen:${id}`);
   if (e.art === "truhe") {
     text.push("Hier steht eine Truhe.");
     if (zu) text.push("Sie ist verschlossen.");
-    if (falleAktiv(s, e, id) && hatFlag(s, `falleGesehen:${id}`)) text.push("Vorsicht, eine Falle!");
+    if (falle) text.push("Vorsicht, eine Falle!");
   } else {
     text.push("Die Tür ist verschlossen.");
     if (e.schluessel && !hatGegenstand(s, e.schluessel)) text.push("Ihr braucht einen Schlüssel.");
   }
 
-  const wer = wahl !== undefined && s.gruppe[wahl] && kannHandeln(s.gruppe[wahl]) ? wahl : vorschlag(s, e, zu);
-  const h = s.gruppe[wer]!;
-  const zuSchwer = "zu schwer";
   if (zu) {
-    if (e.art === "tuer" && e.schluessel && hatGegenstand(s, e.schluessel)) optionen.push({ id: "schluessel", text: "Schlüssel benutzen", held: wer });
-    if (e.schloss !== undefined) {
-      const schloss = e.schloss;
-      if (istDieb(h)) optionen.push({ id: "knacken", text: "Knacken", held: wer, ...(knackChance(h, schloss) > 0 ? {} : { grund: zuSchwer }) });
-      if (h.zauber.includes(ZAUBER_OEFFNEN)) {
-        const pruef = kannZaubern(s, wer, ZAUBER_OEFFNEN, "erkundung");
-        const grund = zauberOeffnetBis(h) < schloss ? zuSchwer : pruef.ok ? undefined : pruef.grund;
-        optionen.push({ id: "zauber", text: "Zauber Öffnen", held: wer, ...(grund ? { grund } : {}) });
-      }
-      optionen.push({ id: "aufbrechen", text: "Aufbrechen", held: wer, ...(aufbrechChance(h, schloss, e.art === "truhe") > 0 ? {} : { grund: zuSchwer }) });
-      if (optionen.every((o) => o.grund)) {
-        // V145: wann es klappt – Dieb mit jeder Stufe besser, Kraft mit jeder zweiten
-        const ab = istDieb(h) ? h.stufe + schloss - knackStufe(h) : e.art === "truhe" ? h.stufe + 2 * (schloss - bruchStufe(h)) : null;
-        text.push(`Für ${h.name} ist das Schloss zu schwer.`, ab ? `Ab Stufe ${ab} schafft ${h.name} es.` : "Kommt später wieder!");
-      }
+    if (e.art === "tuer" && e.schluessel && hatGegenstand(s, e.schluessel)) optionen.push({ id: "schluessel", text: "Schlüssel benutzen" });
+    const schloss = e.schloss;
+    if (schloss !== undefined) {
+      const helden = s.gruppe.map((_, i) => heldOption(s, e, i, schloss));
+      optionen.push(...helden);
+      if (helden.every((o) => o.grund)) text.push("Das Schloss ist zu schwer. Kommt später wieder!");
     }
+  } else if (e.art === "truhe" && falle) {
+    s.gruppe.forEach((h, i) => {
+      optionen.push({ id: "oeffnen", text: istDieb(h) ? `${h.name} entschärft` : `${h.name} öffnet`, held: i, ...(kannHandeln(h) ? {} : { grund: "kann nicht" }) });
+    });
   } else if (e.art === "truhe") {
-    optionen.push({ id: "oeffnen", text: "Öffnen", held: wer });
+    optionen.push({ id: "oeffnen", text: "Öffnen" });
   }
-  if (falleAktiv(s, e, id) && hatFlag(s, `falleGesehen:${id}`) && istDieb(h)) {
-    optionen.push({ id: "entschaerfen", text: "Entschärfen", held: wer });
-  }
-  return { text, optionen, wer };
+  return { text, optionen };
 }
 
 /** V145: die Falle trifft, wer gerade an der Truhe ist */
@@ -156,7 +146,14 @@ export function istGlueckstruhe(e: Truhe): boolean {
 
 /** V58: Deckel auf (Falle schnappt jetzt zu, falls noch scharf) – Inhalt bleibt drin, bis „Nehmen“; V122: Glückstruhe mal leer. */
 function oeffneTruhe(s: Spielstand, e: Truhe, id: string, meldungen: Meldung[], wer: number): Versuch {
-  if (falleAktiv(s, e, id)) meldungen.push(...falleSpringt(s, e, id, wer));
+  if (falleAktiv(s, e, id)) {
+    // V145: die Diebin entschärft die Falle beim Öffnen (wenn es klappt), alle anderen löst sie aus
+    const h = s.gruppe[wer]!;
+    if (istDieb(h) && chance(s, entschaerfChance(h, e.falle.entdecken))) {
+      setzeFlag(s, `falleWeg:${id}`);
+      meldungen.push({ text: `${h.name} entschärft die Falle.`, ton: "klick" });
+    } else meldungen.push(...falleSpringt(s, e, id, wer));
+  }
   setzeFlag(s, truheOffenFlag(e));
   if (istGlueckstruhe(e) && chance(s, LEER_CHANCE)) {
     // V122: leer – gleich als ausgeräumt markieren (Bild „leere Truhe“), kein Fund
@@ -176,7 +173,7 @@ export function versuche(s: Spielstand, v: Verschluss, opt: SchlossOption): Vers
   const { k, e, id } = hole(s, v);
   const meldungen: Meldung[] = [];
   if (opt.grund) return { meldungen, offen: false };
-  const wer = opt.held ?? vorschlag(s, e, istVerschlossen(s, k, e, v, id));
+  const wer = opt.held ?? staerkster(s);
   const held = s.gruppe[wer]!;
   /** Schloss offen: Tür ist passierbar, Truhe geht gleich auf (V58) */
   const aufgeschlossen = (text: string, ton: Meldung["ton"]): Versuch => {
@@ -200,7 +197,6 @@ export function versuche(s: Spielstand, v: Verschluss, opt: SchlossOption): Vers
       const p = knackChance(held, e.schloss ?? 0);
       if (p > 0 && chance(s, p)) return aufgeschlossen(`Klick! ${held.name} knackt das Schloss.`, "klick");
       meldungen.push({ text: "Das Schloss klemmt. Noch einmal?" });
-      if (falleAktiv(s, e, id)) meldungen.push(...falleSpringt(s, e, id, wer));
       return { meldungen, offen: false };
     }
     case "aufbrechen": {
@@ -223,16 +219,6 @@ export function versuche(s: Spielstand, v: Verschluss, opt: SchlossOption): Vers
       if (!pruef.ok) return { meldungen: [{ text: pruef.grund }], offen: false };
       zahleZauber(s, wer, ZAUBER[ZAUBER_OEFFNEN]!);
       return aufgeschlossen("Das Schloss springt auf!", "zauber-oeffnen");
-    }
-    case "entschaerfen": {
-      if (!falleAktiv(s, e, id)) return { meldungen, offen: false };
-      if (chance(s, entschaerfChance(held, e.falle.entdecken))) {
-        setzeFlag(s, `falleWeg:${id}`);
-        meldungen.push({ text: `${held.name} entschärft die Falle.`, ton: "klick" });
-      } else {
-        meldungen.push(...falleSpringt(s, e, id, wer));
-      }
-      return { meldungen, offen: false };
     }
   }
 }

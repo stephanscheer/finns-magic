@@ -11,6 +11,20 @@ import { aktuelleKarte, setzeFlag } from "./spiel";
 import { tuerEreignis } from "./welt/ereignisse";
 import { kanteAktuell, kantenFlag } from "./welt/karte";
 
+/** V147: ohne eigene Wahl zaubert beim Fernangriff der erste gelernte dieser Zauber */
+const AUTO_FERNZAUBER = ["eispfeil", "funke", "sonnenstrahl"];
+
+/** V147: Angriffszauber (trifft Monster, im Kampf) – nur solche lassen sich für den Fernangriff wählen */
+export function istAngriffsZauber(z: ZauberDef): boolean {
+  return z.einsatz !== "erkundung" && (z.ziel === "monster" || z.ziel === "alleMonster");
+}
+
+/** V147: welchen Zauber der Held beim Fernangriff der Gruppe wirkt (null = keinen) */
+export function fernZauberVon(h: Held): string | null {
+  if (h.fernZauber !== undefined) return h.fernZauber && h.zauber.includes(h.fernZauber) ? h.fernZauber : null;
+  return AUTO_FERNZAUBER.find((z) => h.zauber.includes(z)) ?? null;
+}
+
 export type ZauberPruefung = { ok: true } | { ok: false; grund: string };
 
 /** V18: Schule, Stufe, ZP, Edelsteine, Einsatz (kampf/erkundung) prüfen. */

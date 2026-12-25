@@ -433,25 +433,26 @@ describe("Truhe: öffnen, dann Inhalt nehmen (V58)", () => {
   };
   const lia = (s: Spielstand) => s.gruppe.findIndex((h) => h.klasse === "dieb");
 
-  it("V145: Schloss zu schwer für die Diebin auf Stufe 1 → gesperrt mit Stufen-Hinweis; später schafft sie es", () => {
+  const option = (s: Spielstand, held: number) => schlossLage(s, truhe).optionen.find((o) => o.held === held);
+
+  it("V145: je Held ein Knopf; Schloss zu schwer für alle auf Stufe 1 → gesperrt, später schafft die Diebin es", () => {
     mitTruhe({ schloss: 4 }, (s) => {
       const i = lia(s);
-      const lage = schlossLage(s, truhe, i);
-      expect(lage.wer).toBe(i);
-      expect(lage.optionen.find((o) => o.id === "knacken")?.grund).toBe("zu schwer");
-      expect(lage.text.join(" ")).toMatch(/Ab Stufe \d+ schafft/);
-      expect(versuche(s, truhe, { id: "knacken", text: "Knacken", held: i }).offen).toBe(false);
+      expect(schlossLage(s, truhe).optionen.map((o) => o.held)).toEqual([0, 1, 2, 3]);
+      expect(option(s, i)).toMatchObject({ id: "knacken", grund: "zu schwer" });
+      expect(schlossLage(s, truhe).text.join(" ")).toContain("Kommt später wieder!");
+      expect(versuche(s, truhe, option(s, i)!).offen).toBe(false);
       s.gruppe[i]!.stufe = 5;
-      expect(schlossLage(s, truhe, i).optionen.find((o) => o.id === "knacken")?.grund).toBeUndefined();
+      expect(option(s, i)?.grund).toBeUndefined();
     });
   });
 
   it("V145: leichtes Schloss knackt die Diebin auf Stufe 1, Aufbrechen nur mit genug Kraft", () => {
     mitTruhe({ schloss: 2 }, (s) => {
-      const i = lia(s);
-      expect(schlossLage(s, truhe, i).optionen.find((o) => o.id === "knacken")?.grund).toBeUndefined();
+      expect(option(s, lia(s))).toMatchObject({ id: "knacken" });
+      expect(option(s, lia(s))?.grund).toBeUndefined();
       const ida = s.gruppe.findIndex((h) => h.klasse === "zauberer");
-      expect(schlossLage(s, truhe, ida).optionen.find((o) => o.id === "aufbrechen")?.grund).toBe("zu schwer");
+      expect(option(s, ida)).toMatchObject({ id: "aufbrechen", grund: "zu schwer" });
     });
   });
 

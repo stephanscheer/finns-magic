@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MONSTER } from "../../src/daten/monster";
 import { aktiverHeld, handle, kannAktion, schnellkampf, standardAktion, starteKampf, weiter, type KampfEreignis } from "../../src/engine/kampf";
-import { effektiveWerte } from "../../src/regeln/formeln";
+import { effektiveWerte, maxZp } from "../../src/regeln/formeln";
 import { monsterZug } from "../../src/engine/kampf/monsterzug";
 import { WARTET } from "../../src/engine/kampf";
 import { karte } from "../../src/engine/spiel";
@@ -105,8 +105,33 @@ describe("Nah- & Fernkampf (V29, V33)", () => {
     weiter(k, s);
     k.monster[0]!.entfernung = 1;
     k.monster[1]!.entfernung = 3;
+    for (const h of s.gruppe) h.fernZauber = "";
     expect(kannAktion(k, s, "schiessen")).toEqual({ ok: false, grund: "Zu nah zum Schießen." });
     expect(handle(k, s, { art: "schiessen", ziel: 1 })).toEqual([]);
+  });
+
+  it("V147: Fernangriff – Schützen schießen, die Zauberin wirkt ihren Zauber, danach ist niemand mehr dran", () => {
+    const s = testStand();
+    const k = starteKampf(s, kampfStart([{ monster: "steingolem", anzahl: 1 }]));
+    weiter(k, s);
+    const runde = k.runde;
+    const ev = handle(k, s, { art: "schiessen", ziel: 0 });
+    const schuetzen = ev.flatMap((e) => (e.art === "schuss" ? [e.held] : []));
+    expect([...schuetzen].sort()).toEqual([0, 1, 2]);
+    expect(s.gruppe[3]!.zp).toBeLessThan(maxZp(s.gruppe[3]!));
+    // alle haben gehandelt → die nächste Runde beginnt (oder der Golem ist schon besiegt)
+    expect(k.runde > runde || !!k.ergebnis).toBe(true);
+  });
+
+  it("V147: im Zauberbuch keinen Zauber gewählt → die Zauberin zaubert beim Fernangriff nicht", () => {
+    const s = testStand();
+    delete s.gruppe[3]!.ausruestung.fern;
+    s.gruppe[3]!.fernZauber = "";
+    const k = starteKampf(s, kampfStart([{ monster: "steingolem", anzahl: 1 }]));
+    weiter(k, s);
+    const zp = s.gruppe[3]!.zp;
+    handle(k, s, { art: "schiessen", ziel: 0 });
+    expect(s.gruppe[3]!.zp).toBe(zp);
   });
 
   it("Schuss auf hintere Reihe → Ziel wechselt in die vorderste Reihe", () => {
@@ -164,9 +189,12 @@ describe("Nah- & Fernkampf (V29, V33)", () => {
     expect([...schuetzen].sort()).toEqual([0]);
   });
 
-  it("ohne jede Fernwaffe ist Schießen nicht möglich", () => {
+  it("ohne Fernwaffe und Fernangriffs-Zauber ist der Fernangriff nicht möglich", () => {
     const s = testStand();
-    for (const h of s.gruppe) delete h.ausruestung.fern;
+    for (const h of s.gruppe) {
+      delete h.ausruestung.fern;
+      h.fernZauber = "";
+    }
     const k = starteKampf(s, kampfStart([{ monster: "schleim", anzahl: 1 }]));
     weiter(k, s);
     expect(kannAktion(k, s, "schiessen").ok).toBe(false);

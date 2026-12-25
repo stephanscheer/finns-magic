@@ -1,6 +1,7 @@
 import type { ZauberDef } from "../../typen";
 import { ZAUBER } from "../../daten/zauber";
 import { maxZp } from "../../regeln/formeln";
+import { fernZauberVon, istAngriffsZauber } from "../../engine/zauber";
 import { zauberSchule } from "../../regeln/klassen";
 import { ton } from "../../ton/ton";
 import type { App } from "../app";
@@ -124,6 +125,7 @@ export function zeigeZauberbuch(app: App, o: BuchOptionen): () => void {
         img.addEventListener("error", () => img.remove());
         rahmen.append(img);
         if (!gelernt) rahmen.append(el("span", "zb-schloss", "🔒"));
+        else if (fernZauberVon(h) === z.id) rahmen.append(el("span", "zb-fern-marke", "🏹"));
         kachel.append(rahmen, el("span", "zb-name", z.name), el("span", "zb-kosten", gelernt ? `${z.zp} ZP${z.edelsteine ? ` · ${z.edelsteine}💎` : ""}` : `Stufe ${z.stufe}`));
         kachel.addEventListener("click", () => {
           gewaehlt = z.id;
@@ -160,6 +162,18 @@ export function zeigeZauberbuch(app: App, o: BuchOptionen): () => void {
           el("li", "", `Stufe ${z.stufe}`),
         );
         rechts.append(gross, titel, text, werte);
+        // V147: Zauber für den Fernangriff der Gruppe festlegen (noch einmal tippen = keinen Zauber)
+        if (gelernt && istAngriffsZauber(z)) {
+          const fern = fernZauberVon(h) === z.id;
+          const fk = knopf(fern ? "🏹 Fernangriff ✓" : "🏹 Für Fernangriff", fern ? "zb-fern aktiv" : "zb-fern", () => {
+            h.fernZauber = fern ? "" : z.id;
+            app.speichern();
+            ton.spiele("klick");
+            zeichne();
+          });
+          fk.setAttribute("aria-pressed", String(fern));
+          rechts.append(fk, el("p", "zb-fern-text", fern ? `Beim Fernangriff zaubert ${h.name} das.` : `Beim Fernangriff zaubert ${h.name} ${fernZauberVon(h) ? ZAUBER[fernZauberVon(h)!]!.name : "nichts"}.`));
+        }
         if (g) rechts.append(el("p", "zb-grund", g));
         if (o.modus !== "ansehen" && gelernt) {
           const k = knopf("✨ Zaubern", "haupt zb-los", () => waehle(z.id));

@@ -157,3 +157,18 @@
   .zb-reiter-knopf { width: auto; min-height: 40px; flex-direction: row; padding: 4px 12px; border: 2px solid #2a0d07; border-radius: 10px 10px 0 0; }
   .zb-reiter-wort { font-size: 0.6em; }
 }
+
+/* V147: Zauber für den Fernangriff */
+.zb-fern { align-self: flex-start; }
+.zb-fern.aktiv { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+.zb-fern-text { margin: 4px 0 0; font-size: 0.9em; opacity: 0.85; }
+.zb-fern-marke {
+  position: absolute;
+  right: 8%;
+  bottom: 6%;
+  padding: 2px 3px;
+  border-radius: 50%;
+  background: rgba(20, 14, 8, 0.75);
+  font-size: 0.9em;
+  line-height: 1;
+}

@@ -134,6 +134,8 @@ export type Held = {
   zustaende: HeldZustand[];
   ausruestung: Partial<Record<Platz, Gegenstand>>;
   zauber: string[];
+  /** V147: Zauber beim Fernangriff der Gruppe (im Zauberbuch gewählt); "" = keiner; fehlt → erster gelernter Angriffszauber */
+  fernZauber?: string;
   /** zeitweise Boni (Brunnen, Segen); `schritte` zählt in Erkundung herunter */
   boni: { wert: Wert | "ruestung" | "treffer"; bonus: number; schritte: number }[];
 };
