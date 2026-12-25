@@ -12,6 +12,8 @@ export const BURG: KarteDef = {
   name: "Burg Sturmwacht",
   satz: "burg",
   ebene: 0,
+  /** V125: Gebietsstufe */
+  stufe: 8,
   raster: [
     "+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+",
     "|. . .|#|. . . . . . . .|#|. . .|",
@@ -89,7 +91,7 @@ export const BURG: KarteDef = {
         abgabe: ["Meine Krone! Ihr seid wahre Helden.", "Nehmt dieses Amulett und Gold aus meiner Schatzkammer."],
         dank: ["Mit meiner Krone fühle ich mich wieder wie eine Königin.", "Die Burg steht euch immer offen."],
       },
-      [{ gold: 200 }, { ep: 150 }, { gib: [{ gegenstand: "silberamulett" }] }],
+      [{ gold: 400 }, { ep: 200 }, { gib: [{ gegenstand: "sonnenamulett" }] }],
       [],
       // ohne Krone, bis ihr sie zurückbringt
       "aurelia-krone",
@@ -105,10 +107,10 @@ export const BURG: KarteDef = {
           "Wagt ihr euch hinein und besiegt sie?",
         ],
         erinnerung: ["Der Dämmerhain ist der dunkle Wald südlich von Sonnendorf.", "Die Höhle liegt mitten im Wald."],
-        abgabe: ["Ihr habt die Riesenspinne besiegt? Großartig!", "Nehmt dieses Kettenhemd. Es hat mich oft beschützt."],
+        abgabe: ["Ihr habt die Riesenspinne besiegt? Großartig!", "Nehmt dieses Mithrilhemd. Es hat mich oft beschützt."],
         dank: ["Jetzt ist der Weg durch den Wald wieder sicher."],
       },
-      [{ gold: 150 }, { ep: 150 }, { gib: [{ gegenstand: "kettenhemd" }] }],
+      [{ gold: 350 }, { ep: 200 }, { gib: [{ gegenstand: "mithrilhemd" }] }],
     ),
     // Kerker-Vorraum: Kerkermeister Grimm (Schlüsselbund im Verlies), Treppe hinab
     "2,0": auftragsGespraeche(
@@ -124,7 +126,7 @@ export const BURG: KarteDef = {
         abgabe: ["Da ist ja mein Schlüsselbund! Danke!", "Hier, nehmt ein paar Münzen."],
         dank: ["Jetzt kann ich alle Türen wieder abschließen."],
       },
-      [{ gold: 100 }, { ep: 80 }],
+      [{ gold: 300 }, { ep: 180 }],
     ),
     "0,0": [{ art: "treppe", ziel: { karte: "verlies", x: 0, y: 1, blick: "S" }, text: "Ihr steigt hinab ins Burgverlies." }],
     // Burgküche: Koch Kuno nimmt das Mehl von Müllerin Mia an (V103); Reihenfolge: je Ansprechen genau ein Zustand

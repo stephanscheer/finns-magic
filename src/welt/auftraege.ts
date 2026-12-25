@@ -64,7 +64,7 @@ export const AUFTRAEGE: Auftrag[] = [
     angenommen: "auftrag-linse-angenommen",
     erledigt: "auftrag-linse-erledigt",
     gegenstand: "sternenlinse",
-    belohnung: "120 Gold, 100 Erfahrung, Zauberhut",
+    belohnung: "250 Gold, 180 Erfahrung, Sternenrobe",
   },
   {
     id: "haken-fritz",
@@ -74,7 +74,7 @@ export const AUFTRAEGE: Auftrag[] = [
     angenommen: "auftrag-haken-angenommen",
     erledigt: "auftrag-haken-erledigt",
     gegenstand: "angelhaken",
-    belohnung: "60 Gold, 50 Erfahrung, 2 Heiltränke",
+    belohnung: "200 Gold, 150 Erfahrung, 2 große Heiltränke",
   },
   {
     id: "keiler-hanne",
@@ -84,7 +84,7 @@ export const AUFTRAEGE: Auftrag[] = [
     angenommen: "auftrag-keiler-angenommen",
     erledigt: "auftrag-keiler-erledigt",
     beweis: "welt-keiler",
-    belohnung: "60 Gold, 60 Erfahrung",
+    belohnung: "200 Gold, 150 Erfahrung",
   },
   {
     id: "wolf-lene",
@@ -94,7 +94,7 @@ export const AUFTRAEGE: Auftrag[] = [
     angenommen: "auftrag-wolf-angenommen",
     erledigt: "auftrag-wolf-erledigt",
     beweis: "welt-wolfsrudel",
-    belohnung: "80 Gold, 80 Erfahrung, Lederkappe",
+    belohnung: "200 Gold, 150 Erfahrung, Zwergenhelm",
   },
   // V110: Burgpass – Wächter Udo am Burgtor (F4) schickt in die Kornfelder (C5)
   {
@@ -105,7 +105,7 @@ export const AUFTRAEGE: Auftrag[] = [
     angenommen: "auftrag-pass-angenommen",
     erledigt: "auftrag-pass-erledigt",
     beweis: "welt-kornratten",
-    belohnung: "Burgpass, 40 Gold, 60 Erfahrung",
+    belohnung: "Burgpass, 150 Gold, 180 Erfahrung",
   },
   // V106: Burg Sturmwacht & Teil 2 der Sonnenwiesen – Aufträge über mehrere Gebiete
   {
@@ -116,7 +116,7 @@ export const AUFTRAEGE: Auftrag[] = [
     angenommen: "auftrag-krone-angenommen",
     erledigt: "auftrag-krone-erledigt",
     gegenstand: "krone",
-    belohnung: "200 Gold, 150 Erfahrung, Silberamulett",
+    belohnung: "400 Gold, 200 Erfahrung, Sonnenamulett",
   },
   {
     id: "spinne-bertram",
@@ -126,7 +126,7 @@ export const AUFTRAEGE: Auftrag[] = [
     angenommen: "auftrag-spinne-angenommen",
     erledigt: "auftrag-spinne-erledigt",
     beweis: "spinnenhoehle-riesenspinne",
-    belohnung: "150 Gold, 150 Erfahrung, Kettenhemd",
+    belohnung: "350 Gold, 200 Erfahrung, Mithrilhemd",
   },
   {
     id: "schluessel-grimm",
@@ -136,7 +136,7 @@ export const AUFTRAEGE: Auftrag[] = [
     angenommen: "auftrag-schluessel-angenommen",
     erledigt: "auftrag-schluessel-erledigt",
     gegenstand: "schluesselbund",
-    belohnung: "100 Gold, 80 Erfahrung",
+    belohnung: "300 Gold, 180 Erfahrung",
   },
   {
     id: "mehl-mia",
@@ -146,7 +146,7 @@ export const AUFTRAEGE: Auftrag[] = [
     angenommen: "auftrag-mehl-angenommen",
     erledigt: "auftrag-mehl-erledigt",
     beweis: "mehl-geliefert",
-    belohnung: "80 Gold, 60 Erfahrung, 2 große Heiltränke",
+    belohnung: "250 Gold, 180 Erfahrung, 2 große Heiltränke",
   },
   {
     id: "bienen-emil",
@@ -156,7 +156,7 @@ export const AUFTRAEGE: Auftrag[] = [
     angenommen: "auftrag-bienen-angenommen",
     erledigt: "auftrag-bienen-erledigt",
     beweis: "welt-hornissen-emil",
-    belohnung: "60 Gold, 60 Erfahrung, 3 Heiltränke",
+    belohnung: "250 Gold, 180 Erfahrung, 3 große Heiltränke",
   },
 ];
 

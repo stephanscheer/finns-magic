@@ -1,14 +1,14 @@
 import type { Spielstand, ZauberDef } from "../../typen";
 import { GEGENSTAENDE } from "../../daten/gegenstaende";
 import { verbrauche } from "../gegenstaende";
-import { MONSTER, schlafFest } from "../../daten/monster";
+import { schlafFest } from "../../daten/monster";
 import { ZAUBER, ZAUBER_WIRKUNG } from "../../daten/zauber";
 import {
   geschossVon, hatFernwaffe, kannHandeln, kritChance, maxZp, schadenFern, schadenNah, trefferChance, trefferFern, trefferNah,
 } from "../../regeln/formeln";
 import { chance, wurf } from "../rng";
 import { entferneZustand, heileHeld, kannZaubern, wirkeAufHelden, zahleZauber, zielGrund } from "../zauber";
-import { monsterName, sichtbareMonster, waehleZiel, type Kampf, type KampfEreignis, type KampfMonster } from "./zustand";
+import { monsterName, sichtbareMonster, waehleZiel, werteVon, type Kampf, type KampfEreignis, type KampfMonster } from "./zustand";
 
 /** Aktion des Helden, der gerade am Zug ist. */
 export type HeldAktion =
@@ -38,7 +38,7 @@ export function schadeMonster(m: KampfMonster, schaden: number, ev: KampfEreigni
   }
   m.tot = true;
   m.schlaf = 0;
-  const def = MONSTER[m.def]!;
+  const def = werteVon(m);
   ev.push({ art: "monsterTod", monster: m.nr, tod: def.tod, endgegner: !!def.endgegner, text: `${monsterName(m, "nom", true)} ist besiegt!` });
 }
 
@@ -48,7 +48,7 @@ function trefferText(wer: string, verb: string, ziel: KampfMonster, schaden: num
 
 export function nahkampf(k: Kampf, s: Spielstand, i: number, ziel: KampfMonster, ev: KampfEreignis[]): void {
   const h = s.gruppe[i]!;
-  const def = MONSTER[ziel.def]!;
+  const def = werteVon(ziel);
   const treffer = chance(k, trefferChance(trefferNah(h), def.ruestung));
   if (!treffer) {
     ev.push({ art: "nahkampf", held: i, ziel: ziel.nr, treffer, schaden: 0, krit: false, text: `${h.name} verfehlt ${monsterName(ziel, "akk")}.` });
@@ -64,7 +64,7 @@ export function nahkampf(k: Kampf, s: Spielstand, i: number, ziel: KampfMonster,
 /** Ein Schuss eines Helden (jede Entfernung 1–3, ⊥ Munition, V33). */
 export function schuss(k: Kampf, s: Spielstand, i: number, ziel: KampfMonster, ev: KampfEreignis[]): void {
   const h = s.gruppe[i]!;
-  const def = MONSTER[ziel.def]!;
+  const def = werteVon(ziel);
   const geschoss = geschossVon(h);
   const treffer = chance(k, trefferChance(trefferFern(h), def.ruestung));
   if (!treffer) {
@@ -102,7 +102,7 @@ export function wirkeZauber(
 
   if (w.schaden) {
     for (const m of ziele) {
-      const untot = def.effekt === "sonnenstrahl" && MONSTER[m.def]!.untot;
+      const untot = def.effekt === "sonnenstrahl" && werteVon(m).untot;
       const schaden = (wurf(k, w.schaden[0], w.schaden[1]) + h.stufe) * (untot ? 2 : 1);
       ev.push({ art: "zauberTreffer", ziel: m.nr, schaden, text: `${monsterName(m, "nom", true)} bekommt ${schaden} Schaden.` });
       schadeMonster(m, schaden, ev);
@@ -113,7 +113,7 @@ export function wirkeZauber(
     const [min, max] = w.runden!;
     for (const m of ziele) {
       const name = monsterName(m, "nom", true);
-      if (schlafFest(MONSTER[m.def]!) || !chance(k, 0.75)) {
+      if (schlafFest(werteVon(m)) || !chance(k, 0.75)) {
         ev.push({ art: "monsterSchlaf", monster: m.nr, schlaeft: false, text: `${name} bleibt wach.` });
         continue;
       }

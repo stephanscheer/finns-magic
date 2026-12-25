@@ -311,6 +311,16 @@ V121: Höhlen immer dunkel (Stephan: „in einer Höhle sollte es immer dunkel s
 V122: Truhen mal leer (Stephan: „es kann auch mal ne Kiste leer sein“): Glückstruhe (Inhalt nur `tabelle`/`gold`, ≥1 Eintrag) beim Öffnen mit `LEER_CHANCE` 20 % leer → Meldung „Die Truhe ist leer. Schade!“, Flag gesetzt (Bild `truhe-leer`, ⊥ Nehmen); Truhen mit festem Fund (Gegenstand, Edelsteine, Auftrag) ⊥ leer; Falle springt trotzdem
 V123: Kampf – nichts vor den Monstern (Stephan: „mach bitte, dass im Kampf nichts vor den Monstern steht“): Objekt | Gelände-Figur (⊥ Mauer/Dach) mit Tiefe ≤ Entfernung eines Monsters, deren Bildrechteck dessen Rechteck schneidet → nicht gezeichnet (davor & daneben in seiner Zelle); dahinter & abseits bleibt
 V124: Karte: besuchte Felder kräftig, nur gesehene blass (Stephan: „bei M&M nur Felder, wo man war … so weiß man genau, dass man da schon war“): `MapZelle.besucht`/`MapKante.besucht` aus `besucht`-Bitset (Mauerfeld draußen neben besuchtem = besucht); Klasse `blass` (Deckkraft 0,38) für Zellen, Symbole, Wände, Türen; Legende „da wart ihr“ / „nur gesehen“; Automap, Weltkarte & Minikarte gleich
+V125: Gebietsstufe = Ziel-Heldenstufe beim 1. Betreten, ∀ Ort eine Zahl (Stephan: „XP und Gold sollen zum Schwierigkeitsbereich passen“, „erst die Stadt fertig, früher raus möglich aber extrem schwer“): Karten `KarteDef.stufe` (Sonnendorf 1, E1 1, E2 2, E3 4, Burg 8, Verlies/Koboldhöhle/Spinnenhöhle 8, Trolllöcher 9, Windhafen 9, Kanalisation 9), Morvan 5; draußen `Sektor.stufe` (Sonnenfelder, Schafweide, Silberufer, Rübenhof 7; Sternwarte, Alte Brücke, Kornfelder, Bienenwiese, Dämmerhain, Mühlenufer 8; Westküste & Windhafen-Sektor 9); `gebietsStufe(k, pos)` einzige Quelle
+V126: Monster-Stufe: `MonsterDef.stufe` = Stufe, für die seine Werte gelten; Kampf im Gebiet S > def.stufe (Δ) → `monsterWerte(id, S)`: LP ×(1+0,3Δ), Rüstung +⌊0,5Δ⌉, Treffer +Δ, Schaden ×(1+0,15Δ), EP ×Abstand(S)/Abstand(def.stufe), Beute-Tabelle nach S (≤2 e1, ≤4 e2, ≤6 e3, sonst `land`); Δ ≤ 0 → unverändert; `KampfMonster.stufe` merkt die Stufe (Reload gleich)
+V127: Abseits der Wege gefährlicher (Stephan): draußen Feld ohne Straße/Brücke/Ort im Umkreis 1 = abseits → Zufallskampf Stufe S+2, Rate ×1,5; Straße/Brücke ×0,5 (V104); feste Kämpfe ohne Aufschlag
+V128: Erfahrung & Gold nach Gebietsstufe: Abstand(S) = EP für Stufe S − EP für S−1; Rätsel → jeder 40 % Abstand(S) (Sonnendorf 12 … Stufe 9 140; ersetzt `RAETSEL_EP`/V117); Auftrags-Lohn ~ 50–70 % Abstand(S) EP je Held + Gold für ~1 Ausrüstungsstück der Stufe; Truhen draußen `truhe-land`; Training −40 % (Stephan: „Trainieren etwas günstiger“)
+V129: Start knapp (Stephan: „am Anfang mit fast nix“, „nur 1–2 Helden eine Fernwaffe“): Tom Keule, Lia Dolch + Schleuder, Ben Keule, Ida Stab + Robe; sonst ⊥ Rüstung; 30 Gold; Sonnendorfer Schmiede führt immer billige Fernwaffen (Schleuder, Wurfdolch, Kurzbogen) → wer klug kauft, hat es leichter
+V130: Balance mit Ausrüstungsstand (Stephan: „ohne optimale Ausrüstung machbar, mit guter easy“): Referenzgruppe je Stufe S mit `einfach`-Ausrüstung (Seltenheit des vorigen Abschnitts, typische Funde) erfüllt V16; mit `gut` (beste Seltenheit des Abschnitts, je Held Fernwaffe) normal ≥ 95 %; abseits (V127) mit Referenz S+2; `npm run balance` prüft beides
+V131: Nach Morvan weiter (Stephan: „am Ende der ersten Stadt ein Auftrag zur zweiten“): `kristall-heim` → Bürgermeisterin Hella gibt Auftrag „Brief nach Windhafen“ + `hafenbrief` (= Pass Windhafen); Westküste (C6) & Windhafen-Sektor (B6) offen; Windhafen = Ortsfeld (V111) mit Sperre ohne Brief
+V132: Windhafen (2. Stadt): eigene 16×16-Karte, Satz `hafen` (weiß verputzte Häuser, Kopfstein am Kai), alle 5 Läden (Tempel, Gasthaus, Schmiede, Gilde, Training) mit eigenen Türen, `ladenStufe` 3 (bessere Ware, Stephan: „je später desto bessere Sachen“), Bewohner Hafenmeisterin Wiebke, Kapitän Hinnerk, Fischerjunge Jan; Gilde/Gasthaus/Tempel wie Sonnendorf, Preise gleich
+V133: Kanalisation unter Windhafen (Stephan: „Kanalisation mit Wasser, von Ungeziefer befreien“): Satz `kanal` (Ziegel, Wasser im Gang), dunkel nur abschnittsweise, Ungeziefer Kanalratte, Riesenassel, Kanalschleim, Schlammkrebs, Endgegner Rattenkönig; Auftrag Wiebke „Ungeziefer im Kanal“
+V134: Werte erklärt (Stephan: „nicht klar, was Kraft, Klugheit, Ausdauer bringen“): Heldenbogen je Wert Kurzerklärung als `title` (Maus) + Antippen (Tablet), Texte aus dem Formelcode belegt; gleiche Texte in eltern.html
 
 ## §T Aufgaben
 
@@ -419,6 +429,10 @@ T101|x|Türen passend zum Mauerwerk (je Ort gemalt, Licht & Rahmen angeglichen),
 T102|x|Treppen/Höhlen/Städte erst nach Frage, Höhlen dunkel, Troll & Monster vollständig freigestellt, Tests|V120,V121
 T103|x|Freistell-Prüfung aller Monster/Objekte/Gegenstände (`bilder.py vergleich`), 20 Bilder auf Vision, Bergfuß weich, leere Truhen, Tests|V74,V122
 T104|x|Kampfbild ohne Verdecken, Karte besucht/gesehen, Tests|V123,V124
+T105|x|Gebietsstufe, Monster-Skalierung, abseits, EP/Gold/Training, Start knapp, Balance mit Ausrüstungsstand|V125,V126,V127,V128,V129,V130
+T106|.|Hella-Auftrag nach Morvan, Westküste + Windhafen offen, Windhafen-Karte & Läden & Bewohner|V131,V132
+T107|.|Kanalisation mit Ungeziefer & Rattenkönig, Bilder, Tests|V133
+T108|x|Werte erklären (Hover + Antippen) & Anleitung|V134
 
 ## §B Bugs
 

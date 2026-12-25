@@ -11,7 +11,8 @@ import { istDunkel, markiereBesucht, markiereGesehen } from "./sicht";
 import type { Schrittergebnis } from "./bewegung";
 import { erfuellt, istTorRaetsel, personBei, truheOffenFlag } from "./bedingung";
 import { schlafe, tagVon } from "../zeit";
-import { gelaendeBei, istDraussen, sektorBei } from "./aussen";
+import { gelaendeBei, istAbseits, istDraussen, sektorBei } from "./aussen";
+import { raetselEp, STUFE_NACH_EBENE } from "../../regeln/stufen";
 
 export const RAST_PROVIANT = 1;
 /** V55: Schonzeit (Schritte ohne Zufallsbegegnung) nach Kampf-Ende/Flucht und Treppe/Teleport */
@@ -20,6 +21,9 @@ export const RUHE_SCHRITTE = 25;
 export const BESUCHT_FAKTOR = 0.5;
 /** V104: Zufallsrate draußen auf Straße & Brücke */
 export const STRASSEN_FAKTOR = 0.5;
+/** V127: abseits der Wege öfter und zwei Stufen härter */
+export const ABSEITS_FAKTOR = 1.5;
+export const ABSEITS_STUFEN = 2;
 
 /** V55: Schonzeit beginnen (nach Kampf-Ende, Flucht, Niederlage, Treppe, Teleport). */
 export function beginneSchonzeit(s: Spielstand): void {
@@ -80,27 +84,35 @@ export function ebeneVon(k: Karte, pos?: { x: number; y: number }): number {
   return Math.max(1, k.def.ebene);
 }
 
-function kampfStart(s: Spielstand, k: Karte, gruppe: MonsterGruppe, flag?: string, endgegner?: boolean): KampfStart {
-  const kampf: KampfStart = { gruppe, ebene: ebeneVon(k, s.pos), rng: s.rng };
+/** V125: Gebietsstufe (Ziel-Heldenstufe) des Ortes; draußen die Stufe des Sektors an `pos` */
+export function gebietsStufe(k: Karte, pos?: { x: number; y: number }): number {
+  if (pos && istDraussen(k)) return sektorBei(pos.x, pos.y)?.stufe ?? 1;
+  return k.def.stufe ?? STUFE_NACH_EBENE[k.def.ebene] ?? 1;
+}
+
+function kampfStart(s: Spielstand, k: Karte, gruppe: MonsterGruppe, flag?: string, endgegner?: boolean, aufschlag = 0): KampfStart {
+  const kampf: KampfStart = { gruppe, ebene: ebeneVon(k, s.pos), stufe: gebietsStufe(k, s.pos) + aufschlag, rng: s.rng };
   if (flag) kampf.flag = flag;
   if (endgegner) kampf.endgegner = true;
   return kampf;
 }
 
 /**
- * Zufallsbegegnung je Schritt im Dungeon und draußen (V104: Tabelle des Sektors, auf Straßen halbe Rate),
- * Rate aus SCHWIERIGKEIT; auf schon betretenem Feld halbe Rate (V55). Stadt: nie.
+ * Zufallsbegegnung je Schritt im Dungeon und draußen (V104: Tabelle des Sektors, auf Straßen halbe Rate;
+ * V127 abseits der Wege öfter & zwei Stufen härter), Rate aus SCHWIERIGKEIT; auf schon betretenem Feld halbe Rate (V55). Stadt: nie.
  */
 export function zufallsBegegnung(s: Spielstand, k: Karte, schonBetreten: boolean): Folge | null {
   const draussen = istDraussen(k);
   const tabelle = draussen ? sektorBei(s.pos.x, s.pos.y)?.begegnungen : k.def.begegnungen;
   if ((!draussen && k.def.ebene < 1) || !tabelle?.length) return null;
   let rate = SCHWIERIGKEIT[s.schwierigkeit].zufall * (schonBetreten ? BESUCHT_FAKTOR : 1);
+  const abseits = draussen && istAbseits(k, s.pos.x, s.pos.y);
   if (draussen && "#H".includes(gelaendeBei(k, s.pos.x, s.pos.y))) rate *= STRASSEN_FAKTOR;
+  if (abseits) rate *= ABSEITS_FAKTOR;
   if (!chance(s, rate)) return null;
   const e = waehle(s, tabelle);
   const anzahl = wurf(s, e.anzahl[0], e.anzahl[1]);
-  return { art: "kampf", kampf: kampfStart(s, k, [{ monster: e.monster, anzahl }]) };
+  return { art: "kampf", kampf: kampfStart(s, k, [{ monster: e.monster, anzahl }], undefined, undefined, abseits ? ABSEITS_STUFEN : 0) };
 }
 
 // ── Effekte (Gespräche) ──────────────────────────────────────────────────
@@ -618,18 +630,14 @@ export function gibErfahrung(s: Spielstand, ep: number): Meldung[] {
   return meldungen;
 }
 
-/** V97: Erfahrung je gelöstem Rätsel nach Ebene (Stadt, Keller, Mine, Kristallhalle) – etwa ein bis zwei Kämpfe */
-export const RAETSEL_EP = [5, 10, 25, 50] as const;
 
-/** Rätsel gelöst: Flag setzen, Erfahrung (V97) für alle, Belohnung würfeln (keine → `fund` null). */
+/** Rätsel gelöst: Flag setzen, Erfahrung (V97, V128: nach Gebietsstufe) für alle, Belohnung würfeln (keine → `fund` null). */
 export function raetselGeloest(s: Spielstand, zelle: string, index: number): { fund: Fund | null; meldungen: Meldung[] } {
   const k = aktuelleKarte(s);
   const e = k.ereignisse[zelle]?.[index];
   if (e?.art !== "raetsel") throw new Error(`kein Rätsel bei ${zelle}#${index}`);
   setzeFlag(s, e.flag);
-  // V101: draußen zählt die Ebene des Sektors; V117: Orte zählen nach ihrer Güte (Sonnendorf wie bisher, Burg wie Ebene 2)
-  const stufe = istDraussen(k) ? ebeneVon(k, s.pos) : k.def.ebene === 0 ? 2 * ((k.def.ladenStufe ?? 1) - 1) : k.def.ebene;
-  const meldungen = gibErfahrung(s, RAETSEL_EP[Math.min(stufe, RAETSEL_EP.length - 1)]!);
+  const meldungen = gibErfahrung(s, raetselEp(gebietsStufe(k, s.pos)));
   if (!e.belohnung?.length) return { fund: null, meldungen };
   s.statistik.funde++;
   return { fund: wuerfleBeute(s, e.belohnung, ebeneVon(k, s.pos)), meldungen };

@@ -3,7 +3,7 @@ import { ZAUBER } from "../../src/daten/zauber";
 import { GEGENSTAENDE } from "../../src/daten/gegenstaende";
 import { gegenstandWerte, passtZu, RUCKSACK_PLAETZE, seltenheitVon, verkaufsPreis } from "../../src/engine/gegenstaende";
 import {
-  AUFTRAG_GEHOERT, betreteSchmiede, gildeBeitreten, kaufeEdelstein, heilenPreis, kaufen, kaufeProviant, kaufeWare, kaufeZauber, schmiedeTraenke, spenden,
+  AUFTRAG_GEHOERT, betreteSchmiede, BILLIGE_FERNWAFFEN, gildeBeitreten, kaufeEdelstein, heilenPreis, kaufen, kaufeProviant, kaufeWare, kaufeZauber, schmiedeTraenke, spenden,
   tempelEntgiften, tempelHeilen, tempelWiederbeleben, trainiere, verkaufen, wuerfleSchmiede,
 } from "../../src/engine/stadt";
 import { epFuerStufe, maxLp, trainingsKosten } from "../../src/regeln/formeln";
@@ -108,13 +108,14 @@ describe("Schmiede (V20)", () => {
 });
 
 describe("Schmiede-Sortiment (V49)", () => {
-  it("8–12 Stücke, am Anfang nur Seltenheit 1, für jeden Helden mindestens ein passendes", () => {
+  it("8–12 Stücke (+ billige Fernwaffen, V129), am Anfang nur Seltenheit 1, für jeden Helden mindestens ein passendes", () => {
     for (let seed = 1; seed <= 30; seed++) {
       const s = stand(seed);
       betreteSchmiede(s);
       const waren = s.schmieden!.stadt!.waren;
       expect(waren.length).toBeGreaterThanOrEqual(8);
-      expect(waren.length).toBeLessThanOrEqual(12);
+      expect(waren.length).toBeLessThanOrEqual(12 + BILLIGE_FERNWAFFEN.length);
+      for (const def of BILLIGE_FERNWAFFEN) expect(waren.some((g) => g.def === def), `${seed} ${def}`).toBe(true);
       for (const g of waren) expect(seltenheitVon(g), JSON.stringify(g)).toBe(1);
       for (const h of s.gruppe) expect(waren.some((g) => passtZu(h, g).ok), `${seed} ${h.name}`).toBe(true);
     }

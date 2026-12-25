@@ -11,7 +11,7 @@ export const KOBOLDHOEHLE: KarteDef = {
   ebene: 1,
   /** V121: Höhlen sind immer dunkel → Licht-Zauber oder Fackel */
   dunkel: true,
-  stufe: 2,
+  stufe: 7,
   raster: [
     "+-+-+-+-+-+-+-+-+",
     "|. . . .|#|. . .|",
@@ -32,7 +32,7 @@ export const KOBOLDHOEHLE: KarteDef = {
     "+-+-+-+-+-+-+-+-+",
   ],
   begegnungen: [
-    { monster: "kobold", anzahl: [2, 3] },
+    { monster: "kobold", anzahl: [1, 2] },
   ],
   ereignisse: {
     "0,0": [{ art: "treppe", ziel: { karte: "welt", x: 42, y: 78, blick: "N" }, text: "Ihr klettert hinaus ins Freie." }],
@@ -43,9 +43,9 @@ export const KOBOLDHOEHLE: KarteDef = {
         text: ["In der Höhle riecht es nach Rauch und altem Käse.", "Von weiter hinten hört ihr Kobolde kichern."],
       },
     ],
-    "3,2": [{ art: "kampf", gruppe: [{ monster: "kobold", anzahl: 3 }], flag: "koboldhoehle-wache" }],
-    "5,5": [{ art: "kampf", gruppe: [{ monster: "kobold", anzahl: 2 }, { monster: "koboldschuetze", anzahl: 1 }], flag: "koboldhoehle-lager" }],
-    "7,4": [{ art: "truhe", inhalt: [{ tabelle: "e1", anzahl: 1 }, { gold: [20, 40] }], flag: "koboldhoehle-truhe-lager" }],
+    "3,2": [{ art: "kampf", gruppe: [{ monster: "kobold", anzahl: 2 }], flag: "koboldhoehle-wache" }],
+    "5,5": [{ art: "kampf", gruppe: [{ monster: "kobold", anzahl: 1 }, { monster: "koboldschuetze", anzahl: 2 }], flag: "koboldhoehle-lager" }],
+    "7,4": [{ art: "truhe", inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [60, 120] }], flag: "koboldhoehle-truhe-lager" }],
     "6,1": [{ art: "kampf", gruppe: [{ monster: "koboldhaeuptling", anzahl: 1 }, { monster: "kobold", anzahl: 1 }], flag: "koboldhoehle-haeuptling" }],
     "7,0": [{ art: "truhe", inhalt: [{ gegenstand: "krone" }, { gold: [30, 50] }], flag: "koboldhoehle-truhe-krone" }],
     "6,7": [{ art: "truhe", inhalt: [{ edelsteine: 1 }, { gegenstand: "heiltrank" }], flag: "koboldhoehle-truhe-ecke" }],

@@ -10,6 +10,8 @@ export const E3: KarteDef = {
   name: "Kristallhalle",
   satz: "kristall",
   ebene: 3,
+  /** V125: Gebietsstufe */
+  stufe: 4,
   raster: [
     "+-+-+-+-+#################+-+-+-+",
     "|. . . .|#################|i . a|",

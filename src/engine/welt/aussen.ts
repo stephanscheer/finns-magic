@@ -67,6 +67,12 @@ export function gelaendeBei(k: Karte, x: number, y: number): string {
   return imFeld(k, x, y) ? (k.def.gelaende?.[y]?.[x] ?? "") : "";
 }
 
+/** V127: draußen abseits der Wege – im Umkreis 1 keine Straße oder Brücke (Ortsfelder liegen auf der Straße) */
+export function istAbseits(k: Karte, x: number, y: number): boolean {
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if ("#H".includes(gelaendeBei(k, x + dx, y + dy) || ".")) return false;
+  return true;
+}
+
 /** Sektor-Kennung wie auf der Übersicht: Spalte A–J, Reihe 1–10 */
 export function sektorId(x: number, y: number): string {
   return `${String.fromCharCode(65 + Math.floor(x / SEKTOR_GROESSE))}${Math.floor(y / SEKTOR_GROESSE) + 1}`;

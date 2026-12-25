@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { maxLp, maxZp } from "../../src/regeln/formeln";
 import { startHelden } from "../../src/regeln/helden";
 
-// SPEC §C Tabelle (V31)
+// SPEC §C Tabelle (V31), Startausrüstung knapp (V129)
 const TABELLE = [
-  { id: "torvik", name: "Tom", klasse: "barbar", w: [18, 7, 8, 17, 12, 12, 10], aus: { nah: "streitaxt", fern: "wurfaxt", koerper: "lederruestung" } },
-  { id: "lysa", name: "Lia", klasse: "dieb", w: [11, 12, 9, 11, 17, 16, 15], aus: { nah: "dolch", fern: "kurzbogen", koerper: "lederruestung" } },
-  { id: "hagen", name: "Ben", klasse: "kleriker", w: [13, 9, 17, 13, 10, 10, 11], aus: { nah: "keule", fern: "schleuder", koerper: "kettenhemd", schild: "holzschild" } },
+  { id: "torvik", name: "Tom", klasse: "barbar", w: [18, 7, 8, 17, 12, 12, 10], aus: { nah: "keule" } },
+  { id: "lysa", name: "Lia", klasse: "dieb", w: [11, 12, 9, 11, 17, 16, 15], aus: { nah: "dolch", fern: "schleuder" } },
+  { id: "hagen", name: "Ben", klasse: "kleriker", w: [13, 9, 17, 13, 10, 10, 11], aus: { nah: "keule" } },
   { id: "mira", name: "Ida", klasse: "zauberer", w: [8, 18, 11, 9, 12, 13, 12], aus: { nah: "stab", koerper: "robe" } },
 ];
 const WERTE = ["kraft", "klugheit", "weisheit", "ausdauer", "tempo", "geschick", "glueck"] as const;

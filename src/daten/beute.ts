@@ -121,4 +121,7 @@ export const BEUTETABELLEN: Record<string, BeuteTabelle> = {
   "truhe-e1": { maxSeltenheit: 1, gold: [10, 30], edelstein: 0.2, gegenstand: 1, eintraege: E1, material: 0.3, zusatz: 0.2 },
   "truhe-e2": { maxSeltenheit: 2, gold: [20, 50], edelstein: 0.3, gegenstand: 1, eintraege: E2, material: 0.4, zusatz: 0.3 },
   "truhe-e3": { maxSeltenheit: 4, gold: [40, 90], edelstein: 0.4, gegenstand: 1, eintraege: E3_SCHATZ, material: 0.5, zusatz: 0.4 },
+  // V126/V128: nach Morvan – Land, Burg, Höhlen, Windhafen (Gebietsstufe ≥ 7): mehr Gold, bessere Stücke
+  land: { maxSeltenheit: 4, gold: [15, 45], edelstein: 0.2, gegenstand: 0.4, eintraege: E3_SCHATZ, material: 0.5, zusatz: 0.4 },
+  "truhe-land": { maxSeltenheit: 4, gold: [60, 140], edelstein: 0.5, gegenstand: 1, eintraege: E3_SCHATZ, material: 0.6, zusatz: 0.5 },
 };

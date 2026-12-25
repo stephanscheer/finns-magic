@@ -59,16 +59,16 @@ export const WELT: KarteDef = {
           "Holt ihr mir den Haken zurück?",
         ],
         erinnerung: ["Die Krebse sitzen am Ufer im Süden.", "Passt auf ihre Scheren auf!"],
-        abgabe: ["Mein goldener Haken! Jetzt beißen die Fische wieder.", "Hier, nehmt Gold und zwei Heiltränke."],
+        abgabe: ["Mein goldener Haken! Jetzt beißen die Fische wieder.", "Hier, nehmt Gold und zwei große Heiltränke."],
         dank: ["Heute habe ich schon drei Fische gefangen!"],
       },
-      [{ gold: 60 }, { ep: 50 }, { gib: [{ gegenstand: "heiltrank" }, { gegenstand: "heiltrank" }] }],
+      [{ gold: 200 }, { ep: 150 }, { gib: [{ gegenstand: "grosser-heiltrank" }, { gegenstand: "grosser-heiltrank" }] }],
     ),
     "86,78": [
       { art: "kampf", gruppe: [{ monster: "riesenkrebs", anzahl: 2 }], flag: "welt-krebse" },
       { art: "truhe", inhalt: [{ gegenstand: "angelhaken" }, { gold: [10, 20] }], flag: "welt-truhe-haken" },
     ],
-    "80,78": [{ art: "truhe", inhalt: [{ tabelle: "truhe-e1", anzahl: 1 }, { gold: [10, 25] }], flag: "welt-truhe-uferwald" }],
+    "80,78": [{ art: "truhe", inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [30, 75] }], flag: "welt-truhe-uferwald" }],
     "92,66": [
       {
         art: "brunnen",
@@ -112,7 +112,7 @@ export const WELT: KarteDef = {
         abgabe: ["Die Ratten sind weg? Prima!", "Hier ist euer Burgpass. Willkommen in der Burg!"],
         dank: ["Mit eurem Pass dürft ihr immer in die Burg."],
       },
-      [{ gold: 40 }, { ep: 60 }, { gib: [{ gegenstand: "burgpass" }] }],
+      [{ gold: 150 }, { ep: 180 }, { gib: [{ gegenstand: "burgpass" }] }],
     ),
     "91,52": [
       { art: "kampf", gruppe: [{ monster: "hornisse", anzahl: 3 }], flag: "welt-hornissennest" },
@@ -129,10 +129,10 @@ export const WELT: KarteDef = {
           "Könnt ihr die Wölfe vertreiben?",
         ],
         erinnerung: ["Die Wölfe wohnen in den Hügeln im Norden.", "Ihr Anführer ist ein großer, dunkler Wolf."],
-        abgabe: ["Die Wölfe sind weg? Meine Schafe sind gerettet!", "Nehmt Gold und diese warme Kappe."],
+        abgabe: ["Die Wölfe sind weg? Meine Schafe sind gerettet!", "Nehmt Gold und diesen festen Helm."],
         dank: ["Meine Schafe grasen wieder ganz ruhig."],
       },
-      [{ gold: 80 }, { ep: 80 }, { gib: [{ gegenstand: "lederkappe" }] }],
+      [{ gold: 200 }, { ep: 150 }, { gib: [{ gegenstand: "zwergenhelm" }] }],
     ),
     "73,50": [
       {
@@ -155,12 +155,12 @@ export const WELT: KarteDef = {
           "Ihr Nest ist im Wald hinter der Alten Brücke. Holt ihr die Linse?",
         ],
         erinnerung: ["Das Nest ist im Wald hinter der Alten Brücke.", "Der Troll dort will ein Rätsel lösen lassen."],
-        abgabe: ["Meine Sternenlinse! Heute Nacht schaue ich wieder zu den Sternen.", "Nehmt diesen Zauberhut als Dank."],
+        abgabe: ["Meine Sternenlinse! Heute Nacht schaue ich wieder zu den Sternen.", "Nehmt diese Sternenrobe als Dank."],
         dank: ["Gestern habe ich eine Sternschnuppe gesehen!"],
       },
-      [{ gold: 120 }, { ep: 100 }, { gib: [{ gegenstand: "zauberhut" }] }],
+      [{ gold: 250 }, { ep: 180 }, { gib: [{ gegenstand: "sternenrobe" }] }],
     ),
-    "56,55": [{ art: "truhe", inhalt: [{ tabelle: "truhe-e1", anzahl: 1 }, { edelsteine: 1 }], flag: "welt-truhe-sternwald" }],
+    "56,55": [{ art: "truhe", inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { edelsteine: 1 }], flag: "welt-truhe-sternwald" }],
     // ── D5 Rübenhof ────────────────────────────────────────────────
     "52,67": auftragsGespraeche(
       auftrag("keiler-hanne"),
@@ -175,7 +175,7 @@ export const WELT: KarteDef = {
         abgabe: ["Die Keiler sind weg! Meine Rüben sind gerettet.", "Hier ist eure Belohnung. Danke!"],
         dank: ["Bald gibt es Rübensuppe für das ganze Dorf!"],
       },
-      [{ gold: 60 }, { ep: 60 }],
+      [{ gold: 200 }, { ep: 150 }],
     ),
     "55,71": [{ art: "kampf", gruppe: [{ monster: "keiler", anzahl: 2 }], flag: "welt-keiler" }],
     "58,75": [{ art: "raetsel", raetsel: "scherz-handtuch", flag: "welt-scherz-handtuch", belohnung: [{ gold: [15, 25] }, { edelsteine: 1 }] }],
@@ -191,7 +191,7 @@ export const WELT: KarteDef = {
     "42,79": [{ art: "treppe", ziel: { karte: "koboldhoehle", x: 0, y: 1, blick: "S" }, text: "Ihr klettert in die Koboldhöhle." }],
     // V110: Riesenratten im Kornfeld (Auftrag von Wächter Udo)
     "38,72": [{ art: "kampf", gruppe: [{ monster: "riesenratte", anzahl: 5 }], flag: "welt-kornratten" }],
-    "44,74": [{ art: "truhe", inhalt: [{ tabelle: "truhe-e1", anzahl: 1 }, { gold: [15, 30] }], flag: "welt-truhe-feldrand" }],
+    "44,74": [{ art: "truhe", inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [45, 90] }], flag: "welt-truhe-feldrand" }],
     // V108: Trolllöcher in den Hügeln (C5, E4, F6)
     "34,65": [{ art: "treppe", ziel: { karte: "trollloch-korn", x: 1, y: 0, blick: "O" }, text: "Ihr klettert in ein Trollloch." }],
     "75,48": [{ art: "treppe", ziel: { karte: "trollloch-weide", x: 1, y: 0, blick: "O" }, text: "Ihr klettert in ein Trollloch." }],
@@ -207,16 +207,16 @@ export const WELT: KarteDef = {
           "Könnt ihr die Hornissen vertreiben?",
         ],
         erinnerung: ["Das Nest hängt im Wald östlich meiner Wiese.", "Hornissen sind giftig. Nehmt Gegengift mit!"],
-        abgabe: ["Die Hornissen sind weg! Meine Bienen summen wieder fröhlich.", "Nehmt drei Heiltränke. Sie schmecken nach Honig!"],
+        abgabe: ["Die Hornissen sind weg! Meine Bienen summen wieder fröhlich.", "Nehmt drei große Heiltränke. Sie schmecken nach Honig!"],
         dank: ["Probiert meinen Honig! Er ist süß wie die Sonne."],
       },
-      [{ gold: 60 }, { ep: 60 }, { gib: [{ gegenstand: "heiltrank" }, { gegenstand: "heiltrank" }, { gegenstand: "heiltrank" }] }],
+      [{ gold: 250 }, { ep: 180 }, { gib: [{ gegenstand: "grosser-heiltrank" }, { gegenstand: "grosser-heiltrank" }, { gegenstand: "grosser-heiltrank" }] }],
     ),
     "55,84": [
       { art: "kampf", gruppe: [{ monster: "hornisse", anzahl: 4 }], flag: "welt-hornissen-emil" },
       { art: "truhe", inhalt: [{ gold: [15, 30] }, { gegenstand: "gegengift" }], flag: "welt-truhe-hornissen" },
     ],
-    "58,92": [{ art: "truhe", inhalt: [{ tabelle: "truhe-e1", anzahl: 1 }, { edelsteine: 1 }], flag: "welt-truhe-sumpf" }],
+    "58,92": [{ art: "truhe", inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { edelsteine: 1 }], flag: "welt-truhe-sumpf" }],
     // ── E6 Dämmerhain ──────────────────────────────────────────────
     "70,89": [
       {
@@ -226,7 +226,7 @@ export const WELT: KarteDef = {
       },
     ],
     "70,90": [{ art: "treppe", ziel: { karte: "spinnenhoehle", x: 1, y: 0, blick: "O" }, text: "Ihr klettert in die Spinnenhöhle." }],
-    "75,84": [{ art: "truhe", inhalt: [{ tabelle: "truhe-e1", anzahl: 1 }, { gold: [20, 35] }], flag: "welt-truhe-daemmerhain" }],
+    "75,84": [{ art: "truhe", inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [60, 105] }], flag: "welt-truhe-daemmerhain" }],
     // ── F6 Mühlenufer ──────────────────────────────────────────────
     "86,87": auftragsGespraeche(
       auftrag("mehl-mia"),
@@ -241,7 +241,7 @@ export const WELT: KarteDef = {
         abgabe: ["Kuno hat das Mehl? Wunderbar!", "Hier ist eure Belohnung. Danke für den langen Weg!"],
         dank: ["Mein Mühlrad dreht sich und dreht sich."],
       },
-      [{ gold: 80 }, { ep: 60 }, { gib: [{ gegenstand: "grosser-heiltrank" }, { gegenstand: "grosser-heiltrank" }] }],
+      [{ gold: 250 }, { ep: 180 }, { gib: [{ gegenstand: "grosser-heiltrank" }, { gegenstand: "grosser-heiltrank" }] }],
       [{ gib: [{ gegenstand: "mehlsack" }] }],
     ),
   },

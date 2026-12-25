@@ -3052,6 +3052,257 @@
     7
    ],
    "gewaehlt": 42
+  },
+  {
+   "id": "textur-hafen-wand",
+   "art": "textur",
+   "figuren": [],
+   "szene": "seamless texture, flat frontal orthographic view, even lighting, flat surface filling the entire square frame edge to edge, straight-on close-up, no horizon, no perspective, no depth, close-up of a flat house wall of a seaside harbor town: whitewashed lime plaster over old red bricks, a weathered blue-painted wooden window with open shutters in the middle, a low base of grey granite blocks at the bottom, a little salt weathering",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null
+  },
+  {
+   "id": "textur-hafen-boden",
+   "art": "textur",
+   "figuren": [],
+   "szene": "seamless texture, orthographic top-down view looking straight down, flat even overcast light, no shadows, uniform brightness, filling the entire frame edge to edge, no horizon, no walls, no perspective, close-up of large worn grey granite cobblestones of a harbor quay, slightly wet, a little sand in the joints",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null
+  },
+  {
+   "id": "tuer-hafen",
+   "art": "tuer",
+   "figuren": [],
+   "szene": "a weathered blue-painted plank house door with black iron hinges and a brass ring handle, framed by a thick frame of whitewashed lime plaster over old red bricks of a seaside harbor house, a grey granite threshold, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 8
+  },
+  {
+   "id": "tuer-hafen-offen",
+   "art": "tuer",
+   "figuren": [],
+   "szene": "an open house doorway framed by a thick frame of whitewashed lime plaster over old red bricks of a seaside harbor house, a grey granite threshold, the weathered blue-painted plank door swung wide open inward and standing flat against the left inner side of the doorway, the empty opening of the doorway is pure black, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 8
+  },
+  {
+   "id": "tuer-hafen-tempel",
+   "art": "tuer",
+   "figuren": [],
+   "szene": "a white painted arched temple door with golden ornaments and a big golden sun symbol in the middle, framed by a thick frame of whitewashed lime plaster over old red bricks of a seaside harbor house, a grey granite threshold, a small golden sun sign above the door, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 8
+  },
+  {
+   "id": "tuer-hafen-gasthaus",
+   "art": "tuer",
+   "figuren": [],
+   "szene": "a cosy tavern door of honey colored wood with a small round porthole window, framed by a thick frame of whitewashed lime plaster over old red bricks of a seaside harbor house, a grey granite threshold, a hanging wooden sign showing a foaming mug and a small anchor above the door, a ship lantern beside the frame, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 8
+  },
+  {
+   "id": "tuer-hafen-schmiede",
+   "art": "tuer",
+   "figuren": [],
+   "szene": "a heavy dark oak workshop door with iron bands and rivets, framed by a thick frame of whitewashed lime plaster over old red bricks of a seaside harbor house, a grey granite threshold, a wooden sign above the door showing a black hammer on an anvil, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 8
+  },
+  {
+   "id": "tuer-hafen-gilde",
+   "art": "tuer",
+   "figuren": [],
+   "szene": "a pointed arch door of deep blue painted wood with silver stars and a crescent moon, framed by a thick frame of whitewashed lime plaster over old red bricks of a seaside harbor house, a grey granite threshold, small glowing blue runes on the plaster around the door, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 8
+  },
+  {
+   "id": "tuer-hafen-training",
+   "art": "tuer",
+   "figuren": [],
+   "szene": "a strong oak door with iron studs, framed by a thick frame of whitewashed lime plaster over old red bricks of a seaside harbor house, a grey granite threshold, a painted round shield with two crossed swords hanging above the door, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 8
+  },
+  {
+   "id": "textur-kanal-wand",
+   "art": "textur",
+   "figuren": [],
+   "szene": "seamless texture, flat frontal orthographic view, even lighting, flat surface filling the entire square frame edge to edge, straight-on close-up, no horizon, no perspective, no depth, close-up of a flat old sewer tunnel wall of dark red-brown bricks, damp and glistening, green algae and moss near the bottom, water stains running down",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null
+  },
+  {
+   "id": "textur-kanal-boden",
+   "art": "textur",
+   "figuren": [],
+   "szene": "seamless texture, orthographic top-down view looking straight down, flat even overcast light, no shadows, uniform brightness, filling the entire frame edge to edge, no horizon, no walls, no perspective, close-up of shallow murky green-blue water in an old brick sewer channel covering wet dark bricks, small ripples, a few floating leaves",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null
+  },
+  {
+   "id": "textur-kanal-decke",
+   "art": "textur",
+   "figuren": [],
+   "szene": "seamless texture, flat frontal orthographic view, even lighting, flat surface filling the entire square frame edge to edge, straight-on close-up, no horizon, no perspective, no depth, close-up of a flat damp brick ceiling of an old sewer tunnel seen from directly below, dark red-brown bricks, a few drops of water and white mineral crust in the joints",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null
+  },
+  {
+   "id": "tuer-kanal",
+   "art": "tuer",
+   "figuren": [],
+   "szene": "an old sewer door of rusty iron-banded dark planks with big rivets, framed by a round arch of dark wet red-brown sewer bricks with green algae at the bottom, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 8
+  },
+  {
+   "id": "tuer-kanal-offen",
+   "art": "tuer",
+   "figuren": [],
+   "szene": "an open sewer doorway framed by a round arch of dark wet red-brown sewer bricks with green algae at the bottom, the rusty iron-banded plank door swung wide open inward and standing flat against the left inner side of the doorway, the empty opening of the doorway is pure black, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 8
+  },
+  {
+   "id": "monster-assel",
+   "art": "monster",
+   "figuren": [],
+   "szene": "a giant grey woodlouse as big as a dog, armored segmented grey shell, many small legs, two long curved antennae, glistening wet shell, full body, front view, centered, whole figure visible with space around it, isolated on plain pure black background, dramatic rim light, exciting but not scary for children, no blood",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null,
+   "motiv": true
+  },
+  {
+   "id": "monster-rattenkoenig",
+   "art": "monster",
+   "figuren": [],
+   "szene": "a huge fat brown rat king as big as a man, standing on its hind legs, a small battered tin crown on its head, a tattered red cape, holding a bent old fork like a sceptre, sly grin, funny but menacing, full body, front view, centered, whole figure visible with space around it, isolated on plain pure black background, dramatic rim light, exciting but not scary for children, no blood",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null,
+   "motiv": true
+  },
+  {
+   "id": "person-wiebke",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "a harbor master woman in her fifties, weathered friendly face, short grey hair under a navy blue peaked cap, navy blue wool coat with brass buttons, holding a ship lantern, realistic proportions, natural-sized eyes, full body from head to feet including the shoes, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    101,
+    202
+   ],
+   "gewaehlt": null,
+   "gruppe": "personen",
+   "schwelle": 8
+  },
+  {
+   "id": "person-hinnerk",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "an old sea captain around seventy, white beard, captain's hat, dark blue coat with brass buttons, a rolled sea chart under his arm, realistic proportions, natural-sized eyes, full body from head to feet including the shoes, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    101,
+    202
+   ],
+   "gewaehlt": null,
+   "gruppe": "personen",
+   "schwelle": 8
+  },
+  {
+   "id": "person-jan",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "a cheerful fisher boy about twelve years old, freckles, tousled red hair, striped shirt, rolled-up trousers, holding a small fishing net and a bucket, realistic proportions, natural-sized eyes, full body from head to feet including the shoes, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    101,
+    202
+   ],
+   "gewaehlt": null,
+   "gruppe": "personen",
+   "schwelle": 8
+  },
+  {
+   "id": "ort-windhafen",
+   "art": "objekt",
+   "figuren": [],
+   "szene": "a small seaside harbor town as one compact group behind a low grey stone town wall, whitewashed houses with red tile roofs, a tall white lighthouse with a red top, a few sailing ship masts behind the wall, an arched town gate in the middle of the front wall, whole town visible, front view slightly from above, centered with space around it, isolated on plain pure black background, no ground, no sea water, no shadow, evenly lit by soft daylight",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null,
+   "schwelle": 10
+  },
+  {
+   "id": "gegenstand-hafenbrief",
+   "art": "gegenstand",
+   "figuren": [],
+   "szene": "a folded parchment letter closed with a golden wax seal showing a sun, tied with a red string, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": null,
+   "gruppe": "quest",
+   "schwelle": 8
   }
  ]
 }

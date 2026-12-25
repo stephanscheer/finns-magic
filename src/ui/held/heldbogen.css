@@ -51,8 +51,32 @@
   user-select: text;
 }
 .hb-namefeld .knopfreihe { justify-content: flex-start; margin-top: 8px; }
-.hb-kern { display: grid; gap: 2px; }
-.hb-kernzeile { display: flex; justify-content: space-between; gap: 8px; }
+/* Werte-Zeilen sind Knöpfe (V25: ≥ 48 px hoch): Antippen klappt die Erklärung darunter auf */
+.hb-wert {
+  min-height: 48px;
+  padding: 0 6px;
+  border: 0;
+  border-bottom: 1px solid rgba(125, 100, 64, 0.35);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.hb-wert:active { background: rgba(232, 185, 79, 0.12); }
+.hb-wert:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.hb-wert[aria-expanded="true"] { border-bottom-color: transparent; background: rgba(232, 185, 79, 0.14); }
+.hb-wertname { text-decoration: underline dotted var(--rand-hell); text-underline-offset: 4px; }
+.hb-erklaerung {
+  margin: 0 0 6px;
+  padding: 6px 10px;
+  border-left: 4px solid var(--gold);
+  border-radius: 0 0 8px 8px;
+  background: rgba(232, 185, 79, 0.14);
+  line-height: 1.35;
+}
+.hb-tipp { margin: 0 0 var(--abstand); font-size: 0.85em; color: var(--pergament-dunkel); }
+
+.hb-kern { display: grid; }
+.hb-kernzeile { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .hb-kernzeile.lp b { color: #ff8a7a; }
 .hb-kernzeile.zp b { color: #8ab8ff; }
 .hb-zustaende { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
@@ -62,11 +86,15 @@
 .hb-chip.schlaeft { border-color: var(--zp); color: #8ab8ff; }
 .hb-chip.bewusstlos, .hb-chip.tot { border-color: var(--schlecht); color: var(--schlecht); }
 
-.hb-tabelle { border-collapse: collapse; width: 100%; margin-bottom: var(--abstand); }
-.hb-tabelle td { padding: 1px 6px 1px 0; }
-.hb-tabelle td:nth-child(2) { font-weight: 700; text-align: right; width: 3ch; }
-.hb-tabelle td.besser { color: var(--gut); }
-.hb-tabelle td.schlechter { color: var(--schlecht); }
+/* 7 Eigenschaften in 2 Spalten (Platz für 48-px-Zeilen); die Erklärung nimmt die ganze Breite unter ihrer Zeile,
+   „dense“ zieht den rechten Nachbarn in dieselbe Zeile zurück */
+.hb-tabelle { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row dense; column-gap: 8px; margin-bottom: 4px; }
+.hb-wertzeile { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; }
+.hb-wertzeile .hb-wertname { flex: 1; }
+.hb-tabelle .hb-erklaerung { grid-column: 1 / -1; }
+.hb-wertzeile b.besser { color: var(--gut); }
+.hb-wertzeile b.schlechter { color: var(--schlecht); }
+.hb-wertzeile .hb-grund:empty { display: none; }
 .hb-grund { color: var(--pergament-dunkel); font-size: 0.85em; }
 
 .hb-buch {

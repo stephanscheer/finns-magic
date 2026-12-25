@@ -105,6 +105,8 @@ export type MonsterDef = {
   bild: MonsterBild;
   /** CSS-Farbe; Laufzeit-Tönung (source-atop) für Varianten */
   toenung?: string;
+  /** V126: Stufe, für die diese Werte gelten; in höheren Gebieten wächst das Monster mit (`monsterWerte`) */
+  stufe: number;
   lp: number;
   ruestung: number;
   angriff: { schaden: [number, number]; fern?: boolean; zustand?: "gift" | "schlaf"; treffer: number };
@@ -183,6 +185,8 @@ export type KampfStart = {
   flag?: string;
   /** 1–3 je nach Karte, für Beute-Seltenheit */
   ebene: number;
+  /** V125/V126: Gebietsstufe – Monster darunter wachsen auf diese Stufe; fehlt → eigene Stufe */
+  stufe?: number;
   endgegner?: boolean;
   /** RNG-Zustand bei Kampfbeginn → Reload startet identisch */
   rng: number;

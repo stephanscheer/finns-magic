@@ -1,29 +1,30 @@
 import type { Held, HeldId, Klasse, Platz, Werte } from "../typen";
 import { maxLp, maxZp } from "./formeln";
 
-export const START_GOLD = 60;
+/** V129: Start knapp – wer klug einkauft, hat es leichter */
+export const START_GOLD = 30;
 export const START_PROVIANT = 6;
 
 type Vorlage = { id: HeldId; name: string; klasse: Klasse; werte: Werte; ausruestung: Partial<Record<Platz, string>>; zauber: string[] };
 
-/** SPEC §C Tabelle (V31): gleiche Startwerte & Startausrüstung in jedem neuen Spiel. */
+/** SPEC §C Tabelle (V31): gleiche Startwerte & Startausrüstung in jedem neuen Spiel (V129: fast nichts). */
 export const HELDEN_VORLAGEN: readonly Vorlage[] = [
   {
     id: "torvik", name: "Tom", klasse: "barbar",
     werte: { kraft: 18, klugheit: 7, weisheit: 8, ausdauer: 17, tempo: 12, geschick: 12, glueck: 10 },
-    ausruestung: { nah: "streitaxt", fern: "wurfaxt", koerper: "lederruestung" },
+    ausruestung: { nah: "keule" },
     zauber: [],
   },
   {
     id: "lysa", name: "Lia", klasse: "dieb",
     werte: { kraft: 11, klugheit: 12, weisheit: 9, ausdauer: 11, tempo: 17, geschick: 16, glueck: 15 },
-    ausruestung: { nah: "dolch", fern: "kurzbogen", koerper: "lederruestung" },
+    ausruestung: { nah: "dolch", fern: "schleuder" },
     zauber: [],
   },
   {
     id: "hagen", name: "Ben", klasse: "kleriker",
     werte: { kraft: 13, klugheit: 9, weisheit: 17, ausdauer: 13, tempo: 10, geschick: 10, glueck: 11 },
-    ausruestung: { nah: "keule", fern: "schleuder", koerper: "kettenhemd", schild: "holzschild" },
+    ausruestung: { nah: "keule" },
     zauber: ["heilen", "segen"],
   },
   {

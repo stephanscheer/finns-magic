@@ -1,10 +1,9 @@
 import type { Spielstand } from "../../typen";
-import { MONSTER } from "../../daten/monster";
 import { effektiveWerte, istAufrecht, ruestungsklasse, trefferChance } from "../../regeln/formeln";
 import { chance, waehle, wurf } from "../rng";
 import { entferneZustand } from "../zauber";
 import { ABWEHR_BONUS } from "./aktionen";
-import { monsterName, WARTET, type Kampf, type KampfEreignis, type KampfMonster } from "./zustand";
+import { monsterName, WARTET, werteVon, type Kampf, type KampfEreignis, type KampfMonster } from "./zustand";
 
 const GIFT_CHANCE = 0.4;
 const SCHLAF_CHANCE = 0.2;
@@ -65,7 +64,7 @@ export function monsterZug(k: Kampf, s: Spielstand, m: KampfMonster, ev: KampfEr
     if (m.schlaf === 0) ev.push({ art: "monsterSchlaf", monster: m.nr, schlaeft: false, text: `${monsterName(m, "nom", true)} wacht auf.` });
     return;
   }
-  const def = MONSTER[m.def]!;
+  const def = werteVon(m);
   if (!def.angriff.fern && m.entfernung > 1) {
     const sp = freieSpalte(k, m.entfernung - 1, m.spalte);
     if (sp !== null) {

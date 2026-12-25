@@ -22,7 +22,7 @@ function trollloch(id: string, name: string, ausgang: Pos, ankunft: string[], gr
     ebene: 1,
     /** V121: Höhlen sind immer dunkel → Licht-Zauber oder Fackel */
     dunkel: true,
-    stufe: 2,
+    stufe: 8,
     raster: RASTER,
     ereignisse: {
       "0,0": [{ art: "treppe", ziel: ausgang, text: "Ihr klettert hinaus ins Freie." }],
@@ -39,8 +39,8 @@ export const TROLLLOCH_KORN = trollloch(
   "Trollloch",
   { karte: "welt", x: 33, y: 65, blick: "W" },
   ["Hier riecht es nach nassem Fell.", "Jemand schnarcht laut. Das muss ein Troll sein!"],
-  [{ monster: "troll", anzahl: 1 }],
-  [{ tabelle: "e2", anzahl: 1 }, { gold: [50, 80] }, { edelsteine: 1 }],
+  [{ monster: "riesenratte", anzahl: 1 }, { monster: "troll", anzahl: 1 }],
+  [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [150, 240] }, { edelsteine: 1 }],
 );
 
 export const TROLLLOCH_WEIDE = trollloch(
@@ -48,8 +48,8 @@ export const TROLLLOCH_WEIDE = trollloch(
   "Trollloch",
   { karte: "welt", x: 75, y: 49, blick: "S" },
   ["Überall liegen abgenagte Rübenblätter.", "Hinten brummt ein Troll. Ratten huschen um ihn herum."],
-  [{ monster: "troll", anzahl: 1 }, { monster: "riesenratte", anzahl: 2 }],
-  [{ tabelle: "e2", anzahl: 1 }, { gold: [60, 90] }, { edelsteine: 1 }],
+  [{ monster: "riesenratte", anzahl: 1 }, { monster: "troll", anzahl: 1 }],
+  [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [180, 270] }, { edelsteine: 1 }],
 );
 
 export const TROLLLOCH_MUEHLE = trollloch(
@@ -57,6 +57,6 @@ export const TROLLLOCH_MUEHLE = trollloch(
   "Trollloch",
   { karte: "welt", x: 81, y: 90, blick: "O" },
   ["Im Fels hängt ein Schild: Troll-Höhle. Betreten verboten!", "Dahinter grummelt jemand."],
-  [{ monster: "troll", anzahl: 1 }, { monster: "riesenratte", anzahl: 2 }],
-  [{ tabelle: "e2", anzahl: 1 }, { gold: [60, 90] }, { edelsteine: 2 }],
+  [{ monster: "riesenratte", anzahl: 1 }, { monster: "troll", anzahl: 1 }],
+  [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [180, 270] }, { edelsteine: 2 }],
 );

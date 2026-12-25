@@ -1,8 +1,9 @@
-import type { Geschoss, HeldZustand, KampfErgebnis, KampfStart, MonsterGruppe, Spielstand, TodArt, ZauberEffekt } from "../../typen";
+import type { Geschoss, HeldZustand, KampfErgebnis, KampfStart, MonsterDef, MonsterGruppe, Spielstand, TodArt, ZauberEffekt } from "../../typen";
 import { MONSTER, MONSTER_GENUS } from "../../daten/monster";
 import { SCHWIERIGKEIT, type Faktoren } from "../../regeln/schwierigkeit";
 import { dreheZuFreierSeite, freieLaenge, type Drehung } from "./sichtlinie";
 import { effektiveWerte } from "../../regeln/formeln";
+import { monsterWerte } from "../../regeln/stufen";
 
 /** Wer ist am Zug: Held (Index in s.gruppe) oder Monster (nr im Kampf). */
 export type Teilnehmer = { art: "held"; index: number } | { art: "monster"; nr: number };
@@ -21,7 +22,14 @@ export type KampfMonster = {
   /** verbleibende Schlaf-Runden */
   schlaf: number;
   tot: boolean;
+  /** V126: Stufe, auf der das Monster kämpft (fehlt in alten Spielständen → eigene Stufe) */
+  stufe?: number;
 };
+
+/** V126: Werte des Monsters auf seiner Kampf-Stufe */
+export function werteVon(m: Pick<KampfMonster, "def" | "stufe">): MonsterDef {
+  return monsterWerte(m.def, m.stufe);
+}
 
 export type Kampf = {
   start: KampfStart;
@@ -116,8 +124,9 @@ export function starteKampf(s: Spielstand, start: KampfStart): Kampf {
     const ids = sortiert.slice(reiheStart, reiheStart + 3);
     const spalten = SPALTEN[ids.length]!;
     ids.forEach((id, j) => {
-      const maxLp = Math.max(1, Math.round(MONSTER[id]!.lp * faktoren.monsterLp));
-      monster.push({ nr: monster.length, def: id, lp: maxLp, maxLp, entfernung: reihe <= tiefe ? reihe : WARTET, spalte: spalten[j]!, schlaf: 0, tot: false });
+      const stufe = Math.max(MONSTER[id]!.stufe, start.stufe ?? 0);
+      const maxLp = Math.max(1, Math.round(monsterWerte(id, stufe).lp * faktoren.monsterLp));
+      monster.push({ nr: monster.length, def: id, lp: maxLp, maxLp, entfernung: reihe <= tiefe ? reihe : WARTET, spalte: spalten[j]!, schlaf: 0, tot: false, stufe });
     });
   }
   s.kampf = start;

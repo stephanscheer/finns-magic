@@ -52,9 +52,11 @@ export function schmiedeWaren(s: Spielstand): Gegenstand[] {
 export const NACHSCHUB_KAEMPFE = 3;
 const WAREN_ANZAHL: [number, number] = [8, 12];
 /** V114: je Ladenstufe (Index = Stufe − 1): Chance auf Material bzw. Zusatz, höchste Seltenheit überhaupt */
-const WAREN_MATERIAL = [0.15, 0.45];
-const WAREN_ZUSATZ = [0.05, 0.3];
-const WAREN_MAX: Seltenheit[] = [2, 4];
+const WAREN_MATERIAL = [0.15, 0.45, 0.6];
+const WAREN_ZUSATZ = [0.05, 0.3, 0.5];
+const WAREN_MAX: Seltenheit[] = [2, 4, 4];
+/** V129: in der ersten Stadt immer zu haben – billige Fernwaffen für jede Klasse (Schleuder: Dieb, Kleriker, Zauberer; Kurzbogen: Barbar, Dieb) */
+export const BILLIGE_FERNWAFFEN = ["schleuder", "kurzbogen"] as const;
 
 function sortiere(waren: Gegenstand[]): void {
   const platz = (g: Gegenstand) => PLAETZE.indexOf(gegenstandWerte(g).def.platz!);
@@ -65,6 +67,7 @@ function sortiere(waren: Gegenstand[]): void {
  * V49/V114: Sortiment der Schmiede im aktuellen Ort neu würfeln (Seed-RNG): 8–12 Ausrüstungsstücke,
  * mindestens ein Stück, das jedem Helden passt. Ladenstufe L des Ortes: Seltenheit ≤ tiefste besuchte Ebene + L
  * (Sonnendorf höchstens 2), ab Stufe 2 nur Stücke ab Seltenheit L (sofern es welche gibt); Material/Zusatz je Stufe öfter.
+ * V129: Ladenstufe 1 führt immer die billigen Fernwaffen.
  */
 export function wuerfleSchmiede(s: Spielstand): void {
   const stufe = Math.min(ladenStufe(s), WAREN_MAX.length);
@@ -80,6 +83,7 @@ export function wuerfleSchmiede(s: Spielstand): void {
   const waren: Gegenstand[] = s.gruppe.map((h) => ({ def: gewichtet(s, gute(alle.filter((d) => passtZu(h, { def: d.id }).ok)), selten).id }));
   while (waren.length < anzahl) waren.push({ def: gewichtet(s, defs, selten).id });
   for (const g of waren) veredle(s, g, WAREN_MATERIAL[stufe - 1]!, WAREN_ZUSATZ[stufe - 1]!, grenze);
+  if (stufe === 1) for (const def of BILLIGE_FERNWAFFEN) if (!waren.some((g) => g.def === def)) waren.push({ def });
   sortiere(waren);
   s.schmieden = { ...s.schmieden, [s.pos.karte]: { waren, kaempfeBeiNachschub: s.statistik.kaempfe } };
 }

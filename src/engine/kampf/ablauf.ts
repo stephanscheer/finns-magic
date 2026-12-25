@@ -1,5 +1,4 @@
 import type { Spielstand } from "../../typen";
-import { MONSTER } from "../../daten/monster";
 import { istAufrecht, kannHandeln, maxLp } from "../../regeln/formeln";
 import { zauberSchule } from "../../regeln/klassen";
 import { chance, zufall } from "../rng";
@@ -10,7 +9,7 @@ import {
 } from "./aktionen";
 import { gehe, gehGrund } from "./gehen";
 import { monsterZug, nachruecken } from "./monsterzug";
-import { heldTempo, sichtbareMonster, waehleZiel, type Kampf, type KampfEreignis, type Teilnehmer } from "./zustand";
+import { heldTempo, sichtbareMonster, waehleZiel, werteVon, type Kampf, type KampfEreignis, type Teilnehmer } from "./zustand";
 
 /** Schadenszauber des Schnellkampfs, stärkster zuerst */
 const SCHNELL_ZAUBER = ["eispfeil", "funke"];
@@ -43,7 +42,7 @@ function neueRunde(k: Kampf, s: Spielstand, ev: KampfEreignis[]): void {
   if (!k.faktoren.tempoReihenfolge) {
     const helden: Teilnehmer[] = s.gruppe.flatMap((h, i) => (kannHandeln(h) ? [{ art: "held" as const, index: i }] : []));
     const monster = sichtbareMonster(k);
-    const zweiterZug = monster.filter((m) => MONSTER[m.def]!.endgegner);
+    const zweiterZug = monster.filter((m) => werteVon(m).endgegner);
     k.reihenfolge = [...helden, ...[...monster, ...zweiterZug].map((m): Teilnehmer => ({ art: "monster", nr: m.nr }))];
     return;
   }
@@ -53,7 +52,7 @@ function neueRunde(k: Kampf, s: Spielstand, ev: KampfEreignis[]): void {
     if (kannHandeln(h)) liste.push({ t: { art: "held", index: i }, tempo: heldTempo(s, i), typ: 0, los: zufall(k) });
   });
   for (const m of sichtbareMonster(k)) {
-    const def = MONSTER[m.def]!;
+    const def = werteVon(m);
     liste.push({ t: { art: "monster", nr: m.nr }, tempo: def.tempo, typ: 1, los: zufall(k) });
     if (def.endgegner) liste.push({ t: { art: "monster", nr: m.nr }, tempo: Math.floor(def.tempo / 2), typ: 1, los: zufall(k) });
   }
@@ -84,7 +83,7 @@ function beende(k: Kampf, s: Spielstand, ergebnis: Kampf["ergebnis"] & string, e
   s.statistik.kaempfe++;
   let text = ergebnis === "flucht" ? "Ihr seid entkommen." : "Die Gruppe ist besiegt.";
   if (ergebnis === "sieg") {
-    const ep = k.monster.reduce((summe, m) => summe + MONSTER[m.def]!.ep, 0);
+    const ep = k.monster.reduce((summe, m) => summe + werteVon(m).ep, 0);
     const empfaenger = s.gruppe.filter((h) => !h.zustaende.includes("tot"));
     k.epJeHeld = Math.floor(ep / Math.max(1, empfaenger.length));
     for (const h of empfaenger) h.ep += k.epJeHeld;
@@ -143,7 +142,7 @@ export function kannAktion(k: Kampf, s: Spielstand, art: HeldAktion["art"] | "sc
     case "benutzen":
       return s.rucksack.some((g) => benutzbarImKampf(g.def)) ? { ok: true } : { ok: false, grund: "Nichts zum Benutzen." };
     case "fliehen":
-      return k.start.endgegner || k.monster.some((m) => !m.tot && MONSTER[m.def]!.endgegner)
+      return k.start.endgegner || k.monster.some((m) => !m.tot && werteVon(m).endgegner)
         ? { ok: false, grund: "Vor Morvan gibt es keine Flucht!" }
         : { ok: true };
     case "vorgehen":
@@ -168,7 +167,7 @@ export function fluchtChance(k: Kampf, s: Spielstand): number {
   const helden = s.gruppe.map((_, i) => i).filter((i) => istAufrecht(s.gruppe[i]!));
   const monster = sichtbareMonster(k);
   const ht = helden.reduce((a, i) => a + heldTempo(s, i), 0) / Math.max(1, helden.length);
-  const mt = monster.reduce((a, m) => a + MONSTER[m.def]!.tempo, 0) / Math.max(1, monster.length);
+  const mt = monster.reduce((a, m) => a + werteVon(m).tempo, 0) / Math.max(1, monster.length);
   return Math.min(0.9, Math.max(0.25, 0.55 + 0.04 * (ht - mt)));
 }
 

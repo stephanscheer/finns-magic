@@ -108,10 +108,10 @@ export function epFuerStufe(stufe: number): number {
   return EP_TABELLE[stufe] ?? 1500 + (stufe - 9) * 400;
 }
 
-/** Gold je Held für das Training von `stufe` auf `stufe+1` (passt zur Beute je Ebene) */
-const KOSTEN_TABELLE = [0, 15, 30, 60, 100, 160, 240, 340, 460, 600];
+/** Gold je Held für das Training von `stufe` auf `stufe+1` (passt zur Beute je Ebene; V128: 40 % günstiger) */
+const KOSTEN_TABELLE = [0, 9, 18, 36, 60, 96, 144, 204, 276, 360];
 export function trainingsKosten(stufe: number): number {
-  return KOSTEN_TABELLE[stufe] ?? 600 + (stufe - 9) * 150;
+  return KOSTEN_TABELLE[stufe] ?? 360 + (stufe - 9) * 90;
 }
 
 /** ⊥ bewusstlos, tot, schläft */

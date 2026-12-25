@@ -9,6 +9,8 @@ export const E1: KarteDef = {
   name: "Alte Keller",
   satz: "stein",
   ebene: 1,
+  /** V125: Gebietsstufe */
+  stufe: 1,
   raster: [
     "+-+-+-+###############+-+-+-+-+-+",
     "|a . n|###############|. . . .|y|",

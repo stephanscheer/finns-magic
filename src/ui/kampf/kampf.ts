@@ -1,7 +1,7 @@
 import type { Beute, Einstellungen, KampfErgebnis, KampfStart, MonsterBild } from "../../typen";
 import { erzeugeSichtfenster } from "../../ansicht/sichtfenster";
 import { BREITE, HOEHE, monsterRechteck, type MonsterImBild, type Rechteck } from "../../ansicht/renderer";
-import { MONSTER } from "../../daten/monster";
+import { werteVon } from "../../engine/kampf/zustand";
 import { ZAUBER } from "../../daten/zauber";
 import { anzahlVon, gegenstandName, wuerfleBeute } from "../../engine/gegenstaende";
 import {
@@ -142,7 +142,7 @@ export function zeigeKampf(app: App, kampf: KampfStart, fertig: (e: KampfErgebni
     // ── Monster-Anzeige (folgt den Ereignissen, damit Effekte am richtigen Ort spielen) ──
     const anzeige = new Map<number, Anzeige>();
     for (const m of k.monster) {
-      const def = MONSTER[m.def]!;
+      const def = werteVon(m);
       anzeige.set(m.nr, { bild: def.bild, toenung: def.toenung, entfernung: m.entfernung, spalte: m.spalte, blinkt: false, deckkraft: 1 });
     }
     // Gang ab aktueller Position; ändert sich, wenn die Gruppe im Kampf geht (V43)
@@ -177,7 +177,7 @@ export function zeigeKampf(app: App, kampf: KampfStart, fertig: (e: KampfErgebni
       zielMarke.hidden = false;
       zielMarke.style.left = `${c.left - b.left + (r.x + r.w / 2) * fx}px`;
       zielMarke.style.top = `${c.top - b.top + r.y * fy}px`;
-      zielInfo.innerHTML = `<span>Ziel: <b>${MONSTER[m.def]!.name}</b></span><span class="kampf-ziel-lp">❤ ${Math.max(0, m.lp)}/${m.maxLp}</span>`;
+      zielInfo.innerHTML = `<span>Ziel: <b>${werteVon(m).name}</b></span><span class="kampf-ziel-lp">❤ ${Math.max(0, m.lp)}/${m.maxLp}</span>`;
     };
     const pruefeZiel = () => {
       const m = ziel === undefined ? undefined : k.monster[ziel];
@@ -241,7 +241,7 @@ export function zeigeKampf(app: App, kampf: KampfStart, fertig: (e: KampfErgebni
           if (!r) return;
           if (e.art === "schuss") await effekt(() => sf.effekte.schuss(e.geschoss, r));
           else ton.spiele("hieb");
-          const tod = MONSTER[k.monster[e.ziel]!.def]!.tod;
+          const tod = werteVon(k.monster[e.ziel]!).tod;
           if (e.treffer) await blinke(e.ziel, () => sf.effekte.treffer(r, tod, e.schaden, e.krit));
           else await effekt(() => sf.effekte.daneben(r));
           return;
@@ -252,7 +252,7 @@ export function zeigeKampf(app: App, kampf: KampfStart, fertig: (e: KampfErgebni
           return;
         case "zauberTreffer": {
           const r = rechteck(e.ziel);
-          if (r) await blinke(e.ziel, () => sf.effekte.treffer(r, MONSTER[k.monster[e.ziel]!.def]!.tod, e.schaden, false));
+          if (r) await blinke(e.ziel, () => sf.effekte.treffer(r, werteVon(k.monster[e.ziel]!).tod, e.schaden, false));
           return;
         }
         case "monsterAngriff":
@@ -496,7 +496,7 @@ export function zeigeKampf(app: App, kampf: KampfStart, fertig: (e: KampfErgebni
         if (aktiv) fertig(ergebnis);
         return;
       }
-      const beute: Beute[] = k.monster.map((m) => ({ tabelle: MONSTER[m.def]!.beute, anzahl: 1 }));
+      const beute: Beute[] = k.monster.map((m) => ({ tabelle: werteVon(m).beute, anzahl: 1 }));
       const fund = wuerfleBeute(s, beute, kampf.ebene);
       app.speichern();
       eilig = false;

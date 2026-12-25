@@ -20,6 +20,8 @@ export const STADT: KarteDef = {
   name: "Sonnendorf",
   satz: "stadt",
   ebene: 0,
+  /** V125: Gebietsstufe */
+  stufe: 1,
   raster: [
     "############+-+###+-+############",
     "############|.|###|.|############",

@@ -1,4 +1,4 @@
-import type { Gegenstand, Held, HeldZustand, Platz, Seltenheit } from "../../typen";
+import type { Gegenstand, Held, HeldZustand, Platz, Seltenheit, Wert } from "../../typen";
 import {
   benutzeGegenstand, gegenstandWerte, istWichtig, kannAnlegen, lege, legeAb, PLAETZE, PLATZ_NAME, plaetzeVon, RUCKSACK_PLAETZE, verbesserung,
   wegwerfen, WERT_NAME, WERTE_REIHE,
@@ -7,6 +7,7 @@ import { klassenName, zauberSchule } from "../../regeln/klassen";
 import { HELDEN_VORLAGEN } from "../../regeln/helden";
 import { bereinigeNamenEingabe, NAME_MAX_ZEICHEN, pruefeHeldName } from "../start/namen";
 import { effektiveWerte, epFuerStufe, maxLp, maxZp, ruestungsklasse } from "../../regeln/formeln";
+import { KERN_NAME, KERN_TEXT, WERT_TEXT, type Kernwert } from "../../regeln/werte-text";
 import { ton } from "../../ton/ton";
 import { symbol } from "../symbole";
 import type { App } from "../app";
@@ -38,6 +39,8 @@ export function zeigeHeldBogen(app: App, index: number, fertig: () => void): voi
   let detailZu: (() => void) | null = null;
   /** V87: offenes Zauberbuch über dem Bogen */
   let buchZu: (() => void) | null = null;
+  /** Wert, dessen Erklärung unter seiner Zeile steht (Antippen, ⊥ Hover nötig) */
+  let erklaert: Kernwert | Wert | null = null;
 
   app.dialog((fenster, schliessen) => {
     fenster.classList.add("hb-dialog");
@@ -66,6 +69,16 @@ export function zeigeHeldBogen(app: App, index: number, fertig: () => void): voi
       app.speichern();
       zeichne();
     };
+    /** Erklärung zu, ohne neu zu zeichnen (ein Antippen anderswo soll sein Ziel behalten) */
+    const schliesseErklaerung = () => {
+      erklaert = null;
+      inhalt.querySelector(".hb-erklaerung")?.remove();
+      inhalt.querySelector(".hb-wert[aria-expanded='true']")?.setAttribute("aria-expanded", "false");
+    };
+    // Antippen außerhalb der Wert-Knöpfe schließt die Erklärung (die Knöpfe schalten selbst um)
+    fenster.addEventListener("pointerdown", (ev) => {
+      if (erklaert && !(ev.target instanceof Element && ev.target.closest(".hb-wert"))) schliesseErklaerung();
+    });
 
     function zeichne(): void {
       kopf.replaceChildren();
@@ -95,16 +108,14 @@ export function zeigeHeldBogen(app: App, index: number, fertig: () => void): voi
       const sp = el("section", "hb-spalte hb-werte");
       sp.append(nameAendern ? namensFeld(h) : namensZeile(h));
       const kern = el("div", "hb-kern");
-      const zeile = (name: string, wert: string, klasse = "") => {
-        const z = el("div", `hb-kernzeile ${klasse}`.trim());
-        z.append(el("span", "", name), el("b", "", wert));
-        kern.append(z);
+      const zeile = (id: Kernwert, wert: string) => {
+        kern.append(...wertKnopf(id, KERN_NAME[id], KERN_TEXT[id], `hb-kernzeile ${id}`, el("b", "", wert)));
       };
-      zeile("Stufe", String(h.stufe));
-      zeile("Erfahrung", `${h.ep} / ${epFuerStufe(h.stufe)}`);
-      zeile("Lebenspunkte", `${h.lp} / ${maxLp(h)}`, "lp");
-      zeile("Zauberpunkte", `${h.zp} / ${maxZp(h)}`, "zp");
-      zeile("Rüstung", String(ruestungsklasse(h)));
+      zeile("stufe", String(h.stufe));
+      zeile("erfahrung", `${h.ep} / ${epFuerStufe(h.stufe)}`);
+      zeile("lp", `${h.lp} / ${maxLp(h)}`);
+      zeile("zp", `${h.zp} / ${maxZp(h)}`);
+      zeile("ruestung", String(ruestungsklasse(h)));
       sp.append(kern);
 
       const zust = el("div", "hb-zustaende");
@@ -113,16 +124,33 @@ export function zeigeHeldBogen(app: App, index: number, fertig: () => void): voi
       sp.append(zust);
 
       const eff = effektiveWerte(h);
-      const tabelle = el("table", "hb-tabelle");
+      const tabelle = el("div", "hb-tabelle");
       for (const w of WERTE_REIHE) {
-        const tr = el("tr");
         const d = eff[w] - h.werte[w];
-        const wert = el("td", d > 0 ? "besser" : d < 0 ? "schlechter" : "", String(eff[w]));
-        tr.append(el("td", "", WERT_NAME[w]), wert, el("td", "hb-grund", d ? `(${h.werte[w]} ${d > 0 ? "+" : "−"} ${Math.abs(d)})` : ""));
-        tabelle.append(tr);
+        const wert = el("b", d > 0 ? "besser" : d < 0 ? "schlechter" : "", String(eff[w]));
+        const grund = el("span", "hb-grund", d ? `(${h.werte[w]} ${d > 0 ? "+" : "−"} ${Math.abs(d)})` : "");
+        tabelle.append(...wertKnopf(w, WERT_NAME[w], WERT_TEXT[w], "hb-wertzeile", wert, grund));
       }
-      sp.append(tabelle, zauberbuch(h));
+      sp.append(tabelle, el("p", "hb-tipp", "Tippe auf einen Wert. Dann siehst du, was er bringt."), zauberbuch(h));
       return sp;
+    }
+
+    /** Zeile als Knopf: `title` für die Maus, Antippen/Enter klappt die Erklärung darunter auf und zu. */
+    function wertKnopf(id: Kernwert | Wert, name: string, text: string, klasse: string, ...werte: HTMLElement[]): HTMLElement[] {
+      const b = el("button", `hb-wert ${klasse}`);
+      b.type = "button";
+      b.title = text;
+      b.setAttribute("aria-expanded", String(erklaert === id));
+      b.append(el("span", "hb-wertname", name), ...werte);
+      b.addEventListener("click", () => {
+        const offen = erklaert === id;
+        schliesseErklaerung();
+        if (offen) return;
+        erklaert = id;
+        b.setAttribute("aria-expanded", "true");
+        b.after(el("p", "hb-erklaerung", text));
+      });
+      return erklaert === id ? [b, el("p", "hb-erklaerung", text)] : [b];
     }
 
     /** „<Name> – <Klasse>“ mit Stift-Knopf zum Umbenennen */
@@ -416,6 +444,7 @@ export function zeigeHeldBogen(app: App, index: number, fertig: () => void): voi
       if (ev.key === "Escape") {
         ev.preventDefault();
         if (detailZu) detailZu();
+        else if (erklaert) schliesseErklaerung();
         else if (auswahl) {
           waehleAus(null);
           zeichne();

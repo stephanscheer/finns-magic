@@ -10,6 +10,8 @@ export const E2: KarteDef = {
   name: "Zwergenmine",
   satz: "stein",
   ebene: 2,
+  /** V125: Gebietsstufe */
+  stufe: 2,
   /** V63: die ganze Mine ist dunkel → Licht-Zauber oder Fackel */
   dunkel: true,
   raster: [

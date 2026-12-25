@@ -11,7 +11,7 @@ export const SPINNENHOEHLE: KarteDef = {
   ebene: 1,
   /** V121: Höhlen sind immer dunkel → Licht-Zauber oder Fackel */
   dunkel: true,
-  stufe: 2,
+  stufe: 7,
   raster: [
     "+-+-+-+-+-+-+-+-+",
     "|. . . .|#|. . .|",
@@ -32,7 +32,7 @@ export const SPINNENHOEHLE: KarteDef = {
     "+-+-+-+-+-+-+-+-+",
   ],
   begegnungen: [
-    { monster: "waldspinne", anzahl: [3, 5] },
+    { monster: "waldspinne", anzahl: [2, 5] },
     { monster: "hoehlenspinne", anzahl: [1, 2] },
   ],
   ereignisse: {
@@ -44,10 +44,10 @@ export const SPINNENHOEHLE: KarteDef = {
         text: ["Überall hängen klebrige Spinnennetze.", "Tief drinnen raschelt etwas Großes."],
       },
     ],
-    "3,3": [{ art: "kampf", gruppe: [{ monster: "hoehlenspinne", anzahl: 3 }], flag: "spinnenhoehle-gang" }],
+    "3,3": [{ art: "kampf", gruppe: [{ monster: "hoehlenspinne", anzahl: 2 }, { monster: "waldspinne", anzahl: 1 }], flag: "spinnenhoehle-gang" }],
     "6,4": [{ art: "kampf", gruppe: [{ monster: "hoehlenspinne", anzahl: 2 }], flag: "spinnenhoehle-hinten" }],
     "7,6": [{ art: "truhe", inhalt: [{ gegenstand: "heiltrank" }, { gegenstand: "gegengift" }, { gold: [15, 30] }], flag: "spinnenhoehle-truhe-gang" }],
     "6,1": [{ art: "kampf", gruppe: [{ monster: "riesenspinne", anzahl: 1 }, { monster: "waldspinne", anzahl: 1 }], flag: "spinnenhoehle-riesenspinne" }],
-    "7,0": [{ art: "truhe", inhalt: [{ tabelle: "e2", anzahl: 1 }, { gold: [40, 60] }, { edelsteine: 1 }], flag: "spinnenhoehle-truhe-nest" }],
+    "7,0": [{ art: "truhe", inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [120, 180] }, { edelsteine: 1 }], flag: "spinnenhoehle-truhe-nest" }],
   },
 };
