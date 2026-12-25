@@ -89,6 +89,17 @@ describe("Spielstände (V11, V12, V30)", () => {
     expect("schmiede" in l.stand).toBe(false);
   });
 
+  it("V148: Auftrag vor den Fähigkeiten erledigt → Fähigkeit wird beim Laden nachgereicht", () => {
+    const a = ablage();
+    const s = neuesSpiel(1, "normal", 3);
+    s.flags.push("auftrag-haken-erledigt");
+    a.setItem(spielSchluessel(1), JSON.stringify(s));
+    const l = ladeSpiel(a, 1);
+    if (!l || !("stand" in l)) throw new Error("nicht geladen");
+    expect(l.stand.flags).toContain("kann-schwimmen");
+    expect(l.stand.flags).not.toContain("kann-klettern");
+  });
+
   it("V68: Position in nicht (mehr) begehbarer Zelle → Startfeld der Karte bzw. Start", () => {
     const a = ablage();
     const s = neuesSpiel(1, "normal", 3);

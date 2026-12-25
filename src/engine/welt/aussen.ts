@@ -19,12 +19,24 @@ export type GelaendeArt = {
 
 export const SCHWIMMEN = "kann-schwimmen";
 export const KLETTERN = "kann-klettern";
+/** V148: durch dichten Urwald finden */
+export const WALDLAEUFER = "kann-waldlaufen";
 export const BOOT = "hat-boot";
 export const FELLMANTEL = "hat-fellmantel";
 export const WASSERSCHLAUCH = "hat-wasserschlauch";
 export const HITZESCHUTZ = "hat-hitzeschutz";
 
-const WASSER = "Das Wasser ist zu tief. Ihr könnt noch nicht schwimmen.";
+const WASSER = "Das Wasser ist zu tief. Ihr könnt noch nicht schwimmen. Fischer Fritz kann es euch zeigen.";
+
+/**
+ * V148: Fähigkeiten der Gruppe (Stephan: „Schwimmen, Bergsteigen, Waldläufer – nur mit den Skills die Gebiete
+ * betreten; geschenkt, wenn man das Quest schafft“). `auftrag` = Erledigt-Flag des Auftrags, der sie schenkt.
+ */
+export const FAEHIGKEITEN: { flag: string; name: string; zeichen: string; auftrag: string }[] = [
+  { flag: SCHWIMMEN, name: "Schwimmen", zeichen: "🏊", auftrag: "auftrag-haken-erledigt" },
+  { flag: KLETTERN, name: "Bergsteigen", zeichen: "🧗", auftrag: "auftrag-wolf-erledigt" },
+  { flag: WALDLAEUFER, name: "Waldläufer", zeichen: "🌲", auftrag: "auftrag-bienen-erledigt" },
+];
 
 /** Gelände-Zeichen (Legende wie docs/aussenwelt/README.md) */
 export const GELAENDE: Record<string, GelaendeArt> = {
@@ -35,9 +47,9 @@ export const GELAENDE: Record<string, GelaendeArt> = {
   ".": { name: "Wiese", braucht: [] },
   ";": { name: "Acker", braucht: [] },
   '"': { name: "Wald", braucht: [] },
-  "&": { name: "Urwald", braucht: [] },
+  "&": { name: "Urwald", braucht: [WALDLAEUFER], sperre: "Der Wald ist viel zu dicht. Imker Emil kennt die Waldwege." },
   n: { name: "Hügel", braucht: [] },
-  "^": { name: "Berg", braucht: [KLETTERN], sperre: "Der Berg ist zu steil. Ihr müsst erst klettern lernen." },
+  "^": { name: "Berg", braucht: [KLETTERN], sperre: "Der Berg ist zu steil. Hirtin Lene kennt die Kletterwege." },
   M: { name: "Schneeberg", braucht: [KLETTERN, FELLMANTEL], sperre: "Der Berg ist steil und eisig. Das schafft ihr noch nicht." },
   A: { name: "Gipfel", braucht: null, sperre: "Diese Felsen sind viel zu steil." },
   "*": { name: "Schnee", braucht: [FELLMANTEL], sperre: "Dort ist es eisig kalt. Ihr braucht warme Mäntel." },

@@ -3,7 +3,8 @@ import type { Folge, Richtung, Spielstand } from "../../src/typen";
 import { karte, neuesSpiel, setzeFlag } from "../../src/engine/spiel";
 import { bewege } from "../../src/engine/welt/bewegung";
 import { beantworte, nimmTreppe, raetselGeloest, untersuche, zufallsBegegnung } from "../../src/engine/welt/ereignisse";
-import { SCHWIMMEN, SEKTOR_ZU, sperre, weltOrt } from "../../src/engine/welt/aussen";
+import { FAEHIGKEITEN, SCHWIMMEN, SEKTOR_ZU, sperre, WALDLAEUFER, weltOrt } from "../../src/engine/welt/aussen";
+import { kante } from "../../src/engine/welt/karte";
 import { hatGegenstand, nimmAuf } from "../../src/engine/gegenstaende";
 import { sichtfeld } from "../../src/engine/welt/sicht";
 import { auftragsStatus } from "../../src/ui/auftraege/status";
@@ -62,13 +63,55 @@ describe("Außenwelt (V101–V104)", () => {
     const r = bewege(s, "vor");
     expect(wo(s)).toBe("welt 84,66 O");
     expect(texte(r)).toMatch(/schwimmen/);
-    expect(sperre(s, k, 91, 74)).toMatch(/klettern/);
+    expect(sperre(s, k, 91, 74)).toMatch(/Kletterwege/);
     expect(sperre(s, k, 52, 66)).toMatch(/Mauer/);
     expect(sperre(s, k, 64, 47)).toBe(SEKTOR_ZU);
     setzeFlag(s, SCHWIMMEN);
     expect(sperre(s, k, 85, 66)).toBeNull();
     bewege(s, "vor");
     expect(wo(s)).toBe("welt 85,66 O");
+  });
+
+  it("V148: jede Fähigkeit schenkt genau ein Auftrag (Belohnung setzt das Flag)", () => {
+    for (const f of FAEHIGKEITEN) {
+      const geber = Object.values(KARTEN).flatMap((k) =>
+        Object.values(k.ereignisse).flatMap((l) =>
+          l.flatMap((e) => {
+            const setzt = (flag: string) => e.art === "gespraech" && !!e.effekte?.some((x) => "setze" in x && x.setze === flag);
+            return setzt(f.auftrag) && setzt(f.flag) ? [e] : [];
+          }),
+        ),
+      );
+      expect(geber.length, f.name).toBe(1);
+    }
+  });
+
+  it("V148: Urwald nur für Waldläufer; Flussinsel, Adlerhorst und alte Eiche nur mit der passenden Fähigkeit", () => {
+    const k = karte("welt");
+    /** Flutfüllung ab dem Stadttor über alles, was die Gruppe betreten darf */
+    const erreichbar = (flags: string[]) => {
+      const s = spiel("welt", 80, 68, "O");
+      s.flags.push("welt-knorz", ...flags);
+      const da = new Set(["80,68"]);
+      const offen = [[80, 68]];
+      while (offen.length) {
+        const [x, y] = offen.pop()!;
+        for (const [dx, dy, r] of [[1, 0, "O"], [-1, 0, "W"], [0, 1, "S"], [0, -1, "N"]] as const) {
+          const nx = x! + dx;
+          const ny = y! + dy;
+          if (da.has(`${nx},${ny}`) || kante(k, x!, y!, r) === "wand" || sperre(s, k, nx, ny)) continue;
+          da.add(`${nx},${ny}`);
+          offen.push([nx, ny]);
+        }
+      }
+      return da;
+    };
+    const ohne = erreichbar([]);
+    expect(sperre(spiel("welt", 64, 83, "O"), k, 67, 83)).toMatch(/Imker Emil/);
+    for (const [feld, flag] of [["89,81", SCHWIMMEN], ["93,84", "kann-klettern"], ["67,83", WALDLAEUFER]] as const) {
+      expect(ohne.has(feld), feld).toBe(false);
+      expect(erreichbar([flag]).has(feld), feld).toBe(true);
+    }
   });
 
   it("V102: Brückentroll – erst nach dem gelösten Rätsel geht es über die Brücke", () => {

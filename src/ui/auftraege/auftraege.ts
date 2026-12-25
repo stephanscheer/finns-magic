@@ -3,6 +3,7 @@ import { AUFTRAEGE } from "../../welt/auftraege";
 import type { App } from "../app";
 import { geberOrt, personOrt } from "../../engine/welt/auftraege";
 import { auftragsStatus, geberHinweis } from "./status";
+import { FAEHIGKEITEN } from "../../engine/welt/aussen";
 import "./auftraege.css";
 
 /** Auftragsliste 📜 (V60): offene (Finde … | Bring es zu …) & erledigte Nebenaufträge. */
@@ -69,6 +70,24 @@ export function zeigeAuftraege(app: App): void {
         el.append(eintrag);
       }
     }
+
+    // V148: Fähigkeiten der Gruppe – gelernt kräftig, noch nicht gelernt blass mit dem, der sie schenkt
+    el.append(abschnitt("Fähigkeiten"));
+    const faehig = document.createElement("div");
+    faehig.className = "af-faehigkeiten";
+    for (const f of FAEHIGKEITEN) {
+      const kann = s.flags.includes(f.flag);
+      const geber = AUFTRAEGE.find((a) => a.erledigt === f.auftrag)?.geber;
+      const k = document.createElement("div");
+      k.className = `af-faehigkeit${kann ? " kann" : ""}`;
+      const name = document.createElement("b");
+      name.textContent = `${f.zeichen} ${f.name}`;
+      const wie = document.createElement("span");
+      wie.append(app.lesetext(kann ? "Das könnt ihr!" : geber ? `Hilf ${geber}.` : "Noch nicht."));
+      k.append(name, wie);
+      faehig.append(k);
+    }
+    el.append(faehig);
 
     const esc = (ev: KeyboardEvent) => {
       if (ev.key !== "Escape") return;

@@ -74,7 +74,7 @@ export const AUFTRAEGE: Auftrag[] = [
     angenommen: "auftrag-haken-angenommen",
     erledigt: "auftrag-haken-erledigt",
     gegenstand: "angelhaken",
-    belohnung: "200 Gold, 150 Erfahrung, 2 große Heiltränke",
+    belohnung: "200 Gold, 150 Erfahrung, 2 große Heiltränke, Schwimmen",
   },
   {
     id: "keiler-hanne",
@@ -94,7 +94,7 @@ export const AUFTRAEGE: Auftrag[] = [
     angenommen: "auftrag-wolf-angenommen",
     erledigt: "auftrag-wolf-erledigt",
     beweis: "welt-wolfsrudel",
-    belohnung: "200 Gold, 150 Erfahrung, Zwergenhelm",
+    belohnung: "200 Gold, 150 Erfahrung, Zwergenhelm, Bergsteigen",
   },
   // V110: Burgpass – Wächter Udo am Burgtor (F4) schickt in die Kornfelder (C5)
   {
@@ -156,7 +156,7 @@ export const AUFTRAEGE: Auftrag[] = [
     angenommen: "auftrag-bienen-angenommen",
     erledigt: "auftrag-bienen-erledigt",
     beweis: "welt-hornissen-emil",
-    belohnung: "250 Gold, 180 Erfahrung, 3 große Heiltränke",
+    belohnung: "250 Gold, 180 Erfahrung, 3 große Heiltränke, Waldläufer",
   },
   // T106: nach dem Ende (V93) – Hella schickt die Helden mit einem Brief nach Windhafen
   {

@@ -59,10 +59,14 @@ export const WELT: KarteDef = {
           "Holt ihr mir den Haken zurück?",
         ],
         erinnerung: ["Die Krebse sitzen am Ufer im Süden.", "Passt auf ihre Scheren auf!"],
-        abgabe: ["Mein goldener Haken! Jetzt beißen die Fische wieder.", "Hier, nehmt Gold und zwei große Heiltränke."],
+        abgabe: [
+          "Mein goldener Haken! Jetzt beißen die Fische wieder.",
+          "Hier, nehmt Gold und zwei große Heiltränke.",
+          "Und ich bringe euch das Schwimmen bei! Jetzt kommt ihr über Flüsse.",
+        ],
         dank: ["Heute habe ich schon drei Fische gefangen!"],
       },
-      [{ gold: 200 }, { ep: 150 }, { gib: [{ gegenstand: "grosser-heiltrank" }, { gegenstand: "grosser-heiltrank" }] }],
+      [{ gold: 200 }, { ep: 150 }, { gib: [{ gegenstand: "grosser-heiltrank" }, { gegenstand: "grosser-heiltrank" }] }, { setze: "kann-schwimmen" }],
     ),
     "86,78": [
       { art: "kampf", gruppe: [{ monster: "riesenkrebs", anzahl: 2 }], flag: "welt-krebse" },
@@ -129,10 +133,14 @@ export const WELT: KarteDef = {
           "Könnt ihr die Wölfe vertreiben?",
         ],
         erinnerung: ["Die Wölfe wohnen in den Hügeln im Norden.", "Ihr Anführer ist ein großer, dunkler Wolf."],
-        abgabe: ["Die Wölfe sind weg? Meine Schafe sind gerettet!", "Nehmt Gold und diesen festen Helm."],
+        abgabe: [
+          "Die Wölfe sind weg? Meine Schafe sind gerettet!",
+          "Nehmt Gold und diesen festen Helm.",
+          "Ich zeige euch auch, wie man klettert. So kommt ihr auf die Berge!",
+        ],
         dank: ["Meine Schafe grasen wieder ganz ruhig."],
       },
-      [{ gold: 200 }, { ep: 150 }, { gib: [{ gegenstand: "zwergenhelm" }] }],
+      [{ gold: 200 }, { ep: 150 }, { gib: [{ gegenstand: "zwergenhelm" }] }, { setze: "kann-klettern" }],
     ),
     "73,50": [
       {
@@ -207,10 +215,19 @@ export const WELT: KarteDef = {
           "Könnt ihr die Hornissen vertreiben?",
         ],
         erinnerung: ["Das Nest hängt im Wald östlich meiner Wiese.", "Hornissen sind giftig. Nehmt Gegengift mit!"],
-        abgabe: ["Die Hornissen sind weg! Meine Bienen summen wieder fröhlich.", "Nehmt drei große Heiltränke. Sie schmecken nach Honig!"],
+        abgabe: [
+          "Die Hornissen sind weg! Meine Bienen summen wieder fröhlich.",
+          "Nehmt drei große Heiltränke. Sie schmecken nach Honig!",
+          "Meine Bienen kennen jeden Weg im dichten Wald. Jetzt kennt ihr ihn auch!",
+        ],
         dank: ["Probiert meinen Honig! Er ist süß wie die Sonne."],
       },
-      [{ gold: 250 }, { ep: 180 }, { gib: [{ gegenstand: "grosser-heiltrank" }, { gegenstand: "grosser-heiltrank" }, { gegenstand: "grosser-heiltrank" }] }],
+      [
+        { gold: 250 },
+        { ep: 180 },
+        { gib: [{ gegenstand: "grosser-heiltrank" }, { gegenstand: "grosser-heiltrank" }, { gegenstand: "grosser-heiltrank" }] },
+        { setze: "kann-waldlaufen" },
+      ],
     ),
     "55,84": [
       { art: "kampf", gruppe: [{ monster: "hornisse", anzahl: 4 }], flag: "welt-hornissen-emil" },
@@ -226,8 +243,22 @@ export const WELT: KarteDef = {
       },
     ],
     "70,90": [{ art: "treppe", ziel: { karte: "spinnenhoehle", x: 1, y: 0, blick: "O" }, text: "Ihr klettert in die Spinnenhöhle." }],
+    // V148: Urwald mit der alten Eiche – nur für Waldläufer (Imker Emil)
+    "67,83": [
+      { art: "text", einmal: true, text: ["Mitten im Urwald steht eine riesige alte Eiche.", "Zwischen den Wurzeln liegt eine Truhe!"] },
+      { art: "truhe", inhalt: [{ tabelle: "truhe-land", anzahl: 2 }, { edelsteine: 2 }], flag: "welt-truhe-urwald" },
+    ],
     "75,84": [{ art: "truhe", schloss: 6, inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [60, 105] }], flag: "welt-truhe-daemmerhain" }],
     // ── F6 Mühlenufer ──────────────────────────────────────────────
+    // V148: Flussinsel – nur schwimmend (Fischer Fritz); Adlerhorst – nur kletternd (Hirtin Lene)
+    "89,81": [
+      { art: "text", einmal: true, text: ["Eine kleine Insel mitten im Fluss!", "Hier war noch niemand."] },
+      { art: "truhe", inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [80, 140] }, { edelsteine: 1 }], flag: "welt-truhe-flussinsel" },
+    ],
+    "93,84": [
+      { art: "text", einmal: true, text: ["Ganz oben auf dem Berg liegt ein altes Adlernest.", "Darin glänzt etwas!"] },
+      { art: "truhe", inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [100, 160] }, { edelsteine: 2 }], flag: "welt-truhe-adlerhorst" },
+    ],
     "86,87": auftragsGespraeche(
       auftrag("mehl-mia"),
       "mia",

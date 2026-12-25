@@ -44,3 +44,17 @@
   .dialog.auftraege { font-size: var(--schrift); }
   .af-auftrag { padding: 6px 10px; margin-bottom: 8px; }
 }
+
+/* V148: Fähigkeiten */
+.af-faehigkeiten { display: flex; flex-wrap: wrap; gap: 8px; }
+.af-faehigkeit {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 12px;
+  border: 1px solid var(--rand);
+  border-radius: 10px;
+  opacity: 0.55;
+}
+.af-faehigkeit.kann { opacity: 1; border-color: var(--gold); }
+.af-faehigkeit b { color: var(--gold); }

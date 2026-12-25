@@ -1,7 +1,7 @@
 import type { Einstellungen, HeldId, Spielstand } from "../typen";
 import { STANDARD_NAMEN } from "../regeln/helden";
 import { rettePosition } from "./spiel";
-import { ortVon } from "./welt/aussen";
+import { FAEHIGKEITEN, ortVon } from "./welt/aussen";
 import { stapeleRucksack } from "./gegenstaende";
 
 /** Teilmenge von Storage; im RAM-Fallback eine Map (V13). */
@@ -107,6 +107,8 @@ function leseSpielstand(roh: string, platz: Platz): { stand: Spielstand } | { fe
   // V61: alte Stände ohne Stapel → Tränke/Rollen/Fackeln zusammenführen
   stapeleRucksack(daten);
   for (const h of daten.gruppe) if (h.name === ALTE_STANDARD_NAMEN[h.id]) h.name = STANDARD_NAMEN[h.id];
+  // V148: Auftrag schon vor den Fähigkeiten erledigt → die Fähigkeit nachträglich schenken
+  for (const f of FAEHIGKEITEN) if (daten.flags.includes(f.auftrag) && !daten.flags.includes(f.flag)) daten.flags.push(f.flag);
   return { stand: daten };
 }
 
