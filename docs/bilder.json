@@ -3996,7 +3996,7 @@
    "schwelle": 50,
    "leuchten": 160,
    "figuren": [],
-   "gewaehlt": null
+   "gewaehlt": 42
   },
   {
    "id": "gegenstand-glitzermuschel",
@@ -4009,7 +4009,7 @@
    "schwelle": 8,
    "motiv": true,
    "figuren": [],
-   "gewaehlt": null
+   "gewaehlt": 11
   },
   {
    "id": "nox-kugel",
@@ -4020,7 +4020,7 @@
     11,
     42
    ],
-   "gewaehlt": null
+   "gewaehlt": 42
   },
   {
    "id": "vier-kristalle",
@@ -4031,7 +4031,7 @@
     11,
     42
    ],
-   "gewaehlt": null
+   "gewaehlt": 42
   },
   {
    "id": "graues-land",
@@ -4042,7 +4042,7 @@
     11,
     42
    ],
-   "gewaehlt": null
+   "gewaehlt": 42
   },
   {
    "id": "schattenfeste",
@@ -4053,7 +4053,7 @@
     11,
     42
    ],
-   "gewaehlt": null
+   "gewaehlt": 11
   },
   {
    "id": "kalle-frei",
@@ -4064,7 +4064,7 @@
     11,
     42
    ],
-   "gewaehlt": null
+   "gewaehlt": 42
   },
   {
    "id": "wasserkristall-heim",
@@ -4075,7 +4075,7 @@
     11,
     42
    ],
-   "gewaehlt": null
+   "gewaehlt": 11
   },
   {
    "id": "haus-hexe",
@@ -4086,7 +4086,7 @@
     11,
     42
    ],
-   "gewaehlt": null
+   "gewaehlt": 42
   },
   {
    "id": "haus-froschhalle",
@@ -4097,7 +4097,7 @@
     11,
     42
    ],
-   "gewaehlt": null
+   "gewaehlt": 11
   },
   {
    "id": "haus-biberbau",
@@ -4108,7 +4108,7 @@
     11,
     42
    ],
-   "gewaehlt": null
+   "gewaehlt": 11
   },
   {
    "id": "textur-moor-wand",
@@ -4119,18 +4119,20 @@
     42
    ],
    "figuren": [],
-   "gewaehlt": null
+   "gewaehlt": 42
   },
   {
    "id": "textur-moor-boden",
    "art": "textur",
-   "szene": "seamless texture seen exactly from straight above, flat surface filling the entire square frame edge to edge, perfectly straight grid, no perspective, no vanishing point, no horizon, no walls, no room, no corridor, even soft light, a wooden boardwalk of weathered grey planks laid side by side, narrow dark gaps between the planks, a little green moss on the wood",
+   "szene": "seamless texture, orthographic top-down view looking straight down, flat even overcast light, no shadows, uniform brightness, filling the entire frame edge to edge, no horizon, no walls, no perspective, close-up of a wooden boardwalk of weathered grey planks laid side by side, narrow dark gaps between the planks, a little green moss on the wood",
    "seeds": [
     7,
-    23
+    23,
+    99,
+    123
    ],
    "figuren": [],
-   "gewaehlt": null
+   "gewaehlt": 123
   },
   {
    "id": "tuer-moor",
@@ -4142,7 +4144,7 @@
    ],
    "schwelle": 8,
    "figuren": [],
-   "gewaehlt": null
+   "gewaehlt": 11
   },
   {
    "id": "tuer-moor-offen",
@@ -4154,7 +4156,7 @@
    ],
    "schwelle": 8,
    "figuren": [],
-   "gewaehlt": null
+   "gewaehlt": 11
   },
   {
    "id": "tuer-moor-tempel",
@@ -4166,7 +4168,7 @@
    ],
    "schwelle": 8,
    "figuren": [],
-   "gewaehlt": null
+   "gewaehlt": 11
   },
   {
    "id": "tuer-moor-gasthaus",
@@ -4178,7 +4180,7 @@
    ],
    "schwelle": 8,
    "figuren": [],
-   "gewaehlt": null
+   "gewaehlt": 11
   },
   {
    "id": "tuer-moor-schmiede",
@@ -4190,7 +4192,7 @@
    ],
    "schwelle": 8,
    "figuren": [],
-   "gewaehlt": null
+   "gewaehlt": 11
   },
   {
    "id": "tuer-moor-gilde",
@@ -4202,7 +4204,7 @@
    ],
    "schwelle": 8,
    "figuren": [],
-   "gewaehlt": null
+   "gewaehlt": 11
   },
   {
    "id": "tuer-moor-training",
@@ -4214,7 +4216,7 @@
    ],
    "schwelle": 8,
    "figuren": [],
-   "gewaehlt": null
+   "gewaehlt": 11
   },
   {
    "id": "textur-tempel-wand",
@@ -4225,7 +4227,7 @@
     42
    ],
    "figuren": [],
-   "gewaehlt": null
+   "gewaehlt": 11
   },
   {
    "id": "textur-tempel-tuer",
@@ -4236,29 +4238,32 @@
     42
    ],
    "figuren": [],
-   "gewaehlt": null
+   "gewaehlt": 42
   },
   {
    "id": "textur-tempel-boden",
    "art": "textur",
-   "szene": "seamless texture seen exactly from straight above, flat surface filling the entire square frame edge to edge, perfectly straight grid, no perspective, no vanishing point, no horizon, no walls, no room, no corridor, even soft light, shallow clear blue water over an old marble floor with a mosaic of waves and fish, small ripples",
+   "szene": "seamless texture, orthographic top-down view looking straight down, flat even overcast light, no shadows, no sunbeams, uniform brightness, filling the entire frame edge to edge, no horizon, no walls, no perspective, close-up of pale green marble floor tiles under a thin layer of clear shallow water, a simple mosaic of blue waves, small ripples",
    "seeds": [
     7,
-    23
+    23,
+    99,
+    123
    ],
    "figuren": [],
-   "gewaehlt": null
+   "gewaehlt": 123
   },
   {
    "id": "textur-tempel-decke",
    "art": "textur",
-   "szene": "seamless texture, flat frontal orthographic view, even lighting, flat surface filling the entire square frame edge to edge, straight-on close-up, no horizon, no perspective, no depth, close-up of a flat ceiling of ancient pale marble blocks seen from directly below, wet, rippling reflections of blue water light",
+   "szene": "seamless texture, flat frontal orthographic view, even lighting, flat surface filling the entire square frame edge to edge, straight-on close-up, no horizon, no perspective, no depth, close-up of a flat surface of large pale green marble blocks in neat straight rows, wet, faint soft blue light ripples on the stone, small seashells stuck in the joints",
    "seeds": [
-    11,
-    42
+    7,
+    23,
+    99
    ],
    "figuren": [],
-   "gewaehlt": null
+   "gewaehlt": 99
   },
   {
    "id": "textur-hexe-wand",
@@ -4269,7 +4274,7 @@
     42
    ],
    "figuren": [],
-   "gewaehlt": null
+   "gewaehlt": 11
   },
   {
    "id": "textur-hexe-tuer",
@@ -4280,29 +4285,31 @@
     42
    ],
    "figuren": [],
-   "gewaehlt": null
+   "gewaehlt": 11
   },
   {
    "id": "textur-hexe-boden",
    "art": "textur",
-   "szene": "seamless texture seen exactly from straight above, flat surface filling the entire square frame edge to edge, perfectly straight grid, no perspective, no vanishing point, no horizon, no walls, no room, no corridor, even soft light, old dark wooden floorboards with a few scattered dried herbs and a faded painted silver star",
+   "szene": "seamless texture, orthographic top-down view looking straight down, flat even warm light, no shadows, no light beams, uniform brightness, filling the entire frame edge to edge, no horizon, no walls, no perspective, close-up of old dark brown wooden floorboards in straight parallel rows, a few scattered dried herbs",
    "seeds": [
     7,
-    23
+    23,
+    99
    ],
    "figuren": [],
-   "gewaehlt": null
+   "gewaehlt": 99
   },
   {
    "id": "textur-hexe-decke",
    "art": "textur",
-   "szene": "seamless texture, flat frontal orthographic view, even lighting, flat surface filling the entire square frame edge to edge, straight-on close-up, no horizon, no perspective, no depth, close-up of a flat wooden ceiling seen from directly below, dark beams with bundles of dried herbs hanging, warm candle light",
+   "szene": "seamless texture, flat frontal orthographic view, even lighting, flat surface filling the entire square frame edge to edge, straight-on close-up, no horizon, no perspective, no depth, close-up of a flat surface of dark brown wooden planks in straight parallel rows with a few small bundles of dried herbs tied flat to the wood, even warm light",
    "seeds": [
-    11,
-    42
+    7,
+    23,
+    99
    ],
    "figuren": [],
-   "gewaehlt": null
+   "gewaehlt": 23
   },
   {
    "id": "person-mo",
@@ -4314,9 +4321,21 @@
     505,
     606
    ],
-   "gewaehlt": null,
+   "gewaehlt": 606,
    "schwelle": 8,
    "motiv": true
+  },
+  {
+   "id": "tuer-tempel",
+   "art": "tuer",
+   "figuren": [],
+   "szene": "a heavy round-arched door of pale green weathered stone carved with waves and a big seashell in the middle, framed by an arch of pale green marble blocks with small seashells and a little seaweed, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 11,
+   "schwelle": 8
   }
  ]
 }
