@@ -10,8 +10,9 @@ function scherzfrage(
   wort: string,
   hilfen: [string, string],
   ablenker: [string, string, string, string],
+  /** erster Satz; fehlt → der lachende Rätselstein (Personen fragen selbst) */
+  vor = "Ein Stein mit einem lachenden Gesicht ruft: „Rate mal!“",
 ): Raetsel {
-  const vor = "Ein Stein mit einem lachenden Gesicht ruft: „Rate mal!“";
   const gross = wort.toLocaleUpperCase("de");
   const kacheln = (ablenker: string[]) => ({
     frage: [vor, ...frage],
@@ -548,5 +549,51 @@ export const RAETSEL: Record<string, Raetsel> = {
     "Schwamm",
     ["Man wäscht sich damit in der Badewanne.", "Ich bin weich und wohne auch im Meer."],
     ["E", "R", "L", "T"],
+  ),
+  // Kapitel „Der Waldkristall“: Zwergentunnel, Flüsterwald, Blattheim, Uralter Baum
+  "stein-echo": scherzfrage(
+    "stein-echo",
+    ["Ich antworte dir immer.", "Aber ich habe keinen Mund.", "Ich wohne in Bergen und Höhlen.", "Was bin ich?"],
+    "Echo",
+    ["Ruf laut „Hallo!“ in eine Höhle.", "Dann rufe ich zurück: „Hallo!“"],
+    ["L", "A", "R", "S"],
+  ),
+  "stein-regen": scherzfrage(
+    "stein-regen",
+    ["Ich falle vom Himmel, aber ich tue mir nie weh.", "Nach mir wachsen die Blumen.", "Was bin ich?"],
+    "Regen",
+    ["Ich komme aus grauen Wolken.", "Dann braucht ihr einen Schirm."],
+    ["S", "T", "I", "L"],
+  ),
+  "stein-baum": scherzfrage(
+    "stein-baum",
+    ["Ich habe viele Ringe, aber keine Finger.", "Ich habe eine Krone, aber ich bin kein König.", "Was bin ich?"],
+    "Baum",
+    ["Meine Ringe sind in meinem Stamm.", "Meine Krone ist aus Blättern."],
+    ["R", "O", "S", "T"],
+  ),
+  "baum-blatt": scherzfrage(
+    "baum-blatt",
+    ["Im Frühling bin ich grün.", "Im Herbst werde ich bunt und falle herunter.", "Was bin ich?"],
+    "Blatt",
+    ["Ich wachse an einem Ast.", "Viele von mir machen die Krone eines Baumes."],
+    ["U", "E", "R", "S"],
+    "In die Rinde sind Buchstaben geschnitzt. Darunter steht: „Wer das Rätsel löst, darf weiter.“",
+  ),
+  "elster-mond": scherzfrage(
+    "elster-mond",
+    ["Ich bin rund und silbern.", "Ich leuchte in der Nacht, aber ich bin kein Stern.", "Manchmal ist nur die Hälfte von mir zu sehen.", "Was bin ich?"],
+    "Mond",
+    ["Ich stehe am Himmel, wenn die Sonne schläft.", "Der Wolf heult mich an."],
+    ["S", "E", "L", "T"],
+    "Ella hüpft auf und ab: „Ein Rätsel! Ein Rätsel!“",
+  ),
+  "hirsch-uhr": scherzfrage(
+    "hirsch-uhr",
+    ["Ich habe Zeiger, aber ich zeige nie mit dem Finger.", "Ich habe ein Gesicht, aber keine Nase.", "Ich sage dir, wann du schlafen musst.", "Was bin ich?"],
+    "Uhr",
+    ["Ich mache tick, tack, tick, tack.", "Ich hänge oft an der Wand."],
+    ["N", "E", "A", "T"],
+    "Hirsch Hubert senkt sein großes Geweih: „Hört gut zu.“",
   ),
 };

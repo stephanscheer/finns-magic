@@ -203,6 +203,59 @@ const sektoren: Sektor[] = [
       { monster: "irrlicht", anzahl: [1, 2] },
     ],
   },
+  // Kapitel „Der Waldkristall“: hinter dem Graukamm (Zwergentunnel oder klettern) – Blattheim, Uralter Baum, Flüsterwald
+  {
+    id: "G5",
+    name: "Graukamm",
+    stufe: 11,
+    ebene: 3,
+    begegnungen: [
+      { monster: "steinbeisser", anzahl: [1, 2] },
+      { monster: "glimmerkaefer", anzahl: [1, 2] },
+    ],
+  },
+  {
+    id: "H4",
+    name: "Blattheim",
+    stufe: 11,
+    ebene: 3,
+    begegnungen: [
+      { monster: "schattenkraehe", anzahl: [1, 2] },
+      { monster: "wurzelwicht", anzahl: [1, 2] },
+    ],
+  },
+  {
+    id: "H5",
+    name: "Uralter Baum",
+    stufe: 12,
+    ebene: 3,
+    begegnungen: [
+      { monster: "wurzelwicht", anzahl: [1, 2] },
+      { monster: "dornenranke", anzahl: [1, 2] },
+      { monster: "schattenkraehe", anzahl: [1, 2] },
+    ],
+  },
+  {
+    id: "I4",
+    name: "Elfenwiese",
+    stufe: 11,
+    ebene: 3,
+    begegnungen: [
+      { monster: "schattenkraehe", anzahl: [1, 2] },
+      { monster: "wurzelwicht", anzahl: [1, 2] },
+    ],
+  },
+  {
+    id: "I5",
+    name: "Flüsterwald",
+    stufe: 12,
+    ebene: 3,
+    begegnungen: [
+      { monster: "borkenkaefer", anzahl: [1, 2] },
+      { monster: "pilzling", anzahl: [1, 2] },
+      { monster: "wurzelwicht", anzahl: [1, 2] },
+    ],
+  },
 ];
 
 export const SEKTOREN: Record<string, Sektor> = Object.fromEntries(sektoren.map((s) => [s.id, s]));

@@ -20,6 +20,8 @@ const PERSONEN_BILDER = [
   "frieda", "hedwig", "pips", "anselm", "selma", "kaspar",
   // Kapitel „Schatten von Nox“: Hexenturm, Moorbach, Tempel, Krähenhügel
   "hilde", "mo", "rudi", "quaxi", "bruno", "olli", "kalle", "wim",
+  // Kapitel „Der Waldkristall“: Zwergentunnel, Blattheim, Flüsterwald, Uralter Baum
+  "bolli", "fenja", "ylva", "lio", "ella", "flitz", "hubert", "eiche",
 ];
 
 describe("Stadt Eschenfurt (V68)", () => {

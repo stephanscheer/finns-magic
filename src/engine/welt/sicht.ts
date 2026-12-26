@@ -42,6 +42,8 @@ const OBJEKT_RANG: Record<SichtObjekt, number> = {
   hoehle: 4,
   hexenturm: 4,
   tempelruine: 4,
+  "uralter-baum": 4,
+  zwergentor: 4,
   teleport: 5,
   baum: 6,
   boot: 6,

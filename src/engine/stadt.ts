@@ -4,7 +4,7 @@ import { RAETSEL } from "../daten/raetsel";
 import { ZAUBER } from "../daten/zauber";
 import { epFuerStufe, maxLp, maxZp, trainingsKosten } from "../regeln/formeln";
 import { SCHWIERIGKEIT } from "../regeln/schwierigkeit";
-import { FAEHIGKEIT_GERUECHTE, GERUECHTE, HAFEN_GERUECHTE, KARTEN, MOOR_GERUECHTE, SIEG_GERUECHTE } from "../welt/index";
+import { FAEHIGKEIT_GERUECHTE, GERUECHTE, HAFEN_GERUECHTE, KARTEN, MOOR_GERUECHTE, SIEG_GERUECHTE, WALD_GERUECHTE } from "../welt/index";
 import { zauberSchule } from "../regeln/klassen";
 import { gegenstandWerte, gewichtet, grundtyp, nimmAuf, passtZu, PLAETZE, veredle, verbrauche, verkaufsPreis } from "./gegenstaende";
 import { wurf } from "./rng";
@@ -328,6 +328,7 @@ const REIHE: Geruecht[] = [...GERUECHTE, ...FAEHIGKEIT_GERUECHTE];
 function tagesGeruechte(s: Spielstand): Geruecht[] | null {
   if (s.pos.karte === "windhafen") return [...HAFEN_GERUECHTE, ...FAEHIGKEIT_GERUECHTE];
   if (s.pos.karte === "moorbach") return [...MOOR_GERUECHTE, ...FAEHIGKEIT_GERUECHTE];
+  if (s.pos.karte === "blattheim") return [...WALD_GERUECHTE, ...FAEHIGKEIT_GERUECHTE];
   if (s.flags.includes(KRISTALL_HEIM)) return [...SIEG_GERUECHTE, ...FAEHIGKEIT_GERUECHTE];
   return null;
 }

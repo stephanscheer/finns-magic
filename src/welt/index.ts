@@ -15,6 +15,9 @@ import { KANAL } from "./karten/kanal";
 import { MOORBACH, TEMPEL_MOORBACH } from "./karten/moorbach";
 import { HEXENTURM, HEXENTURM_2, HEXENTURM_3 } from "./karten/hexenturm";
 import { SEETEMPEL } from "./karten/seetempel";
+import { BLATTHEIM, TEMPEL_BLATTHEIM } from "./karten/blattheim";
+import { ZWERGENTUNNEL } from "./karten/zwergentunnel";
+import { URALTER_BAUM, URALTER_BAUM_2, URALTER_BAUM_3 } from "./karten/uralter-baum";
 import { WELT } from "./aussen/welt";
 
 /** Alle Karten (Stadt + E1–E3 + Außenwelt V101 + Burg & Höhlen V106 + Windhafen & Kanal T106/T107). */
@@ -41,6 +44,12 @@ export const KARTEN: Record<string, KarteDef> = {
   "hexenturm-2": HEXENTURM_2,
   "hexenturm-3": HEXENTURM_3,
   seetempel: SEETEMPEL,
+  // Kapitel „Der Waldkristall“
+  zwergentunnel: ZWERGENTUNNEL,
+  blattheim: BLATTHEIM,
+  "uralter-baum": URALTER_BAUM,
+  "uralter-baum-2": URALTER_BAUM_2,
+  "uralter-baum-3": URALTER_BAUM_3,
 };
 /** Start eines neuen Spiels: Marktplatz, Blick zur Rathaustür (Hella drinnen, V139) */
 export const START: Pos = { karte: "stadt", x: 7, y: 7, blick: "S" };
@@ -50,6 +59,8 @@ export const TEMPEL: Pos = { karte: "stadt", x: 2, y: 2, blick: "N" };
 export const TEMPEL_WINDHAFEN: Pos = { karte: "windhafen", x: 18, y: 1, blick: "N" };
 /** Kapitel „Schatten von Nox“: K.O. in Moorbach, Hexenturm, Tempel & den Sektoren drumherum (mit Hildes Brief) */
 export { TEMPEL_MOORBACH };
+/** Kapitel „Der Waldkristall“: K.O. in Blattheim, im Uralten Baum & den Sektoren hinter dem Graukamm (mit Blattbrosche) */
+export { TEMPEL_BLATTHEIM };
 
 export const INTRO: Folie[] = [
   {
@@ -160,6 +171,18 @@ export const MOOR_GERUECHTE: Geruecht[] = [
   { text: "Kater Mo sucht Helfer für Hildes Turm. Ganz oben sitzt ein Schattenbesen.", bis: "hexenturm-schattenbesen" },
   { text: "Auf den Krähenhügeln wohnt ein Waldwichtel. Er liebt Rätsel.", bis: "welt-raetsel-wim" },
   { text: "Im Westen des Nebelmoors steht ein Stein mit einem Rätsel.", bis: "welt-raetsel-schatten" },
+];
+
+/** Kapitel „Der Waldkristall“: Gerüchte im Gasthaus von Blattheim, eins je Spieltag; `bis` wie V100 */
+export const WALD_GERUECHTE: Geruecht[] = [
+  { text: "Elster Ella sammelt alles, was glänzt. Sie wohnt am Fluss im Flüsterwald.", bis: "welt-truhe-ellanest" },
+  { text: "Hirsch Hubert kennt ein Rätsel. Er steht auf einer Lichtung im Flüsterwald.", bis: "welt-raetsel-hubert" },
+  { text: "Im Uralten Baum wachsen Dornenranken. Sie sind giftig! Nehmt Gegengift mit.", bis: "baum-schattenranke" },
+  { text: "Pilzlinge pusten Schlafstaub. Wer ihn einatmet, wird ganz müde." },
+  { text: "Auf der Elfenwiese steht ein Stein mit einem Rätsel.", bis: "welt-raetsel-regen" },
+  { text: "Hoch oben auf dem Graukamm steht eine alte Zwergenkiste. Nur Kletterer kommen hin.", bis: "welt-truhe-graukamm" },
+  { text: "Die Elfenquelle auf der Wiese macht die Augen scharf wie die einer Elfe." },
+  { text: "Borkenkäfer haben ein Nest im Flüsterwald. Dort liegen lauter Nussschalen.", bis: "welt-truhe-nuesse" },
 ];
 
 /**

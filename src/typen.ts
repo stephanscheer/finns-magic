@@ -11,7 +11,7 @@ export type Richtung = "N" | "O" | "S" | "W";
 export type Pos = { karte: string; x: number; y: number; blick: Richtung };
 export type Schwierigkeit = "leicht" | "normal" | "schwer";
 /** V106: `burg` = Burg Sturmwacht (graue Quadermauern, Eichentüren, Hofpflaster, Himmel wie die Stadt) */
-export type Kachelsatz = "stadt" | "stein" | "kristall" | "burg" | "hafen" | "kanal" | "palast" | "kerker" | "moor" | "tempel" | "hexe";
+export type Kachelsatz = "stadt" | "stein" | "kristall" | "burg" | "hafen" | "kanal" | "palast" | "kerker" | "moor" | "tempel" | "hexe" | "elfen" | "baum";
 
 export type Wert = "kraft" | "klugheit" | "weisheit" | "ausdauer" | "tempo" | "geschick" | "glueck";
 export type Werte = Record<Wert, number>;
@@ -99,7 +99,8 @@ export type ZauberDef = {
 export type TodArt = "blut" | "knochen" | "stein" | "schleim" | "rauch" | "kristall";
 /** Grundbilder (FLUX). Varianten = gleiche Grundbilder mit `toenung`. */
 export type MonsterBild = "ratte" | "schleim" | "kobold" | "spinne" | "golem" | "skelett" | "morvan" | "wolf" | "keiler" | "hornisse" | "krebs" | "troll" | "assel" | "rattenkoenig"
-  | "irrlicht" | "moorkroete" | "schattenwolf" | "besen" | "muschelgolem" | "schattenaal" | "schattenwaechter";
+  | "irrlicht" | "moorkroete" | "schattenwolf" | "besen" | "muschelgolem" | "schattenaal" | "schattenwaechter"
+  | "steinbeisser" | "glimmerkaefer" | "schattenkraehe" | "wurzelwicht" | "borkenkaefer" | "dornenranke" | "pilzling" | "schattenranke";
 export type MonsterDef = {
   id: string;
   name: string;
@@ -426,9 +427,9 @@ export type SichtObjekt =
   | "baum"
   | DekoObjekt;
 /** Eingang draußen mit eigenem Bild (`objekte/<eingang>.webp`) statt Felshöhle */
-export type Eingang = "hexenturm" | "tempelruine";
+export type Eingang = "hexenturm" | "tempelruine" | "uralter-baum" | "zwergentor";
 /** V139: Innenbild eines Wohnhauses */
-export type HausInnen = "stube" | "rathaus" | "backstube" | "werkstatt" | "magierstube" | "kraeuterstube" | "hafenamt" | "hexe" | "froschhalle" | "biberbau";
+export type HausInnen = "stube" | "rathaus" | "backstube" | "werkstatt" | "magierstube" | "kraeuterstube" | "hafenamt" | "hexe" | "froschhalle" | "biberbau" | "elfenhalle" | "baumhaus";
 /** V136: Schmuck-Objekte (`deko`-Ereignis) */
 export type DekoObjekt = "boot" | "marktstand" | "busch" | "leuchtturm";
 /** V136: Boden einer Stadtzelle, der nicht der Pflasterboden des Kachelsatzes ist */

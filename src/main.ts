@@ -54,5 +54,7 @@ if (!ersterBesuch) {
     .then(() => ladeKachelsatz("kerker"))
     .then(() => ladeKachelsatz("moor"))
     .then(() => ladeKachelsatz("tempel"))
-    .then(() => ladeKachelsatz("hexe"));
+    .then(() => ladeKachelsatz("hexe"))
+    .then(() => ladeKachelsatz("elfen"))
+    .then(() => ladeKachelsatz("baum"));
 }

@@ -1,5 +1,8 @@
 import type { KarteDef } from "../../typen";
 import { auftrag, auftragNurWenn, auftragsGespraeche, botengangAbgabe } from "../auftraege";
+import { BLATTHEIM_TOR } from "../karten/blattheim";
+import { TUNNEL_OST, TUNNEL_WEST } from "../karten/zwergentunnel";
+import { BAUM_EINGANG } from "../karten/uralter-baum";
 import { WELT_GELAENDE } from "./gelaende";
 
 /**
@@ -26,6 +29,13 @@ import { WELT_GELAENDE } from "./gelaende";
 const SCHATTEN = auftrag("schatten-wiebke");
 const MONDLILIE = auftrag("mondlilie-hilde");
 const KRISTALL = auftrag("kristall-hilde");
+/** Kapitel „Der Waldkristall“: Elfe Fenja gibt die Blattbrosche (Pass für Blattheim) für den Krähenschwarm */
+const KRAEHEN = auftrag("kraehen-fenja");
+/** Ylva bringt mit der Silberflöte das Baumlied bei – erst dann öffnet sich der Uralte Baum */
+const FLOETE = auftrag("floete-ylva");
+/** Zwergentor West & Ost – nur mit Broms Zwergenschlüssel */
+const ZWERGENTOR_ZU = "Das Zwergentor ist fest verschlossen. Ohne Schlüssel geht es nicht auf.";
+const ZWERGENTOR_AUF = "Ihr steckt den Zwergenschlüssel ins Schloss. Das Tor geht knarrend auf.";
 
 export const WELT: KarteDef = {
   id: "welt",
@@ -319,7 +329,11 @@ export const WELT: KarteDef = {
             ],
             erinnerung: ["Der Tempel liegt auf der Insel im Tempelsee.", "Der Blubbertrank hilft euch beim Atmen unter Wasser."],
             abgabe: ["Der Wasserkristall! Ihr habt es geschafft!", "Ich lege ihn in meine Kristallschale. Seht nur!"],
-            dank: ["Der Wasserkristall leuchtet in meiner Schale.", "Bald holen wir die anderen drei zurück!"],
+            dank: [
+              "Der Wasserkristall leuchtet in meiner Schale.",
+              "Zum Uralten Baum kommt ihr unter den Bergen hindurch.",
+              "Zwerg Brom in Sonnendorf kennt den alten Zwergentunnel.",
+            ],
           },
           [{ gold: 800 }, { ep: 600 }, { gib: [{ edelsteine: 3 }] }],
         ),
@@ -526,5 +540,193 @@ export const WELT: KarteDef = {
       { art: "treppe", eingang: "tempelruine", ziel: { karte: "seetempel", x: 7, y: 0, blick: "S" }, text: "Ihr trinkt einen Schluck Blubbertrank und taucht hinab." },
     ],
     "61,117": [{ art: "truhe", schloss: 11, inhalt: [{ tabelle: "truhe-land", anzahl: 2 }, { gold: [100, 160] }], flag: "welt-truhe-tempelsee" }],
+
+    // ══ Kapitel „Der Waldkristall“: hinter dem Graukamm (G5 Graukamm, H4 Blattheim, H5 Uralter Baum, I4 Elfenwiese, I5 Flüsterwald) ══
+    // ── G5 Graukamm: Zwergentunnel (Broms Schlüssel) – Kletterer kommen auch oben drüber ──
+    "101,66": [
+      {
+        art: "text",
+        einmal: true,
+        text: ["Vor euch ragt der Graukamm auf. Seine Gipfel sind grau und steil.", "In den Fels ist ein großes Tor gehauen. Das ist ein Zwergentor!"],
+      },
+    ],
+    "102,66": [
+      { art: "sperre", text: ZWERGENTOR_ZU, wenn: { nicht: { hat: "zwergenschluessel" } } },
+      { art: "treppe", eingang: "zwergentor", ziel: TUNNEL_WEST, text: ZWERGENTOR_AUF },
+    ],
+    "110,65": [
+      { art: "sperre", text: ZWERGENTOR_ZU, wenn: { nicht: { hat: "zwergenschluessel" } } },
+      { art: "treppe", eingang: "zwergentor", ziel: TUNNEL_OST, text: ZWERGENTOR_AUF },
+    ],
+    "111,65": [
+      {
+        art: "text",
+        einmal: true,
+        text: ["Ihr seid hinter dem Graukamm! Vor euch liegt ein heller Wald.", "Zwischen den Bäumen hört ihr ein leises Flüstern."],
+      },
+    ],
+    "106,65": [
+      { art: "text", einmal: true, text: ["Hoch oben am Grat steht eine alte Zwergenkiste.", "Hier oben war schon lange niemand mehr."] },
+      { art: "truhe", schloss: 11, inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [110, 170] }, { edelsteine: 1 }], flag: "welt-truhe-graukamm" },
+    ],
+    // ── H4 Blattheim: Elfe Fenja am Weg, Blattheim als ein Feld (nur mit Blattbrosche) ──
+    "118,62": auftragsGespraeche(
+      KRAEHEN,
+      "fenja",
+      {
+        geben: [
+          "Halt! Ich bin Fenja und bewache den Weg nach Blattheim.",
+          "Schattenkrähen von Nox fallen über unsere Wiese her.",
+          "Ihr Schwarm sitzt auf einem toten Baum, östlich von Blattheim.",
+          "Vertreibt ihr die Krähen?",
+        ],
+        erinnerung: ["Der tote Baum steht auf der Elfenwiese im Osten.", "Krähen sind schnell. Haltet eure Heiltränke bereit!"],
+        abgabe: [
+          "Die Krähen sind fort! Ihr seid mutige Helden.",
+          "Nehmt diese Blattbrosche. Damit dürft ihr nach Blattheim.",
+          "Geht zu Ylva, unserer Ältesten. Sie braucht eure Hilfe.",
+        ],
+        dank: ["Mit der Brosche lassen euch alle Elfen herein.", "Grüßt Ylva von mir!"],
+      },
+      [{ gold: 400 }, { ep: 400 }, { gib: [{ gegenstand: "blattbrosche" }] }],
+    ),
+    "119,58": [
+      {
+        art: "text",
+        einmal: true,
+        text: ["Vor euch liegt Blattheim. Die Häuser sind in riesige Bäume gebaut.", "Laternen hängen zwischen den Ästen. Irgendwo singt jemand."],
+      },
+    ],
+    // Stadttor Blattheim – nur mit Blattbrosche (Gegenstück: Tor Süd der Karte blattheim)
+    "119,56": [
+      { art: "sperre", text: "Eine Elfe ruft von oben: „Halt! Ohne Pass kommt keiner nach Blattheim!“", wenn: { nicht: { hat: "blattbrosche" } } },
+      { art: "treppe", ort: "blattheim", ziel: BLATTHEIM_TOR, text: "Die Elfe sieht die Brosche und lächelt. Ihr dürft nach Blattheim." },
+    ],
+    "115,49": [{ art: "truhe", schloss: 11, inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [110, 170] }], flag: "welt-truhe-blattwald" }],
+    // ── H5 Uralter Baum: im Urwald (Waldläufer), Tür nur mit Silberflöte & Baumlied ──
+    "122,66": [
+      {
+        art: "text",
+        einmal: true,
+        text: ["Hinter den Bäumen im Süden steht ein riesiger Baum.", "Er ist höher als alle anderen. Aber seine Blätter sind grau."],
+      },
+    ],
+    "125,66": [{ art: "truhe", schloss: 10, inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gegenstand: "grosser-heiltrank" }], flag: "welt-truhe-baumwald" }],
+    "124,72": [
+      {
+        art: "text",
+        einmal: true,
+        text: ["Vor euch steht der Uralte Baum. Sein Stamm ist so dick wie ein Haus!", "Schwarze Ranken mit Dornen wachsen um ihn herum."],
+      },
+    ],
+    "124,73": [
+      {
+        art: "sperre",
+        text: "In der Rinde ist eine Tür. Sie ist fest zu. Leise hört ihr ein Lied aus dem Baum.",
+        wenn: { nicht: { hat: "silberfloete" } },
+      },
+      { art: "sperre", text: "Ihr pfeift auf der Silberflöte. Aber der Baum kennt das Lied nicht.", wenn: { nicht: { flag: FLOETE.erledigt } } },
+      { art: "treppe", eingang: "uralter-baum", ziel: BAUM_EINGANG, text: "Ihr spielt das Baumlied: tü-tü-ta! Die Wurzeln öffnen die Tür." },
+    ],
+    // ── I4 Elfenwiese: Krähenschwarm (Fenja), Elfenquelle, Rätselstein ──
+    "129,54": [
+      {
+        art: "text",
+        einmal: true,
+        text: ["Hier beginnt die Elfenwiese. Bunte Blumen wachsen im hohen Gras.", "Weiter hinten steht ein toter grauer Baum voller schwarzer Vögel."],
+      },
+    ],
+    "134,52": [
+      { art: "text", einmal: true, text: ["Auf dem toten Baum krächzt ein ganzer Schwarm Schattenkrähen!"] },
+      { art: "kampf", gruppe: [{ monster: "schattenkraehe", anzahl: 2 }], flag: "welt-kraehenschwarm" },
+    ],
+    "129,53": [
+      {
+        art: "brunnen",
+        wert: "treffer",
+        bonus: 2,
+        schritte: 150,
+        text: ["Eine kleine Quelle glitzert zwischen den Blumen.", "Ihr trinkt. Eure Augen werden scharf wie die einer Elfe."],
+      },
+    ],
+    "130,56": [{ art: "raetsel", raetsel: "stein-regen", flag: "welt-raetsel-regen", belohnung: [{ gold: [90, 140] }, { edelsteine: 1 }] }],
+    "140,49": [{ art: "truhe", schloss: 11, inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { gold: [100, 160] }], flag: "welt-truhe-elfenwiese" }],
+    "139,55": [{ art: "truhe", schloss: 12, inhalt: [{ tabelle: "truhe-land", anzahl: 1 }, { edelsteine: 2 }], flag: "welt-truhe-wiesenwald" }],
+    // ── I5 Flüsterwald (ganz Urwald – nur für Waldläufer): Elster Ella, Hirsch Hubert, Käfernest, Feenquelle ──
+    "130,68": [
+      {
+        art: "text",
+        einmal: true,
+        text: ["Im Flüsterwald ist es ganz still. Nur die Blätter flüstern im Wind.", "Hier wohnen viele Tiere. Manche können sogar sprechen!"],
+      },
+    ],
+    "129,69": [
+      {
+        art: "brunnen",
+        wert: "tempo",
+        bonus: 2,
+        schritte: 150,
+        text: ["Im Moos sprudelt eine Quelle. Darüber tanzen kleine Lichter.", "Ihr trinkt. Eure Beine fühlen sich leicht an wie Federn."],
+      },
+    ],
+    // Elster Ella am Fluss: Rätsel, danach liegt die Silberflöte in ihrem Nest
+    "135,65": [
+      {
+        art: "gespraech",
+        npc: "Elster Ella",
+        bild: "ella",
+        text: [
+          "Hallo! Ich bin Ella, die Elster. Ich sammle alles, was glänzt!",
+          "Die Silberflöte? Die glänzt so schön. Ich habe sie nur ausgeliehen!",
+          "Löst mein Rätsel, dann bekommt ihr sie.",
+        ],
+        wenn: { nicht: { flag: "welt-raetsel-ella" } },
+      },
+      { art: "raetsel", raetsel: "elster-mond", flag: "welt-raetsel-ella", belohnung: [{ gold: [40, 80] }] },
+      {
+        art: "gespraech",
+        npc: "Elster Ella",
+        bild: "ella",
+        text: ["Schlau seid ihr! Na gut, ihr bekommt die Flöte.", "Sie liegt oben in meinem Nest. Grüßt Ylva von mir!"],
+        wenn: { flag: "welt-raetsel-ella" },
+      },
+    ],
+    "136,64": [
+      {
+        art: "truhe",
+        inhalt: [{ gegenstand: "silberfloete" }, { gold: [60, 100] }, { edelsteine: 1 }],
+        flag: "welt-truhe-ellanest",
+        wenn: { flag: "welt-raetsel-ella" },
+      },
+    ],
+    // Hirsch Hubert auf der Lichtung: Rätsel und ein Tipp für den Baum
+    "132,73": [
+      {
+        art: "gespraech",
+        npc: "Hirsch Hubert",
+        bild: "hubert",
+        text: [
+          "Ich bin Hubert, der Hirsch. Ich wohne schon lange in diesem Wald.",
+          "Nox hat den Uralten Baum krank gemacht. Das spüren alle Tiere.",
+          "Wer klug ist, darf mein Rätsel raten.",
+        ],
+        wenn: { nicht: { flag: "welt-raetsel-hubert" } },
+      },
+      { art: "raetsel", raetsel: "hirsch-uhr", flag: "welt-raetsel-hubert", belohnung: [{ gold: [90, 140] }, { edelsteine: 2 }] },
+      {
+        art: "gespraech",
+        npc: "Hirsch Hubert",
+        bild: "hubert",
+        text: ["Richtig geraten! Ihr seid kluge Helden.", "Ein Tipp: Oben im Baum wachsen giftige Dornen. Nehmt Gegengift mit!"],
+        wenn: { flag: "welt-raetsel-hubert" },
+      },
+    ],
+    // Borkenkäfer-Nest mit dem Nussbeutel von Flitz (Auftrag `nuesse-flitz`)
+    "140,74": [
+      { art: "text", einmal: true, text: ["Überall liegen Nussschalen. Das ist ein Käfernest!"] },
+      { art: "kampf", gruppe: [{ monster: "borkenkaefer", anzahl: 2 }], flag: "welt-borkenkaefer-nest" },
+    ],
+    "140,75": [{ art: "truhe", inhalt: [{ gegenstand: "nussbeutel" }, { gold: [50, 90] }], flag: "welt-truhe-nuesse" }],
+    "142,71": [{ art: "truhe", schloss: 12, inhalt: [{ tabelle: "truhe-land", anzahl: 2 }, { gold: [120, 180] }], flag: "welt-truhe-fluesterwald" }],
   },
 };

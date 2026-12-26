@@ -637,6 +637,45 @@ const tempelruine: StehendeForm = {
   },
 };
 
+/** Uralter Baum draußen – dicker Stamm mit Tür zwischen den Wurzeln, große Krone (Platzhalter, bis das Bild lädt) */
+const uralterBaum: StehendeForm = {
+  flach: false,
+  breite: 700,
+  hoehe: 900,
+  zeichne(ctx) {
+    pfad(ctx, [[200, 900], [260, 420], [440, 420], [500, 900]]);
+    ctx.fillStyle = verlauf(ctx, 420, 900, "#6a4a30", "#2e1e12");
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(350, 280, 330, 250, 0, 0, Math.PI * 2);
+    ctx.fillStyle = verlauf(ctx, 30, 530, "#5a8a40", "#2a4a20");
+    ctx.fill();
+    ctx.fillStyle = "#3a2414";
+    pfad(ctx, [[300, 900], [300, 760], [350, 710], [400, 760], [400, 900]]);
+    ctx.fill();
+    leuchten(ctx, 350, 780, 60, "rgba(120,255,140,0.25)");
+  },
+};
+
+/** Zwergentor im Fels – runder Torbogen mit Eisenbändern (Platzhalter) */
+const zwergentor: StehendeForm = {
+  flach: false,
+  breite: 560,
+  hoehe: 520,
+  zeichne(ctx) {
+    pfad(ctx, [[0, 520], [40, 60], [520, 40], [560, 520]]);
+    ctx.fillStyle = verlauf(ctx, 40, 520, "#8a8680", "#4a4640");
+    ctx.fill();
+    ctx.fillStyle = "#3a2616";
+    pfad(ctx, [[160, 520], [160, 230], [280, 140], [400, 230], [400, 520]]);
+    ctx.fill();
+    ctx.fillStyle = "#2a2a2e";
+    for (const y of [280, 380, 470]) ctx.fillRect(160, y, 240, 14);
+    leuchten(ctx, 120, 260, 30, "rgba(255,200,120,0.5)");
+    leuchten(ctx, 440, 260, 30, "rgba(255,200,120,0.5)");
+  },
+};
+
 /** V136: Marktstand mit gestreiftem Dach */
 const marktstand: StehendeForm = {
   flach: false,
@@ -680,6 +719,8 @@ export const OBJEKT_FORMEN: Record<SichtObjekt, ObjektForm> = {
   leuchtturm,
   hexenturm,
   tempelruine,
+  "uralter-baum": uralterBaum,
+  zwergentor,
 };
 
 /**

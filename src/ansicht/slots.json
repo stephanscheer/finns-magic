@@ -25,7 +25,9 @@
   "kerker": {"nebel": [0, 0, 0], "nebelAb": 2.4, "nebelBis": 5.6, "licht": [1.0, 0.86, 0.7]},
   "moor": {"nebel": [176, 194, 212], "nebelAb": 2.0, "nebelBis": 6.0, "licht": [0.98, 0.98, 0.92]},
   "tempel": {"nebel": [4, 20, 30], "nebelAb": 2.4, "nebelBis": 5.8, "licht": [0.84, 0.96, 1.06]},
-  "hexe": {"nebel": [10, 6, 4], "nebelAb": 2.4, "nebelBis": 5.6, "licht": [1.0, 0.88, 0.7]}
+  "hexe": {"nebel": [10, 6, 4], "nebelAb": 2.4, "nebelBis": 5.6, "licht": [1.0, 0.88, 0.7]},
+  "elfen": {"nebel": [178, 200, 190], "nebelAb": 2.0, "nebelBis": 6.5, "licht": [1.0, 0.98, 0.9]},
+  "baum": {"nebel": [6, 14, 8], "nebelAb": 2.4, "nebelBis": 5.8, "licht": [0.94, 1.0, 0.84]}
  },
  "objekte": {
   "tiefe0Z": 0.95,
@@ -47,17 +49,19 @@
    "marktstand": {"hoehe": 0.6, "tiefe0": false},
    "leuchtturm": {"hoehe": 1.9, "tiefe0": false},
    "hexenturm": {"hoehe": 2.2, "tiefe0": false},
-   "tempelruine": {"hoehe": 0.95, "tiefe0": false}
+   "tempelruine": {"hoehe": 0.95, "tiefe0": false},
+   "uralter-baum": {"hoehe": 2.6, "tiefe0": false},
+   "zwergentor": {"hoehe": 1.0, "tiefe0": false}
   }
  },
  "monster": {
-  "groesse": {"ratte": 0.4, "schleim": 0.42, "kobold": 0.6, "spinne": 0.3, "golem": 0.78, "skelett": 0.72, "morvan": 0.74, "wolf": 0.48, "keiler": 0.46, "hornisse": 0.34, "krebs": 0.4, "troll": 0.8, "assel": 0.5, "rattenkoenig": 0.72, "irrlicht": 0.3, "moorkroete": 0.46, "schattenwolf": 0.5, "besen": 0.5, "muschelgolem": 0.8, "schattenaal": 0.42, "schattenwaechter": 0.82},
+  "groesse": {"ratte": 0.4, "schleim": 0.42, "kobold": 0.6, "spinne": 0.3, "golem": 0.78, "skelett": 0.72, "morvan": 0.74, "wolf": 0.48, "keiler": 0.46, "hornisse": 0.34, "krebs": 0.4, "troll": 0.8, "assel": 0.5, "rattenkoenig": 0.72, "irrlicht": 0.3, "moorkroete": 0.46, "schattenwolf": 0.5, "besen": 0.5, "muschelgolem": 0.8, "schattenaal": 0.42, "schattenwaechter": 0.82, "steinbeisser": 0.62, "glimmerkaefer": 0.4, "schattenkraehe": 0.36, "wurzelwicht": 0.5, "borkenkaefer": 0.54, "dornenranke": 0.7, "pilzling": 0.42, "schattenranke": 0.9},
   "rand": 0.05,
   "ueberlappung": 0.12,
   "raumExtra": 0.35,
   "luecke": 0.06
  },
- "ladenTueren": {"stadt": ["tempel", "schmiede", "gilde", "training", "gasthaus"], "burg": ["tempel", "schmiede", "training"], "hafen": ["tempel", "schmiede", "gilde", "training", "gasthaus"], "moor": ["tempel", "schmiede", "gilde", "training", "gasthaus"]},
+ "ladenTueren": {"stadt": ["tempel", "schmiede", "gilde", "training", "gasthaus"], "burg": ["tempel", "schmiede", "training"], "hafen": ["tempel", "schmiede", "gilde", "training", "gasthaus"], "moor": ["tempel", "schmiede", "gilde", "training", "gasthaus"], "elfen": ["tempel", "schmiede", "gilde", "training", "gasthaus"]},
  "texturen": {
   "front": [
    "wand",

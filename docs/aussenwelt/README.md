@@ -176,6 +176,11 @@ Das Gelände des Spiels liegt in `src/welt/aussen/gelaende.ts` (aus `welt.txt`, 
 | E7 | Krähenhügel | Schattenwölfe von Nox, Wichtel Wim mit Rätsel im Wäldchen zwischen den Bergen |
 | C8 | Moorbach | **Moorbach** als ein Feld (40,112), Dorf auf Stelzen: Froschkönigin Quaxi, Biber Bruno, Otter Olli, Reiher Rudi, alle fünf Läden; nur mit Hildes Brief |
 | D8 | Tempelsee | Insel mit dem versunkenen Tempel (57,123) – nur schwimmend und mit Blubbertrank; Schattenwächter, Krake Kalle, Wasserkristall |
+| G5 | Graukamm | Stufe 11: Zwergentor West (102,66) und Ost (110,65) – nur mit Broms Zwergenschlüssel; der Zwergentunnel führt unter dem Berg hindurch (Zwerg Bolli, Geröll). Kletterer kommen auch oben drüber; alte Zwergenkiste am Grat |
+| H4 | Blattheim | Stufe 11: **Blattheim** als ein Feld (119,56), nur mit Blattbrosche; Elfe Fenja am Weg (118,62), Teich, Kiste im Urwald. Blattheim ist eine eigene Karte: Elfendorf zwischen Riesenbäumen, Elfenälteste Ylva in der Elfenhalle, Eichhörnchen Flitz, Elfenjunge Lio, alle fünf Läden |
+| H5 | Uralter Baum | Stufe 12: der Uralte Baum (124,73) auf einer Lichtung mitten im Urwald – nur für Waldläufer und nur mit Silberflöte & Baumlied; drei Ebenen (Wurzeln, Stamm, Krone), Schattenranke, Oma Eiche, Waldkristall |
+| I4 | Elfenwiese | Stufe 11: Krähenschwarm auf dem toten Baum (Fenjas Auftrag), Elfenquelle, Rätselstein |
+| I5 | Flüsterwald | Stufe 12, ganz Urwald: Elster Ella am Fluss (Rätsel, Silberflöte im Nest), Hirsch Hubert (Rätsel), Borkenkäfer-Nest mit Flitz' Nüssen, Feenquelle |
 | F3 | Hügelland | noch zu; dahinter liegt die Burg. Burg Sturmwacht hat vier Ebenen: Erdgeschoss (Burghof, Garten, Turnierplatz, Kapelle, Waffenkammer, Ritterschule, Koch Kuno, Ritter Bertram), Palas (Thronsaal mit Königin Aurelia, Bibliothek, Schatzkammer), Wehrgang mit Türmen (Sterndeuterin, Hornissennest) und Kerker (Kerkermeister Grimm, Zellen) |
 
 Höhlen (eigene kleine Karten, Eingang draußen als Felshügel): Koboldhöhle, Spinnenhöhle, Burgverlies und drei Trolllöcher (C5, E4, F6).
@@ -193,6 +198,10 @@ Die Automap draußen ist eine Weltkarte zum Scrollen; aus Orten und Höhlen gibt
 Nach dem Kanal von Windhafen gibt Hafenmeisterin Wiebke den Schattenstein des Rattenkönigs. Hexe Hilde erkennt ihn: Morvan war nur ein Diener des Schattenfürsten **Nox**. Nox hat die vier Elementkristalle gestohlen, das Land wird grau. Hilde schickt die Gruppe nach der Mondlilie, braut den Blubbertrank und schickt sie in den versunkenen Tempel. Dort befreit sie Krake Kalle und holt den **Wasserkristall** zurück. Als Nächstes wartet der Waldkristall im Uralten Baum (H5).
 
 Wer Schwimmen, Klettern und die Waldwege beibringt, steht nirgends dran – das erzählt man sich im Gasthaus.
+
+## Der Waldkristall (im Spiel)
+
+Nach dem Wasserkristall schickt Hilde die Gruppe zu Zwerg Brom nach Sonnendorf. Er gibt den Schlüssel zum alten Zwergentunnel unter dem Graukamm und die Brotdose für seinen Vetter Bolli, der dort gräbt. Bolli räumt das Geröll weg. Hinter dem Berg wartet Elfe Fenja: Wer den Krähenschwarm von Nox vertreibt, bekommt die Blattbrosche und darf nach **Blattheim**. Die Elfenälteste Ylva erzählt vom kranken Uralten Baum. Seine Tür öffnet sich nur für das Baumlied auf ihrer Silberflöte – die hat Elster Ella stibitzt. Mit Ellas Rätsel gelöst, der Flöte und dem Baumlied geht es durch die Wurzeln und den hohlen Stamm hinauf in die Krone. Dort fesselt die Schattenranke Oma Eiche, die Seele des Baumes. Danach leuchtet der **Waldkristall** wieder über dem Wald. Als Nächstes wartet der Sandkristall in der Sonnenpyramide (I8).
 
 ## Später umsetzen
 

@@ -104,6 +104,16 @@ const GRUNDTYPEN: GegenstandDef[] = [
   { id: "mondlilie", name: "Mondlilie", icon: "kristall", art: "quest", klassen: ALLE, preis: 0, seltenheit: 2, beschreibung: "Eine weiße Blume. Sie leuchtet wie der Mond." },
   { id: "wasserkristall", name: "Wasserkristall", icon: "kristall", art: "quest", klassen: ALLE, preis: 0, seltenheit: 4, beschreibung: "Einer der vier Kristalle von Leuchtland. Er leuchtet tiefblau." },
   { id: "glitzermuschel", name: "Glitzermuschel", icon: "ring", art: "quest", klassen: ALLE, preis: 0, seltenheit: 1, beschreibung: "Eine Muschel, die in allen Farben schimmert. Sie gehört Olli." },
+  // Kapitel „Der Waldkristall“: Zwergenschlüssel öffnet den Zwergentunnel, Blattbrosche = Pass für Blattheim (V110),
+  // Silberflöte + Baumlied öffnen den Uralten Baum, Wurzelschlüssel eine Tür darin
+  { id: "zwergenschluessel", name: "Zwergenschlüssel", icon: "schluessel", art: "schluessel", klassen: ALLE, preis: 0, seltenheit: 2, beschreibung: "Ein schwerer Schlüssel von Zwerg Brom. Er öffnet das Tor zum Zwergentunnel." },
+  { id: "blattbrosche", name: "Blattbrosche", icon: "ring", art: "schluessel", klassen: ALLE, preis: 0, seltenheit: 2, beschreibung: "Eine silberne Brosche wie ein Blatt. Sie ist euer Pass für Blattheim." },
+  { id: "silberfloete", name: "Silberflöte", icon: "stab", art: "quest", klassen: ALLE, preis: 0, seltenheit: 3, beschreibung: "Eine Flöte aus Silber. Mit dem Baumlied öffnet sie den Uralten Baum." },
+  { id: "wurzelschluessel", name: "Wurzelschlüssel", icon: "schluessel", art: "schluessel", klassen: ALLE, preis: 0, seltenheit: 2, beschreibung: "Ein Schlüssel aus einer krummen Wurzel. Er öffnet eine Tür im Uralten Baum." },
+  { id: "brotdose", name: "Bollis Brotdose", icon: "ring", art: "quest", klassen: ALLE, preis: 0, seltenheit: 1, beschreibung: "Eine Dose aus Kupfer mit Brot und Käse. Sie gehört Zwerg Bolli." },
+  { id: "waldkristall", name: "Waldkristall", icon: "kristall", art: "quest", klassen: ALLE, preis: 0, seltenheit: 4, beschreibung: "Einer der vier Kristalle von Leuchtland. Er leuchtet grün wie junge Blätter." },
+  { id: "nussbeutel", name: "Nussbeutel", icon: "ring", art: "quest", klassen: ALLE, preis: 0, seltenheit: 1, beschreibung: "Ein Beutel voller Nüsse. Er gehört dem Eichhörnchen Flitz." },
+  { id: "gluehglas", name: "Glühwürmchenglas", icon: "trank", art: "quest", klassen: ALLE, preis: 0, seltenheit: 1, beschreibung: "Ein Glas voller Glühwürmchen. Sie gehören dem Elfenjungen Lio." },
   { id: "sonnenkristall", name: "Sonnenkristall", icon: "kristall", art: "quest", klassen: ALLE, preis: 0, seltenheit: 4, beschreibung: "Das Licht von Sonnendorf. Bring ihn heim!" },
 
   // ── Auftrags-Gegenstände (V60, Nebenaufträge aus src/welt/auftraege.ts) ──

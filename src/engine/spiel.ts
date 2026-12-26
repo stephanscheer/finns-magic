@@ -1,7 +1,7 @@
 import type { Held, Karte, Meldung, Pos, Schwierigkeit, Spielstand } from "../typen";
 import { START_GOLD, START_PROVIANT, startHelden } from "../regeln/helden";
 import { SCHWIERIGKEIT } from "../regeln/schwierigkeit";
-import { KARTEN, START, TEMPEL, TEMPEL_MOORBACH, TEMPEL_WINDHAFEN } from "../welt/index";
+import { KARTEN, START, TEMPEL, TEMPEL_BLATTHEIM, TEMPEL_MOORBACH, TEMPEL_WINDHAFEN } from "../welt/index";
 import { hatGegenstand, startRucksack } from "./gegenstaende";
 import { sektorBei } from "./welt/aussen";
 import { istBegehbar, parseKarte } from "./welt/karte";
@@ -84,10 +84,18 @@ export function gruppeBesiegt(s: Spielstand): boolean {
 /** Kapitel „Schatten von Nox“: Karten & Sektoren rund um Moorbach (Tempel dort nur mit Hildes Brief = Pass) */
 const MOORBACH_KARTEN = ["moorbach", "hexenturm", "hexenturm-2", "hexenturm-3", "seetempel", "seetempel-2"];
 const MOORBACH_SEKTOREN = ["C7", "D7", "E7", "C8", "D8"];
+/** Kapitel „Der Waldkristall“: Karten & Sektoren hinter dem Graukamm (Tempel in Blattheim nur mit Blattbrosche = Pass) */
+const BLATTHEIM_KARTEN = ["blattheim", "zwergentunnel", "uralter-baum", "uralter-baum-2", "uralter-baum-3"];
+const BLATTHEIM_SEKTOREN = ["G5", "H4", "H5", "I4", "I5"];
 
-/** T106: nächster Tempel – Windhafen für Windhafen, Kanal und die Westküste (nur mit Brief = Pass), Moorbach für den Süden, sonst Sonnendorf */
+/**
+ * T106: nächster Tempel – Windhafen für Windhafen, Kanal und die Westküste (nur mit Brief = Pass), Moorbach für den Süden,
+ * Blattheim hinter dem Graukamm (mit Blattbrosche), sonst Sonnendorf
+ */
 function naechsterTempel(s: Spielstand): { pos: Pos; ort: string } {
   const { karte: kid, x, y } = s.pos;
+  const osten = kid === "welt" && BLATTHEIM_SEKTOREN.includes(sektorBei(x, y)?.id ?? "");
+  if (hatGegenstand(s, "blattbrosche") && (BLATTHEIM_KARTEN.includes(kid) || osten)) return { pos: TEMPEL_BLATTHEIM, ort: "Blattheim" };
   const sueden = kid === "welt" && MOORBACH_SEKTOREN.includes(sektorBei(x, y)?.id ?? "");
   if (hatGegenstand(s, "hexenbrief") && (MOORBACH_KARTEN.includes(kid) || sueden)) return { pos: TEMPEL_MOORBACH, ort: "Moorbach" };
   const westen = kid === "welt" && ["B6", "C6"].includes(sektorBei(x, y)?.id ?? "") && hatGegenstand(s, "hafenbrief");

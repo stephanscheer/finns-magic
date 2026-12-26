@@ -574,7 +574,127 @@ const schattenwaechter: Silhouette = {
   },
 };
 
+/** Kapitel „Der Waldkristall“: Steinbeißer – Wurm aus Steinplatten mit rundem Maul */
+const steinbeisser: Silhouette = {
+  breite: 360,
+  hoehe: 460,
+  zeichne(ctx) {
+    for (let i = 0; i < 6; i++) ellipse(ctx, 180 + Math.sin(i) * 30, 430 - i * 62, 92 - i * 6, 46, i % 2 ? "#6e6a62" : "#8a857a");
+    ellipse(ctx, 180, 90, 70, 60, radial(ctx, 180, 80, 80, "#9a948a", "#4a463e"));
+    ellipse(ctx, 180, 112, 34, 26, "#1e1a16");
+    auge(ctx, 150, 66, 9, "#e0a030");
+    auge(ctx, 210, 66, 9, "#e0a030");
+  },
+};
+
+/** Glimmerkäfer – runder Käfer mit Kristallen auf dem Panzer */
+const glimmerkaefer: Silhouette = {
+  breite: 420,
+  hoehe: 300,
+  zeichne(ctx) {
+    for (const s of [-1, 1]) for (const dy of [0, 40, 80]) linie(ctx, [[210 + s * 90, 170 + dy], [210 + s * 170, 210 + dy]], 8, "#2a2436");
+    ellipse(ctx, 210, 170, 130, 100, radial(ctx, 200, 150, 140, "#6a5a9a", "#241c3a"));
+    for (const [x, y] of [[170, 120], [230, 110], [200, 160], [260, 170], [150, 180]] as [number, number][]) {
+      vieleck(ctx, [[x, y - 26], [x + 12, y], [x, y + 10], [x - 12, y]], "#9ad0ff");
+    }
+    ellipse(ctx, 210, 80, 44, 34, "#2e2640");
+    auge(ctx, 192, 74, 7, "#7ac8ff");
+    auge(ctx, 228, 74, 7, "#7ac8ff");
+  },
+};
+
+/** Schattenkrähe – schwarze Krähe mit ausgebreiteten Flügeln und violetten Augen */
+const schattenkraehe: Silhouette = {
+  breite: 460,
+  hoehe: 300,
+  zeichne(ctx) {
+    vieleck(ctx, [[230, 140], [20, 60], [60, 120], [10, 150], [90, 170], [200, 190]], "#1a1622");
+    vieleck(ctx, [[230, 140], [440, 60], [400, 120], [450, 150], [370, 170], [260, 190]], "#1a1622");
+    ellipse(ctx, 230, 170, 60, 80, radial(ctx, 230, 150, 90, "#3a3048", "#0e0a14"));
+    ellipse(ctx, 230, 100, 40, 36, "#24202e");
+    vieleck(ctx, [[230, 104], [258, 116], [230, 124]], "#4a4452");
+    auge(ctx, 218, 94, 7, "#c07aff");
+  },
+};
+
+/** Wurzelwicht – knubbeliger Wicht aus Wurzeln mit grünen Augen */
+const wurzelwicht: Silhouette = {
+  breite: 340,
+  hoehe: 380,
+  zeichne(ctx) {
+    for (const s of [-1, 1]) {
+      linie(ctx, [[170 + s * 40, 260], [170 + s * 70, 370]], 16, "#4a3420");
+      linie(ctx, [[170 + s * 70, 180], [170 + s * 150, 240], [170 + s * 160, 300]], 14, "#4a3420");
+    }
+    ellipse(ctx, 170, 190, 100, 100, radial(ctx, 160, 170, 120, "#7a5a3a", "#2e2014"));
+    ellipse(ctx, 170, 100, 50, 22, "#4e7a34");
+    auge(ctx, 140, 180, 12, "#8aff6a");
+    auge(ctx, 200, 180, 12, "#8aff6a");
+  },
+};
+
+/** Borkenkäfer – großer brauner Käfer mit Zangen */
+const borkenkaefer: Silhouette = {
+  breite: 440,
+  hoehe: 320,
+  zeichne(ctx) {
+    for (const s of [-1, 1]) for (const dy of [0, 45, 90]) linie(ctx, [[220 + s * 100, 170 + dy], [220 + s * 190, 200 + dy]], 10, "#2a1e12");
+    ellipse(ctx, 220, 190, 140, 110, radial(ctx, 210, 170, 150, "#7a5634", "#2a1a0c"));
+    linie(ctx, [[220, 90], [220, 290]], 4, "#1e140a");
+    ellipse(ctx, 220, 80, 56, 40, "#3a2816");
+    for (const s of [-1, 1]) linie(ctx, [[220 + s * 30, 50], [220 + s * 60, 10], [220 + s * 20, 0]], 10, "#2a1e12");
+    auge(ctx, 200, 76, 7, "#e0c060");
+    auge(ctx, 240, 76, 7, "#e0c060");
+  },
+};
+
+/** Dornenranke – Ranken mit Dornen und violetter Knospe */
+const dornenranke: Silhouette = {
+  breite: 380,
+  hoehe: 520,
+  zeichne(ctx) {
+    ellipse(ctx, 190, 490, 120, 30, "#2e2014");
+    for (const [dx, w] of [[-80, 12], [0, 18], [80, 12]] as [number, number][]) {
+      linie(ctx, [[190 + dx, 490], [190 + dx * 0.4, 340], [190 + dx * 1.2, 220], [190 + dx * 0.2, 120]], w, "#24361c");
+    }
+    for (let i = 0; i < 10; i++) vieleck(ctx, [[120 + i * 16, 420 - i * 30], [108 + i * 16, 412 - i * 30], [120 + i * 16, 404 - i * 30]], "#5a6a3a");
+    ellipse(ctx, 190, 90, 56, 74, radial(ctx, 180, 70, 80, "#a05ac8", "#3a1a4a"));
+  },
+};
+
+/** Pilzling – laufender Pilz mit leuchtendem blauem Hut */
+const pilzling: Silhouette = {
+  breite: 320,
+  hoehe: 360,
+  zeichne(ctx) {
+    for (const s of [-1, 1]) linie(ctx, [[160 + s * 30, 280], [160 + s * 46, 350]], 14, "#d8d4c8");
+    ellipse(ctx, 160, 230, 60, 80, "#ece6d6");
+    ellipse(ctx, 160, 130, 150, 90, radial(ctx, 150, 110, 150, "#9ae0ff", "#2a6aa0"));
+    for (const [x, y] of [[110, 100], [190, 90], [150, 150], [230, 130]] as [number, number][]) ellipse(ctx, x, y, 14, 10, "#f4fbff");
+    auge(ctx, 140, 220, 7, "#2a3a4a");
+    auge(ctx, 180, 220, 7, "#2a3a4a");
+  },
+};
+
+/** Schattenranke – riesige dunkle Blüte mit einem violetten Auge und Dornenranken */
+const schattenranke: Silhouette = {
+  breite: 560,
+  hoehe: 600,
+  zeichne(ctx) {
+    for (const [ex, ey] of [[20, 200], [540, 220], [60, 560], [500, 560], [280, 590]] as [number, number][]) {
+      linie(ctx, [[280, 320], [(280 + ex) / 2, (320 + ey) / 2 - 40], [ex, ey]], 22, "#16101e");
+    }
+    for (let i = 0; i < 8; i++) {
+      const w = (i / 8) * Math.PI * 2;
+      ellipse(ctx, 280 + Math.cos(w) * 110, 280 + Math.sin(w) * 110, 90, 50, "#2a1a3a", w);
+    }
+    ellipse(ctx, 280, 280, 100, 100, radial(ctx, 280, 270, 110, "#4a2a6a", "#100818"));
+    auge(ctx, 280, 280, 34, "#c07aff");
+  },
+};
+
 export const SILHOUETTEN: Record<MonsterBild, Silhouette> = {
   ratte, schleim, kobold, spinne, golem, skelett, morvan, wolf, keiler, hornisse, krebs, troll, assel, rattenkoenig,
   irrlicht, moorkroete, schattenwolf, besen, muschelgolem, schattenaal, schattenwaechter,
+  steinbeisser, glimmerkaefer, schattenkraehe, wurzelwicht, borkenkaefer, dornenranke, pilzling, schattenranke,
 };

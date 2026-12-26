@@ -153,6 +153,39 @@ export const MONSTER: Record<string, MonsterDef> = {
     id: "schattenwaechter", name: "Schattenwächter", bild: "schattenwaechter",
     stufe: 3, lp: 80, ruestung: 6, angriff: { schaden: [4, 10], treffer: 9 }, tempo: 12, ep: 300, beute: "e3", tod: "rauch",
   },
+  // Kapitel „Der Waldkristall“ (Zwergentunnel, Flüsterwald, Uralter Baum)
+  steinbeisser: {
+    id: "steinbeisser", name: "Steinbeißer", bild: "steinbeisser",
+    stufe: 3, lp: 34, ruestung: 6, angriff: { schaden: [3, 7], treffer: 7 }, tempo: 6, ep: 60, beute: "e3", tod: "stein",
+  },
+  glimmerkaefer: {
+    id: "glimmerkaefer", name: "Glimmerkäfer", bild: "glimmerkaefer",
+    stufe: 2, lp: 22, ruestung: 6, angriff: { schaden: [3, 7], treffer: 7 }, tempo: 11, ep: 40, beute: "e2", tod: "kristall",
+  },
+  schattenkraehe: {
+    id: "schattenkraehe", name: "Schattenkrähe", bild: "schattenkraehe",
+    stufe: 2, lp: 21, ruestung: 2, angriff: { schaden: [3, 7], treffer: 7 }, tempo: 18, ep: 30, beute: "e2", tod: "rauch",
+  },
+  wurzelwicht: {
+    id: "wurzelwicht", name: "Wurzelwicht", bild: "wurzelwicht",
+    stufe: 2, lp: 24, ruestung: 4, angriff: { schaden: [3, 7], treffer: 6 }, tempo: 9, ep: 34, beute: "e2", tod: "rauch",
+  },
+  borkenkaefer: {
+    id: "borkenkaefer", name: "Borkenkäfer", bild: "borkenkaefer",
+    stufe: 3, lp: 28, ruestung: 5, angriff: { schaden: [3, 7], treffer: 7 }, tempo: 8, ep: 55, beute: "e3", tod: "stein",
+  },
+  dornenranke: {
+    id: "dornenranke", name: "Dornenranke", bild: "dornenranke",
+    stufe: 3, lp: 29, ruestung: 3, angriff: { schaden: [3, 7], treffer: 7, zustand: "gift" }, tempo: 10, ep: 50, beute: "e3", tod: "rauch",
+  },
+  pilzling: {
+    id: "pilzling", name: "Pilzling", bild: "pilzling",
+    stufe: 2, lp: 28, ruestung: 3, angriff: { schaden: [2, 6], treffer: 6, zustand: "schlaf" }, tempo: 10, ep: 32, beute: "e2", tod: "schleim",
+  },
+  schattenranke: {
+    id: "schattenranke", name: "Schattenranke", bild: "schattenranke",
+    stufe: 3, lp: 44, ruestung: 5, angriff: { schaden: [4, 8], treffer: 8 }, tempo: 11, ep: 350, beute: "e3", tod: "rauch",
+  },
   morvan: {
     id: "morvan", name: "Morvan", bild: "morvan",
     stufe: 5, lp: 114, ruestung: 8, angriff: { schaden: [4, 10], treffer: 11, fern: true }, tempo: 15, ep: 600, beute: "endgegner", tod: "rauch",
@@ -169,6 +202,8 @@ export const MONSTER_GENUS: Record<string, "m" | "w" | "s" | "name"> = {
   kanalratte: "w", kanalschleim: "m", riesenassel: "w", schlammkrebs: "m", rattenkoenig: "m",
   irrlicht: "s", moorkroete: "w", schattenwolf: "m", besen: "m", schattenbesen: "m", muschelgolem: "m", schattenaal: "m",
   schattenwaechter: "m",
+  steinbeisser: "m", glimmerkaefer: "m", schattenkraehe: "w", wurzelwicht: "m", borkenkaefer: "m", dornenranke: "w",
+  pilzling: "m", schattenranke: "w",
 };
 
 /** Schlaf-Zauber wirkt nicht auf diese Monster (Untote, Golems, Endgegner). */

@@ -21,6 +21,8 @@ const SIEG = "morvan-besiegt";
 const HEIM = "kristall-heim";
 /** Morvan besiegt, Kristall aber noch nicht bei Hella */
 const SIEG_OFFEN = { alle: [{ flag: SIEG }, { nicht: { flag: HEIM } }] };
+/** Kapitel „Der Waldkristall“: nach dem Wasserkristall schickt Hilde die Gruppe zu Brom (Zwergentunnel) */
+const WASSERKRISTALL = "nox-wasserkristall";
 
 export const STADT: KarteDef = {
   id: "stadt",
@@ -267,7 +269,28 @@ export const STADT: KarteDef = {
           "Ich habe früher in der Mine gearbeitet.",
           "Dort gibt es Hebel. Zieht daran, dann gehen Gitter auf.",
         ],
+        wenn: { nicht: { flag: WASSERKRISTALL } },
       },
+      // Botengang: Brotdose & Zwergenschlüssel für den Tunnel unter dem Graukamm; Lohn gibt Bolli im Tunnel
+      ...auftragNurWenn(
+        auftragsGespraeche(
+          auftrag("brotdose-brom"),
+          "brom",
+          {
+            geben: [
+              "Hilde schickt euch? Ihr wollt hinter den Graukamm?",
+              "Dann nehmt den alten Zwergentunnel. Hier ist der Schlüssel für das Tor.",
+              "Mein Vetter Bolli gräbt dort. Er hat seine Brotdose vergessen.",
+              "Bringt ihr sie ihm?",
+            ],
+            erinnerung: ["Das Zwergentor liegt am Fuß des Graukamms, östlich vom Silberufer.", "Bolli hat bestimmt schon großen Hunger!"],
+            dank: ["Bolli hat seine Brotdose? Gut so!", "Ohne Essen gräbt kein Zwerg gern."],
+          },
+          [],
+          [{ gib: [{ gegenstand: "brotdose" }, { gegenstand: "zwergenschluessel" }] }],
+        ),
+        { flag: WASSERKRISTALL },
+      ),
     ],
     "9,0": [
       {

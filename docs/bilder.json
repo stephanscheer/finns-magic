@@ -4336,6 +4336,559 @@
    ],
    "gewaehlt": 11,
    "schwelle": 8
+  },
+  {
+   "id": "monster-steinbeisser",
+   "art": "monster",
+   "szene": "a big rock-eating cave worm rearing up from the ground, a thick segmented body covered with grey stone plates, a round mouth with blunt stone teeth, small glowing amber eyes, pebbles falling off its body, full body, front view, centered, whole figure visible with space around it, isolated on plain pure black background, dramatic rim light, exciting but not scary for children, no blood",
+   "seeds": [
+    11,
+    42
+   ],
+   "motiv": true,
+   "figuren": [],
+   "gewaehlt": 11
+  },
+  {
+   "id": "monster-glimmerkaefer",
+   "art": "monster",
+   "szene": "a giant beetle as big as a dog, a round shiny shell covered with sparkling purple and blue crystal shards, six strong legs, small antennae, glowing blue eyes, full body, front view, centered, whole figure visible with space around it, isolated on plain pure black background, dramatic rim light, exciting but not scary for children, no blood",
+   "seeds": [
+    11,
+    42
+   ],
+   "motiv": true,
+   "figuren": [],
+   "gewaehlt": 11
+  },
+  {
+   "id": "monster-schattenkraehe",
+   "art": "monster",
+   "szene": "a big black crow made of shadow, ragged black feathers dissolving into purple smoke at the tips, glowing violet eyes, wings spread wide, flying, full body, front view, centered, whole figure visible with space around it, isolated on plain pure black background, dramatic rim light, exciting but not scary for children, no blood",
+   "seeds": [
+    11,
+    42
+   ],
+   "motiv": true,
+   "figuren": [],
+   "schwelle": 20,
+   "gewaehlt": 11
+  },
+  {
+   "id": "monster-wurzelwicht",
+   "art": "monster",
+   "szene": "a small grumpy creature made of tangled tree roots and dark earth, a round knobby body, long thin root arms and legs, moss and a tiny mushroom on its head, two glowing green eyes, faint purple shadow veins on its roots, standing, full body, front view, centered, whole figure visible with space around it, isolated on plain pure black background, dramatic rim light, exciting but not scary for children, no blood",
+   "seeds": [
+    11,
+    42
+   ],
+   "motiv": true,
+   "figuren": [],
+   "gewaehlt": 11
+  },
+  {
+   "id": "monster-borkenkaefer",
+   "art": "monster",
+   "szene": "a giant bark beetle as big as a pony, a dark brown armored shell with grooves like tree bark, strong curved pincers, six spiky legs, standing, full body, front view, centered, whole figure visible with space around it, isolated on plain pure black background, dramatic rim light, exciting but not scary for children, no blood",
+   "seeds": [
+    11,
+    42
+   ],
+   "motiv": true,
+   "figuren": [],
+   "gewaehlt": 11
+  },
+  {
+   "id": "monster-dornenranke",
+   "art": "monster",
+   "szene": "a living thorny vine plant monster, thick dark green twisting vines covered in sharp thorns rising out of a clump of roots, a big closed purple flower bud on top like a head, curling vine arms, full body, front view, centered, whole figure visible with space around it, isolated on plain pure black background, dramatic rim light, exciting but not scary for children, no blood",
+   "seeds": [
+    11,
+    42
+   ],
+   "motiv": true,
+   "figuren": [],
+   "gewaehlt": 42
+  },
+  {
+   "id": "monster-pilzling",
+   "art": "monster",
+   "szene": "a walking glowing mushroom creature, a wide luminous blue mushroom cap with white spots, a stubby white stem body with small arms and legs, a grumpy little face under the cap, sparkling blue spores floating around it, full body, front view, centered, whole figure visible with space around it, isolated on plain pure black background, dramatic rim light, exciting but not scary for children, no blood",
+   "seeds": [
+    11,
+    42
+   ],
+   "motiv": true,
+   "figuren": [],
+   "schwelle": 20,
+   "gewaehlt": 42
+  },
+  {
+   "id": "monster-schattenranke",
+   "art": "monster",
+   "szene": "a huge monster of twisted black thorny vines and purple shadow smoke, a giant dark flower blossom in the middle with one big glowing violet eye, many thorny vine tentacles reaching out, purple glowing veins, full body, front view, centered, whole figure visible with space around it, isolated on plain pure black background, dramatic rim light, exciting but not scary for children, no blood",
+   "seeds": [
+    11,
+    42
+   ],
+   "motiv": true,
+   "figuren": [],
+   "gewaehlt": 11
+  },
+  {
+   "id": "person-bolli",
+   "art": "objekt",
+   "gruppe": "personen",
+   "szene": "a short stocky friendly dwarf miner with a big bushy brown beard braided with little copper rings, a dented iron helmet with a small candle lantern on top, a dusty leather apron over a brown wool tunic, holding a pickaxe over his shoulder, a happy relieved face, realistic proportions, natural-sized eyes, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, legs and feet clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    505,
+    606
+   ],
+   "schwelle": 8,
+   "figuren": [],
+   "gewaehlt": 606
+  },
+  {
+   "id": "person-fenja",
+   "art": "objekt",
+   "gruppe": "personen",
+   "szene": "a young female elf ranger with long golden-blond braided hair and pointed ears, a green and brown leather tunic with leaf patterns, a hooded forest-green cloak, holding a longbow, a quiver of arrows on her back, a kind but watchful face, realistic proportions, natural-sized eyes, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, legs and feet clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    505,
+    606
+   ],
+   "schwelle": 8,
+   "figuren": [],
+   "gewaehlt": 505
+  },
+  {
+   "id": "person-ylva",
+   "art": "objekt",
+   "gruppe": "personen",
+   "szene": "a very old wise elf woman, the village elder, long silver-white hair down to her waist, pointed ears, a gentle smiling wrinkled face, a delicate crown woven from small golden leaves, a long flowing pale green robe with silver embroidery, holding a slender white wooden staff with a tiny glowing light at its top, realistic proportions, natural-sized eyes, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, legs and feet clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    505,
+    606
+   ],
+   "schwelle": 8,
+   "figuren": [],
+   "gewaehlt": 505
+  },
+  {
+   "id": "person-lio",
+   "art": "objekt",
+   "gruppe": "personen",
+   "szene": "a small elf boy about eight years old with messy light brown hair and pointed ears, a green tunic with leaf patterns and brown shorts, holding an empty glass lantern in both hands, a sad but hopeful face, realistic proportions, natural-sized eyes, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, legs and feet clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    505,
+    606
+   ],
+   "schwelle": 8,
+   "figuren": [],
+   "gewaehlt": 606
+  },
+  {
+   "id": "person-ella",
+   "art": "objekt",
+   "gruppe": "personen",
+   "szene": "a cheeky magpie bird as big as a child standing upright, black and white feathers with shimmering blue-green wings and a long tail, a tiny necklace of shiny buttons and a silver ring around her neck, curious clever eyes, storybook fantasy creature with natural proportions for its kind, friendly face, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, feet clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    505,
+    606
+   ],
+   "schwelle": 8,
+   "figuren": [],
+   "gewaehlt": 505
+  },
+  {
+   "id": "person-flitz",
+   "art": "objekt",
+   "gruppe": "personen",
+   "szene": "a lively red squirrel standing upright on its hind legs, a big fluffy bushy tail, a tiny green scarf and a small leather satchel, holding an acorn in its paws, storybook fantasy creature with natural proportions for its kind, friendly face, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, feet clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    505,
+    606
+   ],
+   "schwelle": 8,
+   "figuren": [],
+   "gewaehlt": 505
+  },
+  {
+   "id": "person-hubert",
+   "art": "objekt",
+   "gruppe": "personen",
+   "szene": "a majestic friendly red deer stag with huge antlers decorated with small white flowers and ivy, standing calmly on four legs, kind dark eyes, full body from antlers to hooves, storybook fantasy creature with natural proportions for its kind, friendly face, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, feet clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    505,
+    606
+   ],
+   "schwelle": 8,
+   "figuren": [],
+   "gewaehlt": 505
+  },
+  {
+   "id": "person-eiche",
+   "art": "objekt",
+   "gruppe": "personen",
+   "szene": "a kind ancient tree spirit grandmother, her body and long dress made of smooth living oak bark, long hair made of green oak leaves and little acorns, a gentle wrinkled wooden face with warm glowing amber eyes, moss and tiny mushrooms on her shoulders, storybook fantasy creature with natural proportions for its kind, friendly face, full body from head to feet, the whole figure small in the frame with empty space above the head and below the feet, feet clearly visible, front view, calm standing pose, isolated on plain pure black background, no light behind the figure, evenly lit",
+   "seeds": [
+    505,
+    606
+   ],
+   "schwelle": 8,
+   "figuren": [],
+   "gewaehlt": 505
+  },
+  {
+   "id": "gegenstand-brotdose",
+   "art": "gegenstand",
+   "gruppe": "quest",
+   "szene": "a small round dwarven lunch tin made of dented copper with a leather strap, the lid slightly open with a piece of bread and a wedge of cheese peeking out, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "schwelle": 8,
+   "motiv": true,
+   "figuren": [],
+   "gewaehlt": 11
+  },
+  {
+   "id": "gegenstand-zwergenschluessel",
+   "art": "gegenstand",
+   "gruppe": "quest",
+   "szene": "a big heavy old iron key, its handle shaped like a bearded dwarf face, a small hammer engraved on the shaft, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "schwelle": 8,
+   "motiv": true,
+   "figuren": [],
+   "gewaehlt": 11
+  },
+  {
+   "id": "gegenstand-blattbrosche",
+   "art": "gegenstand",
+   "gruppe": "quest",
+   "szene": "an elegant silver brooch shaped like a leaf with fine veins and a small green gem, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "schwelle": 8,
+   "motiv": true,
+   "figuren": [],
+   "gewaehlt": 11
+  },
+  {
+   "id": "gegenstand-silberfloete",
+   "art": "gegenstand",
+   "gruppe": "quest",
+   "szene": "a slender silver flute engraved with leaves and twisting vines, a small green ribbon tied at one end, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "schwelle": 8,
+   "motiv": true,
+   "figuren": [],
+   "gewaehlt": 11
+  },
+  {
+   "id": "gegenstand-waldkristall",
+   "art": "gegenstand",
+   "gruppe": "quest",
+   "szene": "a large glowing emerald green magic crystal, tiny living leaves and a little sprouting branch visible inside it, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "schwelle": 8,
+   "motiv": true,
+   "figuren": [],
+   "gewaehlt": 11
+  },
+  {
+   "id": "gegenstand-nussbeutel",
+   "art": "gegenstand",
+   "gruppe": "quest",
+   "szene": "a small brown leather pouch full of hazelnuts and acorns, tied with a green string, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "schwelle": 8,
+   "motiv": true,
+   "figuren": [],
+   "gewaehlt": 11
+  },
+  {
+   "id": "gegenstand-gluehglas",
+   "art": "gegenstand",
+   "gruppe": "quest",
+   "szene": "a glass jar with a cork full of tiny glowing yellow fireflies, a single item shown diagonally, the whole item fully inside the frame with space around it, isolated on plain pure black background, no shadow, evenly lit, highly detailed, noble dark fantasy prop",
+   "seeds": [
+    11
+   ],
+   "schwelle": 8,
+   "motiv": true,
+   "figuren": [],
+   "gewaehlt": 11
+  },
+  {
+   "id": "ort-blattheim",
+   "art": "objekt",
+   "szene": "a small compact elven village built high in the crowns of three giant trees as one tight group, round wooden treehouses with leaf-shaped green roofs on wooden platforms, hanging rope bridges and spiral stairs around the trunks, little warm lanterns, a bigger hall in the middle crown with a pale green banner, compact square composition about as tall as wide, whole village visible, front view slightly from above, centered with space around it, isolated on plain pure black background, no ground, no reflection, no shadow, evenly lit by soft daylight",
+   "seeds": [
+    7,
+    23
+   ],
+   "schwelle": 10,
+   "motiv": true,
+   "figuren": [],
+   "gewaehlt": 7
+  },
+  {
+   "id": "uralter-baum",
+   "art": "objekt",
+   "szene": "an enormous ancient oak tree with a gnarled massive trunk and huge roots, a tall arched wooden door grown into the bark between the roots with glowing green runes around it, dark purple thorny shadow vines wrapped around the trunk, some grey withered leaves in the big green crown, the whole tree from the roots to the top of the crown visible, tall composition, whole object visible, front view from slightly above, centered with space around it, floating, isolated on plain pure black background, no shadow, no floor, evenly lit from the front with warm daylight",
+   "seeds": [
+    11,
+    42
+   ],
+   "schwelle": 10,
+   "motiv": true,
+   "figuren": [],
+   "gewaehlt": 11
+  },
+  {
+   "id": "zwergentor",
+   "art": "objekt",
+   "szene": "a massive dwarven gate carved into a grey rock, a heavy round-arched door of dark wood with iron bands, carved bearded dwarf faces and hammers on both sides of the arch, glowing runes over the arch, two small lanterns, the whole gate with a little of the surrounding rock visible, whole object visible, front view from slightly above, centered with space around it, floating, isolated on plain pure black background, no shadow, no floor, evenly lit from the front with warm daylight",
+   "seeds": [
+    11,
+    42
+   ],
+   "schwelle": 10,
+   "motiv": true,
+   "figuren": [],
+   "gewaehlt": 11
+  },
+  {
+   "id": "baum-krank",
+   "art": "bild",
+   "szene": "an enormous ancient oak tree in a misty forest, dark purple thorny shadow vines wrapped around its trunk and branches, half of its leaves grey and withered, a faint green light glowing deep inside the trunk, small elven treehouses with lanterns in the trees around it",
+   "figuren": [],
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 11
+  },
+  {
+   "id": "haus-elfenhalle",
+   "art": "bild",
+   "szene": "interior of a round elven great hall inside a giant living tree, walls of smooth living wood with carved leaf ornaments, a high ceiling of branches with glowing lanterns, a seat grown from roots, pale green banners, soft green light through round windows, empty space in the middle of the room, no people",
+   "figuren": [],
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42
+  },
+  {
+   "id": "haus-baumhaus",
+   "art": "bild",
+   "szene": "interior of a cosy elven treehouse room, curved walls of living wood, round windows with a view of green leaves, a bed of moss and woolen blankets, shelves with little carved wooden animals, hanging lanterns, empty space in the middle of the room, no people",
+   "figuren": [],
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 11
+  },
+  {
+   "id": "eiche-frei",
+   "art": "bild",
+   "szene": "an ancient oak tree spirit grandmother made of bark and leaves smiling in a sunlit giant tree crown, dark thorny shadow vines crumbling into purple smoke around her, a glowing emerald green crystal floating in front of her, golden light rays through the leaves",
+   "figuren": [],
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 42
+  },
+  {
+   "id": "waldkristall-heim",
+   "art": "bild",
+   "szene": "a huge forest coming back to life at sunrise, a glowing emerald green crystal shining from the top of an enormous ancient oak tree, bright green color spreading out in a big ring over grey trees, flowers blooming, birds and butterflies, elven treehouses with lanterns",
+   "figuren": [],
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 11
+  },
+  {
+   "id": "sandkristall-ausblick",
+   "art": "bild",
+   "szene": "a golden pyramid in a vast desert at sunset, a faint golden glow at its tip, high dunes, a small oasis with palm trees in the foreground, a caravan of camels far away",
+   "figuren": [],
+   "seeds": [
+    11,
+    42
+   ],
+   "gewaehlt": 11
+  },
+  {
+   "id": "textur-elfen-wand",
+   "art": "textur",
+   "szene": "seamless texture, flat frontal orthographic view, even lighting, flat surface filling the entire square frame edge to edge, straight-on close-up, no horizon, no perspective, no depth, close-up of a flat wall of an elven treehouse: smooth pale living wood grown in vertical strands with carved flowing leaf and vine ornaments, a round window with a delicate wooden lattice in the middle, a little ivy along the top",
+   "seeds": [
+    11,
+    42
+   ],
+   "figuren": [],
+   "gewaehlt": 11
+  },
+  {
+   "id": "textur-elfen-boden",
+   "art": "textur",
+   "szene": "seamless texture, orthographic top-down view looking straight down, flat even overcast light, no shadows, no sunbeams, no light beams, uniform brightness, filling the entire frame edge to edge, no horizon, no walls, no perspective, close-up of a wooden platform of smooth pale golden planks laid side by side, narrow gaps between the planks, a few fallen green and golden leaves",
+   "seeds": [
+    7,
+    23,
+    99,
+    123
+   ],
+   "figuren": [],
+   "gewaehlt": 7
+  },
+  {
+   "id": "textur-baum-wand",
+   "art": "textur",
+   "szene": "seamless texture, flat frontal orthographic view, even lighting, flat surface filling the entire square frame edge to edge, straight-on close-up, no horizon, no perspective, no depth, close-up of a flat inner wall of a hollow giant ancient tree: living reddish-brown wood with vertical grain and twisting roots, patches of glowing green moss and tiny luminous mushrooms, soft green light",
+   "seeds": [
+    11,
+    42
+   ],
+   "figuren": [],
+   "gewaehlt": 42
+  },
+  {
+   "id": "textur-baum-boden",
+   "art": "textur",
+   "szene": "seamless texture, orthographic top-down view looking straight down, flat even overcast light, no shadows, no sunbeams, no light beams, uniform brightness, filling the entire frame edge to edge, no horizon, no walls, no perspective, close-up of a floor of old smooth brown wood with flat twisting roots, patches of moss and fallen leaves",
+   "seeds": [
+    7,
+    23,
+    99,
+    123
+   ],
+   "figuren": [],
+   "gewaehlt": 7
+  },
+  {
+   "id": "textur-baum-decke",
+   "art": "textur",
+   "szene": "seamless texture, flat frontal orthographic view, even lighting, flat surface filling the entire square frame edge to edge, straight-on close-up, no horizon, no perspective, no depth, close-up of a flat surface of tangled brown wooden roots and branches in a dense mesh, small patches of glowing green moss, even soft light",
+   "seeds": [
+    7,
+    23,
+    99
+   ],
+   "figuren": [],
+   "gewaehlt": 23
+  },
+  {
+   "id": "textur-baum-tuer",
+   "art": "textur",
+   "szene": "seamless texture, flat frontal orthographic view, even lighting, flat surface filling the entire square frame edge to edge, straight-on close-up, no horizon, no perspective, no depth, a round door grown from living reddish-brown wood with carved leaves and a ring handle made of a twisted root, filling the frame, surrounded by a narrow frame of twisted roots, seen straight on",
+   "seeds": [
+    11,
+    42
+   ],
+   "figuren": [],
+   "gewaehlt": 11
+  },
+  {
+   "id": "tuer-elfen",
+   "art": "tuer",
+   "szene": "a round-topped door of pale wood with carved leaves and a small round window, framed by an organic arched frame of smooth pale living wood grown from the tree with carved flowing leaf ornaments and a few small fresh green leaves, a threshold of a pale golden wooden plank, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
+   "seeds": [
+    11,
+    42
+   ],
+   "schwelle": 8,
+   "figuren": [],
+   "gewaehlt": 42
+  },
+  {
+   "id": "tuer-elfen-offen",
+   "art": "tuer",
+   "szene": "an open house doorway framed by an organic arched frame of smooth pale living wood grown from the tree with carved flowing leaf ornaments and a few small fresh green leaves, a threshold of a pale golden wooden plank, the round-topped door of pale wood swung wide open inward and standing flat against the left inner side of the doorway, the empty opening of the doorway is pure black, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
+   "seeds": [
+    11,
+    42
+   ],
+   "schwelle": 8,
+   "figuren": [],
+   "gewaehlt": 11
+  },
+  {
+   "id": "tuer-elfen-tempel",
+   "art": "tuer",
+   "szene": "a white painted arched door with a big golden sun symbol in the middle, framed by an organic arched frame of smooth pale living wood grown from the tree with carved flowing leaf ornaments and a few small fresh green leaves, a threshold of a pale golden wooden plank, a small golden sun sign above the door, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
+   "seeds": [
+    11,
+    42
+   ],
+   "schwelle": 8,
+   "figuren": [],
+   "gewaehlt": 11
+  },
+  {
+   "id": "tuer-elfen-gasthaus",
+   "art": "tuer",
+   "szene": "a cosy tavern door of honey colored wood with a small round window, framed by an organic arched frame of smooth pale living wood grown from the tree with carved flowing leaf ornaments and a few small fresh green leaves, a threshold of a pale golden wooden plank, a hanging wooden sign showing a foaming mug above the door, a lantern beside the frame, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
+   "seeds": [
+    11,
+    42
+   ],
+   "schwelle": 8,
+   "figuren": [],
+   "gewaehlt": 11
+  },
+  {
+   "id": "tuer-elfen-schmiede",
+   "art": "tuer",
+   "szene": "a heavy dark oak workshop door with iron bands and rivets, framed by an organic arched frame of smooth pale living wood grown from the tree with carved flowing leaf ornaments and a few small fresh green leaves, a threshold of a pale golden wooden plank, a wooden sign above the door showing a black hammer on an anvil, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
+   "seeds": [
+    11,
+    42
+   ],
+   "schwelle": 8,
+   "figuren": [],
+   "gewaehlt": 11
+  },
+  {
+   "id": "tuer-elfen-gilde",
+   "art": "tuer",
+   "szene": "a pointed arch door of deep blue painted wood with silver stars and a crescent moon, framed by an organic arched frame of smooth pale living wood grown from the tree with carved flowing leaf ornaments and a few small fresh green leaves, a threshold of a pale golden wooden plank, small glowing blue runes on the frame, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
+   "seeds": [
+    11,
+    42
+   ],
+   "schwelle": 8,
+   "figuren": [],
+   "gewaehlt": 11
+  },
+  {
+   "id": "tuer-elfen-training",
+   "art": "tuer",
+   "szene": "a strong oak door with iron studs, framed by an organic arched frame of smooth pale living wood grown from the tree with carved flowing leaf ornaments and a few small fresh green leaves, a threshold of a pale golden wooden plank, a painted round shield with a bow and two crossed arrows hanging above the door, front view, flat straight-on elevation without perspective, the complete doorway from the threshold to the top of the frame visible, centered with space around it, isolated on plain pure black background, no wall around the frame, no ground, flat even soft light, no sunlight, no cast shadows, highly detailed",
+   "seeds": [
+    11,
+    42
+   ],
+   "schwelle": 8,
+   "figuren": [],
+   "gewaehlt": 11
   }
  ]
 }

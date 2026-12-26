@@ -27,7 +27,7 @@ function gang(): Sichtfeld {
   return s;
 }
 
-const OBJEKTE: SichtObjekt[] = ["truhe", "truhe-offen", "truhe-leer", "treppe-ab", "treppe-auf", "brunnen", "person", "sockel", "teleport", "hoehle", "baum", "boot", "marktstand", "busch", "leuchtturm", "hexenturm", "tempelruine"];
+const OBJEKTE: SichtObjekt[] = ["truhe", "truhe-offen", "truhe-leer", "treppe-ab", "treppe-auf", "brunnen", "person", "sockel", "teleport", "hoehle", "baum", "boot", "marktstand", "busch", "leuchtturm", "hexenturm", "tempelruine", "uralter-baum", "zwergentor"];
 const DEKO: WandDeko[] = ["hebel", "hebel-unten", "inschrift"];
 
 const ALLE_MONSTER: MonsterImBild[] = ([1, 2, 3] as const).flatMap((entfernung) =>
